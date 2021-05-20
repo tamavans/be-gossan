@@ -1,0 +1,18 @@
+package es.gossan.be.app.mk.business;
+
+import java.util.List;
+
+import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IPaquetesMKBusiness extends IBasicBusiness<PaquetesMKDTO, PaquetesMKMapper> {
+
+    List<PaquetesMKDTO> obtenerPaquetes4Agrupacion(PaquetesMKDTO dto) throws BusinessException;
+}

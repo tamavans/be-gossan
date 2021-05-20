@@ -1,0 +1,17 @@
+package es.gossan.be.app.co.cajas.mapper;
+
+import java.sql.SQLException;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO;
+
+/**
+ * * Contiene las operaciones básicas de la capa de persistencia para el dominio ConceptosCajaCO. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface ConceptosCajaCOMapper extends BaseMapperInterface<ConceptosCajaCODTO> {
+
+    Long conceptoEnUso(ConceptosCajaCODTO dto) throws SQLException, GossanMapperException;
+}

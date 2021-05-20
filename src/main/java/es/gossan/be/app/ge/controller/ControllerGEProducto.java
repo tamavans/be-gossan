@@ -1,0 +1,36 @@
+package es.gossan.be.app.ge.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ge.data.business.IProductoGEBusiness;
+import es.gossan.be.app.ge.data.mapper.ProductoGEMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ge.ProductoGEDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/ge/producto")
+public class ControllerGEProducto extends BasicController<ProductoGEDTO, ProductoGEMapper, IProductoGEBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerGEProducto.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(IProductoGEBusiness productoGEBusiness) {
+        super.setBusiness(productoGEBusiness);
+    }
+
+    @Override
+    protected ProductoGEDTO getObjectFor(Long id) {
+        return new ProductoGEDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

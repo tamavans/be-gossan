@@ -1,0 +1,45 @@
+package es.gossan.be.app.bi.facturacion.business;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.bi.facturacion.mapper.ZonaImpositivaBIMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.common.dto.app.bi.facturacion.ZonaImpositivaBIDTO;
+
+@Component("zonaImpositivaBIBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class ZonaImpositivaBIBusiness extends AdapterBasicBusiness<ZonaImpositivaBIDTO, ZonaImpositivaBIMapper> implements IZonaImpositivaBIBusiness {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 416447536903315950L;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(ZonaImpositivaBIMapper zonaImpositivaBIDAO) {
+        super.setDao(zonaImpositivaBIDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    public List<ZonaImpositivaBIDTO> obtenerZonaImpositivaDefault() throws BusinessException {
+        try {
+            return getDao().obtenerZonaImpositivaDefault();
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
+}

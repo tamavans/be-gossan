@@ -1,0 +1,37 @@
+package es.gossan.be.app.sp.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.sp.incidencias.business.IIncidenciasAtributosMastSPBusiness;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasAtributosMastSPDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/sp/incidencia-atributos-mast")
+public class ControllerSPIncidenciasAtributosMast
+        extends BasicController<IncidenciasAtributosMastSPDTO, IncidenciasAtributosMastSPMapper, IIncidenciasAtributosMastSPBusiness> {
+
+    private static final Logger logger = Logger.getLogger(ControllerSPIncidenciasAtributosMast.class);
+
+    @Override
+    protected IncidenciasAtributosMastSPDTO getObjectFor(Long id) {
+        return new IncidenciasAtributosMastSPDTO(id);
+    }
+
+    @Override
+    @Autowired
+    public void setBusiness(IIncidenciasAtributosMastSPBusiness incidenciasAtributosMastSPBusiness) {
+        super.setBusiness(incidenciasAtributosMastSPBusiness);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

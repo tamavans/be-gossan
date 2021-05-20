@@ -1,0 +1,15 @@
+package es.gossan.be.app.cc.clientes.business;
+
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
+
+public interface IGestionDocumentalStrategy {
+
+    byte[] readFile(GestionDocumentalCCDTO dto) throws BusinessException;
+
+    void persistFile(GestionDocumentalCCDTO dto) throws BusinessException;
+
+    void deleteFile(GestionDocumentalCCDTO dto) throws BusinessException;
+
+    boolean exists(GestionDocumentalCCDTO dto) throws BusinessException;
+}

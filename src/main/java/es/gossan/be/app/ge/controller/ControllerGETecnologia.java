@@ -1,0 +1,36 @@
+package es.gossan.be.app.ge.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ge.data.business.ITecnologiaGEBusiness;
+import es.gossan.be.app.ge.data.mapper.TecnologiaGEMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ge.TecnologiaGEDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/ge/tecnologia")
+public class ControllerGETecnologia extends BasicController<TecnologiaGEDTO, TecnologiaGEMapper, ITecnologiaGEBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerGETecnologia.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(ITecnologiaGEBusiness tecnologiaGEBusiness) {
+        super.setBusiness(tecnologiaGEBusiness);
+    }
+
+    @Override
+    protected TecnologiaGEDTO getObjectFor(Long id) {
+        return new TecnologiaGEDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

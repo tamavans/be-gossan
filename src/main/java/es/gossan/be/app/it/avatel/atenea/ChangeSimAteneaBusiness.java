@@ -1,0 +1,11 @@
+package es.gossan.be.app.it.avatel.atenea;
+
+import java.io.Serializable;
+
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+
+public interface ChangeSimAteneaBusiness extends Serializable {
+
+    void changeSIM(Long codAbonado, String newIccid, boolean charge) throws RuleException, BusinessException;
+}

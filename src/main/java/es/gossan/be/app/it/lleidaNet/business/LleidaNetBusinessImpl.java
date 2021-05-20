@@ -1,0 +1,398 @@
+package es.gossan.be.app.it.lleidaNet.business;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.be.app.it.lleidaNet.connector.LleidaNetConnector;
+import es.gossan.be.app.it.lleidaNet.dto.Constantes;
+import es.gossan.be.app.it.lleidaNet.dto.DocumentDTO;
+import es.gossan.be.app.it.lleidaNet.dto.FileDTO;
+import es.gossan.be.app.it.lleidaNet.dto.LevelDTO;
+import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
+import es.gossan.be.app.it.lleidaNet.dto.RequestGetDocumentDTO;
+import es.gossan.be.app.it.lleidaNet.dto.RequestGetListConfigDTO;
+import es.gossan.be.app.it.lleidaNet.dto.RequestStarSignatureDTO;
+import es.gossan.be.app.it.lleidaNet.dto.ResponseGetDocumentDTO;
+import es.gossan.be.app.it.lleidaNet.dto.ResponseGetListConfigDTO;
+import es.gossan.be.app.it.lleidaNet.dto.ResponseStarSignatureDTO;
+import es.gossan.be.app.it.lleidaNet.dto.SignatoryDTO;
+import es.gossan.be.app.it.lleidaNet.dto.SignatureDTO;
+import es.gossan.be.app.it.lleidaNet.dto.SignaturePositionDTO;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.mq.business.IMessageMQBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
+import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.it.lleidaNet.ConfigDTO;
+import es.gossan.common.dto.core.StreamDTO;
+import es.gossan.common.dto.mq.ConstantesMQ;
+import es.gossan.common.dto.mq.MessageMQDTO;
+import es.gossan.common.dto.mq.QueueMQDTO;
+import es.gossan.common.utils.UtilsEnum;
+
+@Component("lleidaNetBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class LleidaNetBusinessImpl implements LleidaNetBusiness {
+
+    private static final Logger logger = Logger.getLogger(LleidaNetBusinessImpl.class);
+
+    @Autowired
+    private LleidaNetConnector lleidaNetConnector;
+    @Autowired
+    private RestTemplate restTemplate;
+    @Autowired
+    private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
+    @Autowired
+    private IMessageMQBusiness messageMQBusiness;
+
+    private final String PRE_EXTERNAL_ID = "lleidaNet_";
+
+    public void init() {
+    }
+
+    @Override
+    public List<ConfigDTO> getConfigList() throws BusinessException {
+        try {
+            RequestGetListConfigDTO request = new RequestGetListConfigDTO();
+            StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
+                    .append(Constantes.Request.GET_CONFIG_LIST.toLowerCase());
+            ResponseGetListConfigDTO response = null;
+
+            request.setRequest(Constantes.Request.GET_CONFIG_LIST);
+            request.setUser(lleidaNetConnector.getUser());
+            request.setPassword(lleidaNetConnector.getPassword());
+
+            ResponseEntity<ResponseGetListConfigDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
+                    new HttpEntity<RequestGetListConfigDTO>(request, lleidaNetConnector.header()), ResponseGetListConfigDTO.class);
+
+            if (responseEntity.getBody() != null) {
+                response = responseEntity.getBody();
+
+                if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS)) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), response.getStatus());
+                }
+
+                return response.getConfig();
+            }
+        } catch (RestClientException e) {
+            throw new BusinessException(e.getMessage(), e);
+        }
+        return null;
+    }
+
+    private void iniDocument(String signatureId, String fileName, Long codCliente, Long codAbonado) throws BusinessException, RuleException {
+        GestionDocumentalCCDTO gestionDocumental = new GestionDocumentalCCDTO();
+        String[] splitName;
+        StringBuilder builder = new StringBuilder();
+
+        gestionDocumental.setExternalId(PRE_EXTERNAL_ID + signatureId.toString());
+        gestionDocumental.setCodCliente(codCliente);
+        gestionDocumental.setCodAbonado(codAbonado);
+        gestionDocumental.setFecFichero(new Date());
+        gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValor());
+
+        splitName = fileName.split("\\.");
+
+        builder.append(splitName[0]);
+        builder.append("_");
+        builder.append(new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss-SSS").format(new Date()));
+        builder.append(".");
+        builder.append(splitName[1]);
+
+        gestionDocumental.setName(builder.toString());
+
+        gestionDocumentalCCBusiness.create(gestionDocumental);
+    }
+
+    private String validatePhoneSignatory(ClienteCCDTO cliente) {
+        String phone = null;
+
+        if (UtilsEnum.instance.esTelefonoMovil(cliente.getTxtNumtelf1())) {
+            phone = cliente.getTxtNumtelf1();
+        }
+
+        if (StringUtils.isBlank(phone) && UtilsEnum.instance.esTelefonoMovil(cliente.getTxtNumtelf2())) {
+            phone = cliente.getTxtNumtelf2();
+        }
+
+        if (StringUtils.isNotBlank(phone)) {
+            if (!StringUtils.startsWith(phone, "+")) {
+                phone = "+34" + phone;
+            }
+        }
+
+        return phone;
+    }
+
+    private String validateEmailSignatory(ClienteCCDTO cliente) {
+        String email = null;
+        String[] split;
+
+        split = cliente.getTxtEmail().replace(",", ";").split(";");
+
+        if (split.length > 0) {
+            email = split[0]; // Nos quedamos con la primera dirección
+        }
+
+        return email;
+    }
+
+    private List<SignaturePositionDTO> generateSignaturePositionList(String signatoryPositionId) throws BusinessException {
+        List<SignaturePositionDTO> signaturePositionList = new ArrayList<>();
+
+        for (int index = 1; index <= 100; index++) {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_POSITION_PAGE + "_" + index);
+            if (param != null && StringUtils.isNoneBlank(param.getValor())) {
+                SignaturePositionDTO signaturePosition = new SignaturePositionDTO();
+
+                signaturePosition.setPage(param.getValor());
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_POSITION_X + "_" + index);
+                if (param == null || StringUtils.isBlank(param.getValor())) {
+                    continue;
+                }
+                signaturePosition.setX(Float.parseFloat(param.getValor()));
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_POSITION_Y + "_" + index);
+                if (param == null || StringUtils.isBlank(param.getValor())) {
+                    continue;
+                }
+                signaturePosition.setY(Float.parseFloat(param.getValor()));
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_POSITION_WIDTH + "_" + index);
+                if (param == null || StringUtils.isBlank(param.getValor())) {
+                    signaturePosition.setWidth(30f);
+                } else {
+                    signaturePosition.setWidth(Float.parseFloat(param.getValor()));
+                }
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_POSITION_HEIGHT + "_" + index);
+                if (param == null || StringUtils.isBlank(param.getValor())) {
+                    signaturePosition.setHeight(20f);
+                } else {
+                    signaturePosition.setHeight(Float.parseFloat(param.getValor()));
+                }
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_POSITION_ROTATION + "_" + index);
+                if (param == null || StringUtils.isBlank(param.getValor())) {
+                    signaturePosition.setRotation(0);
+                } else {
+                    signaturePosition.setRotation(Integer.parseInt(param.getValor()));
+                }
+
+                signaturePosition.setSignatoryPositionId(signatoryPositionId);
+
+                signaturePositionList.add(signaturePosition);
+            } else {
+                break;
+            }
+        }
+
+        return signaturePositionList;
+
+    }
+
+    private SignatureDTO generateSignature(Integer configId, StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException {
+        SignatureDTO signature = new SignatureDTO();
+        ClienteCCDTO cliente = null;
+        SignatoryDTO signatory = null;
+        List<SignatoryDTO> listSignatory = null;
+        LevelDTO level = null;
+        List<LevelDTO> listLevel = null;
+        FileDTO file = null;
+        List<FileDTO> listFile = null;
+
+        cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
+
+        signatory = new SignatoryDTO();
+        signatory.setName(cliente.getTxtNombre());
+        signatory.setSurname(cliente.getTxtApellido());
+        signatory.setPhone(validatePhoneSignatory(cliente));
+        signatory.setEmail(validateEmailSignatory(cliente));
+
+        listSignatory = new ArrayList<>();
+        listSignatory.add(signatory);
+
+        level = new LevelDTO();
+        level.setLevelOrder(0);
+        level.setSignatories(listSignatory);
+
+        listLevel = new ArrayList<>();
+        listLevel.add(level);
+
+        file = new FileDTO();
+        file.setFilename(streamContrato.getName());
+        file.setContent(org.apache.commons.codec.binary.Base64.encodeBase64String(streamContrato.getStream()));
+        file.setSignaturePosition(this.generateSignaturePositionList(cliente.getId().toString()));
+
+        if (!file.getSignaturePosition().isEmpty()) {
+            signatory.setPositionId(cliente.getId().toString());
+        }
+
+        listFile = new ArrayList<>();
+        listFile.add(file);
+
+        signature.setConfigId(configId);
+        signature.setContractId(codCliente.toString());
+        signature.setLevel(listLevel);
+        signature.setFile(listFile);
+
+        return signature;
+    }
+
+    private void createMessageNotificationSignatureNotSigned(String reference) throws BusinessException, RuleException {
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_NOTIFICACION_FIRMA_NO_FIRMADA_MAILS);
+        if (param != null && StringUtils.isNoneBlank(param.getValor())) {
+            messageMQBusiness.create(new MessageMQDTO(
+                    String.format("{\"%s\": %s, \"%s\": \"%s\"}", ConstantesMQ.AttributesJSON.REFRENCIA, reference,
+                            ConstantesMQ.AttributesJSON.DATE_EX, new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.mmm'Z'").format(new Date())),
+                    new QueueMQDTO(ConstantesMQ.Queues.LLEIDA_NET_NOTIFICATION_SIGNATURE_NOT_SIGNED)));
+        }
+    }
+
+    @Override
+    public void sign(Integer configId, StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException {
+        try {
+            RequestStarSignatureDTO request = new RequestStarSignatureDTO();
+            StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
+                    .append(Constantes.Request.START_SIGNATURE.toLowerCase());
+            ResponseStarSignatureDTO response = null;
+            SignatureDTO signature = generateSignature(configId, streamContrato, codCliente);
+
+            request.setRequest(Constantes.Request.START_SIGNATURE);
+            request.setUser(lleidaNetConnector.getUser());
+            request.setPassword(lleidaNetConnector.getPassword());
+            request.setSignature(signature);
+
+            ResponseEntity<ResponseStarSignatureDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
+                    new HttpEntity<RequestStarSignatureDTO>(request, lleidaNetConnector.header()), ResponseStarSignatureDTO.class);
+
+            if (responseEntity.getBody() != null) {
+                response = responseEntity.getBody();
+
+                if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS)) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            "Code: " + response.getCode() + " Status: " + response.getStatus());
+                }
+
+                this.iniDocument(response.getSignature().getSignatureId(), signature.getFile().get(0).getFilename(), codCliente, codAbonado);
+
+                this.createMessageNotificationSignatureNotSigned(response.getSignature().getSignatureId());
+            }
+        } catch (RestClientException e) {
+            throw new BusinessException(e.getMessage(), e);
+        }
+    }
+
+    private DocumentDTO getDocument(String signatureId, String fileGroup) throws BusinessException {
+        try {
+            RequestGetDocumentDTO request = new RequestGetDocumentDTO();
+            StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
+                    .append(Constantes.Request.GET_DOCUMENT.toLowerCase());
+            ResponseGetDocumentDTO response = null;
+
+            request.setRequest(Constantes.Request.GET_DOCUMENT);
+            request.setUser(lleidaNetConnector.getUser());
+            request.setPassword(lleidaNetConnector.getPassword());
+            request.setSignatureId(signatureId); // Este valor es devuelto por el sistema al realizar la llamada a la API START_SIGNATURE.
+            request.setFileGroup(fileGroup);
+
+            ResponseEntity<ResponseGetDocumentDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
+                    new HttpEntity<RequestGetDocumentDTO>(request, lleidaNetConnector.header()), ResponseGetDocumentDTO.class);
+
+            if (responseEntity.getBody() != null) {
+                response = responseEntity.getBody();
+
+                if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS)) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            "Code: " + response.getCode() + " Status: " + response.getStatus());
+                }
+
+                return response.getDocument();
+            }
+        } catch (RestClientException e) {
+            throw new BusinessException(e.getMessage(), e);
+        }
+        return null;
+    }
+
+    private void updateDocument(String signatureId) throws BusinessException, RuleException {
+        DocumentDTO documentStamp = null;
+        DocumentDTO documentEvidence = null;
+        GestionDocumentalCCDTO gestionDocumental = new GestionDocumentalCCDTO();
+        List<GestionDocumentalCCDTO> listGestionDocumental = null;
+
+        gestionDocumental.setExternalId(PRE_EXTERNAL_ID + signatureId.toString());
+        gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValor());
+
+        listGestionDocumental = gestionDocumentalCCBusiness.find(gestionDocumental);
+
+        if (listGestionDocumental != null && !listGestionDocumental.isEmpty()) {
+            documentStamp = this.getDocument(signatureId, Constantes.FileGroup.SIGNATORY_STAMP);
+
+            if (StringUtils.isNotBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.LLEIDA_NET_DESCARGAR_FICHERO_EVIDENCIA))) {
+                documentEvidence = this.getDocument(signatureId, Constantes.FileGroup.SIGNATORY_EVIDENCE);
+            }
+
+            gestionDocumental = listGestionDocumental.get(0);
+
+            // Establezco el fichero asociado al contrato
+            gestionDocumental.setFecFichero(new Date());
+            gestionDocumental.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
+
+            if (documentStamp != null) {
+                gestionDocumental.setBinFichero(org.apache.commons.codec.binary.Base64.decodeBase64(documentStamp.getFile().get(0).getContent()));
+            }
+
+            gestionDocumentalCCBusiness.modify(gestionDocumental);
+
+            if (StringUtils.isNotBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.LLEIDA_NET_DESCARGAR_FICHERO_EVIDENCIA))) {
+                // Creo el fichero asociado a la evidencia
+                gestionDocumental.setName("Evidence_" + gestionDocumental.getName());
+
+                if (documentEvidence != null) {
+                    gestionDocumental
+                            .setBinFichero(org.apache.commons.codec.binary.Base64.decodeBase64(documentEvidence.getFile().get(0).getContent()));
+                }
+
+                gestionDocumentalCCBusiness.create(gestionDocumental);
+            }
+        }
+
+    }
+
+    @Override
+    public void notification(NotificationDTO dto) throws BusinessException, RuleException {
+        if (dto.getStatus().equalsIgnoreCase(Constantes.Signature.Status.EVIDENCE_GENERATED)) {
+            this.updateDocument(dto.getSignatureId());
+        }
+    }
+}

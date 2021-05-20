@@ -1,0 +1,36 @@
+package es.gossan.be.app.sp.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.sp.data.business.IPrioridadesSPBusiness;
+import es.gossan.be.app.sp.data.mapper.PrioridadesSPMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.sp.incidencias.PrioridadesSPDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/sp/prioridad")
+public class ControllerSPPrioridades extends BasicController<PrioridadesSPDTO, PrioridadesSPMapper, IPrioridadesSPBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerSPPrioridades.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IPrioridadesSPBusiness prioridadesSPBusiness) {
+        super.setBusiness(prioridadesSPBusiness);
+    }
+
+    @Override
+    protected PrioridadesSPDTO getObjectFor(Long id) {
+        return new PrioridadesSPDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

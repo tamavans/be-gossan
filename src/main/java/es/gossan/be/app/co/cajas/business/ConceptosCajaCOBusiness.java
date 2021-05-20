@@ -1,0 +1,76 @@
+package es.gossan.be.app.co.cajas.business;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+
+@Component("conceptosCajaCOBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class ConceptosCajaCOBusiness extends AdapterBasicBusiness<ConceptosCajaCODTO, ConceptosCajaCOMapper> implements IConceptosCajaCOBusiness {
+    /**
+     * serial uid
+     */
+    private static final long serialVersionUID = 1246175708484609203L;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(ConceptosCajaCOMapper conceptosCajaCODAO) {
+        super.setDao(conceptosCajaCODAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(ConceptosCajaCODTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CONCEPTOS_CAJA_CO_VALIDA_NOMBRE));
+        }
+    }
+
+    @Override
+    protected void beforeModify(ConceptosCajaCODTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CONCEPTOS_CAJA_CO_VALIDA_NOMBRE));
+        }
+    }
+
+    @Override
+    protected void beforeDelete(ConceptosCajaCODTO dto) throws RuleException, BusinessException {
+        super.beforeDelete(dto);
+
+        Long uso = null;
+        if (dto.getId().longValue() == 1 || dto.getId().longValue() == 2) {
+            uso = 1l;
+        } else {
+            try {
+                uso = getDao().conceptoEnUso(dto);
+            } catch (Exception e) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            }
+        }
+        if (uso != null && uso.longValue() > 0) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CONCEPTOS_CAJA_CO_VALIDA_ELIMINAR_CONCEPTO,
+                    StringUtils.isBlank(dto.getName()) ? dto.getName() : ""));
+        }
+
+        uso = null;
+
+    }
+}

@@ -1,0 +1,25 @@
+package es.gossan.be.app.mk.business;
+
+import java.util.List;
+
+import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IServiciosMKBusiness extends IBasicBusiness<ServiciosMKDTO, ServiciosMKMapper> {
+
+    void modifyAll(List<ServiciosMKDTO> servicios) throws RuleException, BusinessException;
+
+    List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException;
+
+    List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) throws BusinessException;
+
+    List<ServiciosMKDTO> obtenerServiciosSinAsignar() throws BusinessException;
+}

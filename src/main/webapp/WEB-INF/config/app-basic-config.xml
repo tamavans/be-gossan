@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" 
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:context="http://www.springframework.org/schema/context"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd"
+    >
+    
+    <bean id="userDetailsService" class="es.gossan.be.security.business.GossanUserDetailsBusiness">
+    	<property name="contextApp" ref="contextApp" />
+    	<property name="utilsMessages" ref="utilsMessages" />
+        <property name="dataSource" ref="securityDataSource" />
+        <property name="groupAuthoritiesByUsernameQuery"
+            value="SELECT g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id AND g.id = gm.group_id " />
+        <property name="authoritiesByUsernameQuery" value="SELECT ua.USERNAME, ua.AUTHORITY  FROM AUTHORITIES ua WHERE ua.username = ? " />
+        <property name="usersByUsernameQuery"
+            value="SELECT username, password, enabled, datasource, personalname FROM users WHERE username = ? " />
+    </bean>
+
+<!-- MAIL CONFIG -->
+    <bean id="velocityEngine" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+        <property name="velocityProperties">
+            <value>
+                input.encoding=UTF-8
+        		output.encoding=UTF-8
+                resource.loader=class
+                class.resource.loader.class=org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader
+            </value>
+        </property>
+    </bean>
+    
+    <bean id="velocityEngineExterno" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+        <property name="velocityProperties">
+            <value>
+                input.encoding=UTF-8
+        		output.encoding=UTF-8
+                resource.loader=file
+                class.resource.loader.class=org.apache.velocity.runtime.resource.loader.FileResourceLoader
+                file.resource.loader.path=${velocity.file.resource.loader.path}
+            </value>
+        </property>
+    </bean>
+    
+    <bean id="componenteDevoluciones" class="es.gossan.be.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
+    		scope="prototype" />
+
+</beans>

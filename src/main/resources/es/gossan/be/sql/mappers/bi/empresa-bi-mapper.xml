@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.be.app.bi.facturacion.mapper.EmpresaBIMapper">
+
+
+    <select id="getById" parameterType="EmpresaBIDTO" resultMap="mapperDTO">
+        SELECT 
+            COD_EMPRESA
+            ,TXT_RAZON_SOCIAL
+            ,TXT_CIF
+            ,TXT_DOMICILIO
+            ,TXT_EMAIL
+            ,TXT_FAX
+            ,TXT_PERSONA_CONTACTO
+            ,TXT_TELEF
+            ,TXT_WEB
+        FROM BI_EMPRESA 
+        WHERE COD_EMPRESA = #{id}
+    </select>
+    
+    <select id="find" parameterType="EmpresaBIDTO" resultMap="mapperDTO">
+        SELECT 
+            COD_EMPRESA
+            ,TXT_RAZON_SOCIAL
+            ,TXT_CIF
+            ,TXT_DOMICILIO
+            ,TXT_EMAIL
+            ,TXT_FAX
+            ,TXT_PERSONA_CONTACTO
+            ,TXT_TELEF
+            ,TXT_WEB
+        FROM BI_EMPRESA
+        <where>
+            <if test="id!= null">
+                COD_EMPRESA = #{id}
+            </if>
+            <if test="numSerie != null">
+                <![CDATA[
+                    AND COD_EMPRESA in (Select cod_empresa 
+                                        from  bi_num_serie
+                                        where id = #{numSerie} )
+                ]]>
+            </if>
+        </where> 
+    </select>
+    
+    
+    <!-- Result Maps  -->
+    <resultMap type="EmpresaBIDTO" id="mapperDTO">
+        <id     column="COD_EMPRESA"            property="id"                   javaType="long"/>
+        <result column="COD_EMPRESA"            property="id"                   javaType="long"/>
+        <result column="TXT_RAZON_SOCIAL"       property="name"                 javaType="String"/>
+        <result column="TXT_CIF"                property="cif"                  javaType="String"/>
+        <result column="TXT_DOMICILIO"          property="domicilio"            javaType="String"/>
+        <result column="TXT_EMAIL"              property="mail"                 javaType="String"/>
+        <result column="TXT_FAX"                property="fax"                  javaType="String"/>
+        <result column="TXT_PERSONA_CONTACTO"   property="personaContacto"      javaType="String"/>
+        <result column="TXT_TELEF"              property="telefono"             javaType="String"/>
+        <result column="TXT_WEB"                property="web"                  javaType="String"/>
+    </resultMap>
+</mapper>

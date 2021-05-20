@@ -1,0 +1,39 @@
+package es.gossan.be.app.co.cobros.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.co.cajas.business.IConceptosCajaCOBusiness;
+import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO;
+import springfox.documentation.annotations.ApiIgnore;
+
+@ApiIgnore
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/co/conceptos-caja")
+public class ControllerCOConceptosCaja extends BasicController<ConceptosCajaCODTO, ConceptosCajaCOMapper, IConceptosCajaCOBusiness> {
+
+    private static final Logger logger = Logger.getLogger(ControllerCOCabecerasCaja.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(IConceptosCajaCOBusiness conceptosCajaCOBusiness) {
+        super.setBusiness(conceptosCajaCOBusiness);
+    }
+
+    @Override
+    protected ConceptosCajaCODTO getObjectFor(Long id) {
+        return new ConceptosCajaCODTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

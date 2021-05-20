@@ -1,0 +1,37 @@
+package es.gossan.be.app.co.cobros.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.co.cobros.business.IMotivosDevCOBusiness;
+import es.gossan.be.app.co.cobros.mapper.MotivosDevCOMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.co.cobros.MotivosDevCODTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/co/motivos-devolucion")
+public class ControllerCOMotivosDev extends BasicController<MotivosDevCODTO, MotivosDevCOMapper, IMotivosDevCOBusiness> {
+
+    private static final Logger logger = Logger.getLogger(ControllerCOMotivosDev.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IMotivosDevCOBusiness motivosDevCOBusiness) {
+        super.setBusiness(motivosDevCOBusiness);
+    }
+
+    @Override
+    protected MotivosDevCODTO getObjectFor(Long id) {
+        return new MotivosDevCODTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

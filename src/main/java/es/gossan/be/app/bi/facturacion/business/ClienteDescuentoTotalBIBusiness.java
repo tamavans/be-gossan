@@ -1,0 +1,92 @@
+package es.gossan.be.app.bi.facturacion.business;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.bi.facturacion.mapper.ClienteDescuentoTotalBIMapper;
+import es.gossan.be.app.cc.log.business.ILogCCBusiness;
+import es.gossan.be.app.cc.log.business.LogCCBusiness;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.bi.facturacion.ClienteDescuentoTotalBIDTO;
+import es.gossan.common.dto.app.cc.log.LogCCDTO;
+
+@Component("clienteDescuentoTotalBIBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<ClienteDescuentoTotalBIDTO, ClienteDescuentoTotalBIMapper>
+        implements IClienteDescuentoTotalBIBusiness {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = -8528382453395372675L;
+
+    @Autowired
+    private ILogCCBusiness logCCBusiness;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(ClienteDescuentoTotalBIMapper clienteDescuentoTotalBIDAO) {
+        super.setDao(clienteDescuentoTotalBIDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
+            dto.setTxtConcepto(null);
+        }
+    }
+
+    @Override
+    protected void beforeModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
+            dto.setTxtConcepto(null);
+        }
+    }
+
+    @Override
+    protected void afterCreate(ClienteDescuentoTotalBIDTO dto, ClienteDescuentoTotalBIDTO created) throws RuleException, BusinessException {
+        super.afterCreate(dto, created);
+        LogCCDTO log = new LogCCDTO();
+        log.setClass(ClienteDescuentoTotalBIBusiness.class);
+        log.setCodCliente(String.valueOf(dto.getCodCliente()));
+        log.setTxtOperacion(LogCCBusiness.OPERACION.DESCUENTO_DIRECTO_CREAR.name());
+        log.setDescription(dto.toString());
+        logCCBusiness.create(log);
+    }
+
+    @Override
+    protected void afterModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+        super.afterModify(dto);
+        LogCCDTO log = new LogCCDTO();
+        log.setClass(ClienteDescuentoTotalBIBusiness.class);
+        log.setCodCliente(String.valueOf(dto.getCodCliente()));
+        log.setTxtOperacion(LogCCBusiness.OPERACION.DESCUENTO_DIRECTO_MODIFICAR.name());
+        log.setDescription(dto.toString());
+        logCCBusiness.create(log);
+    }
+
+    @Override
+    protected void afterDelete(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+        super.afterDelete(dto);
+        LogCCDTO log = new LogCCDTO();
+        log.setClass(ClienteDescuentoTotalBIBusiness.class);
+        log.setCodCliente(String.valueOf(dto.getCodCliente()));
+        log.setTxtOperacion(LogCCBusiness.OPERACION.DESCUENTO_DIRECTO_ELIMINAR.name());
+        log.setDescription(dto.toString());
+        logCCBusiness.create(log);
+    }
+
+}

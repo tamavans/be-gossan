@@ -1,0 +1,13 @@
+package es.gossan.be.app.ge.query.mapper;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.common.dto.app.ge.query.QueryActionsGEDTO;
+
+/**
+ * * Contiene las operaciones básicas de la capa de persistencia para el dominio QueryGE. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface QueryActionsGEMapper extends BaseMapperInterface<QueryActionsGEDTO> {
+
+}

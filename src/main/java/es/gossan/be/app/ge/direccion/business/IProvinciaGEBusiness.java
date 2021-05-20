@@ -1,0 +1,15 @@
+package es.gossan.be.app.ge.direccion.business;
+
+import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.common.dto.app.ge.direccion.ProvinciaGEDTO;
+
+/**
+ * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME.
+ * 
+ * @author jmsanchezmartagon
+ * 
+ */
+public interface IProvinciaGEBusiness extends IBasicBusiness<ProvinciaGEDTO, ProvinciaGEMapper> {
+
+}

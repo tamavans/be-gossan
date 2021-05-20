@@ -1,0 +1,38 @@
+package es.gossan.be.app.ra.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ra.llamadas.business.IDesFranHorAsocRABusiness;
+import es.gossan.be.app.ra.llamadas.mapper.DesFranHorAsocRAMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ra.llamadas.DesFranHorAsocRADTO;
+import es.gossan.common.utils.BEURI;
+
+@RestController
+@Scope("prototype")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_DESFRANHORASOC)
+public class ControllerRADesFranHorAsoc extends BasicController<DesFranHorAsocRADTO, DesFranHorAsocRAMapper, IDesFranHorAsocRABusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerRADesFranHorAsoc.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IDesFranHorAsocRABusiness desFranHorAsocRABusiness) {
+        super.setBusiness(desFranHorAsocRABusiness);
+    }
+
+    @Override
+    protected DesFranHorAsocRADTO getObjectFor(Long id) {
+        return new DesFranHorAsocRADTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

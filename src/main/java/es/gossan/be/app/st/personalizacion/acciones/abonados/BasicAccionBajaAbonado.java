@@ -1,0 +1,87 @@
+package es.gossan.be.app.st.personalizacion.acciones.abonados;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import es.gossan.be.app.mk.business.IPaqueteIncidenciaMKBusiness;
+import es.gossan.be.app.sp.data.business.IAsignacionesSPBusiness;
+import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.app.st.personalizacion.acciones.AccionGenericaAbonado;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.abonados.STTipoAccionEnum;
+import es.gossan.common.dto.app.mk.comercial.PaqueteIncidenciaMKDTO;
+import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.EnvioNotificacionInicidenciaDTO;
+import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.PrioridadesSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.ResultadoFinalSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
+
+public abstract class BasicAccionBajaAbonado extends AccionGenericaAbonado {
+
+    @Autowired
+    private IPaqueteIncidenciaMKBusiness paqueteIncidenciaMKBusiness;
+    @Autowired
+    private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
+    @Autowired
+    private IAsignacionesSPBusiness asignacionesSPBusiness;
+
+    public void realizarAccionGenerica(AbonadosCCDTO dto, STTipoAccionEnum tac) throws RuleException, BusinessException {
+
+        if (dto.getPaquete() != null && dto.getPaquete().getId() != null) {
+            List<PaqueteIncidenciaMKDTO> list = paqueteIncidenciaMKBusiness
+                    .find(new PaqueteIncidenciaMKDTO().setIdObject(dto.getPaquete().getId()).setIndAccionObject(tac.getValor()));
+            if (list != null) {
+                for (PaqueteIncidenciaMKDTO item : list) {
+                    IncidenciasPasosSPDTO ipasos = new IncidenciasPasosSPDTO();
+                    ipasos.setIncidencia(new IncidenciasSPDTO());
+                    ipasos.getIncidencia().setAbonado(dto);
+                    ipasos.getIncidencia().setCliente(dto.getCliente());
+
+                    ipasos.setEstado(new EstadosSPDTO(item.getCodEstado()));
+                    ipasos.setTrabajo(new TrabajosSPDTO(item.getCodTrabajo()));
+                    ipasos.setPrioridad(new PrioridadesSPDTO(item.getCodPrioridad()));
+                    ipasos.setTipo(new TiposSPDTO(item.getCodTipo()));
+                    ipasos.setResultadoFinal(new ResultadoFinalSPDTO(item.getCodEstado(), null));
+                    if (!StringUtils.isBlank(item.getAsignaciones())) {
+                        ipasos.setAsignaciones(new ArrayList<AsignacionesSPDTO>());
+                        for (String s : StringUtils.split(item.getAsignaciones(), ",")) {
+                            try {
+                                ipasos.getAsignaciones().add(asignacionesSPBusiness.findById(new AsignacionesSPDTO(Long.parseLong(s))));
+                            } catch (Exception e) {
+                            }
+                        }
+                    }
+
+                    ipasos.setEnvioNotificacion(new EnvioNotificacionInicidenciaDTO(true));
+                    incidenciasPasosSPBusiness.create(ipasos);
+                }
+            }
+        }
+    }
+
+    public IPaqueteIncidenciaMKBusiness getPaqueteIncidenciaMKBusiness() {
+        return paqueteIncidenciaMKBusiness;
+    }
+
+    public void setPaqueteIncidenciaMKBusiness(IPaqueteIncidenciaMKBusiness paqueteIncidenciaMKBusiness) {
+        this.paqueteIncidenciaMKBusiness = paqueteIncidenciaMKBusiness;
+    }
+
+    public IIncidenciasPasosSPBusiness getIncidenciasPasosSPBusiness() {
+        return incidenciasPasosSPBusiness;
+    }
+
+    public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
+        this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
+    }
+
+}

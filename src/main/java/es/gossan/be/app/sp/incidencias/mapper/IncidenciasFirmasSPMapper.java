@@ -1,0 +1,12 @@
+package es.gossan.be.app.sp.incidencias.mapper;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasFirmasSPDTO;
+
+/**
+ * * Contiene las operaciones básicas de la capa de persistencia para el dominio IncidenciasFirmasSP. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IncidenciasFirmasSPMapper extends BaseMapperInterface<IncidenciasFirmasSPDTO> {
+}

@@ -1,0 +1,39 @@
+package es.gossan.be.app.cl.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.cl.business.IPantallaCLBusiness;
+import es.gossan.be.app.cl.mapper.PantallaCLMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.cc.callcenter.PantallaCLDTO;
+import springfox.documentation.annotations.ApiIgnore;
+
+@ApiIgnore
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/cl/pantalla")
+public class ControllerCLPantalla extends BasicController<PantallaCLDTO, PantallaCLMapper, IPantallaCLBusiness> {
+
+    private static final Logger logger = Logger.getLogger(ControllerCLPantalla.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IPantallaCLBusiness pantallaCLBusiness) {
+        super.setBusiness(pantallaCLBusiness);
+    }
+
+    @Override
+    protected PantallaCLDTO getObjectFor(Long id) {
+        return new PantallaCLDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

@@ -1,0 +1,70 @@
+package es.gossan.be.app.ge.data.business;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.ge.data.mapper.TecnologiaGEMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
+import es.gossan.common.dto.app.ge.TecnologiaAtributoGEDTO;
+import es.gossan.common.dto.app.ge.TecnologiaGEDTO;
+
+@Component("tecnologiaGEBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class TecnologiaGEBusiness extends AdapterBasicBusiness<TecnologiaGEDTO, TecnologiaGEMapper> implements ITecnologiaGEBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3732814393709601978L;
+    @Autowired
+    private ITecnologiaAtributoGEBusiness tecnologiaAtributoGEBusiness;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(TecnologiaGEMapper tecnologiaGEDAO) {
+        super.setDao(tecnologiaGEDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void afterCreate(TecnologiaGEDTO dto, TecnologiaGEDTO created) throws RuleException, BusinessException {
+        super.afterCreate(dto, created);
+
+        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
+            for (AtributosDTO atr : dto.getAtributos()) {
+                tecnologiaAtributoGEBusiness.create(new TecnologiaAtributoGEDTO(created.getId(), atr.getId()));
+            }
+        }
+    }
+
+    @Override
+    protected void beforeDelete(TecnologiaGEDTO dto) throws RuleException, BusinessException {
+        super.beforeDelete(dto);
+        tecnologiaAtributoGEBusiness.delete(new TecnologiaAtributoGEDTO().setCodTecnologiaObject(dto.getId()));
+
+    }
+
+    @Override
+    protected void afterModify(TecnologiaGEDTO dto) throws RuleException, BusinessException {
+        super.afterModify(dto);
+        tecnologiaAtributoGEBusiness.delete(new TecnologiaAtributoGEDTO().setCodTecnologiaObject(dto.getId()));
+
+        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
+            for (AtributosDTO atr : dto.getAtributos()) {
+                tecnologiaAtributoGEBusiness.create(new TecnologiaAtributoGEDTO(dto.getId(), atr.getId()));
+            }
+        }
+    }
+
+}

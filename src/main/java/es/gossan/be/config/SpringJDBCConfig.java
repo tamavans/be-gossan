@@ -1,0 +1,1496 @@
+package es.gossan.be.config;
+
+import javax.sql.DataSource;
+
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.ImportResource;
+import org.springframework.context.annotation.Scope;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.web.context.ContextLoader;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.bi.facturacion.mapper.AbonadosBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.AbonadosServicioBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.CatImpositivaBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.CiclosBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ClienteDescuentoTotalBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ClientesBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ConceptosBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.DatosGeneralesBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.EmpresaBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.FacturaAbonadoBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.FacturaConceptoBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ImpuestoBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.NumSerieBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.PeriodosBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ViewFacturaBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ZonaImpositivaBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.ZonaImpositivaProvinciaBIMapper;
+import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionAbonadoBIMapper;
+import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
+import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionConceptoBIMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoConsumoMinimoCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoObsCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVAlmacenCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVCATArticulosCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVCTOAbonadoCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVCTOCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVCTOModeloCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVCTOTipoInstalacionCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVOrdenListaCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVProveedorCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVStocksAtributosCCMapper;
+import es.gossan.be.app.cc.almacen.mapper.IVStocksCCMapper;
+import es.gossan.be.app.cc.atributos.mapper.AtributosMapper;
+import es.gossan.be.app.cc.atributos.mapper.CATClienteMapper;
+import es.gossan.be.app.cc.atributos.mapper.GRPImpresionMapper;
+import es.gossan.be.app.cc.clientes.mapper.ClienteAtributoCCMapper;
+import es.gossan.be.app.cc.clientes.mapper.ClienteBloqueoCCMapper;
+import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
+import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
+import es.gossan.be.app.cc.clientes.mapper.DireccionClienteCCMapper;
+import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
+import es.gossan.be.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
+import es.gossan.be.app.cc.log.mapper.LogCCMapper;
+import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
+import es.gossan.be.app.cl.mapper.AccionAsignacionesCLMapper;
+import es.gossan.be.app.cl.mapper.AccionCLMapper;
+import es.gossan.be.app.cl.mapper.AsistenteAsignacionesCLMapper;
+import es.gossan.be.app.cl.mapper.AsistenteCLMapper;
+import es.gossan.be.app.cl.mapper.BlackListCLMapper;
+import es.gossan.be.app.cl.mapper.PantallaCLMapper;
+import es.gossan.be.app.co.cajas.mapper.ArqueosCOMapper;
+import es.gossan.be.app.co.cajas.mapper.CabecerasCajaCOMapper;
+import es.gossan.be.app.co.cajas.mapper.CajasCOMapper;
+import es.gossan.be.app.co.cajas.mapper.CajasUsuariosCOMapper;
+import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
+import es.gossan.be.app.co.cajas.mapper.OperacionesCajaCOMapper;
+import es.gossan.be.app.co.cobros.mapper.CanceladoCOMapper;
+import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
+import es.gossan.be.app.co.cobros.mapper.ConceptosCOMapper;
+import es.gossan.be.app.co.cobros.mapper.CtasPagosCOMapper;
+import es.gossan.be.app.co.cobros.mapper.DatosGeneralesCOMapper;
+import es.gossan.be.app.co.cobros.mapper.FormaPagoCOMapper;
+import es.gossan.be.app.co.cobros.mapper.IntroCarteraCOMapper;
+import es.gossan.be.app.co.cobros.mapper.MotivosDevCOMapper;
+import es.gossan.be.app.co.cobros.mapper.PayLogCOMapper;
+import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
+import es.gossan.be.app.co.cobros.mapper.RemesaCOMapper;
+import es.gossan.be.app.ge.data.mapper.BancosGEMapper;
+import es.gossan.be.app.ge.data.mapper.MotivosOperGEMapper;
+import es.gossan.be.app.ge.data.mapper.OperacionesLogGEMapper;
+import es.gossan.be.app.ge.data.mapper.ProductoGEMapper;
+import es.gossan.be.app.ge.data.mapper.TecnologiaAtributoGEMapper;
+import es.gossan.be.app.ge.data.mapper.TecnologiaGEMapper;
+import es.gossan.be.app.ge.data.mapper.TipoImpresionGEMapper;
+import es.gossan.be.app.ge.direccion.mapper.CallCallesCCMapper;
+import es.gossan.be.app.ge.direccion.mapper.CallejeroCCMapper;
+import es.gossan.be.app.ge.direccion.mapper.CodigoPostalGEMapper;
+import es.gossan.be.app.ge.direccion.mapper.DireccionCCMapper;
+import es.gossan.be.app.ge.direccion.mapper.LocalidadGEMapper;
+import es.gossan.be.app.ge.direccion.mapper.PaisGEMapper;
+import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
+import es.gossan.be.app.ge.direccion.mapper.TipoCalleCCMapper;
+import es.gossan.be.app.ge.direccion.mapper.TipoDireccionCCMapper;
+import es.gossan.be.app.ge.query.mapper.ActionsGEMapper;
+import es.gossan.be.app.ge.query.mapper.QueryActionsGEMapper;
+import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
+import es.gossan.be.app.ge.query.mapper.QueryProcessGEMapper;
+import es.gossan.be.app.ge.query.mapper.TipoQueryGEMapper;
+import es.gossan.be.app.it.seafile.mapper.ServicioSeafileMapper;
+import es.gossan.be.app.mk.mapper.AgrupacionesDescuentosMKMapper;
+import es.gossan.be.app.mk.mapper.AgrupacionesMKMapper;
+import es.gossan.be.app.mk.mapper.ComercialMKMapper;
+import es.gossan.be.app.mk.mapper.CuadrantesDescuentoMKMapper;
+import es.gossan.be.app.mk.mapper.GRPServicioBIMapper;
+import es.gossan.be.app.mk.mapper.GRPServicioConceptoMapper;
+import es.gossan.be.app.mk.mapper.PaqueteAgrupacionesMKMapper;
+import es.gossan.be.app.mk.mapper.PaqueteCategoriaClienteMKMapper;
+import es.gossan.be.app.mk.mapper.PaqueteDominioMKMapper;
+import es.gossan.be.app.mk.mapper.PaqueteGRPImpresionMKMapper;
+import es.gossan.be.app.mk.mapper.PaqueteIncidenciaMKMapper;
+import es.gossan.be.app.mk.mapper.PaqueteRelacionMKMapper;
+import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
+import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
+import es.gossan.be.app.mk.mapper.PlanComisionesMKMapper;
+import es.gossan.be.app.mk.mapper.RangoComisionesMKMapper;
+import es.gossan.be.app.mk.mapper.RegCuadranteDescuentoMKMapper;
+import es.gossan.be.app.mk.mapper.ServicioProvisionMKMapper;
+import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
+import es.gossan.be.app.pr.mapper.AccionesProgramadasPRMapper;
+import es.gossan.be.app.pr.mapper.CalixPRMapper;
+import es.gossan.be.app.pr.mapper.ConceptosAteneaPRMapper;
+import es.gossan.be.app.pr.mapper.EjecucionesPRMapper;
+import es.gossan.be.app.pr.mapper.FelixPRMapper;
+import es.gossan.be.app.pr.mapper.FelixTemplatePRMapper;
+import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
+import es.gossan.be.app.pr.mapper.IPTVPRMapper;
+import es.gossan.be.app.pr.mapper.Libro340PRMapper;
+import es.gossan.be.app.pr.mapper.MikrokitConnPRMapper;
+import es.gossan.be.app.pr.mapper.PaqueteServicioGolixPRMapper;
+import es.gossan.be.app.pr.mapper.ProvisionPRMapper;
+import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioMasMovilPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
+import es.gossan.be.app.pr.mapper.ServicioPTVFijoPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioPTVMovilPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
+import es.gossan.be.app.pr.mapper.ServiciosAteneaPRMapper;
+import es.gossan.be.app.pr.mapper.SistemasProvisionPRMapper;
+import es.gossan.be.app.ra.alarmas.mapper.AlarmasRAMapper;
+import es.gossan.be.app.ra.alarmas.mapper.ProvisionRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.AcumuladoRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.AnomaliaRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.BolsasMinutosRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.CDRClaseRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.CarrierRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.DesFranHorAsocRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.LlamadaCableMovilRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.LlamadaRAMapper;
+import es.gossan.be.app.ra.llamadas.mapper.TipLlamadaRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.AsigImportesRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.BolsasMKRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.ClasTariOperRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.DescuLlamadaMKRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.FracSegundoRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.PTarifDTarifServiciosRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.PatDescuLlamMKRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.RedondeoRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.TipPlanTarifRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.TipValorMKRAMapper;
+import es.gossan.be.app.ra.tarificacion.mapper.VigenciaImportesRAMapper;
+import es.gossan.be.app.re.informes.mapper.BKInformesREMapper;
+import es.gossan.be.app.re.informes.mapper.InformesREMapper;
+import es.gossan.be.app.re.informes.mapper.LogReportingMapper;
+import es.gossan.be.app.re.informes.mapper.TipoInformeREMapper;
+import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
+import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
+import es.gossan.be.app.sp.data.mapper.EstadosSPMapper;
+import es.gossan.be.app.sp.data.mapper.MensajesSPMapper;
+import es.gossan.be.app.sp.data.mapper.NotificacionesSPMapper;
+import es.gossan.be.app.sp.data.mapper.PrioridadesSPMapper;
+import es.gossan.be.app.sp.data.mapper.RelTipoResultadoSPMapper;
+import es.gossan.be.app.sp.data.mapper.RelTipoTrabajoSPMapper;
+import es.gossan.be.app.sp.data.mapper.TiposSPMapper;
+import es.gossan.be.app.sp.data.mapper.TrabajosSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAsignacionesSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasFirmasSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.IncidenciasSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.PDARertornoSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.PlanIncAsignacionesSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
+import es.gossan.be.app.sp.incidencias.mapper.SubIncidenciaSPMapper;
+import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
+import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
+import es.gossan.be.mq.mapper.ListenerMQMapper;
+import es.gossan.be.mq.mapper.MessageMQMapper;
+import es.gossan.be.mq.mapper.QueueMQMapper;
+import es.gossan.be.system.lucene.mapper.IndexClienteCCMapper;
+import es.gossan.be.system.param.mapper.ParamGSMapper;
+import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.conn.ConnectionProfile;
+
+@Configuration
+@ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)
+// @ImportResource(value = "c:/home/gossan/resources/db/app-jdbc-config.xml", reader = GossanXmlBeanDefinitionReader.class)
+public class SpringJDBCConfig {
+
+    @Autowired
+    private ContextApp contextApp;
+
+    public SpringJDBCConfig() {
+        System.out.println("------------------ SpringJDBCConfig ------------------");
+        System.out.println("------------------");
+        System.out.println("------------------");
+        System.out.println("------------------");
+    }
+
+    @Bean(name = "dataSource")
+    @Scope("prototype")
+    public DataSource getDataSource() {
+        return createTXManger().getDataSource();
+    }
+
+    @Bean(name = "txManager")
+    @Scope("prototype")
+    public DataSourceTransactionManager createTXManger() {
+        ConnectionProfile profile = contextApp.getProfile();
+
+        switch (profile) {
+            case DEFAULT:
+            case PERFIL_UNO:
+            case PERFIL_DOS:
+            case PERFIL_TRES:
+            case PERFIL_CUATRO:
+            case PERFIL_CINCO:
+            case PERFIL_SEIS:
+            case PERFIL_SIETE:
+            case PERFIL_OCHO:
+            case PERFIL_NUEVE:
+            case PERFIL_DIEZ:
+            case PERFIL_ONCE:
+            case PERFIL_DOCE:
+            case PERFIL_TRECE:
+            case PERFIL_CATORCE:
+            case PERFIL_QUINCE:
+                // System.out.println(Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id()));
+                return (DataSourceTransactionManager) ContextLoader.getCurrentWebApplicationContext()
+                        .getBean(Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id()));
+            default:
+                return null;
+        }
+    }
+
+    @Bean(name = "jdbcTemplate")
+    @Scope("prototype")
+    public JdbcTemplate getJDBCTemplate() {
+        return new JdbcTemplate(createTXManger().getDataSource());
+    }
+
+    private SqlSessionFactory getSSFactoryByProfile() {
+        ConnectionProfile profile = contextApp.getProfile();
+
+        switch (profile) {
+            case DEFAULT:
+            case PERFIL_UNO:
+            case PERFIL_DOS:
+            case PERFIL_TRES:
+            case PERFIL_CUATRO:
+            case PERFIL_CINCO:
+            case PERFIL_SEIS:
+            case PERFIL_SIETE:
+            case PERFIL_OCHO:
+            case PERFIL_NUEVE:
+            case PERFIL_DIEZ:
+            case PERFIL_ONCE:
+            case PERFIL_DOCE:
+            case PERFIL_TRECE:
+            case PERFIL_CATORCE:
+            case PERFIL_QUINCE:
+                return (SqlSessionFactory) ContextLoader.getCurrentWebApplicationContext()
+                        .getBean(Constantes.ContextObjectName.MYBATIS_SSFACTORY + String.valueOf(profile.id()));
+            default:
+                return null;
+        }
+
+    }
+
+    private <M> M getMapper(final Class<M> classMapper) {
+        // no soporta cierre manual
+        @SuppressWarnings("resource")
+        SqlSessionTemplate sessionTemplate = new SqlSessionTemplate(getSSFactoryByProfile());
+        return (M) sessionTemplate.getMapper(classMapper);
+    }
+
+    /*
+     * @Bean(name = "paramGSDAO")
+     * 
+     * @RequestScope public ParamGSMapper createParamGSDAO() { return getMapper(ParamGSMapper.class); }
+     * 
+     * @Bean(name = "indexClienteCCDAO")
+     * 
+     * @RequestScope public IndexClienteCCMapper createIndexClienteCCDAO() { return getMapper(IndexClienteCCMapper.class); }
+     */
+
+    @Bean(name = "abonadoArticuloCCDAO")
+    @RequestScope
+    public AbonadoArticuloCCMapper createAbonadoArticuloCCDAO() {
+        return getMapper(AbonadoArticuloCCMapper.class);
+    }
+
+    @Bean(name = "abonadoAtributoCCDAO")
+    @RequestScope
+    public AbonadoAtributoCCMapper createAbonadoAtributoCCDAO() {
+        return getMapper(AbonadoAtributoCCMapper.class);
+    }
+
+    @Bean(name = "abonadosCCDAO")
+    @RequestScope
+    public AbonadosCCMapper createAbonadosCCDAO() {
+        return getMapper(AbonadosCCMapper.class);
+    }
+
+    @Bean(name = "abonadoConsumoMinimoCCDAO")
+    @RequestScope
+    public AbonadoConsumoMinimoCCMapper createAbonadoConsumoMinimoCCDAO() {
+        return getMapper(AbonadoConsumoMinimoCCMapper.class);
+    }
+
+    @Bean(name = "abonadosDescTarifCCDAO")
+    @RequestScope
+    public AbonadosDescTarifCCMapper createAbonadosDescTarifCCDAO() {
+        return getMapper(AbonadosDescTarifCCMapper.class);
+    }
+
+    @Bean(name = "abonadoObsCCDAO")
+    @RequestScope
+    public AbonadoObsCCMapper createAbonadoObsCCDAO() {
+        return getMapper(AbonadoObsCCMapper.class);
+    }
+
+    @Bean(name = "abonadoServicioCCDAO")
+    @RequestScope
+    public AbonadoServicioCCMapper createAbonadoServicioCCDAO() {
+        return getMapper(AbonadoServicioCCMapper.class);
+    }
+
+    @Bean(name = "penalizacionAbonadoCCDAO")
+    @RequestScope
+    public PenalizacionAbonadoCCMapper createPenalizacionAbonadoCCDAO() {
+        return getMapper(PenalizacionAbonadoCCMapper.class);
+    }
+
+    @Bean(name = "penalizacionCCDAO")
+    @RequestScope
+    public PenalizacionCCMapper createPenalizacionCCDAO() {
+        return getMapper(PenalizacionCCMapper.class);
+    }
+
+    @Bean(name = "alarmasRADAO")
+    @RequestScope
+    public AlarmasRAMapper createAlarmasRADAO() {
+        return getMapper(AlarmasRAMapper.class);
+    }
+
+    @Bean(name = "provisionRADAO")
+    @RequestScope
+    public ProvisionRAMapper createProvisionRADAO() {
+        return getMapper(ProvisionRAMapper.class);
+    }
+
+    @Bean(name = "iVAlmacenCCDAO")
+    @RequestScope
+    public IVAlmacenCCMapper createIVAlmacenCCDAO() {
+        return getMapper(IVAlmacenCCMapper.class);
+    }
+
+    @Bean(name = "iVArticulosCCDAO")
+    @RequestScope
+    public IVArticulosCCMapper createIVArticulosCCDAO() {
+        return getMapper(IVArticulosCCMapper.class);
+    }
+
+    @Bean(name = "iVCATArticulosCCDAO")
+    @RequestScope
+    public IVCATArticulosCCMapper createIVCATArticulosCCDAO() {
+        return getMapper(IVCATArticulosCCMapper.class);
+    }
+
+    @Bean(name = "iVCTOAbonadoCCDAO")
+    @RequestScope
+    public IVCTOAbonadoCCMapper createIVCTOAbonadoCCDAO() {
+        return getMapper(IVCTOAbonadoCCMapper.class);
+    }
+
+    @Bean(name = "iVCTOCCDAO")
+    @RequestScope
+    public IVCTOCCMapper createIVCTOCCDAO() {
+        return getMapper(IVCTOCCMapper.class);
+    }
+
+    @Bean(name = "iVCTOModeloCCDAO")
+    @RequestScope
+    public IVCTOModeloCCMapper createIVCTOModeloCCDAO() {
+        return getMapper(IVCTOModeloCCMapper.class);
+    }
+
+    @Bean(name = "iVCTOTipoInstalacionCCDAO")
+    @RequestScope
+    public IVCTOTipoInstalacionCCMapper createIVCTOTipoInstalacionCCDAO() {
+        return getMapper(IVCTOTipoInstalacionCCMapper.class);
+    }
+
+    @Bean(name = "iVOrdenesCCDAO")
+    @RequestScope
+    public IVOrdenesCCMapper createIVOrdenesCCDAO() {
+        return getMapper(IVOrdenesCCMapper.class);
+    }
+
+    @Bean(name = "iVOrdenListaCCDAO")
+    @RequestScope
+    public IVOrdenListaCCMapper createIVOrdenListaCCDAO() {
+        return getMapper(IVOrdenListaCCMapper.class);
+    }
+
+    @Bean(name = "iVProveedorCCDAO")
+    @RequestScope
+    public IVProveedorCCMapper createIVProveedorCCDAO() {
+        return getMapper(IVProveedorCCMapper.class);
+    }
+
+    @Bean(name = "iVStocksAtributosCCDAO")
+    @RequestScope
+    public IVStocksAtributosCCMapper createIVStocksAtributosCCDAO() {
+        return getMapper(IVStocksAtributosCCMapper.class);
+    }
+
+    @Bean(name = "iVStocksCCDAO")
+    @RequestScope
+    public IVStocksCCMapper createIVStocksCCDAO() {
+        return getMapper(IVStocksCCMapper.class);
+    }
+
+    @Bean(name = "conceptosBIDAO")
+    @RequestScope
+    public ConceptosBIMapper createConceptosBIDAO() {
+        return getMapper(ConceptosBIMapper.class);
+    }
+
+    @Bean(name = "impuestoBIDAO")
+    @RequestScope
+    public ImpuestoBIMapper createImpuestoBIDAO() {
+        return getMapper(ImpuestoBIMapper.class);
+    }
+
+    @Bean(name = "arqueosCODAO")
+    @RequestScope
+    public ArqueosCOMapper createArqueosCODAO() {
+        return getMapper(ArqueosCOMapper.class);
+    }
+
+    @Bean(name = "cabecerasCajaCODAO")
+    @RequestScope
+    public CabecerasCajaCOMapper createCabecerasCajaCODAO() {
+        return getMapper(CabecerasCajaCOMapper.class);
+    }
+
+    @Bean(name = "cajasCODAO")
+    @RequestScope
+    public CajasCOMapper createCajasCODAO() {
+        return getMapper(CajasCOMapper.class);
+    }
+
+    @Bean(name = "cajasUsuariosCODAO")
+    @RequestScope
+    public CajasUsuariosCOMapper createCajasUsuariosCODAO() {
+        return getMapper(CajasUsuariosCOMapper.class);
+    }
+
+    @Bean(name = "conceptosCajaCODAO")
+    @RequestScope
+    public ConceptosCajaCOMapper createConceptosCajaCODAO() {
+        return getMapper(ConceptosCajaCOMapper.class);
+    }
+
+    @Bean(name = "operacionesCajaCODAO")
+    @RequestScope
+    public OperacionesCajaCOMapper createOperacionesCajaCODAO() {
+        return getMapper(OperacionesCajaCOMapper.class);
+    }
+
+    @Bean(name = "accionAsignacionesCLDAO")
+    @RequestScope
+    public AccionAsignacionesCLMapper createAccionAsignacionesCLDAO() {
+        return getMapper(AccionAsignacionesCLMapper.class);
+    }
+
+    @Bean(name = "accionCLDAO")
+    @RequestScope
+    public AccionCLMapper createAccionCLDAO() {
+        return getMapper(AccionCLMapper.class);
+    }
+
+    @Bean(name = "asistenteAsignacionesCLDAO")
+    @RequestScope
+    public AsistenteAsignacionesCLMapper createAsistenteAsignacionesCLDAO() {
+        return getMapper(AsistenteAsignacionesCLMapper.class);
+    }
+
+    @Bean(name = "asistenteCLDAO")
+    @RequestScope
+    public AsistenteCLMapper createAsistenteCLDAO() {
+        return getMapper(AsistenteCLMapper.class);
+    }
+
+    @Bean(name = "blackListCLDAO")
+    @RequestScope
+    public BlackListCLMapper createBlackListCLDAO() {
+        return getMapper(BlackListCLMapper.class);
+    }
+
+    @Bean(name = "pantallaCLDAO")
+    @RequestScope
+    public PantallaCLMapper createPantallaCLDAO() {
+        return getMapper(PantallaCLMapper.class);
+    }
+
+    @Bean(name = "clienteAtributoCCDAO")
+    @RequestScope
+    public ClienteAtributoCCMapper createClienteAtributoCCDAO() {
+        return getMapper(ClienteAtributoCCMapper.class);
+    }
+
+    @Bean(name = "clienteBloqueoCCDAO")
+    @RequestScope
+    public ClienteBloqueoCCMapper createClienteBloqueoCCDAO() {
+        return getMapper(ClienteBloqueoCCMapper.class);
+    }
+
+    @Bean(name = "clienteFacturasCCDAO")
+    @RequestScope
+    public ClienteFacturasCCMapper createClienteFacturasCCDAO() {
+        return getMapper(ClienteFacturasCCMapper.class);
+    }
+
+    @Bean(name = "clienteCCDAO")
+    @RequestScope
+    public ClienteCCMapper createClienteCCDAO() {
+        return getMapper(ClienteCCMapper.class);
+    }
+
+    @Bean(name = "direccionClienteCCDAO")
+    @RequestScope
+    public DireccionClienteCCMapper createDireccionClienteCCDAO() {
+        return getMapper(DireccionClienteCCMapper.class);
+    }
+
+    @Bean(name = "gestionDocumentalCCDAO")
+    @RequestScope
+    public GestionDocumentalCCMapper createGestionDocumentalCCDAO() {
+        return getMapper(GestionDocumentalCCMapper.class);
+    }
+
+    @Bean(name = "indexClienteCCDAO")
+    @RequestScope
+    public IndexClienteCCMapper createIndexClienteCCDAO() {
+        return getMapper(IndexClienteCCMapper.class);
+    }
+
+    @Bean(name = "tipoIdentificadorCCDAO")
+    @RequestScope
+    public TipoIdentificadorCCMapper createTipoIdentificadorCCDAO() {
+        return getMapper(TipoIdentificadorCCMapper.class);
+    }
+
+    @Bean(name = "canceladoCODAO")
+    @RequestScope
+    public CanceladoCOMapper createCanceladoCODAO() {
+        return getMapper(CanceladoCOMapper.class);
+    }
+
+    @Bean(name = "carteraCODAO")
+    @RequestScope
+    public CarteraCOMapper createCarteraCODAO() {
+        return getMapper(CarteraCOMapper.class);
+    }
+
+    @Bean(name = "conceptosCODAO")
+    @RequestScope
+    public ConceptosCOMapper createConceptosCODAO() {
+        return getMapper(ConceptosCOMapper.class);
+    }
+
+    @Bean(name = "ctasPagosCODAO")
+    @RequestScope
+    public CtasPagosCOMapper createCtasPagosCODAO() {
+        return getMapper(CtasPagosCOMapper.class);
+    }
+
+    @Bean(name = "datosGeneralesCODAO")
+    @RequestScope
+    public DatosGeneralesCOMapper createDatosGeneralesCODAO() {
+        return getMapper(DatosGeneralesCOMapper.class);
+    }
+
+    @Bean(name = "formaPagoCODAO")
+    @RequestScope
+    public FormaPagoCOMapper createFormaPagoCODAO() {
+        return getMapper(FormaPagoCOMapper.class);
+    }
+
+    @Bean(name = "introCarteraCODAO")
+    @RequestScope
+    public IntroCarteraCOMapper createIntroCarteraCODAO() {
+        return getMapper(IntroCarteraCOMapper.class);
+    }
+
+    @Bean(name = "motivosDevCODAO")
+    @RequestScope
+    public MotivosDevCOMapper createMotivosDevCODAO() {
+        return getMapper(MotivosDevCOMapper.class);
+    }
+
+    @Bean(name = "payLogCODAO")
+    @RequestScope
+    public PayLogCOMapper createPayLogCODAO() {
+        return getMapper(PayLogCOMapper.class);
+    }
+
+    @Bean(name = "referenciasRemesaCODAO")
+    @RequestScope
+    public ReferenciasRemesaCOMapper createReferenciasRemesaCODAO() {
+        return getMapper(ReferenciasRemesaCOMapper.class);
+    }
+
+    @Bean(name = "remesaCODAO")
+    @RequestScope
+    public RemesaCOMapper createRemesaCODAO() {
+        return getMapper(RemesaCOMapper.class);
+    }
+
+    @Bean(name = "agrupacionesDescuentosMKDAO")
+    @RequestScope
+    public AgrupacionesDescuentosMKMapper createAgrupacionesDescuentosMKDAO() {
+        return getMapper(AgrupacionesDescuentosMKMapper.class);
+    }
+
+    @Bean(name = "agrupacionesMKDAO")
+    @RequestScope
+    public AgrupacionesMKMapper createAgrupacionesMKDAO() {
+        return getMapper(AgrupacionesMKMapper.class);
+    }
+
+    @Bean(name = "comercialMKDAO")
+    @RequestScope
+    public ComercialMKMapper createComercialMKDAO() {
+        return getMapper(ComercialMKMapper.class);
+    }
+
+    @Bean(name = "paqueteCategoriaClienteMKDAO")
+    @RequestScope
+    public PaqueteCategoriaClienteMKMapper createPaqueteCategoriaClienteMKDAO() {
+        return getMapper(PaqueteCategoriaClienteMKMapper.class);
+    }
+
+    @Bean(name = "paqueteDominioMKDAO")
+    @RequestScope
+    public PaqueteDominioMKMapper createPaqueteDominioMKDAO() {
+        return getMapper(PaqueteDominioMKMapper.class);
+    }
+
+    @Bean(name = "paqueteRelacionMKDAO")
+    @RequestScope
+    public PaqueteRelacionMKMapper createPaqueteRelacionMKDAO() {
+        return getMapper(PaqueteRelacionMKMapper.class);
+    }
+
+    @Bean(name = "cuadrantesDescuentoMKDAO")
+    @RequestScope
+    public CuadrantesDescuentoMKMapper createCuadrantesDescuentoMKDAO() {
+        return getMapper(CuadrantesDescuentoMKMapper.class);
+    }
+
+    @Bean(name = "gRPServicioConceptoDAO")
+    @RequestScope
+    public GRPServicioConceptoMapper createGRPServicioConceptoDAO() {
+        return getMapper(GRPServicioConceptoMapper.class);
+    }
+
+    @Bean(name = "gRPServicioBIDAO")
+    @RequestScope
+    public GRPServicioBIMapper createGRPServicioBIDAO() {
+        return getMapper(GRPServicioBIMapper.class);
+    }
+
+    @Bean(name = "paqueteAgrupacionesMKDAO")
+    @RequestScope
+    public PaqueteAgrupacionesMKMapper createPaqueteAgrupacionesMKDAO() {
+        return getMapper(PaqueteAgrupacionesMKMapper.class);
+    }
+
+    @Bean(name = "paqueteGRPImpresionMKDAO")
+    @RequestScope
+    public PaqueteGRPImpresionMKMapper createPaqueteGRPImpresionMKDAO() {
+        return getMapper(PaqueteGRPImpresionMKMapper.class);
+    }
+
+    @Bean(name = "paqueteIncidenciaMKDAO")
+    @RequestScope
+    public PaqueteIncidenciaMKMapper createPaqueteIncidenciaMKDAO() {
+        return getMapper(PaqueteIncidenciaMKMapper.class);
+    }
+
+    @Bean(name = "paquetesMKDAO")
+    @RequestScope
+    public PaquetesMKMapper createPaquetesMKDAO() {
+        return getMapper(PaquetesMKMapper.class);
+    }
+
+    @Bean(name = "paqueteServicioMKDAO")
+    @RequestScope
+    public PaqueteServicioMKMapper createPaqueteServicioMKDAO() {
+        return getMapper(PaqueteServicioMKMapper.class);
+    }
+
+    @Bean(name = "paqueteServicioGolixPRDAO")
+    @RequestScope
+    public PaqueteServicioGolixPRMapper createPaqueteServicioGolixPRDAO() {
+        return getMapper(PaqueteServicioGolixPRMapper.class);
+    }
+
+    @Bean(name = "planComisionesMKDAO")
+    @RequestScope
+    public PlanComisionesMKMapper createPlanComisionesMKDAO() {
+        return getMapper(PlanComisionesMKMapper.class);
+    }
+
+    @Bean(name = "rangoComisionesMKDAO")
+    @RequestScope
+    public RangoComisionesMKMapper createRangoComisionesMKDAO() {
+        return getMapper(RangoComisionesMKMapper.class);
+    }
+
+    @Bean(name = "regCuadranteDescuentoMKDAO")
+    @RequestScope
+    public RegCuadranteDescuentoMKMapper createRegCuadranteDescuentoMKDAO() {
+        return getMapper(RegCuadranteDescuentoMKMapper.class);
+    }
+
+    @Bean(name = "serviciosMKDAO")
+    @RequestScope
+    public ServiciosMKMapper createServiciosMKDAO() {
+        return getMapper(ServiciosMKMapper.class);
+    }
+
+    @Bean(name = "abonadosBIDAO")
+    @RequestScope
+    public AbonadosBIMapper createAbonadosBIDAO() {
+        return getMapper(AbonadosBIMapper.class);
+    }
+
+    @Bean(name = "abonadosServicioBIDAO")
+    @RequestScope
+    public AbonadosServicioBIMapper createAbonadosServicioBIDAO() {
+        return getMapper(AbonadosServicioBIMapper.class);
+    }
+
+    @Bean(name = "cargosBIDAO")
+    @RequestScope
+    public CargosBIMapper createCargosBIDAO() {
+        return getMapper(CargosBIMapper.class);
+    }
+
+    @Bean(name = "catImpositivaBIDAO")
+    @RequestScope
+    public CatImpositivaBIMapper createCatImpositivaBIDAO() {
+        return getMapper(CatImpositivaBIMapper.class);
+    }
+
+    @Bean(name = "ciclosBIDAO")
+    @RequestScope
+    public CiclosBIMapper createCiclosBIDAO() {
+        return getMapper(CiclosBIMapper.class);
+    }
+
+    @Bean(name = "clientesBIDAO")
+    @RequestScope
+    public ClientesBIMapper createClientesBIDAO() {
+        return getMapper(ClientesBIMapper.class);
+    }
+
+    @Bean(name = "clienteDescuentoTotalBIDAO")
+    @RequestScope
+    public ClienteDescuentoTotalBIMapper createClienteDescuentoTotalBIDAO() {
+        return getMapper(ClienteDescuentoTotalBIMapper.class);
+    }
+
+    @Bean(name = "datosGeneralesBIDAO")
+    @RequestScope
+    public DatosGeneralesBIMapper createDatosGeneralesBIDAO() {
+        return getMapper(DatosGeneralesBIMapper.class);
+    }
+
+    @Bean(name = "facturaAbonadoBIDAO")
+    @RequestScope
+    public FacturaAbonadoBIMapper createFacturaAbonadoBIDAO() {
+        return getMapper(FacturaAbonadoBIMapper.class);
+    }
+
+    @Bean(name = "facturaBIDAO")
+    @RequestScope
+    public FacturaBIMapper createFacturaBIDAO() {
+        return getMapper(FacturaBIMapper.class);
+    }
+
+    @Bean(name = "numSerieBIDAO")
+    @RequestScope
+    public NumSerieBIMapper createNumSerieBIDAO() {
+        return getMapper(NumSerieBIMapper.class);
+    }
+
+    @Bean(name = "empresaBIDAO")
+    @RequestScope
+    public EmpresaBIMapper createEmpresaBIDAO() {
+        return getMapper(EmpresaBIMapper.class);
+    }
+
+    @Bean(name = "facturaConceptoBIDAO")
+    @RequestScope
+    public FacturaConceptoBIMapper createFacturaConceptoBIDAO() {
+        return getMapper(FacturaConceptoBIMapper.class);
+    }
+
+    @Bean(name = "periodosBIDAO")
+    @RequestScope
+    public PeriodosBIMapper createPeriodosBIDAO() {
+        return getMapper(PeriodosBIMapper.class);
+    }
+
+    @Bean(name = "viewFacturaBIDAO")
+    @RequestScope
+    public ViewFacturaBIMapper createViewFacturaBIDAO() {
+        return getMapper(ViewFacturaBIMapper.class);
+    }
+
+    @Bean(name = "zonaImpositivaBIDAO")
+    @RequestScope
+    public ZonaImpositivaBIMapper createZonaImpositivaBIDAO() {
+        return getMapper(ZonaImpositivaBIMapper.class);
+    }
+
+    @Bean(name = "zonaImpositivaProvinciaBIDAO")
+    @RequestScope
+    public ZonaImpositivaProvinciaBIMapper createZonaImpositivaProvinciaBIDAO() {
+        return getMapper(ZonaImpositivaProvinciaBIMapper.class);
+    }
+
+    @Bean(name = "bancosGEDAO")
+    @RequestScope
+    public BancosGEMapper createBancosGEDAO() {
+        return getMapper(BancosGEMapper.class);
+    }
+
+    @Bean(name = "motivosOperGEDAO")
+    @RequestScope
+    public MotivosOperGEMapper createMotivosOperGEDAO() {
+        return getMapper(MotivosOperGEMapper.class);
+    }
+
+    @Bean(name = "operacionesLogGEDAO")
+    @RequestScope
+    public OperacionesLogGEMapper createOperacionesLogGEDAO() {
+        return getMapper(OperacionesLogGEMapper.class);
+    }
+
+    @Bean(name = "productoGEDAO")
+    @RequestScope
+    public ProductoGEMapper createProductoGEDAO() {
+        return getMapper(ProductoGEMapper.class);
+    }
+
+    @Bean(name = "queryGEDAO")
+    @RequestScope
+    public QueryGEMapper createQueryGEDAO() {
+        return getMapper(QueryGEMapper.class);
+    }
+
+    @Bean(name = "queryActionsGEDAO")
+    @RequestScope
+    public QueryActionsGEMapper createQueryActionsGEDAO() {
+        return getMapper(QueryActionsGEMapper.class);
+    }
+
+    @Bean(name = "actionsGEDAO")
+    @RequestScope
+    public ActionsGEMapper createActionsGEDAO() {
+        return getMapper(ActionsGEMapper.class);
+    }
+
+    @Bean(name = "queryProcessGEDAO")
+    @RequestScope
+    public QueryProcessGEMapper createQueryProcessGEDAO() {
+        return getMapper(QueryProcessGEMapper.class);
+    }
+
+    @Bean(name = "tecnologiaAtributoGEDAO")
+    @RequestScope
+    public TecnologiaAtributoGEMapper createTecnologiaAtributoGEDAO() {
+        return getMapper(TecnologiaAtributoGEMapper.class);
+    }
+
+    @Bean(name = "tecnologiaGEDAO")
+    @RequestScope
+    public TecnologiaGEMapper createTecnologiaGEDAO() {
+        return getMapper(TecnologiaGEMapper.class);
+    }
+
+    @Bean(name = "tipoImpresionGEDAO")
+    @RequestScope
+    public TipoImpresionGEMapper createTipoImpresionGEDAO() {
+        return getMapper(TipoImpresionGEMapper.class);
+    }
+
+    @Bean(name = "tipoQueryGEDAO")
+    @RequestScope
+    public TipoQueryGEMapper createTipoQueryGEDAO() {
+        return getMapper(TipoQueryGEMapper.class);
+    }
+
+    @Bean(name = "paramGSDAO")
+    @RequestScope
+    public ParamGSMapper createParamGSDAO() {
+        return getMapper(ParamGSMapper.class);
+    }
+
+    @Bean(name = "acumuladoRADAO")
+    @RequestScope
+    public AcumuladoRAMapper createAcumuladoRADAO() {
+        return getMapper(AcumuladoRAMapper.class);
+    }
+
+    @Bean(name = "anomaliaRADAO")
+    @RequestScope
+    public AnomaliaRAMapper createAnomaliaRADAO() {
+        return getMapper(AnomaliaRAMapper.class);
+    }
+
+    @Bean(name = "bolsasMinutosRADAO")
+    @RequestScope
+    public BolsasMinutosRAMapper createBolsasMinutosRADAO() {
+        return getMapper(BolsasMinutosRAMapper.class);
+    }
+
+    @Bean(name = "carrierRADAO")
+    @RequestScope
+    public CarrierRAMapper createCarrierRADAO() {
+        return getMapper(CarrierRAMapper.class);
+    }
+
+    @Bean(name = "cDRClaseRADAO")
+    @RequestScope
+    public CDRClaseRAMapper createCDRClaseRADAO() {
+        return getMapper(CDRClaseRAMapper.class);
+    }
+
+    @Bean(name = "desFranHorAsocRADAO")
+    @RequestScope
+    public DesFranHorAsocRAMapper createDesFranHorAsocRADAO() {
+        return getMapper(DesFranHorAsocRAMapper.class);
+    }
+
+    @Bean(name = "llamadaCableMovilRADAO")
+    @RequestScope
+    public LlamadaCableMovilRAMapper createLlamadaCableMovilRADAO() {
+        return getMapper(LlamadaCableMovilRAMapper.class);
+    }
+
+    @Bean(name = "llamadaRADAO")
+    @RequestScope
+    public LlamadaRAMapper createLlamadaRADAO() {
+        return getMapper(LlamadaRAMapper.class);
+    }
+
+    @Bean(name = "tipLlamadaRADAO")
+    @RequestScope
+    public TipLlamadaRAMapper createTipLlamadaRADAO() {
+        return getMapper(TipLlamadaRAMapper.class);
+    }
+
+    @Bean(name = "callCallesCCDAO")
+    @RequestScope
+    public CallCallesCCMapper createCallCallesCCDAO() {
+        return getMapper(CallCallesCCMapper.class);
+    }
+
+    @Bean(name = "callejeroCCDAO")
+    @RequestScope
+    public CallejeroCCMapper createCallejeroCCDAO() {
+        return getMapper(CallejeroCCMapper.class);
+    }
+
+    @Bean(name = "direccionCCDAO")
+    @RequestScope
+    public DireccionCCMapper createDireccionCCDAO() {
+        return getMapper(DireccionCCMapper.class);
+    }
+
+    @Bean(name = "localidadGEDAO")
+    @RequestScope
+    public LocalidadGEMapper createLocalidadGEDAO() {
+        return getMapper(LocalidadGEMapper.class);
+    }
+
+    @Bean(name = "paisGEDAO")
+    @RequestScope
+    public PaisGEMapper createPaisGEDAO() {
+        return getMapper(PaisGEMapper.class);
+    }
+
+    @Bean(name = "provinciaGEDAO")
+    @RequestScope
+    public ProvinciaGEMapper createProvinciaGEDAO() {
+        return getMapper(ProvinciaGEMapper.class);
+    }
+
+    @Bean(name = "tipoCalleCCDAO")
+    @RequestScope
+    public TipoCalleCCMapper createTipoCalleCCDAO() {
+        return getMapper(TipoCalleCCMapper.class);
+    }
+
+    @Bean(name = "tipoDireccionCCDAO")
+    @RequestScope
+    public TipoDireccionCCMapper createTipoDireccionCCDAO() {
+        return getMapper(TipoDireccionCCMapper.class);
+    }
+
+    @Bean(name = "logCCDAO")
+    @RequestScope
+    public LogCCMapper createLogCCDAO() {
+        return getMapper(LogCCMapper.class);
+    }
+
+    @Bean(name = "logNotificacionCCDAO")
+    @RequestScope
+    public LogNotificacionCCMapper createLogNotificacionCCDAO() {
+        return getMapper(LogNotificacionCCMapper.class);
+    }
+
+    @Bean(name = "asignacionesSPDAO")
+    @RequestScope
+    public AsignacionesSPMapper createAsignacionesSPDAO() {
+        return getMapper(AsignacionesSPMapper.class);
+    }
+
+    @Bean(name = "asignacionesUsuariosSPDAO")
+    @RequestScope
+    public AsignacionesUsuariosSPMapper createAsignacionesUsuariosSPDAO() {
+        return getMapper(AsignacionesUsuariosSPMapper.class);
+    }
+
+    @Bean(name = "atributosDAO")
+    @RequestScope
+    public AtributosMapper createAtributosDAO() {
+        return getMapper(AtributosMapper.class);
+    }
+
+    @Bean(name = "bKInformesREDAO")
+    @RequestScope
+    public BKInformesREMapper createBKInformesREDAO() {
+        return getMapper(BKInformesREMapper.class);
+    }
+
+    @Bean(name = "cATClienteDAO")
+    @RequestScope
+    public CATClienteMapper createCATClienteDAO() {
+        return getMapper(CATClienteMapper.class);
+    }
+
+    @Bean(name = "estadosSPDAO")
+    @RequestScope
+    public EstadosSPMapper createEstadosSPDAO() {
+        return getMapper(EstadosSPMapper.class);
+    }
+
+    @Bean(name = "gRPImpresionDAO")
+    @RequestScope
+    public GRPImpresionMapper createGRPImpresionDAO() {
+        return getMapper(GRPImpresionMapper.class);
+    }
+
+    @Bean(name = "informesREDAO")
+    @RequestScope
+    public InformesREMapper createInformesREDAO() {
+        return getMapper(InformesREMapper.class);
+    }
+
+    @Bean(name = "mensajesSPDAO")
+    @RequestScope
+    public MensajesSPMapper createMensajesSPDAO() {
+        return getMapper(MensajesSPMapper.class);
+    }
+
+    @Bean(name = "notificacionesSPDAO")
+    @RequestScope
+    public NotificacionesSPMapper createNotificacionesSPDAO() {
+        return getMapper(NotificacionesSPMapper.class);
+    }
+
+    @Bean(name = "prioridadesSPDAO")
+    @RequestScope
+    public PrioridadesSPMapper createPrioridadesSPDAO() {
+        return getMapper(PrioridadesSPMapper.class);
+    }
+
+    @Bean(name = "tipoInformeREDAO")
+    @RequestScope
+    public TipoInformeREMapper createTipoInformeREDAO() {
+        return getMapper(TipoInformeREMapper.class);
+    }
+
+    @Bean(name = "tiposSPDAO")
+    @RequestScope
+    public TiposSPMapper createTiposSPDAO() {
+        return getMapper(TiposSPMapper.class);
+    }
+
+    @Bean(name = "trabajosSPDAO")
+    @RequestScope
+    public TrabajosSPMapper createTrabajosSPDAO() {
+        return getMapper(TrabajosSPMapper.class);
+    }
+
+    @Bean(name = "geoPositionPDASPDAO")
+    @RequestScope
+    public GeoPositionPDASPMapper createGeoPositionPDASPDAO() {
+        return getMapper(GeoPositionPDASPMapper.class);
+    }
+
+    @Bean(name = "accionesProgramadasPRDAO")
+    @RequestScope
+    public AccionesProgramadasPRMapper createAccionesProgramadasPRDAO() {
+        return getMapper(AccionesProgramadasPRMapper.class);
+    }
+
+    @Bean(name = "calixPRDAO")
+    @RequestScope
+    public CalixPRMapper createCalixPRDAO() {
+        return getMapper(CalixPRMapper.class);
+    }
+
+    @Bean(name = "felixTemplatePRDAO")
+    @RequestScope
+    public FelixTemplatePRMapper createFelixTemplatePRDAO() {
+        return getMapper(FelixTemplatePRMapper.class);
+    }
+
+    @Bean(name = "ejecucionesPRDAO")
+    @RequestScope
+    public EjecucionesPRMapper createEjecucionesPRDAO() {
+        return getMapper(EjecucionesPRMapper.class);
+    }
+
+    @Bean(name = "servicioMasMovilPRDAO")
+    @RequestScope
+    public ServicioMasMovilPRMapper createServicioMasMovilPRDAO() {
+        return getMapper(ServicioMasMovilPRMapper.class);
+    }
+
+    @Bean(name = "servicioPTVZapiPRDAO")
+    @RequestScope
+    public ServicioPTVZapiPRMapper createServicioPTVZapiPRDAO() {
+        return getMapper(ServicioPTVZapiPRMapper.class);
+    }
+
+    @Bean(name = "servicioFinetworkPRDAO")
+    @RequestScope
+    public ServicioFinetworkPRMapper createServicioFinetworkPRDAO() {
+        return getMapper(ServicioFinetworkPRMapper.class);
+    }
+
+    @Bean(name = "servicioOpenmovilPRDAO")
+    @RequestScope
+    public ServicioOpencablePRMapper createServicioOpenmovilPRDAO() {
+        return getMapper(ServicioOpencablePRMapper.class);
+    }
+
+    @Bean(name = "servicioPTVMovilPRDAO")
+    @RequestScope
+    public ServicioPTVMovilPRMapper createServicioPTVMovilPRDAO() {
+        return getMapper(ServicioPTVMovilPRMapper.class);
+    }
+
+    @Bean(name = "servicioPTVFijoPRDAO")
+    @RequestScope
+    public ServicioPTVFijoPRMapper createServicioPTVFijoPRDAO() {
+        return getMapper(ServicioPTVFijoPRMapper.class);
+    }
+
+    @Bean(name = "iPTVPRDAO")
+    @RequestScope
+    public IPTVPRMapper createIPTVPRDAO() {
+        return getMapper(IPTVPRMapper.class);
+    }
+
+    @Bean(name = "libro340PRDAO")
+    @RequestScope
+    public Libro340PRMapper createLibro340PRDAO() {
+        return getMapper(Libro340PRMapper.class);
+    }
+
+    @Bean(name = "mikrokitConnPRDAO")
+    @RequestScope
+    public MikrokitConnPRMapper createMikrokitConnPRDAO() {
+        return getMapper(MikrokitConnPRMapper.class);
+    }
+
+    @Bean(name = "provisionPRDAO")
+    @RequestScope
+    public ProvisionPRMapper createProvisionPRDAO() {
+        return getMapper(ProvisionPRMapper.class);
+    }
+
+    @Bean(name = "ipdLogPRDAO")
+    @RequestScope
+    public IPDLogPRMapper createIPDLogPRDAO() {
+        return getMapper(IPDLogPRMapper.class);
+    }
+
+    @Bean(name = "sIILogManualPRDAO")
+    @RequestScope
+    public SIILogManualPRMapper createSIILogManualPRDAO() {
+        return getMapper(SIILogManualPRMapper.class);
+    }
+
+    @Bean(name = "sistemasProvisionPRDAO")
+    @RequestScope
+    public SistemasProvisionPRMapper createSistemasProvisionPRDAO() {
+        return getMapper(SistemasProvisionPRMapper.class);
+    }
+
+    @Bean(name = "conceptosAteneaPRDAO")
+    @RequestScope
+    public ConceptosAteneaPRMapper createConceptosAteneaPRDAO() {
+        return getMapper(ConceptosAteneaPRMapper.class);
+    }
+
+    @Bean(name = "serviciosAteneaPRDAO")
+    @RequestScope
+    public ServiciosAteneaPRMapper createServiciosAteneaPRDAO() {
+        return getMapper(ServiciosAteneaPRMapper.class);
+    }
+
+    @Bean(name = "logReportingDAO")
+    @RequestScope
+    public LogReportingMapper createLogReportingDAO() {
+        return getMapper(LogReportingMapper.class);
+    }
+
+    @Bean(name = "servicioSeafileDAO")
+    @RequestScope
+    public ServicioSeafileMapper createServicioSeafileDAO() {
+        return getMapper(ServicioSeafileMapper.class);
+    }
+
+    @Bean(name = "facturaSimulacionAbonadoBIDAO")
+    @RequestScope
+    public FacturaSimulacionAbonadoBIMapper createFacturaSimulacionAbonadoBIDAO() {
+        return getMapper(FacturaSimulacionAbonadoBIMapper.class);
+    }
+
+    @Bean(name = "facturaSimulacionBIDAO")
+    @RequestScope
+    public FacturaSimulacionBIMapper createFacturaSimulacionBIDAO() {
+        return getMapper(FacturaSimulacionBIMapper.class);
+    }
+
+    @Bean(name = "facturaSimulacionConceptoBIDAO")
+    @RequestScope
+    public FacturaSimulacionConceptoBIMapper createFacturaSimulacionConceptoBIDAO() {
+        return getMapper(FacturaSimulacionConceptoBIMapper.class);
+    }
+
+    @Bean(name = "incidenciasAsignacionesSPDAO")
+    @RequestScope
+    public IncidenciasAsignacionesSPMapper createIncidenciasAsignacionesSPDAO() {
+        return getMapper(IncidenciasAsignacionesSPMapper.class);
+    }
+
+    @Bean(name = "incidenciasAtributosMastSPDAO")
+    @RequestScope
+    public IncidenciasAtributosMastSPMapper createIncidenciasAtributosMastSPDAO() {
+        return getMapper(IncidenciasAtributosMastSPMapper.class);
+    }
+
+    @Bean(name = "incidenciasAtributosSPDAO")
+    @RequestScope
+    public IncidenciasAtributosSPMapper createIncidenciasAtributosSPDAO() {
+        return getMapper(IncidenciasAtributosSPMapper.class);
+    }
+
+    @Bean(name = "incidenciasFirmasSPDAO")
+    @RequestScope
+    public IncidenciasFirmasSPMapper createIncidenciasFirmasSPDAO() {
+        return getMapper(IncidenciasFirmasSPMapper.class);
+    }
+
+    @Bean(name = "incidenciasPasosSPDAO")
+    @RequestScope
+    public IncidenciasPasosSPMapper createIncidenciasPasosSPDAO() {
+        return getMapper(IncidenciasPasosSPMapper.class);
+    }
+
+    @Bean(name = "incidenciasSPDAO")
+    @RequestScope
+    public IncidenciasSPMapper createIncidenciasSPDAO() {
+        return getMapper(IncidenciasSPMapper.class);
+    }
+
+    @Bean(name = "pDARertornoSPDAO")
+    @RequestScope
+    public PDARertornoSPMapper createPDARertornoSPDAO() {
+        return getMapper(PDARertornoSPMapper.class);
+    }
+
+    @Bean(name = "planIncAsignacionesSPDAO")
+    @RequestScope
+    public PlanIncAsignacionesSPMapper createPlanIncAsignacionesSPDAO() {
+        return getMapper(PlanIncAsignacionesSPMapper.class);
+    }
+
+    @Bean(name = "plantillaIncidenciaSPDAO")
+    @RequestScope
+    public PlantillaIncidenciaSPMapper createPlantillaIncidenciaSPDAO() {
+        return getMapper(PlantillaIncidenciaSPMapper.class);
+    }
+
+    @Bean(name = "plantillaSPDAO")
+    @RequestScope
+    public PlantillaSPMapper createPlantillaSPDAO() {
+        return getMapper(PlantillaSPMapper.class);
+    }
+
+    @Bean(name = "resultadoFinalSPDAO")
+    @RequestScope
+    public ResultadoFinalSPMapper createResultadoFinalSPDAO() {
+        return getMapper(ResultadoFinalSPMapper.class);
+    }
+
+    @Bean(name = "subIncidenciaSPDAO")
+    @RequestScope
+    public SubIncidenciaSPMapper createSubIncidenciaSPDAO() {
+        return getMapper(SubIncidenciaSPMapper.class);
+    }
+
+    @Bean(name = "asigImportesRADAO")
+    @RequestScope
+    public AsigImportesRAMapper createAsigImportesRADAO() {
+        return getMapper(AsigImportesRAMapper.class);
+    }
+
+    @Bean(name = "bolsasMKRADAO")
+    @RequestScope
+    public BolsasMKRAMapper createBolsasMKRADAO() {
+        return getMapper(BolsasMKRAMapper.class);
+    }
+
+    @Bean(name = "clasTariOperRADAO")
+    @RequestScope
+    public ClasTariOperRAMapper createClasTariOperRADAO() {
+        return getMapper(ClasTariOperRAMapper.class);
+    }
+
+    @Bean(name = "descuLlamadaMKRADAO")
+    @RequestScope
+    public DescuLlamadaMKRAMapper createDescuLlamadaMKRADAO() {
+        return getMapper(DescuLlamadaMKRAMapper.class);
+    }
+
+    @Bean(name = "fracSegundoRADAO")
+    @RequestScope
+    public FracSegundoRAMapper createFracSegundoRADAO() {
+        return getMapper(FracSegundoRAMapper.class);
+    }
+
+    @Bean(name = "patDescuLlamMKRADAO")
+    @RequestScope
+    public PatDescuLlamMKRAMapper createPatDescuLlamMKRADAO() {
+        return getMapper(PatDescuLlamMKRAMapper.class);
+    }
+
+    @Bean(name = "servicioProvisionMKDAO")
+    @RequestScope
+    public ServicioProvisionMKMapper createServiciosProvisionMKDAO() {
+        return getMapper(ServicioProvisionMKMapper.class);
+    }
+
+    @Bean(name = "planTarifRADAO")
+    @RequestScope
+    public PlanTarifRAMapper createPlanTarifRADAO() {
+        return getMapper(PlanTarifRAMapper.class);
+    }
+
+    @Bean(name = "pTarifDTarifServiciosRADAO")
+    @RequestScope
+    public PTarifDTarifServiciosRAMapper createPTarifDTarifServiciosRADAO() {
+        return getMapper(PTarifDTarifServiciosRAMapper.class);
+    }
+
+    @Bean(name = "redondeoRADAO")
+    @RequestScope
+    public RedondeoRAMapper createRedondeoRADAO() {
+        return getMapper(RedondeoRAMapper.class);
+    }
+
+    @Bean(name = "tipPlanTarifRADAO")
+    @RequestScope
+    public TipPlanTarifRAMapper createTipPlanTarifRADAO() {
+        return getMapper(TipPlanTarifRAMapper.class);
+    }
+
+    @Bean(name = "tipValorMKRADAO")
+    @RequestScope
+    public TipValorMKRAMapper createTipValorMKRADAO() {
+        return getMapper(TipValorMKRAMapper.class);
+    }
+
+    @Bean(name = "vigenciaImportesRADAO")
+    @RequestScope
+    public VigenciaImportesRAMapper createVigenciaImportesRADAO() {
+        return getMapper(VigenciaImportesRAMapper.class);
+    }
+
+    @Bean(name = "relTipoResultadoSPDAO")
+    @RequestScope
+    public RelTipoResultadoSPMapper createRelTipoResultadoSPDAO() {
+        return getMapper(RelTipoResultadoSPMapper.class);
+    }
+
+    @Bean(name = "relTipoTrabajoSPDAO")
+    @RequestScope
+    public RelTipoTrabajoSPMapper createRelTipoTrabajoSPDAO() {
+        return getMapper(RelTipoTrabajoSPMapper.class);
+    }
+
+    @Bean(name = "codigoPostalGEDAO")
+    @RequestScope
+    public CodigoPostalGEMapper createCodigoPostalGEDAO() {
+        return getMapper(CodigoPostalGEMapper.class);
+    }
+
+    @Bean(name = "felixPRDAO")
+    @RequestScope
+    public FelixPRMapper createFelixPRDAO() {
+        return getMapper(FelixPRMapper.class);
+    }
+
+    @Bean(name = "messageMQDAO")
+    @RequestScope
+    public MessageMQMapper createMessageMQDAO() {
+        return getMapper(MessageMQMapper.class);
+    }
+
+    @Bean(name = "listenerMQDAO")
+    @RequestScope
+    public ListenerMQMapper createListenerMQDAO() {
+        return getMapper(ListenerMQMapper.class);
+    }
+
+    @Bean(name = "queueMQDAO")
+    @RequestScope
+    public QueueMQMapper createQueueMQDAO() {
+        return getMapper(QueueMQMapper.class);
+    }
+
+    /*
+     * Clientes
+     */
+    @Bean(name = "avatelDatosClientesAbonadosPorComercialDAO")
+    @RequestScope
+    public AvatelDatosClientesAbonadosPorComercialMapper avatelDatosClientesAbonadosPorComercialDAO() {
+        return getMapper(AvatelDatosClientesAbonadosPorComercialMapper.class);
+    }
+}

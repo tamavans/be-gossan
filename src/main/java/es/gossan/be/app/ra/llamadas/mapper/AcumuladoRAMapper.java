@@ -1,0 +1,17 @@
+package es.gossan.be.app.ra.llamadas.mapper;
+
+import java.sql.SQLException;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.common.dto.app.ra.llamadas.AcumuladoRADTO;
+
+/**
+ * * Contiene las operaciones básicas de la capa de persistencia para el dominio AcumuladoRA. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface AcumuladoRAMapper extends BaseMapperInterface<AcumuladoRADTO> {
+    
+    void cambiarAbonoCliente(AcumuladoRADTO dto) throws SQLException, GossanMapperException;
+}

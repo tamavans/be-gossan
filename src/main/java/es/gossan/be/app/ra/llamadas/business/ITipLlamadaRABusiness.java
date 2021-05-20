@@ -1,0 +1,13 @@
+package es.gossan.be.app.ra.llamadas.business;
+
+import es.gossan.be.app.ra.llamadas.mapper.TipLlamadaRAMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface ITipLlamadaRABusiness extends IBasicBusiness<TipLlamadaRADTO, TipLlamadaRAMapper> {
+}

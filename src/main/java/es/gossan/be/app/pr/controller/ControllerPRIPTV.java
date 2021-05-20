@@ -1,0 +1,42 @@
+package es.gossan.be.app.pr.controller;
+
+import java.util.List;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.pr.business.IIPTVPRBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.dto.app.pr.IPTVPRDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/pr/iptv")
+public class ControllerPRIPTV {
+
+    private static Logger logger = Logger.getLogger(ControllerPRIPTV.class);
+
+    @Autowired
+    private IIPTVPRBusiness iptvPRBusiness;
+
+    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    public List<IPTVPRDTO> search(@RequestBody IPTVPRDTO dto) {
+        try {
+            return iptvPRBusiness.find(dto);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+}

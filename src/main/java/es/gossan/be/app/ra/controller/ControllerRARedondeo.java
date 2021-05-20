@@ -1,0 +1,38 @@
+package es.gossan.be.app.ra.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ra.tarificacion.business.IRedondeoRABusiness;
+import es.gossan.be.app.ra.tarificacion.mapper.RedondeoRAMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ra.tarificacion.RedondeoRADTO;
+import es.gossan.common.utils.BEURI;
+
+@RestController
+@Scope("prototype")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_REDONDEO)
+public class ControllerRARedondeo extends BasicController<RedondeoRADTO, RedondeoRAMapper, IRedondeoRABusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerRARedondeo.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IRedondeoRABusiness redondeoRABusiness) {
+        super.setBusiness(redondeoRABusiness);
+    }
+
+    @Override
+    protected RedondeoRADTO getObjectFor(Long id) {
+        return null;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

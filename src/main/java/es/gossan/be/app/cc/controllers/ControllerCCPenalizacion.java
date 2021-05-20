@@ -1,0 +1,37 @@
+package es.gossan.be.app.cc.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.cc.abonados.business.IPenalizacionCCBusiness;
+import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/cc/penalizacion")
+public class ControllerCCPenalizacion extends BasicController<PenalizacionCCDTO, PenalizacionCCMapper, IPenalizacionCCBusiness> {
+
+    private static final Logger logger = Logger.getLogger(ControllerCCPenalizacion.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(IPenalizacionCCBusiness penalizacionCCBusiness) {
+        super.setBusiness(penalizacionCCBusiness);
+    }
+
+    @Override
+    protected PenalizacionCCDTO getObjectFor(Long id) {
+        return new PenalizacionCCDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

@@ -1,0 +1,562 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>es.gossan</groupId>
+	<artifactId>be-gossan</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>war</packaging>
+
+
+<!--     <repositories> -->
+
+<!--         <repository> -->
+<!--             <id>central</id> -->
+<!--             <url>http://repo1.maven.org/maven2</url> -->
+<!--         </repository> -->
+
+<!--         <repository> -->
+<!--             <id>central2</id> -->
+<!--             <url>http://repo2.maven.org/maven2</url> -->
+<!--         </repository> -->
+
+
+<!--     </repositories> -->
+
+
+	<dependencies>
+
+		
+
+		<!-- gossan -->
+		<dependency>
+			<groupId>es.gossan</groupId>
+			<artifactId>common-gossan</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+		</dependency>
+
+		<!-- java - servlet -->
+		<dependency>
+			<groupId>javax.servlet</groupId>
+			<artifactId>javax.servlet-api</artifactId>
+			<version>3.0.1</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- database libs -->
+		<!-- <dependency> -->
+		<!-- <groupId>com.oracle</groupId> -->
+		<!-- <artifactId>ojdbc6</artifactId> -->
+		<!-- <version>12</version> -->
+		<!-- </dependency> -->
+		<dependency>
+			<groupId>com.oracle</groupId>
+			<artifactId>ojdbc8</artifactId>
+			<version>18.3.0.0.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<version>42.1.4</version>
+		</dependency>
+
+		<dependency>
+			<groupId>c3p0</groupId>
+			<artifactId>c3p0</artifactId>
+			<version>0.9.1.2</version>
+		</dependency>
+
+		<!-- spring libs -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+			<version>4.3.10.RELEASE</version>
+		</dependency>
+		<dependency>
+			<!-- integración con velocity y javamail -->
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context-support</artifactId>
+			<version>4.3.10.RELEASE</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>4.3.10.RELEASE</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-orm</artifactId>
+			<version>4.3.10.RELEASE</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-web</artifactId>
+			<version>4.2.3.RELEASE</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-config</artifactId>
+			<version>4.2.3.RELEASE</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-core</artifactId>
+			<version>4.2.3.RELEASE</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+		    <groupId>org.springframework</groupId>
+		    <artifactId>spring-expression</artifactId>
+		    <version>4.2.3.RELEASE</version>
+		</dependency>
+		
+
+		<!-- mybatis -->
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis-spring</artifactId>
+			<version>1.3.1</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis</artifactId>
+			<version>3.4.5</version>
+		</dependency>
+
+		<!-- json -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<!-- <version>2.7.5</version> -->
+			<version>2.8.2</version>
+		</dependency>
+
+		<!-- jwt -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt</artifactId>
+			<version>0.7.0</version>
+		</dependency>
+
+		<!-- apache libs -->
+		<dependency>
+			<groupId>log4j</groupId>
+			<artifactId>log4j</artifactId>
+			<version>1.2.17</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-lang3</artifactId>
+			<version>3.9</version>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>2.6</version>
+		</dependency>
+
+
+		<!-- exportacion automatica a excel japser -->
+		<dependency>
+			<!-- ojo a que una dependencia con la descargar de cdrs -->
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi</artifactId>
+			<version>3.8</version>
+		</dependency>
+
+		<!-- ssh -->
+		<dependency>
+			<groupId>com.mindbright</groupId>
+			<artifactId>mindterm</artifactId>
+			<version>1.0</version>
+		</dependency>
+
+		<!-- mail -->
+		<dependency>
+			<groupId>org.apache.velocity</groupId>
+			<artifactId>velocity</artifactId>
+			<version>1.6.2</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.sun.mail</groupId>
+			<artifactId>javax.mail</artifactId>
+			<version>1.6.1</version>
+		</dependency>
+
+		<!-- Lucene -->
+		<dependency>
+			<groupId>org.apache.lucene</groupId>
+			<artifactId>lucene-core</artifactId>
+			<version>4.1.0</version>
+			<!-- version>3.6.1</version -->
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.lucene</groupId>
+			<artifactId>lucene-analyzers-common</artifactId>
+			<version>4.1.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.lucene</groupId>
+			<artifactId>lucene-queryparser</artifactId>
+			<version>4.1.0</version>
+		</dependency>
+
+		<!-- google -->
+		<dependency>
+			<groupId>com.google.api-client</groupId>
+			<artifactId>google-api-client</artifactId>
+			<version>1.22.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.oauth-client</groupId>
+			<artifactId>google-oauth-client-jetty</artifactId>
+			<version>1.22.0</version>
+			<exclusions>
+				<exclusion>
+					<groupId>org.mortbay.jetty</groupId>
+					<artifactId>servlet-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>com.google.apis</groupId>
+			<artifactId>google-api-services-calendar</artifactId>
+			<version>v3-rev241-1.22.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.apis</groupId>
+			<artifactId>google-api-services-drive</artifactId>
+			<version>v3-rev61-1.22.0</version>
+		</dependency>
+
+		<!-- Informes -->
+		<!-- datavision -->
+		<dependency>
+			<groupId>net.sf.datavision</groupId>
+			<artifactId>DataVision</artifactId>
+			<version>1.2.0</version>
+			<exclusions>
+				<!-- por compatibilidad con exportación a excel que usa la 3.8 y este 
+					usa la 3.0alpha -->
+				<exclusion>
+					<groupId>poi</groupId>
+					<artifactId>poi</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>com.lowagie</groupId>
+					<artifactId>itext</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<!-- dependencia de datavision -->
+			<groupId>org.jruby</groupId>
+			<artifactId>jruby</artifactId>
+			<version>1.7.19</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<!-- dependencia de datavision -->
+			<groupId>bsf</groupId>
+			<artifactId>bsf</artifactId>
+			<version>2.4.0</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<!-- dependencia de datavision -->
+			<groupId>com.toedter</groupId>
+			<artifactId>jcalendar</artifactId>
+			<version>1.3.2</version>
+			<optional>true</optional>
+		</dependency>
+
+		<!-- jasperreport -->
+		<dependency>
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports</artifactId>
+			<version>6.0.0</version>
+			<exclusions>
+				<exclusion>
+					<artifactId>bcmail-jdk14</artifactId>
+					<groupId>org.bouncycastle</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>bcprov-jdk14</artifactId>
+					<groupId>org.bouncycastle</groupId>
+				</exclusion>
+				<!-- compatibilidad con paymill -->
+				<exclusion>
+					<artifactId>jackson-core</artifactId>
+					<groupId>com.fasterxml.jackson.core</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>jackson-annotations</artifactId>
+					<groupId>com.fasterxml.jackson.core</groupId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<!-- librería para estylos en las fuentes -->
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports-fonts</artifactId>
+			<version>6.0.0</version>
+		</dependency>
+		<dependency>
+			<!-- librería para codigo de barra -->
+			<groupId>net.sourceforge.barbecue</groupId>
+			<artifactId>barbecue</artifactId>
+			<version>1.5-beta1</version>
+		</dependency>
+
+        <!-- SAGE -->   
+        <dependency>
+            <groupId>es.gossan.sage</groupId>
+            <artifactId>GosSage</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        
+        <!-- alea Felix -->
+        <dependency>
+            <groupId>es.gossan</groupId>
+            <artifactId>gosAlea</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        
+        <!-- aeat -->
+        <dependency>
+            <groupId>es.gossan.it</groupId>
+            <artifactId>aeat-sii</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+
+		<!-- Swagger -->
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger2</artifactId>
+			<version>2.8.0</version>
+		</dependency>
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger-ui</artifactId>
+			<version>2.8.0</version>
+		</dependency>
+		
+		<!-- test -->
+		<!-- TEST -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.12</version>
+            <scope>test</scope>
+        </dependency>
+	    <dependency>
+	      <groupId>org.assertj</groupId>
+	      <artifactId>assertj-core</artifactId>
+	      <version>3.16.1</version>
+	      <scope>test</scope>
+	    </dependency>
+	    <dependency>
+	      <groupId>org.mockito</groupId>
+	      <artifactId>mockito-core</artifactId>
+	      <version>3.3.3</version>
+	      <scope>test</scope>
+	    </dependency>
+	</dependencies>
+
+	<build>
+		<finalName>be-gossan</finalName>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>2.5</version>
+				<configuration>
+					<encoding>${project.build.sourceEncoding}</encoding>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.8.0</version>
+<!-- 				 <configuration> -->
+<!--     <compilerArgs> -->
+<!--             <arg>-J-Xmx512m</arg> -->
+<!--             <arg>-J-Xss10m</arg> -->
+<!--           </compilerArgs> -->
+<!--   </configuration> -->
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-war-plugin</artifactId>
+				<version>2.2</version>
+				<configuration>
+					<webResources>
+						<webResource>
+							<directory>${basedir}/src/main/webapp/WEB-INF</directory>
+							<includes>
+								<include>**/*.xml</include>
+							</includes>
+							<targetPath>WEB-INF</targetPath>
+							<filtering>true</filtering>
+						</webResource>
+					</webResources>
+				</configuration>
+			</plugin>
+
+		</plugins>
+
+
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>true</filtering>
+				<includes>
+					<include>**/*.xml</include>
+					<include>**/*.properties</include>
+				</includes>
+			</resource>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>false</filtering>
+				<excludes>
+					<exclude>**/*.xml</exclude>
+					<exclude>**/*.properties</exclude>
+				</excludes>
+			</resource>
+		</resources>
+
+		<testResources>
+			<testResource>
+				<directory>src/test/resources</directory>
+				<filtering>true</filtering>
+				<includes>
+					<include>**/*.xml</include>
+					<include>**/*.properties</include>
+				</includes>
+			</testResource>
+
+			<testResource>
+				<directory>src/test/resources</directory>
+				<filtering>false</filtering>
+				<excludes>
+					<exclude>**/*.xml</exclude>
+					<exclude>**/*.properties</exclude>
+				</excludes>
+			</testResource>
+		</testResources>
+	</build>
+
+	<properties>
+		<maven.compiler.source>1.8</maven.compiler.source>
+		<maven.compiler.target>1.8</maven.compiler.target>
+		<maven.compiler.compilerVersion>1.8</maven.compiler.compilerVersion>
+		<maven.compiler.debug>true</maven.compiler.debug>
+        <maven.compiler.debuglevel>lines,vars,source</maven.compiler.debuglevel>
+<!-- 		<maven.compiler.debug>false</maven.compiler.debug> -->
+<!-- 		<maven.compiler.debuglevel>none</maven.compiler.debuglevel> -->
+
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.compile.debug>false</project.compile.debug>
+
+		<!-- version -->
+		<gos.svn.revision>no_especificado</gos.svn.revision>
+
+		<!-- MAIL -->
+		<goss.app.context.mail.host>gossan.es</goss.app.context.mail.host>
+		<goss.app.context.mail.usr>app+gossan.es</goss.app.context.mail.usr>
+		<goss.app.context.mail.pass>gossan2013</goss.app.context.mail.pass>
+		<goss.app.context.mail.protocol>smtp</goss.app.context.mail.protocol>
+		<goss.app.context.mail.port>587</goss.app.context.mail.port>
+		<goss.app.context.mail.from>app@gossan.es</goss.app.context.mail.from>
+		<goss.app.context.mail.alerta.error>ajara@gossan.es,jmsanchez@gossan.es, manuel@gossan.com, francisco@gossan.com</goss.app.context.mail.alerta.error>
+		<goss.app.email.extra></goss.app.email.extra>
+
+		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
+
+		<!-- LOG -->
+		<goss.app.logger.url>/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>
+		<goss.app.logger.root.level>info, file</goss.app.logger.root.level>
+		<goss.app.logger.especifico></goss.app.logger.especifico>
+
+	</properties>
+
+	<profiles>
+		<profile>
+			<id>localhost</id>
+			<properties>
+
+				<!-- LOGGER -->
+<!-- 				<goss.app.logger.url>c:/resources/log/be-gossan.log</goss.app.logger.url> -->
+				<goss.app.logger.root.level>debug, stdout</goss.app.logger.root.level>
+				<!-- <goss.app.logger.root.level>info, stdout, file</goss.app.logger.root.level> -->
+				<goss.app.logger.especifico>log4j.logger.org.mybatis.spring=TRACE
+org.apache.ibatis=TRACE
+log4j.logger.org.mybatis=TRACE
+log4j.logger.java.sql.ResultSet=TRACE
+log4j.logger.org.apache.http=DEBUG
+log4j.logger.org.apache.http.wire=ERROR
+log4j.logger.org.springframework.web.servlet.mvc=DEBUG
+				</goss.app.logger.especifico>
+
+				<!-- MAIL -->
+				<velocity.file.resource.loader.path>/Users/gossan/app/resources/impresion/MAIL</velocity.file.resource.loader.path>
+
+			</properties>
+		</profile>
+
+		<profile>
+			<id>server</id>
+			<properties></properties>
+		</profile>
+
+		<profile>
+			<id>alfredo</id>
+			<properties>
+				<!-- LOGGER -->
+				<goss.app.logger.url></goss.app.logger.url>
+				<goss.app.logger.root.level>debug, stdout</goss.app.logger.root.level>
+
+				<goss.app.logger.especifico>log4j.logger.org.mybatis.spring=TRACE
+					org.apache.ibatis=TRACE
+					log4j.logger.org.mybatis=TRACE
+					log4j.logger.java.sql.ResultSet=TRACE
+					log4j.logger.org.apache.http=DEBUG
+					log4j.logger.org.apache.http.wire=ERROR
+					log4j.logger.org.springframework.web.servlet.mvc=DEBUG
+				</goss.app.logger.especifico>
+
+				<!-- MAIL -->
+				<velocity.file.resource.loader.path>C:/resources/impresion/MAIL</velocity.file.resource.loader.path>
+
+			</properties>
+		</profile>
+
+		<profile>
+			<id>server-debug</id>
+			<properties>
+
+				<goss.app.logger.especifico>log4j.logger.org.mybatis.spring=TRACE
+					org.apache.ibatis=TRACE
+					log4j.logger.org.mybatis=TRACE
+					log4j.logger.java.sql.ResultSet=TRACE
+					log4j.logger.org.apache.http=DEBUG
+					log4j.logger.org.apache.http.wire=ERROR
+					log4j.logger.org.springframework.web.servlet.mvc=DEBUG
+				</goss.app.logger.especifico>
+
+			</properties>
+		</profile>
+
+
+	</profiles>
+</project>

@@ -1,0 +1,171 @@
+package es.gossan.be.app.co.cobros.business;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
+import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
+import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
+import es.gossan.common.dto.app.co.cobros.CobroCODTO;
+import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
+import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
+import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
+import es.gossan.common.dto.app.co.cobros.FormaPagoEnum;
+import es.gossan.common.dto.app.co.cobros.ResponseCobroCODTO;
+import es.gossan.common.dto.mail.MailDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.validate.EmailValidator;
+
+@Component("cobrosCOBusiness")
+@RequestScope
+public class CobrosCOBusinessImpl implements CobrosCOBusiness {
+
+    private static final Logger logger = Logger.getLogger(CobrosCOBusinessImpl.class);
+
+    @Autowired
+    private IUtilsMessages utilsMessages;
+    @Autowired
+    private IFormaPagoCOBusiness formaPagoCOBusiness;
+    @Autowired
+    private ICarteraCOBusiness carteraCOBusiness;
+    @Autowired
+    private IRedSysBusiness redSysBusiness;
+    @Autowired
+    private ICollectionCOBusiness collectionCOBusiness;
+    @Autowired
+    private IClienteMailBusiness clienteMailBusiness;
+
+    public void chargesCreditCard(CobroCODTO cobro) throws BusinessException, RuleException {
+        List<ResponseCobroCODTO> listErrorChargeCreditCard = new ArrayList<>();
+        List<FormaPagoCODTO> listFormaPago = null;
+        List<CarteraCODTO> listCartera = null;
+        ResponseCobroCODTO errorChargeCreditCard = null;
+        FormaPagoCODTO formaPago = null;
+
+        if (cobro.getCodFormaPago() != null) {
+            formaPago = new FormaPagoCODTO(cobro.getCodFormaPago());
+        } else {
+            formaPago = new FormaPagoCODTO();
+        }
+
+        formaPago.setIndTipo(FormaPagoEnum.TARJETA.getId());
+
+        listFormaPago = formaPagoCOBusiness.find(formaPago);
+
+        for (FormaPagoCODTO formaPagoLoop : listFormaPago) {
+            listCartera = carteraCOBusiness.cargoEnTarjeta(new CarteraCODTO().setIndFormapagoObject(formaPagoLoop.getId()));
+
+            for (CarteraCODTO carteraLoop : listCartera) {
+                try {
+                    redSysBusiness.sendCharge(carteraLoop);
+                    payDebt(carteraLoop);
+                    errorChargeCreditCard = new ResponseCobroCODTO();
+                    errorChargeCreditCard.setDeuda(carteraLoop.getFactura().getNumFactura());
+                    errorChargeCreditCard.setMensaje(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS));
+                    listErrorChargeCreditCard.add(errorChargeCreditCard);
+                } catch (RuleException ex) {
+                    errorChargeCreditCard = new ResponseCobroCODTO();
+                    errorChargeCreditCard.setDeuda(carteraLoop.getFactura().getNumFactura());
+                    errorChargeCreditCard.setMensaje(ex.getMessage());
+                    listErrorChargeCreditCard.add(errorChargeCreditCard);
+                } catch (Exception ex) {
+                    logger.error(ex.getMessage(), ex);
+                    errorChargeCreditCard = new ResponseCobroCODTO();
+                    errorChargeCreditCard.setDeuda(carteraLoop.getFactura().getNumFactura());
+                    errorChargeCreditCard.setMensaje(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGO_EN_TARJETA_ERROR_GENERICO));
+                    listErrorChargeCreditCard.add(errorChargeCreditCard);
+                }
+            }
+        }
+
+        avisarPorMail(cobro.getEmailNotificacion(), listErrorChargeCreditCard);
+    }
+
+    private void payDebt(CarteraCODTO cartera) throws BusinessException, RuleException {
+        CollectionsCODTO collections = null;
+        Integer codIntroCartera = null;
+
+        collections = new CollectionsCODTO();
+        collections.setCodIntroCartera(cartera.getId());
+        collections.setImporte(cartera.getImpDebe());
+        collections.setCodRemesa(cartera.getId());
+        collections.setCodCliente(cartera.getCodCliente());
+        collections.setCodProceso(CodigoProcesoPagoEnum.PAGO_TARJETA.getId());
+
+        collections.setCodFormaPago(cartera.getIndFormapago());
+        collections.setTxtFormaPago(cartera.getTxtNumformatopago());
+        if (cartera.getFactura() != null) {
+            collections.setNumfactinterno(cartera.getFactura().getId());
+            collections.setNumFact(cartera.getFactura().getNumFactura());
+        }
+        collections.setCodtipdocum(cartera.getTipDocum() != null ? cartera.getTipDocum().intValue() : null);
+        collections.setFecCargo(new Date());
+        collections.setFecIntro(new Date());
+        collections.setRealizaPago(3);
+
+        codIntroCartera = collectionCOBusiness.vfnPagos(collections);
+        if (codIntroCartera == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGO_EN_TARJETA_ERROR_PAGO_EN_GOSSAN));
+        }
+    }
+
+    private void avisarPorMail(String emails, List<ResponseCobroCODTO> listadoErrores) {
+        try {
+            MailDTO mail = null;
+            String[] listMail = null;
+            Map<String, String> param = null;
+            StringBuilder sbuild = null;
+
+            if (StringUtils.isBlank(emails)) {
+                return;
+            }
+
+            mail = new MailDTO();
+            mail.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_NOTIFICACION_CLIENTE);
+            mail.setSubject("Proceso cargos en tarjeta finalizado");
+
+            listMail = StringUtils.split(StringUtils.replace(emails, ",", ";"), ";");
+            if (listMail != null && listMail.length > 0) {
+                mail.setMails(new ArrayList<>());
+                for (String sm : listMail) {
+                    if (EmailValidator.instance.validarMail(sm)) {
+                        mail.getMails().add(sm);
+                    }
+                }
+            }
+
+            sbuild = new StringBuilder();
+            if (listadoErrores != null && !listadoErrores.isEmpty()) {
+                sbuild.append("<br/> Cargos realizados: <br />\n");
+                for (ResponseCobroCODTO it : listadoErrores) {
+                    sbuild.append(">>>> [Deuda: ").append(it.getDeuda()).append("] [Mensaje: ").append(it.getMensaje()).append("]  <br />\n");
+                }
+            } else {
+                sbuild.append("No se ha realizado ningún cargo.");
+            }
+
+            param = new HashMap<String, String>();
+            param.put("resumen", sbuild.toString());
+            param.put("proceso", "GOSBILLING CARGOS EN TARJETA");
+
+            clienteMailBusiness.sendMail(mail, param);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+
+    }
+}

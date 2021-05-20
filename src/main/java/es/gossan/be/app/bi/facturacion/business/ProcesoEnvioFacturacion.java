@@ -1,0 +1,390 @@
+package es.gossan.be.app.bi.facturacion.business;
+
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import java.util.stream.Collectors;
+
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpResponse;
+import org.apache.http.HttpStatus;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
+import es.gossan.be.app.cc.log.business.ILogNotificacionCCBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.system.communication.mail.MailDataBuilder;
+import es.gossan.be.system.communication.mail.business.IEnvioFacturasMailBusiness;
+import es.gossan.be.system.communication.mail.business.IMailBusiness;
+import es.gossan.be.system.communication.mail.business.MailBusiness;
+import es.gossan.be.system.communication.mail.exception.MailGosException;
+import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
+import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.log.LogNotificacionCCDTO;
+import es.gossan.common.dto.app.cc.log.LogNotificacionCCDTO.ESTADO;
+import es.gossan.common.dto.app.cc.log.LogNotificacionCCDTO.TIPO_ENVIO;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.core.WrapperDTO;
+import es.gossan.common.dto.mail.AttachementDTO;
+import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.GosConnectionException;
+import es.gossan.common.utils.HTTPUtils;
+import es.gossan.common.utils.HTTPUtils.METHOD;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.validate.EmailValidator;
+
+@Component("procesoEnvioFacturacion")
+@RequestScope
+public class ProcesoEnvioFacturacion {
+
+    private static final Logger logger = Logger.getLogger(ProcesoEnvioFacturacion.class);
+
+    private static final int HTTP_TIME_OUT = 600000;
+    private static final String FORMATO_MM_YY = "MM-yy";
+    public static final String FLAG_PROCESO_ARRANCADO = "impresionMailProceso";
+
+    @Autowired
+    private IMailBusiness mailBusiness;
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
+    @Autowired
+    private IEnvioFacturasMailBusiness envioFacturasMailBusiness;
+    @Autowired
+    private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
+    @Autowired
+    private ILogNotificacionCCBusiness logNotificacionCCBusiness;
+    @Autowired(required = true)
+    private IUtilsMessages utilsMessages;
+
+    //
+    public void enviar(Map<String, String> configMail, Properties javaMailProperties, String mailNotificacion, String nombreFactura,
+            List<FacturaBIDTO> list) throws BusinessException, RuleException {
+
+        Map<String, Object> map = new HashMap<>();
+        JavaMailSender mailSender = null;
+
+        String userName = "";
+        String empresa = "";
+        String template = "";
+        boolean ponerFecha = false;
+        Long delay = null;
+
+        String urlBase = "";
+
+        ParamGSDTO param = null;
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            urlBase = param.getValor();
+
+            if (configMail.containsKey("origenPeticion")) {
+                urlBase += "&origenPeticion=" + configMail.get("origenPeticion");
+            } else {
+                urlBase += "&origenPeticion=" + OrigenPeticionEnum.SIN_DEFINIR.getValor();
+            }
+
+            urlBase += "&GetBill=";
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
+        if (param != null) {
+            empresa = param.getValor();
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ADOBE_LOGO);
+        if (param != null) {
+            map.put("adobe_logo", param.getValor());
+        } else {
+            map.put("adobe_logo", "");
+        }
+
+        if (StringUtils.isBlank(nombreFactura)) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_FACTURA);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                nombreFactura = param.getValor();
+            }
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PONER_FECHA_NOMBRE_FACTURA);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            ponerFecha = true;
+        } else {
+            ponerFecha = false;
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PLANTILLA_ENVIO_PROCESO_FACTURAS);
+        if (param != null && StringUtils.isBlank(param.getValor())) {
+            template = param.getValor();
+        } else {
+            template = IEnvioFacturasMailBusiness.TEMPLATE_MAIL_ENVIO_FACTURA;
+        }
+
+        if (configMail.containsKey(FinalParamGSEnum.DELAY_MAIL.getKey())) {
+            try {
+                delay = Long.parseLong(configMail.get(FinalParamGSEnum.DELAY_MAIL.getKey()));
+            } catch (Exception ex) {
+                delay = null;
+            }
+        }
+        if (delay == null) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                try {
+                    delay = Long.parseLong(param.getValor());
+                } catch (Exception ex) {
+                    logger.error("Delay mal configurado, no se usará", ex);
+                    delay = null;
+                }
+            }
+        }
+        try {
+            JavaMailSenderImpl temp = new JavaMailSenderImpl();
+            temp.setHost(configMail.get("host"));
+            temp.setPort(Integer.parseInt(configMail.get("port")));
+            temp.setUsername(configMail.get("user"));
+            temp.setPassword(configMail.get("pass"));
+            if (configMail.containsKey("protocol")) {
+                temp.setProtocol(configMail.get("protocol"));
+            } else {
+                temp.setProtocol(configMail.get("stmp"));
+            }
+            if (configMail.containsKey("defaultEncoding")) {
+                temp.setDefaultEncoding(configMail.get("defaultEncoding"));
+            }
+
+            if (configMail.containsKey("template")) {
+                template = configMail.get("template");
+            }
+
+            if (javaMailProperties != null && !javaMailProperties.isEmpty()) {
+                if (temp.getJavaMailProperties() == null) {
+                    temp.setJavaMailProperties(javaMailProperties);
+                } else {
+                    temp.getJavaMailProperties().putAll(javaMailProperties);
+                }
+            }
+            mailSender = temp;
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+        }
+
+        if (list != null) {
+
+            List<WrapperDTO<FacturaBIDTO, String>> facturasErrores = new ArrayList<>();
+            AttachementDTO adjunto = null;
+
+            // formatos y locale
+            Locale locale = null;
+            SimpleDateFormat formatMonthName = null;
+            SimpleDateFormat formatYear4 = null;
+            SimpleDateFormat formatParamFechaEmision = null;
+            String fechaEmi = null;
+            String mesaniotxt = null;
+
+            // Inicializamos el asunto del correo
+            String asunto = null;
+            if (configMail.containsKey("asunto")) {
+                asunto = configMail.get("asunto");
+            }
+
+            for (FacturaBIDTO factura : list) {
+                if (!StringUtils.isBlank(factura.getMail())) {
+                    if (EmailValidator.instance.validarMail(factura.getMail())) {
+                        adjunto = new AttachementDTO();
+                        adjunto.setData(getFactura(urlBase, factura));
+                        if (adjunto.getData() != null) {
+                            try {
+                                locale = findLocale(factura.getCodCliente());
+
+                                formatMonthName = new SimpleDateFormat("MMMMM", locale);
+                                formatYear4 = new SimpleDateFormat("yyyy", locale);
+
+                                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FORMATO_FECHA_EFMAIL);
+                                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                                    formatParamFechaEmision = new SimpleDateFormat(param.getValor(), locale);
+                                } else {
+                                    formatParamFechaEmision = new SimpleDateFormat(FORMATO_MM_YY, locale);
+                                }
+
+                                fechaEmi = formatParamFechaEmision.format(factura.getFecEmision());
+                                mesaniotxt = StringUtils.capitalize(formatMonthName.format(factura.getFecEmision()).toLowerCase() + " "
+                                        + formatYear4.format(factura.getFecEmision()));
+
+                                if (ponerFecha) {
+                                    adjunto.setName(nombreFactura + fechaEmi + ".pdf");
+                                } else {
+                                    adjunto.setName(nombreFactura + ".pdf");
+                                }
+
+                                map.put("empresa", empresa);
+                                map.put("mesanio", fechaEmi);
+                                map.put("mesaniotxt", mesaniotxt);
+                                map.put("factura", factura);
+
+                                if (factura.getCodCliente() != null) {
+                                    map.put("codcliente", factura.getCodCliente().toString());
+                                }
+
+                                MailDataBuilder mailDataBuilder = new MailDataBuilder();
+                                if (StringUtils.isBlank(asunto)) {
+                                    mailDataBuilder.subject(empresa + ": " + utilsMessages.getMessageLocale(locale.getLanguage(),
+                                            FinalKeyPropertiesEnum.MESSAGE_PROCESO_IMPRESION_MAIL_SUBJECT) + " " + fechaEmi);
+                                } else {
+                                    mailDataBuilder.subject(asunto);
+
+                                }
+                                mailDataBuilder.receiverMails(Arrays.stream(UtilsEnum.instance.tokenizer(factura.getMail()))
+                                        .filter(m -> EmailValidator.instance.validarMail(m)).collect(Collectors.toList()));
+                                mailDataBuilder.template(templateForLocale(template, locale));
+                                mailDataBuilder.attachements(Arrays.asList(adjunto));
+                                mailDataBuilder.from(configMail.get("from"));
+                                mailDataBuilder.fromName(configMail.get("fromName"));
+                                mailDataBuilder.reply(configMail.get("reply"));
+                                mailDataBuilder.replyName(configMail.get("replyName"));
+
+                                envioFacturasMailBusiness.enviarMail(mailSender, mailDataBuilder.build(), map);
+                                if (delay != null)
+                                    Thread.sleep(delay);
+                            } catch (Throwable th) {
+                                logger.error(th.getMessage(), th);
+                                facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "Error al Enviar el correo: " + th.getMessage()));
+                                logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
+                                        TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "Error al Enviar el correo: " + th.getMessage()));
+                            }
+                        } else {
+                            facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "Error al recuperar la factura."));
+                            logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
+                                    TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "Error al recuperar la factura."));
+                        }
+                    } else {
+                        facturasErrores
+                                .add(new WrapperDTO<FacturaBIDTO, String>(factura, "La cuenta de correo no es correcta: " + factura.getMail()));
+                        logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
+                                TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "La cuenta de correo no es correcta: " + factura.getMail()));
+                    }
+
+                } else {
+                    facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "No tiene correo"));
+                    logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
+                            TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "No tiene Correo"));
+                }
+            }
+
+            userNotification(mailNotificacion, facturasErrores);
+        }
+    }
+
+    private void userNotification(String mailNotificacion, List<WrapperDTO<FacturaBIDTO, String>> facturasErrores) {
+        if (!StringUtils.isBlank(mailNotificacion)) {
+            Map<String, String> mapMail = new HashMap<>();
+            try {
+                if (facturasErrores == null || facturasErrores.isEmpty()) {
+                    mapMail.put("resumen", utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.success"));
+                } else {
+                    StringBuilder sbuild = null;
+                    for (WrapperDTO<FacturaBIDTO, String> item : facturasErrores) {
+                        if (sbuild == null) {
+                            sbuild = new StringBuilder().append(item.getDto().getId())
+
+                                    .append(" (Email: ")
+
+                                    .append(StringUtils.isBlank(item.getDto().getMail()) ? "no indicado" : item.getDto().getMail())
+
+                                    .append("): ");
+                        } else {
+                            sbuild.append(",").append(String.valueOf(item.getDto().getId())).append(" (Email: ")
+                                    .append((StringUtils.isBlank(item.getDto().getMail()) ? "no indicado" : item.getDto().getMail())).append("): ");
+                        }
+                        sbuild.append(item.getValue()).append("<br />");
+                    }
+                    mapMail.put("resumen",
+                            utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.fail") + ": " + sbuild.toString());
+                }
+                mapMail.put("proceso", "GOSBILLING IMPRESION FACTURAS");
+                mailBusiness.sendMail(MailBusiness.TEMPLATE_NOTIFICACION_CLIENTE, "Proceso Envio Impresion Finalizado",
+                        Arrays.asList(mailNotificacion), mapMail, (AttachementDTO[]) null);
+            } catch (MailGosException e) {
+                logger.error(e.getMessage(), e);
+            }
+        }
+    }
+
+    private byte[] getFactura(String urlBase, FacturaBIDTO factura) {
+        try {
+            HttpResponse response = HTTPUtils.client.send(HTTP_TIME_OUT, METHOD.GET, new HashMap<>(), urlBase + String.valueOf(factura.getId()), null,
+                    null);
+            if (response != null && response.getStatusLine() != null && response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                return IOUtils.toByteArray(response.getEntity().getContent());
+            }
+        } catch (GosConnectionException | IllegalStateException | IOException e) {
+            logger.error(e.getMessage(), e);
+        }
+        return null;
+    }
+
+    private String templateForLocale(String pTemplate, Locale pLocale) {
+        String[] vTemplateNameExtension = null;
+
+        if (Constantes.Enviroment.DEFAULT_LOCALE_LANG.equalsIgnoreCase(pLocale.getLanguage())
+                && Constantes.Enviroment.DEFAULT_LOCALE_COUNTRY.equalsIgnoreCase(pLocale.getCountry())) {
+            return pTemplate;
+        } else {
+            vTemplateNameExtension = pTemplate.split("\\.");
+
+            return vTemplateNameExtension[0] + "_" + pLocale.getLanguage().toLowerCase() + "_" + pLocale.getCountry().toUpperCase() + "."
+                    + vTemplateNameExtension[1];
+        }
+    }
+
+    private Locale findLocale(Long pCodCliente) throws BusinessException, RuleException {
+        ParamGSDTO vParam = null;
+        String[] vLanguageCountry = null;
+        ClienteAtributoCCDTO vClienteAtributo = null;
+        List<ClienteAtributoCCDTO> vClienteAtributos = null;
+
+        if (pCodCliente != null) {
+            vClienteAtributo = new ClienteAtributoCCDTO();
+            vClienteAtributo.setCliente(new ClienteCCDTO(pCodCliente));
+            vClienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.LOCALE_CLIENTE));
+            vClienteAtributos = clienteAtributoCCBusiness.find(vClienteAtributo);
+
+            if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
+                vLanguageCountry = StringUtils.split(vClienteAtributos.get(0).getName(), "_");
+            } else {
+                vParam = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOCALE_FECHA_EFMAIL);
+
+                if (vParam != null && !StringUtils.isBlank(vParam.getValor())) {
+                    vLanguageCountry = StringUtils.split(vParam.getValor(), "_");
+                }
+            }
+        }
+
+        if (vLanguageCountry != null && vLanguageCountry.length == 2)
+            return new Locale(vLanguageCountry[0], vLanguageCountry[1]);
+        else
+            return new Locale(Constantes.Enviroment.DEFAULT_LOCALE_LANG, Constantes.Enviroment.DEFAULT_LOCALE_COUNTRY);
+    }
+
+}

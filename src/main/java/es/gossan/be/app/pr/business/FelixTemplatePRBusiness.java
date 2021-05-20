@@ -1,0 +1,74 @@
+package es.gossan.be.app.pr.business;
+
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+
+import es.gossan.be.app.pr.mapper.FelixTemplatePRMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.pr.FelixTemplatePRDTO;
+
+public class FelixTemplatePRBusiness extends AdapterBasicBusiness<FelixTemplatePRDTO, FelixTemplatePRMapper> implements IFelixTemplatePRBusiness {
+
+    /**
+     * serial uid
+     */
+    private static final long serialVersionUID = 6758421450468727469L;
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(FelixTemplatePRDTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+        validar(dto);
+    }
+
+    @Override
+    protected void beforeModify(FelixTemplatePRDTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+        validar(dto);
+    }
+
+    @Override
+    public void saveAll(List<FelixTemplatePRDTO> list) throws BusinessException, RuleException {
+        // validamos
+        if (list != null) {
+            for (FelixTemplatePRDTO d : list) {
+                validar(d);
+            }
+        }
+
+        // borramos
+        try {
+            getDao().deleteAll(null);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getMessage());
+        }
+
+        // creamos
+        if (list != null) {
+            for (FelixTemplatePRDTO d : list) {
+                try {
+                    doCreate(d);
+                } catch (BusinessInternalException e) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getMessage());
+                }
+            }
+        }
+    }
+
+    private void validar(FelixTemplatePRDTO dto) throws RuleException {
+        if (dto.getId() == null) {
+            throw new RuleException("Es obligatorio informar el código de la plantilla");
+        }
+        if (StringUtils.isBlank(dto.getFelixName())) {
+            throw new RuleException("Es obligatorio informar el nombre de la plantilla en felix");
+        }
+    }
+}

@@ -1,0 +1,36 @@
+package es.gossan.be.app.pr.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.pr.business.IFelixPRBusiness;
+import es.gossan.be.app.pr.mapper.FelixPRMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.pr.FelixPRDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/pr/felix")
+public class ControllerPRFelix extends BasicController<FelixPRDTO, FelixPRMapper, IFelixPRBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerPRFelix.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IFelixPRBusiness felixPRBusiness) {
+        super.setBusiness(felixPRBusiness);
+    }
+
+    @Override
+    protected FelixPRDTO getObjectFor(Long id) {
+        return new FelixPRDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

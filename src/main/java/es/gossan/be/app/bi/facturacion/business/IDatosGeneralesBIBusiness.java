@@ -1,0 +1,16 @@
+package es.gossan.be.app.bi.facturacion.business;
+
+import es.gossan.be.app.bi.facturacion.mapper.DatosGeneralesBIMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IDatosGeneralesBIBusiness extends IBasicBusiness<DatosGeneralesBIDTO, DatosGeneralesBIMapper> {
+
+    public DatosGeneralesBIDTO obtenerDatosGenerales() throws BusinessException;
+}

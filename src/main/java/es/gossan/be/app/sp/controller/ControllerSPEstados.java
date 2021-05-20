@@ -1,0 +1,36 @@
+package es.gossan.be.app.sp.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.sp.data.business.IEstadosSPBusiness;
+import es.gossan.be.app.sp.data.mapper.EstadosSPMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/sp/estado")
+public class ControllerSPEstados extends BasicController<EstadosSPDTO, EstadosSPMapper, IEstadosSPBusiness> {
+
+    private static Logger logger = Logger.getLogger(EstadosSPDTO.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IEstadosSPBusiness estadosSPBusiness) {
+        super.setBusiness(estadosSPBusiness);
+    }
+
+    @Override
+    protected EstadosSPDTO getObjectFor(Long id) {
+        return new EstadosSPDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

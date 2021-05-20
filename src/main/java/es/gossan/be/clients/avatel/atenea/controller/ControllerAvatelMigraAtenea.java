@@ -1,0 +1,64 @@
+package es.gossan.be.clients.avatel.atenea.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.clients.avatel.atenea.business.AvatelAteneaMigrationBusiness;
+import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
+import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.utils.BEURI;
+import springfox.documentation.annotations.ApiIgnore;
+
+@ApiIgnore
+@RestController
+@Scope("prototype")
+@RequestMapping(BEURI.GOSCLI.CONTROLLER_AVATEL_ATENEA)
+public class ControllerAvatelMigraAtenea {
+
+    private static final Logger logger = Logger.getLogger(ControllerAvatelMigraAtenea.class);
+
+    @Autowired
+    private AvatelAteneaMigrationBusiness avatelAteneaMigrationBusiness;
+
+    @PostMapping(path = "/subscriber-migra")
+    public void subscriberMigra(@RequestBody MigrationSubscriber migrationSubscriber) {
+        logger.info(migrationSubscriberToString(migrationSubscriber));
+
+        try {
+            avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
+        } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+    private String migrationSubscriberToString(MigrationSubscriber migrationSubscriber) {
+        StringBuilder sbuild = new StringBuilder();
+        sbuild.append(migrationSubscriber.getCustomerId()).append(",");
+        sbuild.append(migrationSubscriber.getSubscriberId()).append(",");
+        sbuild.append(migrationSubscriber.getOperationDate()).append(",");
+        sbuild.append(migrationSubscriber.getPackageId()).append(",");
+        sbuild.append(migrationSubscriber.getSubscriberFtthId()).append(",");
+        sbuild.append(migrationSubscriber.getSubscriberPrincipalLineId()).append(",[");
+        if (migrationSubscriber.getOptionalService() != null && !migrationSubscriber.getOptionalService().isEmpty()) {
+            for (MigrationService service : migrationSubscriber.getOptionalService()) {
+                sbuild.append("(").append(service.getIdService()).append(service.getAmount()).append(",");
+            }
+        }
+
+        return sbuild.append("]").toString();
+    }
+
+}

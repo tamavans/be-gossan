@@ -1,0 +1,54 @@
+package es.gossan.be.push.controller;
+
+import java.util.Map;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.it.lleidaNet.business.LleidaNetBusiness;
+import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.exceptions.http.InternalErrorException;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/push/*/sign-contract")
+public class ControllerPushSignContract {
+
+    private static final Logger logger = Logger.getLogger(ControllerPushSignContract.class);
+
+    @Autowired
+    private LleidaNetBusiness lleidaNetBusiness;
+
+    @RequestMapping(value = "/lleida-net", method = RequestMethod.POST, consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public void RecepcionRs(@RequestParam Map<String, String> param) {
+        try {
+            NotificationDTO notification = null;
+
+            notification = new NotificationDTO();
+            notification.setContractId(param.get("contract_id"));
+            notification.setSignatureId(param.get("signature_id"));
+            notification.setStatus(param.get("status"));
+
+            logger.info("contractId: " + notification.getContractId());
+            logger.info("signatureId: " + notification.getSignatureId());
+            logger.info("status: " + notification.getStatus());
+
+            lleidaNetBusiness.notification(notification);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+}

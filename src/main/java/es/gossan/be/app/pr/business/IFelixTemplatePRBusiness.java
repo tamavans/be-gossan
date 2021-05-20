@@ -1,0 +1,14 @@
+package es.gossan.be.app.pr.business;
+
+import java.util.List;
+
+import es.gossan.be.app.pr.mapper.FelixTemplatePRMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.pr.FelixTemplatePRDTO;
+
+public interface IFelixTemplatePRBusiness extends IBasicBusiness<FelixTemplatePRDTO, FelixTemplatePRMapper> {
+
+    void saveAll(List<FelixTemplatePRDTO> dto) throws BusinessException, RuleException;
+}

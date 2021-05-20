@@ -1,0 +1,18 @@
+package es.gossan.be.app.sp.incidencias.business;
+
+import java.util.List;
+
+import es.gossan.be.app.sp.incidencias.mapper.PDARertornoSPMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.sp.incidencias.PDARertornoSPDTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IPDARertornoSPBusiness extends IBasicBusiness<PDARertornoSPDTO, PDARertornoSPMapper> {
+
+    List<PDARertornoSPDTO> obtenerPDARetornoParteTrabajo(PDARertornoSPDTO dto) throws BusinessException;
+}

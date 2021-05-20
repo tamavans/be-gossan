@@ -1,0 +1,165 @@
+package es.gossan.be.app.it.avatel.atenea;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
+import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
+import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.app.pr.business.IConceptosAteneaPRBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.ge.ProductoGEDTO;
+import es.gossan.common.dto.app.pr.ConceptoAteneaPRDTO;
+import es.gossan.common.dto.security.DomainDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.it.atenea.AteneaDataException;
+import es.gossan.it.atenea.AteneaServiceFactory;
+import es.gossan.it.atenea.model.line.services.AdditionalBonus;
+
+@Component("contractAdditionalBonusBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class ContractAdditionalBonusBusinessImpl implements ContractAdditionalBonusBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = -7604137925202000757L;
+
+    @Autowired
+    private CreateAteneaFactory createAteneaFactory;
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
+    private IAbonadosCCBusiness abonadosCCBusiness;
+    @Autowired
+    private IPeriodosBIBusiness periodosBIBusiness;
+    @Autowired
+    private ICargosBIBusiness cargosBIBusiness;
+    @Autowired
+    private IConceptosBIBusiness conceptosBIBusiness;
+    @Autowired
+    private IConceptosAteneaPRBusiness conceptosAteneaPRBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
+
+    @Override
+    public void crontract(Long customerId, Long subscriberId, Long[] selectedBonus) throws RuleException, BusinessException {
+
+        Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(customerId));
+        AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriberId));
+
+        Optional<AteneaServiceFactory> service = createAteneaFactory.getInstance(domain);
+
+        if (!service.isPresent())
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
+
+        List<ConceptosBIDTO> bonusAvailables = loadBonus();
+        PeriodosBIDTO periodoActual = obtenerPeriodoActual(customerId);
+        Map<Long, String> mapConceptosAtenea = loadMatchConceptosAtenea();
+
+        List<CargosBIDTO> cargos = new ArrayList<>();
+        AdditionalBonus additionalBonus = new AdditionalBonus();
+
+        additionalBonus.setBonus(new ArrayList<>());
+        for (Long idBono : selectedBonus) {
+            cargos.add(getCargo(customerId, subscriberId, idBono, periodoActual, bonusAvailables));
+            if (!mapConceptosAtenea.containsKey(idBono)) {
+                for (ConceptosBIDTO concepto : bonusAvailables)
+                    if (concepto.getId().equals(idBono))
+                        throw new RuleException(
+                                utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ATENEA_VALIDA_CONCEPTO_NO_CONFIG, concepto.getName()));
+            }
+            additionalBonus.getBonus().add(Integer.parseInt(mapConceptosAtenea.get(idBono)));
+        }
+
+        cargosBIBusiness.createAll(cargos);
+
+        additionalBonus.setMsisdn(abonado.getTxtTerminal());
+        try {
+            service.get().createServicesLineService().buyAdditinialBonus(additionalBonus);
+        } catch (AteneaDataException ex) {
+            throw new RuleException(ex.getMessage(), ex);
+        }
+    }
+
+    private List<ConceptosBIDTO> loadBonus() throws BusinessException, RuleException {
+        ConceptosBIDTO filtro = new ConceptosBIDTO();
+        filtro.setProducto(new ProductoGEDTO(Constantes.Product.ATENEA_MOVIL_BONO));
+        return conceptosBIBusiness.find(filtro);
+    }
+
+    private CargosBIDTO getCargo(Long customerId, Long subscriberId, Long idBono, PeriodosBIDTO periodoActual, List<ConceptosBIDTO> bonusAvailables) {
+
+        CargosBIDTO cargo = new CargosBIDTO();
+        cargo.setCodAbonado(subscriberId);
+        cargo.setCodCliente(customerId);
+        cargo.setFecCargos(new Date());
+        cargo.setPeriodo(periodoActual);
+
+        for (ConceptosBIDTO bono : bonusAvailables) {
+            if (bono.getId().equals(idBono)) {
+                cargo.setConcepto(bono);
+                cargo.setTxtConcepto(bono.getName());
+                cargo.setImpCargo(bono.getImporte());
+                cargo.setNumUnidades(1d);
+            }
+        }
+
+        return cargo;
+    }
+
+    private PeriodosBIDTO obtenerPeriodoActual(Long customerId) throws BusinessException, RuleException {
+        PeriodosBIDTO periodoActual = null;
+
+        PeriodosBIDTO filtroPeriodoCliente = new PeriodosBIDTO();
+        filtroPeriodoCliente.setCodCliente(customerId);
+        periodoActual = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(filtroPeriodoCliente);
+
+        if (periodoActual == null) {
+
+            PeriodosBIDTO primerPeridoNoFacturado = new PeriodosBIDTO();
+            primerPeridoNoFacturado.setFecDesde(new Date());
+            primerPeridoNoFacturado.setIndFacturado(0);
+            List<PeriodosBIDTO> resultados = periodosBIBusiness.find(primerPeridoNoFacturado);
+            if (resultados != null && !resultados.isEmpty()) {
+                periodoActual = resultados.get(0);
+            }
+        }
+
+        return periodoActual;
+    }
+
+    private Map<Long, String> loadMatchConceptosAtenea() throws BusinessException, RuleException {
+        Map<Long, String> mapConceptosAtenea = new HashMap<>();
+        List<ConceptoAteneaPRDTO> list = conceptosAteneaPRBusiness.findAll(null);
+        if (list != null && !list.isEmpty()) {
+            for (ConceptoAteneaPRDTO item : list) {
+                mapConceptosAtenea.put(item.getCodConcepto(), item.getCodAtenea());
+            }
+        }
+        return mapConceptosAtenea;
+    }
+
+}

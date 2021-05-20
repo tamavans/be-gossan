@@ -1,0 +1,36 @@
+package es.gossan.be.app.sp.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.sp.incidencias.business.ResultadoFinalSPBusiness;
+import es.gossan.be.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.sp.incidencias.ResultadoFinalSPDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/sp/resultados")
+public class ControllerSPResultadoFinal extends BasicController<ResultadoFinalSPDTO, ResultadoFinalSPMapper, ResultadoFinalSPBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerSPResultadoFinal.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(ResultadoFinalSPBusiness resultadoFinalSPBusiness) {
+        super.setBusiness(resultadoFinalSPBusiness);
+    }
+
+    @Override
+    protected ResultadoFinalSPDTO getObjectFor(Long id) {
+        return new ResultadoFinalSPDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

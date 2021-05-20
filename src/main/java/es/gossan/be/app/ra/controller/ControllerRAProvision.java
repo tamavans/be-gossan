@@ -1,0 +1,39 @@
+package es.gossan.be.app.ra.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ra.alarmas.business.IProvisionRABusiness;
+import es.gossan.be.app.ra.alarmas.mapper.ProvisionRAMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ra.alarmas.ProvisionRADTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/ra/provision")
+public class ControllerRAProvision extends BasicController<ProvisionRADTO, ProvisionRAMapper, IProvisionRABusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerRAProvision.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(IProvisionRABusiness provisionRABusiness) {
+        super.setBusiness(provisionRABusiness);
+    }
+
+    @Override
+    protected ProvisionRADTO getObjectFor(Long id) {
+        ProvisionRADTO p = new ProvisionRADTO();
+        p.setId(id);
+        return p;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper">
+
+
+    <insert id="save" parameterType="PenalizacionCCDTO">
+        <selectKey keyProperty="id" resultType="Long" order="BEFORE">
+            select CC_SEQ_PENALIZACIONES.nextval as id from dual
+        </selectKey>
+        INSERT INTO CC_PENALIZACIONES (
+              COD_PENALIZACION  
+			, FEC_INTRO  
+			, TXT_NOMBRE 
+			, NUM_IMPORTE 
+			, NUM_DURACION 
+			, COD_CONCEPTO 
+			, IND_TIPO
+        ) 
+        VALUES (
+            #{id},
+            #{fecIntro, javaType=Date, jdbcType=TIMESTAMP},
+            #{name},
+            #{numImporte},
+            #{numDuracion},
+            #{codConcepto},
+            #{indTipo}
+        )
+    </insert>
+    
+    <update id="update" parameterType="PenalizacionCCDTO">
+        UPDATE CC_PENALIZACIONES 
+        <set>
+            TXT_NOMBRE = #{name} 
+			, NUM_IMPORTE = #{numImporte} 
+			, NUM_DURACION = #{numDuracion} 
+			, COD_CONCEPTO = #{codConcepto} 
+			, IND_TIPO = #{indTipo}
+        </set>
+        WHERE  COD_PENALIZACION = #{id}
+    </update>
+    
+    <delete id="delete" parameterType="PenalizacionCCDTO">
+        DELETE FROM CC_PENALIZACIONES 
+        WHERE COD_PENALIZACION = #{id}
+    </delete>
+    
+    <select id="getById" parameterType="PenalizacionCCDTO" resultMap="mapBasic">
+        SELECT 
+            COD_PENALIZACION  
+			, FEC_INTRO  
+			, TXT_NOMBRE 
+			, NUM_IMPORTE 
+			, NUM_DURACION 
+			, COD_CONCEPTO 
+			, IND_TIPO
+        FROM CC_PENALIZACIONES 
+        WHERE COD_PENALIZACION = #{id}
+    </select>
+    
+    
+    <select id="getAll" resultMap="mapBasic">
+        SELECT 
+            COD_PENALIZACION  
+			, FEC_INTRO  
+			, TXT_NOMBRE 
+			, NUM_IMPORTE 
+			, NUM_DURACION 
+			, COD_CONCEPTO 
+			, IND_TIPO
+        FROM CC_PENALIZACIONES 
+    </select>
+    
+    <select id="find"  parameterType="PenalizacionCCDTO" resultMap="mapBasic">
+       SELECT 
+            COD_PENALIZACION  
+			, FEC_INTRO  
+			, TXT_NOMBRE 
+			, NUM_IMPORTE 
+			, NUM_DURACION 
+			, COD_CONCEPTO 
+			, IND_TIPO
+        FROM CC_PENALIZACIONES
+        <where>
+            <if test="name != null">
+                TXT_NOMBRE like #{name}
+            </if>
+        </where>
+        ORDER BY TXT_NOMBRE
+    </select>
+    
+    
+    <select id="exists"  parameterType="PenalizacionCCDTO" resultMap="mapBasic">
+       SELECT count(1)
+        FROM CC_ABONADOS_PENALIZACIONES
+        WHERE COD_PENALIZACION = #{id}
+    </select>
+    
+    
+    <!-- Result Maps -->
+    <resultMap id="mapBasic" type="PenalizacionCCDTO">
+        <id column="COD_PENALIZACION" />
+        
+        <result column="COD_PENALIZACION"   property="id"         		javaType="long" />
+        <result column="FEC_INTRO"          property="fecIntro"   		javaType="Date" />
+        <result column="TXT_NOMBRE"         property="name"     		javaType="String" />
+        <result column="NUM_IMPORTE"        property="numImporte"     	javaType="Double" />
+        
+        <result column="NUM_DURACION"       property="numDuracion"     	javaType="long" />
+        <result column="COD_CONCEPTO"       property="codConcepto"     	javaType="long" />
+        
+        <result column="IND_TIPO"			property="indTipo"      	javaType="Integer" />
+    </resultMap>
+           
+</mapper>

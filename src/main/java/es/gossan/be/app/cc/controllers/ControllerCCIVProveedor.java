@@ -1,0 +1,37 @@
+package es.gossan.be.app.cc.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.cc.almacen.business.IIVProveedorCCBusiness;
+import es.gossan.be.app.cc.almacen.mapper.IVProveedorCCMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.cc.almacen.IVProveedorCCDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/cc/iv-proveedor")
+public class ControllerCCIVProveedor extends BasicController<IVProveedorCCDTO, IVProveedorCCMapper, IIVProveedorCCBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerCCIVProveedor.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IIVProveedorCCBusiness ivProveedorCCBusiness) {
+        super.setBusiness(ivProveedorCCBusiness);
+    }
+
+    @Override
+    protected IVProveedorCCDTO getObjectFor(Long id) {
+        return new IVProveedorCCDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

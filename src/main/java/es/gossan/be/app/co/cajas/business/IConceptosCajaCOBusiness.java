@@ -1,0 +1,13 @@
+package es.gossan.be.app.co.cajas.business;
+
+import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IConceptosCajaCOBusiness extends IBasicBusiness<ConceptosCajaCODTO, ConceptosCajaCOMapper> {
+}

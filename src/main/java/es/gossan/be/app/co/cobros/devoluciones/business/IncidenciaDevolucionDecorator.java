@@ -1,0 +1,160 @@
+package es.gossan.be.app.co.cobros.devoluciones.business;
+
+import java.util.Arrays;
+
+import javax.annotation.PostConstruct;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
+import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.PrioridadesSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
+
+@Component("incidenciaDevolucionDecorator")
+@Scope("prototype")
+public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
+
+    private static final Logger logger = Logger.getLogger(IncidenciaDevolucionDecorator.class);
+
+    @Autowired
+    private IIntroCarteraCOBusiness introCarteraCOBusiness;
+    @Autowired
+    private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
+
+    private Long estado = null;
+    private String descripcion = null;
+    private Long asignacion = null;
+    private Long trabajo = null;
+    private Long prioridad = null;
+    private Long tipo = null;
+
+    @PostConstruct
+    public void init() {
+        ParamGSDTO param = null;
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_DEFECTO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                descripcion = StringUtils.trim(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ESTADO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                estado = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            estado = EstadosSPEnum.INICIAL.getValue();
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ASIGNA);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                asignacion = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TRABAJO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                trabajo = Long.parseLong(param.getValor());
+
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_PRIORID);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                prioridad = Long.parseLong(param.getValor());
+
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TIPO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                tipo = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+    }
+
+    @Override
+    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
+
+        if (dto.getCartera() != null && dto.getCartera().getId() != null) {
+            IncidenciasPasosSPDTO incidencia = new IncidenciasPasosSPDTO();
+
+            incidencia.setIncidencia(new IncidenciasSPDTO());
+            incidencia.getIncidencia().setCliente(new ClienteCCDTO(dto.getCartera().getCodCliente()));
+            incidencia.getIncidencia().setAbonado(new AbonadosCCDTO());
+
+            if (dto.getCartera().getFactura() != null)
+                incidencia.getIncidencia().setFactura(dto.getCartera().getFactura());
+
+            incidencia.setTxtDescripcion(descripcion);
+
+            incidencia.setEstado(new EstadosSPDTO());
+            if (estado != null)
+                incidencia.getEstado().setId(estado);
+
+            incidencia.setTrabajo(new TrabajosSPDTO());
+            if (trabajo != null)
+                incidencia.getTrabajo().setId(trabajo);
+
+            incidencia.setPrioridad(new PrioridadesSPDTO());
+            if (prioridad != null)
+                incidencia.getPrioridad().setId(prioridad);
+
+            incidencia.setTipo(new TiposSPDTO());
+            if (tipo != null)
+                incidencia.getTipo().setId(tipo);
+
+            if (asignacion != null) {
+                incidencia.setAsignaciones(Arrays.asList(new AsignacionesSPDTO(asignacion)));
+            }
+
+            incidenciasPasosSPBusiness.create(incidencia);
+
+            IntroCarteraCODTO intro = new IntroCarteraCODTO();
+            intro.setId(Long.parseLong(dto.getRefInterna()));
+            intro.setCodIncidencia(incidencia.getIncidencia().getId());
+            introCarteraCOBusiness.updateIncidencia(intro);
+        }
+        return null;
+    }
+
+}

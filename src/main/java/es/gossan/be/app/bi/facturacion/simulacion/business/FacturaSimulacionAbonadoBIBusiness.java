@@ -1,0 +1,56 @@
+package es.gossan.be.app.bi.facturacion.simulacion.business;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionAbonadoBIMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionAbonadoBIDTO;
+
+@Component("facturaSimulacionAbonadoBIBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class FacturaSimulacionAbonadoBIBusiness extends AdapterBasicBusiness<FacturaSimulacionAbonadoBIDTO, FacturaSimulacionAbonadoBIMapper>
+        implements IFacturaSimulacionAbonadoBIBusiness {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3013156846227421338L;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(FacturaSimulacionAbonadoBIMapper facturaSimulacionAbonadoBIDAO) {
+        super.setDao(facturaSimulacionAbonadoBIDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeDelete(FacturaSimulacionAbonadoBIDTO dto) throws RuleException, BusinessException {
+        super.beforeDelete(dto);
+        if (dto.getFactura() == null && dto.getFactura().getId() != null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el dto.id de entrada - dao: " + getDao().getClass().getName());
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public int deleteAll() throws BusinessException {
+        try {
+            return getDao().deleteAll();
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+}

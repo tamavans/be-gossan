@@ -1,0 +1,19 @@
+package es.gossan.be.app.bi.facturacion.mapper;
+
+import java.sql.SQLException;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
+
+/**
+ * * Contiene las operaciones básicas de la capa de persistencia para el dominio CargosBI. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface CargosBIMapper extends BaseMapperInterface<CargosBIDTO> {
+
+    int rehabilitarAbonadoCargos(CargosBIDTO dto) throws SQLException, GossanMapperException;
+
+    int cambiarAbonoCliente(CargosBIDTO dto) throws SQLException, GossanMapperException;
+}

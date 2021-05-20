@@ -1,0 +1,129 @@
+package es.gossan.be.it.sage;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.apache.commons.lang.NotImplementedException;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.sage.GSContext;
+import es.gossan.sage.GSContextImpl;
+import es.gossan.sage.GSException;
+import es.gossan.sage.dto.ConsultaNIFDTO;
+import es.gossan.sage.dto.ImpagoDTO;
+import es.gossan.sage.dto.SClienteDTO;
+import es.gossan.sage.dto.SFacturaDTO;
+
+@Component("sageBusiness")
+@RequestScope
+public class SageBusiness implements ISageBusiness {
+
+    private static final Logger logger = Logger.getLogger(SageBusiness.class);
+
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
+
+    private GSContext sage;
+
+    @PostConstruct
+    public void init() {
+        try {
+            sage = new GSContextImpl(paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_URL_SERVICE),
+                    paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_KEY));
+
+        } catch (BusinessException be) {
+            logger.error("Sage Init Failed", be);
+            sage = null;
+        }
+    }
+
+    @Override
+    public void crearCliente(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public void actualizarCliente(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+
+    }
+
+    @Override
+    public void eliminarCliente(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+
+    }
+
+    @Override
+    public SClienteDTO obtenerCliente(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public void deshabilitarCliente(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+
+    }
+
+    @Override
+    public void habilitarCliente(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+
+    }
+
+    @Override
+    public List<SFacturaDTO> obtenerFacturas(SClienteDTO sclientedto) throws BusinessException {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public ConsultaNIFDTO consultarClienteNIF(ConsultaNIFDTO dto) throws BusinessException {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public List<ImpagoDTO> obtenerImpagos() throws BusinessException {
+        try {
+            return sage.obtenerImpagos();
+        } catch (GSException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+        }
+    }
+
+    @Override
+    public void actualizarImpagos(ImpagoDTO dto) throws BusinessException {
+        try {
+            sage.actualizarImpagos(dto);
+        } catch (GSException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+        }
+
+    }
+
+    @Override
+    public int getStatusFactures(String factura) throws BusinessException {
+        try {
+            return sage.getStatusFactures(factura);
+        } catch (GSException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+        }
+    }
+
+    @Override
+    public int pagarFactura(String factura) throws BusinessException {
+        try {
+            return sage.pagarFactura(factura);
+        } catch (GSException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+        }
+    }
+
+}

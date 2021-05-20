@@ -1,0 +1,122 @@
+package es.gossan.be.app.pr.business;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
+
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.api.Assertions;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.pr.ServicioPTVZapiPRDTO;
+import es.gossan.common.utils.IUtilsMessages;
+
+@RunWith(MockitoJUnitRunner.class)
+public class ServicioPTVZapiPRBusinessTest {
+
+    @InjectMocks
+    private ServicioPTVZapiPRBusiness servicioPTVZapiPRBusiness;
+
+    @Mock
+    private ServicioPTVZapiPRMapper servicioPTVZapiPRMapper;
+
+    @Mock
+    private IUtilsMessages UtilsMessagesEnum;
+
+    @Test(expected = RuleException.class)
+    public void shouldRuleExceptionWhenNoService() throws RuleException, BusinessException {
+        // given
+        final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(null, "TV VX");
+        // when
+        servicioPTVZapiPRBusiness.create(servicioZapi);
+
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldRuleExceptionWhenNoTempalte() throws RuleException, BusinessException {
+        // given
+        final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, null);
+        // when
+        servicioPTVZapiPRBusiness.create(servicioZapi);
+
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldRuleExceptionWhenExists() throws RuleException, BusinessException, GossanMapperException, SQLException {
+        // given
+        final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");
+        given(servicioPTVZapiPRMapper.find(servicioZapi)).willReturn(Collections.singletonList(servicioZapi));
+        // when
+        servicioPTVZapiPRBusiness.create(servicioZapi);
+    }
+
+    @Test
+    public void shouldSaveWhenZapiService() throws RuleException, BusinessException, GossanMapperException, SQLException {
+
+        // given
+        final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");
+        given(servicioPTVZapiPRMapper.find(servicioZapi)).willReturn(Collections.emptyList());
+
+        // when
+        ServicioPTVZapiPRDTO result = servicioPTVZapiPRBusiness.create(servicioZapi);
+
+        assertNotNull(result);
+        assertNotNull(result.getCodServicio());
+        assertTrue(StringUtils.isNotBlank(result.getZapiTemplate()));
+
+        verify(servicioPTVZapiPRMapper, atLeastOnce()).save(argThat(
+                dto -> dto.getCodServicio().equals(servicioZapi.getCodServicio()) && dto.getZapiTemplate().equals(servicioZapi.getZapiTemplate())));
+    }
+
+    @Test
+    public void shouldListWhenGetAll() throws RuleException, BusinessException, GossanMapperException, SQLException {
+
+        // given
+        final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");
+        given(servicioPTVZapiPRMapper.getAll()).willReturn(Collections.singletonList(servicioZapi));
+
+        // when
+        List<ServicioPTVZapiPRDTO> list = servicioPTVZapiPRBusiness.findAll(null);
+
+        assertNotNull(list);
+        assertFalse(list.isEmpty());
+
+        verify(servicioPTVZapiPRMapper, atLeastOnce()).getAll();
+    }
+
+    @Test
+    public void shouldListWhenFindField() throws RuleException, BusinessException, GossanMapperException, SQLException {
+
+        // given
+        final ServicioPTVZapiPRDTO filter = new ServicioPTVZapiPRDTO(null, "TV_SERVICE");
+        final ServicioPTVZapiPRDTO itemResult = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");
+        given(servicioPTVZapiPRMapper.find(filter)).willReturn(Collections.singletonList(itemResult));
+
+        // when
+        List<ServicioPTVZapiPRDTO> list = servicioPTVZapiPRBusiness.find(filter);
+
+        assertNotNull(list);
+        assertFalse(list.isEmpty());
+
+        for (ServicioPTVZapiPRDTO item : list)
+            Assertions.assertThat(filter.getZapiTemplate()).isEqualTo(item.getZapiTemplate());
+        verify(servicioPTVZapiPRMapper, atLeastOnce()).find(filter);
+
+    }
+}

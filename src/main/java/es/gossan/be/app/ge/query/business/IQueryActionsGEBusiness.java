@@ -1,0 +1,9 @@
+package es.gossan.be.app.ge.query.business;
+
+import es.gossan.be.app.ge.query.mapper.QueryActionsGEMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.common.dto.app.ge.query.QueryActionsGEDTO;
+
+public interface IQueryActionsGEBusiness extends IBasicBusiness<QueryActionsGEDTO, QueryActionsGEMapper> {
+
+}

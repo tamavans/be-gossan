@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.be.app.mk.mapper.PaqueteRelacionMKMapper">
+
+    <select id="find" parameterType="PaqueteRelacionMKDTO" resultMap="basicMap">
+        SELECT 
+            COD_PAQUETE, 
+            COD_PAQUETE_RELACIONADO
+        FROM MK_PAQUETE_RELACION
+        <where>
+            <if test="codPaquete != null">
+               COD_PAQUETE = #{codPaquete}
+            </if>
+            <if test="codPaqueteRelacion != null ">
+                AND COD_PAQUETE_RELACIONADO = #{codPaqueteRelacion}
+            </if>
+            
+        </where>
+    </select> 
+    
+    <!-- Result Maps -->
+    <resultMap id="basicMap" type="PaqueteRelacionMKDTO">
+        <id property="codPaquete" column="COD_PAQUETE" />
+        <id property="codPaqueteRelacion" column="COD_PAQUETE_RELACIONADO" />
+    </resultMap>
+    
+
+</mapper>

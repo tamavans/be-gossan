@@ -1,0 +1,37 @@
+package es.gossan.be.app.cc.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.cc.clientes.business.ITipoIdentificadorCCBusiness;
+import es.gossan.be.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.cc.clientes.TipoIdentificadorCCDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/cc/tipo-identificador")
+public class ControllerCCTipoIdentificador extends BasicController<TipoIdentificadorCCDTO, TipoIdentificadorCCMapper, ITipoIdentificadorCCBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerCCTipoIdentificador.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(ITipoIdentificadorCCBusiness tipoIdentificadorCCBusiness) {
+        super.setBusiness(tipoIdentificadorCCBusiness);
+    }
+
+    @Override
+    protected TipoIdentificadorCCDTO getObjectFor(Long id) {
+        return new TipoIdentificadorCCDTO(id, null);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

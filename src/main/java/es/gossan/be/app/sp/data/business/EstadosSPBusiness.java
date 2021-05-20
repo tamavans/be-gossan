@@ -1,0 +1,89 @@
+package es.gossan.be.app.sp.data.business;
+
+import java.sql.SQLException;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.sp.data.mapper.EstadosSPMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+
+@Component("estadosSPBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class EstadosSPBusiness extends AdapterBasicBusiness<EstadosSPDTO, EstadosSPMapper> implements IEstadosSPBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 2850089530835732523L;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(EstadosSPMapper estadosSPDAO) {
+        super.setDao(estadosSPDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(EstadosSPDTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+        validateEstadosSP(dto);
+    }
+
+    @Override
+    protected void beforeModify(EstadosSPDTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+        validateEstadosSP(dto);
+    }
+
+    @Override
+    protected void beforeDelete(EstadosSPDTO dto) throws RuleException, BusinessException {
+        super.beforeDelete(dto);
+        try {
+            if (getDao().erasable(dto).intValue() != 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_RESTRIC_ESTADOS));
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "Error al procesar la query - dao: " + getDao().getClass().getName());
+        } catch (SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "Error al procesar la query - dao: " + getDao().getClass().getName());
+        }
+    }
+
+    private void validateEstadosSP(EstadosSPDTO dto) throws RuleException, BusinessException {
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ESTADOS_VAL_NAME));
+        }
+
+        if (dto.getOrder() != null && dto.getOrder().intValue() <= 0) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ESTADOS_VAL_DEF));
+        }
+
+        try {
+            if (getDao().exists(dto) > 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ESTADOS_VAL_EXISTS));
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+    }
+}

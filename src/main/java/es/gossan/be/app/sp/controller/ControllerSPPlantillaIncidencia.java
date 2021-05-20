@@ -1,0 +1,40 @@
+package es.gossan.be.app.sp.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.sp.incidencias.business.IPlantillaIncidenciaSPBusiness;
+import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.sp.incidencias.PlantillaIncidenciaSPDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/sp/plantilla-incidencia")
+public class ControllerSPPlantillaIncidencia
+        extends BasicController<PlantillaIncidenciaSPDTO, PlantillaIncidenciaSPMapper, IPlantillaIncidenciaSPBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerSPPlantillaIncidencia.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IPlantillaIncidenciaSPBusiness plantillaIncidenciaSPBusiness) {
+        super.setBusiness(plantillaIncidenciaSPBusiness);
+    }
+
+    @Override
+    protected PlantillaIncidenciaSPDTO getObjectFor(Long id) {
+        PlantillaIncidenciaSPDTO p = new PlantillaIncidenciaSPDTO();
+        p.setId(id);
+        return p;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

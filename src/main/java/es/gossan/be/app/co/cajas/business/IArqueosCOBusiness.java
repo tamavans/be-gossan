@@ -1,0 +1,18 @@
+package es.gossan.be.app.co.cajas.business;
+
+import java.util.List;
+
+import es.gossan.be.app.co.cajas.mapper.ArqueosCOMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.co.cajas.ArqueosCODTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IArqueosCOBusiness extends IBasicBusiness<ArqueosCODTO, ArqueosCOMapper> {
+
+    List<ArqueosCODTO> obtenerMonedasArqueo() throws BusinessException;
+}

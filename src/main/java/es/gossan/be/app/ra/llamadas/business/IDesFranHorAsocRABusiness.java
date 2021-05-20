@@ -1,0 +1,13 @@
+package es.gossan.be.app.ra.llamadas.business;
+
+import es.gossan.be.app.ra.llamadas.mapper.DesFranHorAsocRAMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.common.dto.app.ra.llamadas.DesFranHorAsocRADTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IDesFranHorAsocRABusiness extends IBasicBusiness<DesFranHorAsocRADTO, DesFranHorAsocRAMapper> {
+}

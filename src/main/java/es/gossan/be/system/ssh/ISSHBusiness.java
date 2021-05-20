@@ -1,0 +1,22 @@
+package es.gossan.be.system.ssh;
+
+import java.io.ByteArrayOutputStream;
+
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+
+public interface ISSHBusiness {
+
+    int createConexionSSH(String comando, ByteArrayOutputStream baos) throws BusinessException;
+
+    int ejecutarComando(FinalParamGSEnum comando, String... args) throws BusinessException, RuleException;
+
+    int ejecutarComando(String comando, String... args) throws BusinessException, RuleException;
+
+    boolean comprobarEstadoProceso();
+
+    void arrancarProcesoFactuacion() throws BusinessException, RuleException;
+
+    void pararProcesoFactuacion() throws BusinessException, RuleException;
+}

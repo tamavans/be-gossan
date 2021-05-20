@@ -1,0 +1,17 @@
+package es.gossan.be.app.cc.abonados.mapper;
+
+import java.sql.SQLException;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
+
+/**
+ * * Contiene las operaciones básicas de la capa de persistencia para el dominio AbonadosDescTarifCC. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface PenalizacionCCMapper extends BaseMapperInterface<PenalizacionCCDTO> {
+
+    Long exists(PenalizacionCCDTO dto) throws SQLException, GossanMapperException;
+}

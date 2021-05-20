@@ -1,0 +1,81 @@
+package es.gossan.be.app.mk.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.mk.business.IPaqueteGRPImpresionMKBusiness;
+import es.gossan.be.app.mk.mapper.PaqueteGRPImpresionMKMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.exceptions.http.BadRequestException;
+import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.dto.app.mk.comercial.PaqueteGRPImpresionMKDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/mk/paquetes-grp-impresion")
+public class ControllerMKPaqueteGRPImpresion
+        extends BasicController<PaqueteGRPImpresionMKDTO, PaqueteGRPImpresionMKMapper, IPaqueteGRPImpresionMKBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerMKPaqueteGRPImpresion.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(IPaqueteGRPImpresionMKBusiness paqueteGRPImpresionMKBusiness) {
+        super.setBusiness(paqueteGRPImpresionMKBusiness);
+    }
+
+    @Override
+    protected PaqueteGRPImpresionMKDTO getObjectFor(Long id) {
+        return null;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    @Override
+    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    public PaqueteGRPImpresionMKDTO obtenerPorID(@PathVariable Long id) {
+        throw new BadRequestException();
+    }
+
+    @RequestMapping(path = "/{codPaquete}/{codGRPImpresion}", method = RequestMethod.GET)
+    public PaqueteGRPImpresionMKDTO getById(@PathVariable Long codPaquete, @PathVariable Long codGRPImpresion) {
+        try {
+            return getBusiness().findById(new PaqueteGRPImpresionMKDTO(codPaquete, codGRPImpresion));
+        } catch (BusinessException e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        }
+    }
+
+    @Override
+    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    public void delete(@PathVariable Long id) {
+        throw new BadRequestException();
+    }
+
+    @RequestMapping(path = "/{codPaquete}/{codGRPImpresion}", method = RequestMethod.DELETE)
+    public void deleteById(@PathVariable Long codPaquete, @PathVariable Long codGRPImpresion) {
+        try {
+            getBusiness().delete(new PaqueteGRPImpresionMKDTO(codPaquete, codGRPImpresion));
+        } catch (BusinessException e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        }
+    }
+
+}

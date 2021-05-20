@@ -1,0 +1,37 @@
+package es.gossan.be.app.cc.controllers;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.cc.almacen.business.IIVCATArticulosCCBusiness;
+import es.gossan.be.app.cc.almacen.mapper.IVCATArticulosCCMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.cc.almacen.IVCATArticulosCCDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/cc/iv-cat-articulos")
+public class ControllerCCIVCATArticulos extends BasicController<IVCATArticulosCCDTO, IVCATArticulosCCMapper, IIVCATArticulosCCBusiness> {
+
+    private static final Logger logger = Logger.getLogger(ControllerCCIVCATArticulos.class);
+
+    @Autowired
+    @Override
+    protected void setBusiness(IIVCATArticulosCCBusiness ivCATArticulosCCBusiness) {
+        super.setBusiness(ivCATArticulosCCBusiness);
+    }
+
+    @Override
+    protected IVCATArticulosCCDTO getObjectFor(Long id) {
+        return new IVCATArticulosCCDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

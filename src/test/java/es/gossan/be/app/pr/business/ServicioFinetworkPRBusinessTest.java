@@ -1,0 +1,82 @@
+package es.gossan.be.app.pr.business;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+
+import java.sql.SQLException;
+import java.util.Collections;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.pr.ServicioFinetworkPRDTO;
+import es.gossan.common.utils.IUtilsMessages;
+
+@RunWith(MockitoJUnitRunner.class)
+public class ServicioFinetworkPRBusinessTest {
+    @InjectMocks
+    private ServicioFinetworkPRBusiness servicioFinetworkPRBusiness;
+
+    @Mock
+    private ServicioFinetworkPRMapper dao;
+
+    @Mock
+    private IUtilsMessages UtilsMessagesEnum;
+
+    @Test(expected = BusinessException.class)
+    public void shouldNotBeMissingParameter() throws BusinessException, RuleException {
+        // when
+        servicioFinetworkPRBusiness.create(null);
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldNotBeNullCodService() throws BusinessException, RuleException {
+        // given
+        ServicioFinetworkPRDTO servicioFinetwork = new ServicioFinetworkPRDTO(null, 1);
+        // when
+        servicioFinetworkPRBusiness.create(servicioFinetwork);
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldNotBeZeroCodService() throws BusinessException, RuleException {
+        // given
+        ServicioFinetworkPRDTO servicioFinetwork = new ServicioFinetworkPRDTO(0l, 1);
+        // when
+        servicioFinetworkPRBusiness.create(servicioFinetwork);
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldNotBeNullIdFinetwork() throws BusinessException, RuleException {
+        // given
+        ServicioFinetworkPRDTO servicioFinetwork = new ServicioFinetworkPRDTO(1L, null);
+        // when
+        servicioFinetworkPRBusiness.create(servicioFinetwork);
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldNotBeZeroIdFinetwork() throws BusinessException, RuleException {
+        // given
+        ServicioFinetworkPRDTO servicioFinetwork = new ServicioFinetworkPRDTO(1L, 0);
+        // when
+        servicioFinetworkPRBusiness.create(servicioFinetwork);
+    }
+
+    @Test(expected = RuleException.class)
+    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException {
+        // given
+        ServicioFinetworkPRDTO servicioFinetwork = new ServicioFinetworkPRDTO(1l, 1);
+        ServicioFinetworkPRDTO servicioFinetworkReturn = new ServicioFinetworkPRDTO(1l, 1);
+
+        given(dao.find(any(ServicioFinetworkPRDTO.class))).willReturn(Collections.singletonList(servicioFinetworkReturn));
+
+        // when
+        servicioFinetworkPRBusiness.create(servicioFinetwork);
+    }
+}

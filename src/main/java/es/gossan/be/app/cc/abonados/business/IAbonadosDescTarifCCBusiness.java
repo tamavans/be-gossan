@@ -1,0 +1,19 @@
+package es.gossan.be.app.cc.abonados.business;
+
+import java.util.List;
+
+import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.cc.abonados.AbonadosDescTarifCCDTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IAbonadosDescTarifCCBusiness extends IBasicBusiness<AbonadosDescTarifCCDTO, AbonadosDescTarifCCMapper> {
+    List<Long> descuentosPorFechas(AbonadosDescTarifCCDTO dto) throws BusinessException;
+
+    List<AbonadosDescTarifCCDTO> obtenerDescuentosAbonado(AbonadosDescTarifCCDTO dto) throws BusinessException;
+}

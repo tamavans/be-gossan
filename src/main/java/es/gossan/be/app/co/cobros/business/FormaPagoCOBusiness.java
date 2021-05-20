@@ -1,0 +1,129 @@
+package es.gossan.be.app.co.cobros.business;
+
+import java.sql.SQLException;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.co.cobros.mapper.FormaPagoCOMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
+import es.gossan.common.dto.app.co.cobros.FormaPagoEnum;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+
+@Component("formaPagoCOBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class FormaPagoCOBusiness extends AdapterBasicBusiness<FormaPagoCODTO, FormaPagoCOMapper> implements IFormaPagoCOBusiness {
+    /**
+     * serial uid
+     */
+    private static final long serialVersionUID = -7134277375246350528L;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(FormaPagoCOMapper formaPagoCODAO) {
+        super.setDao(formaPagoCODAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(FormaPagoCODTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+
+        if (dto.getIndTipo() != FormaPagoEnum.DOMICILIACION.getId() && dto.getIndTipo() != FormaPagoEnum.DEFECTO.getId()) {
+            dto.setCodN19(0);
+        }
+
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_NOMBRE));
+        }
+
+        if (dto.getCodN19() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_COD_N19));
+        }
+
+        if (dto.getIndPagoCobrado() == null) {
+            dto.setIndPagoCobrado(1);
+        }
+        if (dto.getCodBancoN19() == null) {
+            dto.setCodBancoN19(0);
+        }
+        if (dto.getCodOficinaN19() == null) {
+            dto.setCodOficinaN19(0);
+        }
+        if (dto.getIndTipo() == null) {
+            dto.setIndTipo(0);
+        }
+
+        if (dto.getCodN19().longValue() > 0) {
+            if (StringUtils.isBlank(dto.getTxtDescripcionDefecto())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_DESC));
+            }
+        }
+
+        if (dto.getIndTipo() == FormaPagoEnum.TRANSFERENCIA.getId() && StringUtils.isBlank(dto.getCodCCCCobro())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_IBAN_TRANSFERENCIA));
+        }
+    }
+
+    @Override
+    protected void beforeDelete(FormaPagoCODTO dto) throws RuleException, BusinessException {
+        super.beforeDelete(dto);
+
+        try {
+            if (getDao().erasable(dto).intValue() != 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_ELIMINAR_EN_USO));
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "Error al procesar la query - dao: " + getDao().getClass().getName());
+        } catch (SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "Error al procesar la query - dao: " + getDao().getClass().getName());
+        }
+    }
+
+    @Override
+    protected void beforeModify(FormaPagoCODTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+
+        if (dto.getIndTipo() == null) {
+            dto.setIndTipo(0);
+        }
+
+        if (dto.getIndTipo() != FormaPagoEnum.DOMICILIACION.getId() && dto.getIndTipo() != FormaPagoEnum.DEFECTO.getId()) {
+            dto.setCodN19(0);
+        }
+
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_NOMBRE));
+        }
+
+        if (dto.getCodN19() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_COD_N19));
+        }
+
+        if (dto.getCodN19().longValue() > 0) {
+            if (StringUtils.isBlank(dto.getTxtDescripcionDefecto())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_DESC));
+            }
+        }
+
+        if (dto.getIndTipo() == FormaPagoEnum.TRANSFERENCIA.getId() && StringUtils.isBlank(dto.getCodCCCCobro())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_OBL_IBAN_TRANSFERENCIA));
+        }
+    }
+}

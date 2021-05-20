@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.be.mq.mapper.MessageMQMapper">
+
+    <insert id="save" parameterType="MessageMQDTO">
+        <selectKey keyProperty="id" resultType="Long" order="BEFORE">
+            select MQ_SEQ_MESSAGES.nextval as id from dual
+        </selectKey>
+        INSERT INTO MQ_MESSAGES (
+        	ID,
+        	QUEUE,
+        	MESSAGE,
+        	STATUS,
+        	DATE_IN,
+        	DATE_EX,
+        	STATUS_DETAIL
+        ) 
+        VALUES (
+        	#{id},
+        	#{queue.id,			javaType=long,		jdbcType=NUMERIC},
+        	#{message,			javaType=String,	jdbcType=VARCHAR},
+        	0,
+        	SYSDATE,
+        	#{dateEx,           javaType=Date,   	jdbcType=TIMESTAMP},
+        	#{statusDetail, 	javaType=String,	jdbcType=VARCHAR}
+        )
+    </insert>
+</mapper>

@@ -1,0 +1,30 @@
+package es.gossan.be.app.ra.llamadas.business;
+
+import java.util.List;
+
+import es.gossan.be.app.ra.llamadas.mapper.LlamadaRAMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface ILlamadaRABusiness extends IBasicBusiness<LlamadaRADTO, LlamadaRAMapper> {
+
+    void cambiarAbonoCliente(LlamadaRADTO dto) throws BusinessException;
+
+    List<LlamadaRADTO> llamadasDeAyerPorOperador(LlamadaRADTO dto) throws BusinessException;
+
+    List<LlamadaRADTO> llamadasTotalesMesPorOperador(LlamadaRADTO dto) throws BusinessException;
+
+    List<LlamadaRADTO> numLlamadasPorCarrierMesCurso() throws BusinessException;
+
+    List<LlamadaRADTO> minNumLlamadasPorCarrierMesAnterior() throws BusinessException;
+
+    List<LlamadaRADTO> findOMV(LlamadaRADTO dto) throws RuleException, BusinessException;
+
+}

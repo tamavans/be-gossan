@@ -1,0 +1,37 @@
+package es.gossan.be.app.ge.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ge.direccion.business.IProvinciaGEBusiness;
+import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ge.direccion.ProvinciaGEDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/ge/direccion/provincia")
+public class ControllerGEProvincia extends BasicController<ProvinciaGEDTO, ProvinciaGEMapper, IProvinciaGEBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerGEProvincia.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(IProvinciaGEBusiness provinciaGEBusiness) {
+        super.setBusiness(provinciaGEBusiness);
+    }
+
+    @Override
+    protected ProvinciaGEDTO getObjectFor(Long id) {
+        return new ProvinciaGEDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+}

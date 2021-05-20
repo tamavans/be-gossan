@@ -1,0 +1,118 @@
+package es.gossan.be.app.cc.almacen.business;
+
+import java.sql.SQLException;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.cc.almacen.mapper.IVAlmacenCCMapper;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.security.GosSecurity;
+import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.security.GosPermisosEnum;
+
+@Component("ivAlmacenCCBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IVAlmacenCCMapper> implements IIVAlmacenCCBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = -1030342053236753280L;
+
+    @Autowired
+    private GosSecurity gosSecurity;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(IVAlmacenCCMapper ivAlmacenCCDAO) {
+        super.setDao(ivAlmacenCCDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void securityCreate(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+        super.securityCreate(dto);
+
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_ALMACEN)) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        }
+    }
+
+    @Override
+    protected void securityModify(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+        super.securityModify(dto);
+
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.EDITAR_ALMACEN)) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        }
+    }
+
+    @Override
+    protected void beforeCreate(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+        validateCC(dto);
+    }
+
+    @Override
+    protected void beforeModify(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+        validateCC(dto);
+    }
+
+    private void validateCC(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ALMACEN_VAL_NAME));
+        }
+
+        try {
+            if (getDao().exists(dto) > 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ALMACEN_VAL_EXISTS));
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+    }
+
+    public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO criteria) throws BusinessException {
+        if (criteria == null || criteria.getCodArticulo() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            return getDao().obtenerAlmacenesPorAticulo(criteria);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    protected void beforeDelete(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+        super.beforeDelete(dto);
+        try {
+            if (getDao().enUso(dto) > 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ALMACEN_VAL_DELETE));
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+    }
+}

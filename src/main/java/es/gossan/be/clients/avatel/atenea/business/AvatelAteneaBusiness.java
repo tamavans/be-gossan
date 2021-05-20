@@ -1,0 +1,218 @@
+package es.gossan.be.clients.avatel.atenea.business;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
+import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
+import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.abonados.OperacionesObservacionAbonado;
+import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.ge.MotivosOperEnum;
+import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.formatters.GosFormatter;
+
+@Component("avatelAteneaBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class AvatelAteneaBusiness implements IAvatelAteneaBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 4719391733548051510L;
+
+    private static final Logger logger = Logger.getLogger(AvatelAteneaBusiness.class);
+
+    @Autowired
+    private IAbonadosCCBusiness abonadosCCBusiness;
+
+    @Autowired
+    private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
+
+    @Autowired
+    private IConceptosBIBusiness conceptosBIBusiness;
+
+    @Autowired
+    private ICargosBIBusiness cargosBIBusiness;
+
+    @Autowired
+    private IPeriodosBIBusiness periodosBIBusiness;
+
+    @Autowired
+    private IUtilsMessages utilsMessages;
+
+    public void subscriberConfirm(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException {
+        AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
+
+        filtroTxtTerminalCliente.setCliente(new ClienteCCDTO(phoneTransaction.getCustomerId()));
+        filtroTxtTerminalCliente.setTxtTerminal(phoneTransaction.getMsisdn());
+
+        List<AbonadosCCDTO> list = abonadosCCBusiness.find(filtroTxtTerminalCliente);
+
+        if (list == null || list.isEmpty()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+        AbonadosCCDTO abonado = list.get(0);
+
+        Optional<String> ordenId = getOrdenId(abonado);
+
+        if (!ordenId.isPresent() || !ordenId.get().equalsIgnoreCase(phoneTransaction.getTransactionId()))
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_ATENEA_VALIDAR_TX));
+
+        if (abonado.getFecInstalacion() != null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
+
+        install(abonado, UtilsEnum.instance.limpiarFecha(phoneTransaction.getOperationDate()));
+
+    }
+
+    private void install(AbonadosCCDTO abonado, Date install) throws RuleException, BusinessException {
+
+        abonado.setPropagateMQ(Boolean.FALSE);
+        abonado.setFecInstalacion(install);
+        abonadosCCBusiness.instalar(abonado);
+
+        addCharges(abonado);
+    }
+
+    private void addCharges(AbonadosCCDTO abonado) throws BusinessException, RuleException {
+        AbonadoAtributoCCDTO atributoNumeracion = abonadoAtributoCCBusiness.findById(
+                new AbonadoAtributoCCDTO(new AbonadosCCDTO(abonado.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_TIPO_NUMERACION)));
+        if (atributoNumeracion != null) {
+            String numeracion = atributoNumeracion.getValue();
+            if ("1".equals(numeracion)) {
+                // gold
+                cargosBIBusiness.create(getCargo(abonado, Constantes.Conceptos.ATENENA_NUMERACION_GOLD));
+            } else if ("2".equals(numeracion)) {
+                // plantinum
+                cargosBIBusiness.create(getCargo(abonado, Constantes.Conceptos.ATENENA_NUMERACION_PLATINUM));
+            }
+        }
+    }
+
+    private CargosBIDTO getCargo(AbonadosCCDTO subscriber, long conceptoNumeracion) throws BusinessException, RuleException {
+
+        CargosBIDTO cargo = new CargosBIDTO();
+        cargo.setCodAbonado(subscriber.getId());
+        cargo.setCodCliente(subscriber.getCliente().getId());
+        cargo.setFecCargos(new java.util.Date());
+        cargo.setPeriodo(obtenerPeriodoActual(subscriber.getCliente().getId()));
+
+        ConceptosBIDTO concepto = conceptosBIBusiness.findById(new ConceptosBIDTO(conceptoNumeracion));
+        cargo.setConcepto(concepto);
+        cargo.setTxtConcepto(concepto.getName());
+        cargo.setImpCargo(concepto.getImporte());
+        cargo.setNumUnidades(1d);
+
+        return cargo;
+    }
+
+    public PeriodosBIDTO obtenerPeriodoActual(Long codCliente) throws BusinessException, RuleException {
+        PeriodosBIDTO periodoActual = null;
+        PeriodosBIDTO filtroPeriodoCliente = new PeriodosBIDTO();
+        filtroPeriodoCliente.setCodCliente(codCliente);
+        periodoActual = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(filtroPeriodoCliente);
+        if (periodoActual == null) {
+
+            PeriodosBIDTO primerPeridoNoFacturado = new PeriodosBIDTO();
+            primerPeridoNoFacturado.setFecDesde(new Date());
+            primerPeridoNoFacturado.setIndFacturado(0);
+            List<PeriodosBIDTO> resultados = periodosBIBusiness.find(primerPeridoNoFacturado);
+            if (resultados != null && !resultados.isEmpty()) {
+                periodoActual = resultados.get(0);
+            }
+        }
+
+        return periodoActual;
+    }
+
+    private Optional<String> getOrdenId(AbonadosCCDTO subscriber) {
+        try {
+            AbonadoAtributoCCDTO ordenAttr = abonadoAtributoCCBusiness.findById(
+                    new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
+            if (ordenAttr != null) {
+                if (StringUtils.isNotBlank(ordenAttr.getValue())) {
+                    return Optional.of(ordenAttr.getValue());
+                }
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+        return Optional.empty();
+    }
+
+    public void subscriberDismiss(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException {
+        AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
+        filtroTxtTerminalCliente.setCliente(new ClienteCCDTO(phoneTransaction.getCustomerId()));
+        filtroTxtTerminalCliente.setTxtTerminal(phoneTransaction.getMsisdn());
+
+        List<AbonadosCCDTO> list = abonadosCCBusiness.find(filtroTxtTerminalCliente);
+
+        if (list == null || list.isEmpty()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+
+        AbonadosCCDTO abonado = list.get(0);
+
+        if (abonado.getFecBaja() != null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
+
+        AbonadosCCDTO abn = new AbonadosCCDTO();
+        abn.setId(abonado.getId());
+
+        GregorianCalendar now = new GregorianCalendar();
+        now.set(Calendar.DAY_OF_MONTH, 1);
+        now.add(Calendar.MONTH, 1);
+        abn.setFecBaja(UtilsEnum.instance.limpiarFecha(now.getTime()));
+
+        abn.setFecDesde(abonado.getFecDesde());
+        abn.setFecInstalacion(abonado.getFecInstalacion());
+
+        abn.setTxtTerminal(abonado.getTxtTerminal());
+        abn.setPaquete(abonado.getPaquete());
+        abn.setPlanTarifario(abonado.getPlanTarifario());
+        abn.setCliente(abonado.getCliente());
+        abn.setAbonadoObs(new AbonadoObsCCDTO());
+        abn.getAbonadoObs().setAbonado(abn);
+        abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
+        abn.getAbonadoObs().getMotivo().setId(MotivosOperEnum.PORTABILIDAD_DONANTE.getValor());
+        abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.PORTABILIDAD_DONANTE.getAccion().getValor());
+        abn.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
+        abn.getAbonadoObs().setTxtObservacion(String.format("Portabilidad Donante, fecha solicitud %s",
+                new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).format(phoneTransaction.getOperationDate())));
+        abn.setPropagateMQ(false);
+        abonadosCCBusiness.bajaAbonado(abn);
+
+    }
+
+}

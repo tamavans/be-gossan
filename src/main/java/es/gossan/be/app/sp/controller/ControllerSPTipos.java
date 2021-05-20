@@ -1,0 +1,36 @@
+package es.gossan.be.app.sp.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.sp.data.business.TiposSPBusiness;
+import es.gossan.be.app.sp.data.mapper.TiposSPMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/sp/tipo")
+public class ControllerSPTipos extends BasicController<TiposSPDTO, TiposSPMapper, TiposSPBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerSPTipos.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(TiposSPBusiness tiposSPBusiness) {
+        super.setBusiness(tiposSPBusiness);
+    }
+
+    @Override
+    protected TiposSPDTO getObjectFor(Long id) {
+        return new TiposSPDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

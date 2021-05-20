@@ -1,0 +1,347 @@
+package es.gossan.be.app.ge.query.business;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.sql.DataSource;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
+import es.gossan.be.app.re.informes.business.ILogReportingBusiness;
+import es.gossan.be.app.re.informes.business.IReportingBusiness;
+import es.gossan.be.app.re.informes.business.ReportingBusiness;
+import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.exceptions.http.NotFoundRequestException;
+import es.gossan.be.security.GosSecurity;
+import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
+import es.gossan.common.dto.app.ge.query.ParserQueryEnum;
+import es.gossan.common.dto.app.ge.query.QueryGEDTO;
+import es.gossan.common.dto.app.ge.query.QueryInfoDTO;
+import es.gossan.common.dto.app.ge.query.ResultadosQuery;
+import es.gossan.common.dto.app.ge.query.TipoQueryEnum;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.re.informes.FieldItemDTO;
+import es.gossan.common.dto.app.re.informes.FieldTypeParser;
+import es.gossan.common.dto.app.re.informes.ReportingDTO;
+import es.gossan.common.dto.security.DomainDTO;
+import es.gossan.common.dto.security.UserDTO;
+import es.gossan.common.dto.system.ColumnModel;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.security.GosPermisosEnum;
+
+@Component("queryGEBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMapper> implements IQueryGEBusiness {
+    /**
+     * serial uid
+     */
+    private static final long serialVersionUID = 4903082348830910277L;
+
+    @Autowired
+    private GosSecurity gosSecurity;
+    @Autowired
+    private ILogReportingBusiness logReportingBusiness;
+    @Autowired
+    private ContextApp contextApp;
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
+    @Autowired
+    private IReportingBusiness reportingBusiness;
+    @Autowired
+    private DataSource dataSource;
+
+    @Override
+    @Autowired(required = true)
+    public void setDao(QueryGEMapper queryGEDAO) {
+        super.setDao(queryGEDAO);
+    }
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(QueryGEDTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+        validar(dto);
+    }
+
+    @Override
+    protected void beforeModify(QueryGEDTO dto) throws RuleException, BusinessException {
+        super.beforeModify(dto);
+        validar(dto);
+    }
+
+    /**
+     * @param dto
+     * @throws RuleException
+     */
+    private void validar(QueryGEDTO dto) throws RuleException, BusinessException {
+        if (StringUtils.isBlank(dto.getName())) {
+            // EL nombre es obligatorio
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NOMBRE));
+        }
+
+        if (StringUtils.isBlank(dto.getTxtQuery())) {
+            // laquery
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_QUERY));
+        }
+
+        if (dto.getTipo() == null || dto.getTipo().getId() == null) {
+            // es obligatorio
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_TIPO));
+        }
+
+        if (dto.getTipo().getId().longValue() != TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()) {
+
+            if (StringUtils.isBlank(dto.getTxtField())) {
+                // es obligatorio especificar los campos de la query
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_CAMPOS));
+            }
+
+            dto.setCodClase(ClaseQueryEnum.SELECT.getValor());
+            dto.setCodProceso(null);
+        } else {
+            if (dto.getCodOrden() == null) {
+                try {
+                    dto.setCodOrden(getDao().obtenerOrdenMaximo(dto));
+                } catch (Exception e) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                }
+                // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_ORDEN));
+            }
+            ClaseQueryEnum clase = ParserQueryEnum.instance.getClaseQuery(dto.getTxtQuery());
+            if (clase != null) {
+                dto.setCodClase(clase.getValor());
+            }
+
+            if ((clase == null || clase.getValor() == ClaseQueryEnum.SELECT.getValor()) && StringUtils.isBlank(dto.getTxtField())) {
+                // es obligatorio especificar los campos de la query
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_CAMPOS));
+            }
+
+            if (dto.getCodProceso() == null)
+                dto.setCodProceso(1l);
+        }
+
+        if (dto.getCodClase() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_SELECT));
+        }
+
+        if (dto.getTipo().getId().longValue() != TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()
+                || (dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()
+                        && dto.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValor())) {
+            if (!ParserQueryEnum.instance.tieneSelect(dto.getTxtQuery())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_SELECT));
+            }
+
+            if (!ParserQueryEnum.instance.tieneFrom(dto.getTxtQuery())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_FROM));
+            }
+
+            if (ParserQueryEnum.instance.tieneSelectAsterico(dto.getTxtQuery())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_SELECT_PLUS));
+            }
+        }
+
+        if (!StringUtils.isBlank(dto.getTxtPermiso())) {
+            dto.setTxtPermiso(StringUtils.upperCase(dto.getTxtPermiso()));
+        }
+    }
+
+    @Override
+    protected void securityFindId(QueryGEDTO dto) throws RuleException, BusinessException {
+        super.securityFindId(dto);
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.PROCEDIMIENTO_VERIFICACION)
+                && (dto == null || dto.getTipo() == null || dto.getTipo().getId() == null || (dto.getTipo() != null && dto.getTipo().getId() != null
+                        && dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()))) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        }
+    }
+
+    @Override
+    public List<String> permisosQuerys() throws BusinessException {
+        try {
+            return getDao().permisosQuerys();
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    protected void afterFind(List<QueryGEDTO> list, QueryGEDTO dto) throws RuleException, BusinessException {
+        super.afterFind(list, dto);
+        if (list != null && !list.isEmpty()) {
+            List<QueryGEDTO> toDel = list.stream()
+                    .filter(item -> !StringUtils.isBlank(item.getTxtPermiso()) && !gosSecurity.tienePermiso(item.getTxtPermiso()))
+                    .collect(Collectors.toList());
+            if (toDel != null && toDel.isEmpty()) {
+                toDel.stream().forEach(item -> list.remove(item));
+            }
+        }
+    }
+
+    @Override
+    public ResultadosQuery executeQuery(Long id) throws BusinessException, RuleException {
+        List<FieldItemDTO> filtros = new ArrayList<>();
+
+        return executeQuery(filtros, id);
+    }
+
+    @Override
+    public ResultadosQuery executeQuery(Long id, Long periodo) throws BusinessException, RuleException {
+        List<FieldItemDTO> filtros = new ArrayList<>();
+        FieldItemDTO fieldItem = new FieldItemDTO();
+        fieldItem.setName(Constantes.App.PARAMETRO_COD_PERIODO);
+        fieldItem.setValue(periodo.toString());
+
+        return executeQuery(filtros, id);
+    }
+
+    @Override
+    public ResultadosQuery executeQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException {
+        ResultadosQuery rsQuery = new ResultadosQuery();
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVAR_LOG_INFORMES);
+        boolean logInformesDDBB = param != null && !StringUtils.isBlank(param.getValor());
+
+        QueryGEDTO query = findById(new QueryGEDTO(id));
+        if (query != null) {
+
+            // Si el parametro DOMINIO está en la query, añado el filtro por dominio
+            List<FieldItemDTO> queryParamList = this.params(query);
+
+            for (FieldItemDTO paramLoop : queryParamList) {
+                if (StringUtils.equalsIgnoreCase(ReportingBusiness.PARAMETRO_DOMINIO, paramLoop.getName())) {
+                    UserDTO gu = contextApp.getUser();
+                    FieldItemDTO fieldItem = new FieldItemDTO();
+                    fieldItem.setName(Constantes.App.PARAMETRO_DOMINIO);
+                    if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {
+                        StringBuilder sbuild = new StringBuilder();
+                        for (DomainDTO d : gu.getDominios()) {
+                            sbuild.append(d.getId()).append(",");
+                        }
+                        fieldItem.setValue(sbuild.substring(0, sbuild.length() - 1));
+                    } else {
+                        fieldItem.setValue("-1");
+                    }
+                    filtros.add(fieldItem);
+                    break;
+                }
+            }
+
+            HashMap<String, Object> map = new HashMap<>();
+            for (FieldItemDTO f : filtros) {
+                map.put(f.getName(), f.getValue());
+            }
+
+            QueryExecute qth = new QueryExecute(dataSource, Arrays.asList(query), map, utilsMessages, logInformesDDBB, logReportingBusiness,
+                    contextApp.getUser().getUsername());
+            qth.run((info, dto, estado) -> {
+                QueryGEBusiness.this.proceso(rsQuery, info, dto);
+            });
+        }
+
+        return rsQuery;
+    }
+
+    private void proceso(ResultadosQuery rsQuery, QueryGEDTO info, QueryInfoDTO datos) {
+
+        if (datos != null) {
+            rsQuery.setDescription(StringUtils.trim(info.getDescription()));
+            if (datos.getError() == 0) {
+                if (datos.getDatos() != null) {
+                    List<ColumnModel> columns = new ArrayList<>();
+
+                    for (String key : info.getTxtField().split(",")) {
+                        columns.add(new ColumnModel(key.trim(), key.trim()));
+                    }
+
+                    rsQuery.setValue(datos.getDatos());
+                    rsQuery.setColumn(columns);
+                    rsQuery.setTexto(null);
+                } else {
+                    rsQuery.setTexto(datos.getMsg());
+                }
+            } else {
+                rsQuery.setTexto(datos.getMsg());
+            }
+        }
+    }
+
+    /**
+     * Nos podemos encontrar dos formas de indicar los parámetros de la consulta:
+     * 
+     * <br>
+     * 1.- Mediante una XML, lo tratamos como si fuese un informe de Jasper
+     * 
+     * <br>
+     * 2.- Texto separado por coma
+     */
+    public List<FieldItemDTO> params(QueryGEDTO query) throws BusinessException {
+        ReportingDTO reporting;
+        StringBuilder informe;
+        FieldItemDTO fieldItem;
+        List<FieldItemDTO> parametros = new ArrayList<>();
+
+        if (!StringUtils.isBlank(query.getTxtParam())) {
+            if (query.isParamFormatXML()) {
+                // Creo la estructura de un informe jasper
+                informe = new StringBuilder();
+                informe.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?><jasperReport>").append(query.getTxtParam()).append("</jasperReport>");
+
+                reporting = new ReportingDTO();
+                reporting.setIstream(new ByteArrayInputStream(informe.toString().getBytes(StandardCharsets.UTF_8)));
+
+                parametros = reportingBusiness.obtenerParametros(reporting).getFieldItem();
+            } else {
+                for (String key : StringUtils.split(query.getTxtParam(), ",")) {
+                    fieldItem = new FieldItemDTO();
+                    fieldItem.setId(key.trim());
+                    fieldItem.setName(key.trim());
+                    fieldItem.setLabel(key.trim());
+                    fieldItem.setRequired(false);
+                    fieldItem.setSubreport(false);
+                    fieldItem.setClase(String.class);
+                    fieldItem.setMode(FieldTypeParser.TEXTO.ordinal());
+                    parametros.add(fieldItem);
+                }
+            }
+        }
+
+        return parametros;
+    }
+
+    @Override
+    public List<FieldItemDTO> params(Long id) throws BusinessException, RuleException {
+        QueryGEDTO query;
+
+        query = findById(new QueryGEDTO(id));
+
+        if (query != null) {
+            return this.params(query);
+        } else {
+            throw new NotFoundRequestException();
+        }
+    }
+}

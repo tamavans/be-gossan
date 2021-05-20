@@ -1,0 +1,103 @@
+package es.gossan.be.app.it.avatel.atenea;
+
+import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.security.DomainDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.it.atenea.AteneaDataException;
+import es.gossan.it.atenea.AteneaServiceFactory;
+import es.gossan.it.atenea.model.ResponseTransaction;
+import es.gossan.it.atenea.model.line.create.CreateAdditionalLine;
+import es.gossan.it.atenea.model.line.create.CreateLine;
+import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
+import es.gossan.it.atenea.service.line.CreateLineService;
+
+@Component("createSubscriberAteneaBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAteneaBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 1115790693625371939L;
+
+    @Autowired
+    private CreateAteneaFactory createAteneaFactory;
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
+    private IAbonadosCCBusiness abonadosCCBusiness;
+    @Autowired
+    private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
+
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void create(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException {
+
+        Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(subscriber.getCliente().getId()));
+
+        Optional<AteneaServiceFactory> service = createAteneaFactory.getInstance(domain);
+
+        if (!service.isPresent())
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
+
+        AbonadosCCDTO createSubscriber = abonadosCCBusiness.create(subscriber);
+
+        ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
+
+        updateTransactionInfo(createSubscriber, transaction);
+
+    }
+
+    private ResponseTransaction sendAteneaLine(CreateLineService ateneaCreateServiceLine, CreateSubscriberLine ateneaLine) throws RuleException {
+        ResponseTransaction transaction = null;
+        try {
+            if (ateneaLine instanceof CreateLine) {
+                transaction = ateneaCreateServiceLine.create((CreateLine) ateneaLine);
+            } else {
+                transaction = ateneaCreateServiceLine.createAdditionalLine((CreateAdditionalLine) ateneaLine);
+            }
+        } catch (AteneaDataException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
+        if (transaction == null || StringUtils.isBlank(transaction.getTransactionId())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_AVAILABLE));
+        }
+        return transaction;
+    }
+
+    private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
+
+        abonadoAtributoCCBusiness.persistir(
+                new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+
+        if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
+            for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
+                child.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId());
+                abonadoAtributoCCBusiness.persistir(
+                        new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+            }
+        }
+    }
+
+}

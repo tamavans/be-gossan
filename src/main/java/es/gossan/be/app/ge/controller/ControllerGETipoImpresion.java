@@ -1,0 +1,36 @@
+package es.gossan.be.app.ge.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.ge.data.business.ITipoImpresionGEBusiness;
+import es.gossan.be.app.ge.data.mapper.TipoImpresionGEMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.common.dto.app.ge.TipoImpresionGEDTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/ge/tipo-impresion")
+public class ControllerGETipoImpresion extends BasicController<TipoImpresionGEDTO, TipoImpresionGEMapper, ITipoImpresionGEBusiness> {
+
+    private static Logger logger = Logger.getLogger(ControllerGETipoImpresion.class);
+
+    @Override
+    @Autowired
+    public void setBusiness(ITipoImpresionGEBusiness tipoImpresionGEBusiness) {
+        super.setBusiness(tipoImpresionGEBusiness);
+    }
+
+    @Override
+    protected TipoImpresionGEDTO getObjectFor(Long id) {
+        return new TipoImpresionGEDTO(id);
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

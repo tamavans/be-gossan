@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.be.app.ge.direccion.mapper.TipoCalleCCMapper">
+
+    <insert id="save" parameterType="TipoCalleCCDTO">
+        <selectKey keyProperty="id" resultType="Long" order="BEFORE">
+            select CC_SEQ_TIPO_CALLE.nextval as id from dual
+        </selectKey>
+        INSERT INTO CC_TIPO_CALLE (
+            COD_TIPO_CALLE,
+            TXT_TIPO_CALLE,
+            IND_DEFECTO
+        ) 
+        VALUES (
+                #{id},
+                #{name},
+                #{orden, javaType=long, jdbcType=NUMERIC}
+        )
+    </insert>
+    
+    <select id="getById" parameterType="TipoCalleCCDTO" resultType="TipoCalleCCDTO">
+        SELECT
+             COD_TIPO_CALLE as "id",
+             TXT_TIPO_CALLE as "name",
+             IND_DEFECTO as "order"
+        FROM CC_TIPO_CALLE 
+        WHERE COD_TIPO_CALLE = #{id}        
+    </select>
+    
+    <select id="getAll" resultType="TipoCalleCCDTO">
+        SELECT
+             COD_TIPO_CALLE as "id",
+             TXT_TIPO_CALLE as "name",
+             IND_DEFECTO as "order"
+        FROM CC_TIPO_CALLE 
+        ORDER BY IND_DEFECTO, TXT_TIPO_CALLE
+    </select>
+    
+    <select id="find"  parameterType="TipoCalleCCDTO" resultType="TipoCalleCCDTO">
+        SELECT
+             COD_TIPO_CALLE as "id",
+             TXT_TIPO_CALLE as "name",
+             IND_DEFECTO as "order"
+        FROM CC_TIPO_CALLE 
+        <where>
+            <if test="name != null">
+                TXT_TIPO_CALLE like #{name}
+            </if>
+        </where>
+        ORDER BY IND_DEFECTO, TXT_TIPO_CALLE
+    </select>
+</mapper>

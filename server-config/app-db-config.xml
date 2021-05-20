@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
+    xmlns:aop="http://www.springframework.org/schema/aop" xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.0.xsd
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+       http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd
+       http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-4.0.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-4.0.xsd">
+
+<!-- FIXED TOKEN CONFIG -->
+    <bean id="fixedTokenConfig" class="es.gossan.be.security.FixedTokenConfig">
+        <property name="token"><value>eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJJU09MV</value></property>
+        <property name="username"><value>gossan</value></property>
+        <property name="listIpWhite">
+            <list>
+                <!-- <value>0:0:0:0:0:0:0:1</value> -->
+                <!-- <value>127.0.0.1</value> -->
+				<value>*</value>
+            </list>
+        </property>
+    </bean>
+
+<!-- CUSTOMER CONFIG -->
+	<bean id="systemConfig" class="es.gossan.be.core.SystemConfig">
+		<property name="customer">
+            <value>
+                goss.app.context.cliente.id=gossan
+				goss.app.perfiles.conexion.habilitados=15
+            </value>
+        </property>
+	</bean>
+
+<!-- USER SECURITY CONFIG -->
+    <bean id="securityDataSource"
+        class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
+        <property name="initialPoolSize"><value>1</value></property>
+        <property name="minPoolSize"><value>1</value></property>
+        <property name="maxPoolSize"><value>3</value></property>
+        <!-- <property name="timeout"><value>0</value></property> -->   <!-- 0 means: no timeout -->
+        
+        <property name="maxConnectionAge"><value>3600</value></property>
+        <property name="preferredTestQuery"><value>SELECT 1 from dual</value></property>
+        <property name="testConnectionOnCheckin"><value>true</value></property>
+        <property name="idleConnectionTestPeriod"><value>200</value></property>
+        <property name="acquireIncrement"><value>1</value></property>
+        <property name="numHelperThreads"><value>3</value></property>  <!-- 3 is default --> 
+        <property name="maxStatements"><value>0</value></property>  <!-- 0 means: statement caching is turned off.  -->
+        <property name="connectionCustomizerClassName" value="es.gossan.be.config.conn.PoolConfig" />
+        
+        <property name="driverClass" value="${jdbc.user.db.driverClassName}" />
+        <property name="jdbcUrl" value="${jdbc.user.db.url}" />
+        <property name="user" value="${jdbc.user.db.username}" />
+        <property name="password" value="${jdbc.user.db.password}" />
+        
+    </bean>
+
+<!-- BASE DE DATOS -->
+    <!-- alternativas bonecp, common dbcp -->
+    <!-- conexión por defecto -->
+    <bean id="baseDS"
+        class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
+        <property name="initialPoolSize"><value>1</value></property>
+        <property name="minPoolSize"><value>1</value></property>
+        <property name="maxPoolSize"><value>3</value></property>
+        <!-- <property name="timeout"><value>0</value></property> -->   <!-- 0 means: no timeout -->
+        
+        <property name="maxConnectionAge"><value>3600</value></property>
+        <property name="preferredTestQuery"><value>SELECT 1 from dual</value></property>
+        <property name="testConnectionOnCheckin"><value>true</value></property>
+        <property name="idleConnectionTestPeriod"><value>200</value></property>
+        <property name="acquireIncrement"><value>1</value></property>
+        <property name="numHelperThreads"><value>3</value></property>  <!-- 3 is default --> 
+        <property name="driverClass" value="oracle.jdbc.OracleDriver" />
+        <property name="maxStatements"><value>0</value></property>  <!-- 0 means: statement caching is turned off.  -->
+        <property name="connectionCustomizerClassName" value="es.gossan.be.config.conn.PoolConfig" />
+       
+       	<!-- evita deadlocks --> 
+        <property name="debugUnreturnedConnectionStackTraces"><value>true</value></property>
+        <property name="unreturnedConnectionTimeout"><value>600</value></property>
+        
+    </bean>
+    
+    
+    <tx:annotation-driven  transaction-manager="txManager" />
+    
+    <!-- DEFAULT -->
+    <bean id="dataSource0" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="BILLING" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm0"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="dataSource0" />
+    </bean>
+    <bean id="sqlSessionFactory0" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource0" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    
+    <!-- Conn 01 -->
+    <bean id="def_dataSource1" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm1"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource1" />
+    </bean>
+    <bean id="sqlSessionFactory1" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource1" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                        
+    <!-- Conn 02 -->
+    <bean id="def_dataSource2" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm2"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource2" />
+    </bean>
+    <bean id="sqlSessionFactory2" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource2" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                   
+    <!-- Conn 03 -->
+    <bean id="def_dataSource3" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm3"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource3" />
+    </bean>
+    <bean id="sqlSessionFactory3" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource3" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                   
+    <!-- Conn 04 -->
+    <bean id="def_dataSource4" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm4"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource4" />
+    </bean>
+    <bean id="sqlSessionFactory4" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource4" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+          
+    <!-- Conn 05 -->
+    <bean id="def_dataSource5" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm5"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource5" />
+    </bean>
+    <bean id="sqlSessionFactory5" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource5" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    
+    <!-- Conn 06 -->
+    <bean id="def_dataSource6" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm6"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource6" />
+    </bean>
+    <bean id="sqlSessionFactory6" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource6" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                        
+    <!-- Conn 07 -->
+    <bean id="def_dataSource7" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm7"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource7" />
+    </bean>
+    <bean id="sqlSessionFactory7" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource7" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                   
+    <!-- Conn 08 -->
+    <bean id="def_dataSource8" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm8"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource8" />
+    </bean>
+    <bean id="sqlSessionFactory08" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource8" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                   
+    <!-- Conn 09 -->
+    <bean id="def_dataSource9" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm9"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource9" />
+    </bean>
+    <bean id="sqlSessionFactory9" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource9" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+          
+    <!-- Conn 10 -->
+    <bean id="def_dataSource10" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm10"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource10" />
+    </bean>
+    <bean id="sqlSessionFactory10" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource10" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    
+    <!-- Conn 11 -->
+    <bean id="def_dataSource11" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm11"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource11" />
+    </bean>
+    <bean id="sqlSessionFactory11" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource11" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    
+    <!-- Conn 12 -->
+    <bean id="def_dataSource12" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm12"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource12" />
+    </bean>
+    <bean id="sqlSessionFactory12" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource12" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                        
+    <!-- Conn 13 -->
+    <bean id="def_dataSource13" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:6018:XE" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm13"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource13" />
+    </bean>
+    <bean id="sqlSessionFactory13" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource13" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                   
+    <!-- Conn 14 -->
+    <bean id="def_dataSource14" parent="baseDS" destroy-method="close">
+    	<property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm14"
+    	class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource14" />
+    </bean>
+    <bean id="sqlSessionFactory14" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource14" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+                   
+    <!-- Conn 15 -->
+    <bean id="def_dataSource15" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="billing" />
+        <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm15"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource15" />
+    </bean>
+    <bean id="sqlSessionFactory15" class="org.mybatis.spring.SqlSessionFactoryBean">
+    	<property name="dataSource" ref="def_dataSource15" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+          
+</beans>

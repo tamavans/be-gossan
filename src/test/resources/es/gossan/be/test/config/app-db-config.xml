@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
+    xmlns:aop="http://www.springframework.org/schema/aop" xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.0.xsd
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+       http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd
+       http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-4.0.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-4.0.xsd">
+
+<!-- CUSTOMER CONFIG -->
+	<bean id="systemConfig" class="es.gossan.be.core.SystemConfig">
+		<property name="customer">
+            <value>
+                goss.app.context.cliente.id=localhost
+				goss.app.perfiles.conexion.habilitados=0
+            </value>
+        </property>
+	</bean>
+
+	<tx:annotation-driven  transaction-manager="txManager" />
+	
+
+<!-- USER SECURITY CONFIG -->
+    <bean id="securityDataSource"
+        class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
+        <property name="initialPoolSize"><value>1</value></property>
+        <property name="minPoolSize"><value>1</value></property>
+        <property name="maxPoolSize"><value>1</value></property>
+        <!-- <property name="timeout"><value>0</value></property> -->   <!-- 0 means: no timeout -->
+        
+        <property name="maxConnectionAge"><value>3600</value></property>
+        <property name="preferredTestQuery"><value>SELECT 1 from dual</value></property>
+        <property name="idleConnectionTestPeriod"><value>200</value></property>
+		<property name="testConnectionOnCheckin"><value>true</value></property>
+        <property name="acquireIncrement"><value>1</value></property>
+        <property name="numHelperThreads"><value>3</value></property>  <!-- 3 is default --> 
+        <property name="maxStatements"><value>0</value></property>  <!-- 0 means: statement caching is turned off.  -->
+        <property name="connectionCustomizerClassName" value="es.gossan.be.config.conn.PoolConfig" />
+        
+        <property name="driverClass" value="oracle.jdbc.OracleDriver" />
+        <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+        <property name="user" value="GSUSER" />
+        <property name="password" value="GSUSER" />
+        
+    </bean>
+	
+	
+<!-- BASE DE DATOS -->
+    <!-- alternativas bonecp, common dbcp -->
+    <!-- conexión por defecto -->
+    <bean id="baseDS"
+        class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
+        <property name="initialPoolSize"><value>1</value></property>
+        <property name="minPoolSize"><value>1</value></property>
+        <property name="maxPoolSize"><value>2</value></property>
+        <!-- <property name="timeout"><value>0</value></property> -->   <!-- 0 means: no timeout -->
+        
+        <property name="maxConnectionAge"><value>3600</value></property>
+        <property name="preferredTestQuery"><value>SELECT 1 from dual</value></property>
+		<property name="testConnectionOnCheckin"><value>true</value></property>
+        <property name="idleConnectionTestPeriod"><value>200</value></property>
+        <property name="acquireIncrement"><value>1</value></property>
+        <property name="numHelperThreads"><value>2</value></property>  <!-- 3 is default --> 
+        <property name="driverClass" value="oracle.jdbc.OracleDriver" />
+        <property name="maxStatements"><value>0</value></property>  <!-- 0 means: statement caching is turned off.  -->
+        <property name="connectionCustomizerClassName" value="es.gossan.be.config.conn.PoolConfig" />
+       
+       	<!-- evita deadlocks --> 
+        <property name="debugUnreturnedConnectionStackTraces"><value>true</value></property>
+        <property name="unreturnedConnectionTimeout"><value>600</value></property>
+        
+    </bean>
+    
+	
+	
+        
+    <!-- DEFAULT -->
+    <bean id="dataSource0" parent="baseDS" destroy-method="close">
+            <property name="jdbcUrl" value="jdbc:oracle:thin:@localhost:1521:xe" />
+            <property name="user" value="BILLING" />
+            <property name="password" value="BILLING" />
+    </bean>
+    <bean id="txm0"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="dataSource0" />
+    </bean>
+    <bean id="sqlSessionFactory0" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource0" />
+        <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+	
+	
+          
+</beans>

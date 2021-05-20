@@ -1,0 +1,13 @@
+package es.gossan.be.app.ra.llamadas.business;
+
+import es.gossan.be.app.ra.llamadas.mapper.CarrierRAMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.common.dto.app.ra.llamadas.CarrierRADTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface ICarrierRABusiness extends IBasicBusiness<CarrierRADTO, CarrierRAMapper> {
+}

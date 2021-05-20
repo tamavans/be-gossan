@@ -1,0 +1,22 @@
+package es.gossan.be.app.bi.facturacion.simulacion.business;
+
+import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionAbonadoBIMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionAbonadoBIDTO;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IFacturaSimulacionAbonadoBIBusiness extends IBasicBusiness<FacturaSimulacionAbonadoBIDTO, FacturaSimulacionAbonadoBIMapper> {
+
+    /**
+     * Borra todas las facturas simulacion abonados
+     * 
+     * @return
+     * @throws BusinessException
+     */
+    int deleteAll() throws BusinessException;
+}
