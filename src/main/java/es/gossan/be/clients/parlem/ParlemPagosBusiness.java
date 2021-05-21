@@ -349,4 +349,10 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
             introCarteraCOBusiness.updateIncidencia(intro);
         }
     }
+
+    @Override
+    public void aplicarCambiosPim(AplicarCambiosPimDTO aplicarCambiosPim) throws BusinessException, RuleException {
+        // TODO Auto-generated method stub
+
+    }
 }

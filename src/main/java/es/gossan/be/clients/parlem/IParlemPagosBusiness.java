@@ -12,4 +12,5 @@ public interface IParlemPagosBusiness extends Serializable {
 
     void aplicarDevolucionFactura(DevolucionFacturaDTO devolucionFactura) throws BusinessException, RuleException;
 
+    void aplicarCambiosPim(AplicarCambiosPimDTO aplicarCambiosPim) throws BusinessException, RuleException;
 }

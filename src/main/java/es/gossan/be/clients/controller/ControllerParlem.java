@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.gossan.be.clients.parlem.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.DWHBusiness;
 import es.gossan.be.clients.parlem.DevolucionFacturaDTO;
 import es.gossan.be.clients.parlem.IParlemPagosBusiness;
@@ -70,6 +71,18 @@ public class ControllerParlem {
     public void aplicarDevolucionFactura(@RequestBody DevolucionFacturaDTO devolucionFactura) {
         try {
             parlemPagosBusiness.aplicarDevolucionFactura(devolucionFactura);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @PostMapping(path = "/aplicar-cambios-pim")
+    public void aplicarCambiosPim(@RequestBody AplicarCambiosPimDTO aplicarCambiosPim) {
+        try {
+            parlemPagosBusiness.aplicarCambiosPim(aplicarCambiosPim);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
