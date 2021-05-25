@@ -11,10 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.clients.avatel.atenea.business.AvatelAteneaMigrationBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
+import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
@@ -28,7 +30,9 @@ public class ControllerAvatelMigraAtenea {
 
     @Autowired
     private AvatelAteneaMigrationBusiness avatelAteneaMigrationBusiness;
-
+    @Autowired
+    private ContextApp contextApp;
+    
     @PostMapping(path = "/subscriber-migra")
     public void subscriberMigra(@RequestBody MigrationSubscriber migrationSubscriber) {
         logger.info(migrationSubscriberToString(migrationSubscriber));
@@ -36,13 +40,22 @@ public class ControllerAvatelMigraAtenea {
         try {
             avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
         } catch (RuleException re) {
-            logger.warn(re.getMessage(), re);
+        	writeUserInLog();
+    		logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
+        	writeUserInLog();
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
+
+	private void writeUserInLog() {
+		GosUserDTO user = contextApp.getUser();
+		if (user != null) {
+		    logger.warn(String.format("User: %s PF: %s", user.getUsername(), user.getConnectionProfile().name()));
+		}
+	}
 
     private String migrationSubscriberToString(MigrationSubscriber migrationSubscriber) {
         StringBuilder sbuild = new StringBuilder();
@@ -54,7 +67,7 @@ public class ControllerAvatelMigraAtenea {
         sbuild.append(migrationSubscriber.getSubscriberPrincipalLineId()).append(",[");
         if (migrationSubscriber.getOptionalService() != null && !migrationSubscriber.getOptionalService().isEmpty()) {
             for (MigrationService service : migrationSubscriber.getOptionalService()) {
-                sbuild.append("(").append(service.getIdService()).append(service.getAmount()).append(",");
+                sbuild.append("(").append(service.getIdService()).append(",").append(service.getAmount()).append(",");
             }
         }
 

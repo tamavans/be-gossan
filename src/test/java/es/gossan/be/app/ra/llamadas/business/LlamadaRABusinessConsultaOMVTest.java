@@ -101,14 +101,13 @@ public class LlamadaRABusinessConsultaOMVTest {
     }
 
     @Test
-    public void shouldGetTruncateDatesWhenSearchAnyDate() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void shouldGetNoTruncateDatesWhenSearchAnyDate() throws RuleException, BusinessException, SQLException, GossanMapperException {
         // given
         final LlamadaRADTO query = new LlamadaRADTO();
         query.setCodAbonado(32l);
         query.setFecInillamada(new Date());
         query.setFecHastallam(new Date(query.getFecInillamada().getTime() + 1000));
 
-        final Date expectedTruncatedDate = UtilsEnum.instance.limpiarFecha(new Date());
         given(llamadaRADAO.findOMV(query)).willReturn(Collections.emptyList());
 
         // when
@@ -117,8 +116,8 @@ public class LlamadaRABusinessConsultaOMVTest {
         ArgumentCaptor<LlamadaRADTO> queryCaptor = ArgumentCaptor.forClass(LlamadaRADTO.class);
         verify(llamadaRADAO).findOMV(queryCaptor.capture());
 
-        Assertions.assertThat(queryCaptor.getValue().getFecInillamada()).isEqualTo(expectedTruncatedDate);
-        Assertions.assertThat(queryCaptor.getValue().getFecHastallam()).isEqualTo(expectedTruncatedDate);
+        Assertions.assertThat(queryCaptor.getValue().getFecInillamada()).isEqualTo(query.getFecInillamada());
+        Assertions.assertThat(queryCaptor.getValue().getFecHastallam()).isEqualTo(query.getFecHastallam());
 
     }
 

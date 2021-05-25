@@ -22,6 +22,7 @@ import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.security.GosSecurity;
+import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.test.utils.UserTestHelper;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
@@ -30,6 +31,8 @@ import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.security.GosPermisosEnum;
@@ -50,8 +53,11 @@ public class ConfigureClienteCCBusinessTest {
     private ContextApp contextApp;
 
     @Mock
-    private ClienteCCMapper dao;
+    private ClienteCCMapper clienteCCDAO;
+    @Mock
+    private IParamGSBusiness paramGSBusiness;
 
+    
     @Before
     public void setUp() {
         when(contextApp.getUser()).thenReturn(UserTestHelper.build.user());
@@ -61,7 +67,7 @@ public class ConfigureClienteCCBusinessTest {
     public void should_setDefault_When_setupNew() throws BusinessException, SQLException, GossanMapperException {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
@@ -91,7 +97,8 @@ public class ConfigureClienteCCBusinessTest {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setNacionalidad(null);
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
@@ -107,7 +114,7 @@ public class ConfigureClienteCCBusinessTest {
         final ClienteCCDTO dto = new ClienteCCDTO();
 
         // when
-        when(dao.nextId()).thenThrow(new GossanMapperException());
+        when(clienteCCDAO.nextId()).thenThrow(new GossanMapperException());
 
         configureClienteCCBusinessImpl.setUpForNew(dto);
     }
@@ -116,9 +123,9 @@ public class ConfigureClienteCCBusinessTest {
     public void should_throwBusiness_When_setupNewWithDaoSQLException() throws BusinessException, SQLException, GossanMapperException {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
-
+        
         // when
-        when(dao.nextId()).thenThrow(new SQLException());
+        when(clienteCCDAO.nextId()).thenThrow(new SQLException());
 
         configureClienteCCBusinessImpl.setUpForNew(dto);
     }
@@ -159,7 +166,26 @@ public class ConfigureClienteCCBusinessTest {
         final long id = 34l;
         final ClienteCCDTO dto = new ClienteCCDTO(id);
         dto.setModoCodigoCliente(Boolean.FALSE);
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
+
+        // when
+        configureClienteCCBusinessImpl.setUpForNew(dto);
+
+        // then
+        Assertions.assertThat(dto.getId()).isEqualTo(CUSTOMER_ID);
+
+    }
+    
+    @Test
+    public void should_setSecuenceId_When_setupNewWithIdModoCodeOffAndSecuenceIsActive() throws BusinessException, SQLException, GossanMapperException {
+        // given
+        final long id = 34l;
+        final ClienteCCDTO dto = new ClienteCCDTO(id);
+        dto.setModoCodigoCliente(Boolean.FALSE);
+        given(clienteCCDAO.secuenceId()).willReturn(CUSTOMER_ID);
+        ParamGSDTO param = new ParamGSDTO();
+        param.setValor("1");
+        given(paramGSBusiness.obtenerParametro(FinalParamGSEnum.CC_CLIENTE_SECUENCE)).willReturn(param);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
@@ -174,7 +200,7 @@ public class ConfigureClienteCCBusinessTest {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setIndFacturable(0);
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
@@ -189,7 +215,7 @@ public class ConfigureClienteCCBusinessTest {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setCodTipcliente(TipoCliente.CON_HIJOS.getValue());
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
@@ -205,7 +231,7 @@ public class ConfigureClienteCCBusinessTest {
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setDomain(33l);
         final long expected = 33l;
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
@@ -222,7 +248,7 @@ public class ConfigureClienteCCBusinessTest {
         dominio1.setId(33l);
         final DomainDTO dominio2 = new DomainDTO();
         dominio2.setId(2l);
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         when(contextApp.getUser()).thenReturn(UserTestHelper.build.userWithDomain(java.util.Arrays.asList(dominio1, dominio2)));
@@ -239,7 +265,7 @@ public class ConfigureClienteCCBusinessTest {
         final DomainDTO dominio = new DomainDTO();
         dominio.setId(33l);
         dominio.setDf(1);
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         when(contextApp.getUser()).thenReturn(UserTestHelper.build.userWithDomain(Collections.singletonList(dominio)));
@@ -261,7 +287,7 @@ public class ConfigureClienteCCBusinessTest {
         dto.setTxtIndfiscal(" 12345678z ");
         final String expectedIdFiscal = "12345678Z";
 
-        given(dao.nextId()).willReturn(CUSTOMER_ID);
+        given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
