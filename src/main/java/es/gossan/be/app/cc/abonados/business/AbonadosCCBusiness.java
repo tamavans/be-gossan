@@ -2242,7 +2242,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         if (listChilds != null && !listChilds.isEmpty()) {
             for (AbonadosCCDTO child : listChilds) {
-                if (child.getFecBaja() != null) {
+                if (child.getFecBaja() == null) {
                     child.setFecBaja(dto.getFecBaja());
                     child.setAbonadoObs(dto.getAbonadoObs());
                     child.setPropagateMQ(dto.getPropagateMQ());

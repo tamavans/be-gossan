@@ -9,5 +9,5 @@ import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
 
 public interface RetryCreateLineAteneaBusiness extends Serializable {
 
-    void retry(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException;
+    String send(Long codCliente, Long codAbonado) throws RuleException, BusinessException;
 }

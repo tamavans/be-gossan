@@ -22,6 +22,7 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.BEURI;
 
 @RestController
@@ -458,6 +459,16 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
             return getBusiness().maxCliente();
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+    @GetMapping(path = "/obtenerDominio/{codCliente}")
+    public DomainDTO obtenerDominio(@PathVariable long codCliente) throws BusinessException {
+        try {
+        	
+            return getBusiness().obtenerDominio(new ClienteCCDTO(codCliente)).orElse(null);
+        } catch (BusinessException e) {
+            getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }

@@ -3,8 +3,8 @@ package es.gossan.be.app.it.controller.avatel.atenea;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,7 +13,6 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.common.dto.app.it.atenea.CreateSubscriberAtenea;
 
 @RestController
 @Scope("prototype")
@@ -25,10 +24,10 @@ public class ControllerRetryCreateSubscriberAtenea {
     @Autowired
     private RetryCreateLineAteneaBusiness retryCreateLineAteneaBusiness;
 
-    @PostMapping("/")
-    public void create(@RequestBody CreateSubscriberAtenea createSubscriberAtenea) {
+    @PostMapping("/{customerId}/{subscriberId}")
+    public void retry(@PathVariable long customerId, @PathVariable long subscriberId) {
         try {
-            retryCreateLineAteneaBusiness.retry(createSubscriberAtenea.getSubscriber(), createSubscriberAtenea.getAteneaLine());
+            retryCreateLineAteneaBusiness.send(customerId,subscriberId);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {

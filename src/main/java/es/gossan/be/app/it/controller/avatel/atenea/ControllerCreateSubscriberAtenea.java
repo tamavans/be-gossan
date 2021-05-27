@@ -20,20 +20,22 @@ import es.gossan.common.dto.app.it.atenea.CreateSubscriberAtenea;
 @RequestMapping("/app/it/avatel/atenea/movil/create-subscriber")
 public class ControllerCreateSubscriberAtenea {
 
-    private Logger logger = Logger.getLogger(ControllerCreateSubscriberAtenea.class);
+	private Logger logger = Logger.getLogger(ControllerCreateSubscriberAtenea.class);
 
-    @Autowired
-    private CreateSubscriberAteneaBusiness createSubscriberAteneaBusiness;
+	@Autowired
+	private CreateSubscriberAteneaBusiness createSubscriberAteneaBusiness;
 
-    @PostMapping("/")
-    public void create(@RequestBody CreateSubscriberAtenea createSubscriberAtenea) {
-        try {
-            createSubscriberAteneaBusiness.create(createSubscriberAtenea.getSubscriber(), createSubscriberAtenea.getAteneaLine());
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
+	@PostMapping("/")
+	public void create(@RequestBody CreateSubscriberAtenea createSubscriberAtenea) {
+		try {
+			createSubscriberAteneaBusiness.create(createSubscriberAtenea.getSubscriber(),
+					createSubscriberAtenea.getAteneaLine() != null ? createSubscriberAtenea.getAteneaLine()
+							: createSubscriberAtenea.getAdditionalLine());
+		} catch (RuleException re) {
+			throw new UnprocessableEntity(re.getMessage());
+		} catch (BusinessException ex) {
+			logger.error(ex.getMessage(), ex);
+			throw new InternalErrorException();
+		}
+	}
 }
