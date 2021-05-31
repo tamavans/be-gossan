@@ -129,9 +129,7 @@ public class ControllerCCIVStocksAtributos {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
-            return ivStocksAtributosCCBusiness.findByArticulo(filtro);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
+            return ivStocksAtributosCCBusiness.obtenerTelefonos(filtro);
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
@@ -144,9 +142,7 @@ public class ControllerCCIVStocksAtributos {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
             filtro.setCodAbonado(codAbonado);
-            return ivStocksAtributosCCBusiness.findByArticulo(filtro);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
+            return ivStocksAtributosCCBusiness.obtenerTelefonos(filtro);
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
