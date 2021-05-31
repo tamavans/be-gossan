@@ -1,8 +1,10 @@
 package es.gossan.be.app.it.avatel.atenea;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -55,14 +57,39 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     public void cancelNewLine(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
-        AbonadoAtributoCCDTO ordenId = getOrder(subscriber);
+        AbonadoAtributoCCDTO orderId = getOrder(subscriber);
+
+        if (subscriber.getCodAbonadoPadre() != null) {
+            AbonadoAtributoCCDTO fatherOrderId = getOrder(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+            if (fatherOrderId != null && StringUtils.isNotBlank(fatherOrderId.getValue()) && fatherOrderId.getValue().equals(orderId.getValue())) {
+                subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+            }
+        }
+        checkDismiss(subscriber, orderId.getValue());
 
         dismissSubscriber(subscriber);
 
         try {
-            ateneaService.createDismissLineService().cancelNewLine(new TransactionIdObject(ordenId.getValue()));
+            ateneaService.createDismissLineService().cancelNewLine(new TransactionIdObject(orderId.getValue()));
         } catch (AteneaDataException e) {
             throw new RuleException(e.getMessage(), e);
+        }
+
+    }
+
+    private void checkDismiss(AbonadosCCDTO subscriber, String orderId) throws BusinessException, RuleException {
+        List<AbonadosCCDTO> list = abonadosCCBusiness.getChilds(subscriber);
+        if (list != null && !list.isEmpty()) {
+            AbonadoAtributoCCDTO childOrderId = null;
+            for (AbonadosCCDTO child : list) {
+                if (child.getFecBaja() == null) {
+                    childOrderId = getOrder(child);
+                    if (childOrderId == null || StringUtils.isBlank(childOrderId.getValue()) || !childOrderId.getValue().equals(orderId)) {
+                        throw new RuleException(
+                                utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ATENEA_VALIDA_CANCELAR_CON_HIJOS, child.getTxtTerminal()));
+                    }
+                }
+            }
         }
 
     }
@@ -111,6 +138,15 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     @Override
     public void cancelPortability(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
+
+        AbonadoAtributoCCDTO orderId = getOrder(subscriber);
+        if (subscriber.getCodAbonadoPadre() != null) {
+            AbonadoAtributoCCDTO fatherOrderId = getOrder(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+            if (fatherOrderId != null && StringUtils.isNotBlank(fatherOrderId.getValue()) && fatherOrderId.getValue().equals(orderId.getValue())) {
+                subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+            }
+        }
+        checkDismiss(subscriber, orderId.getValue());
 
         dismissSubscriber(subscriber);
 
