@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+#
+
+echo PERFIL -- ${1}
+git pull
+rev=`git log | head -1 | cut -d  ' ' -f2`
+
+echo "Actualizado - Revision: $rev"
+mvn clean package -Dmaven.test.skip=true -Dgos.svn.revision=$rev -P ${1} -T4

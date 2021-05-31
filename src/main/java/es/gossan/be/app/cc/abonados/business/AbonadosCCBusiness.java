@@ -44,11 +44,8 @@ import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.be.app.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
-import es.gossan.be.app.ra.llamadas.business.IAcumuladoRABusiness;
 import es.gossan.be.app.ra.llamadas.business.IAnomaliaRABusiness;
 import es.gossan.be.app.ra.llamadas.business.ILlamadaCableMovilRABusiness;
-import es.gossan.be.app.ra.llamadas.business.ILlamadaRABusiness;
-import es.gossan.be.app.sp.incidencias.business.IIncidenciasSPBusiness;
 import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
@@ -74,6 +71,7 @@ import es.gossan.common.dto.app.bi.facturacion.ModoFacturaEnum;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoCCUtils;
 import es.gossan.common.dto.app.cc.abonados.AbonadoConsumoMinimoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
@@ -109,13 +107,10 @@ import es.gossan.common.dto.app.mk.comercial.RegCuadranteDescuentoMKDTO;
 import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
 import es.gossan.common.dto.app.pr.TipoAccionProgramada;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
-import es.gossan.common.dto.app.ra.llamadas.AcumuladoRADTO;
 import es.gossan.common.dto.app.ra.llamadas.AnomaliaRADTO;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaCableMovilRADTO;
-import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
 import es.gossan.common.dto.app.ra.tarificacion.PatDescuLlamMKRADTO;
 import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
-import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
@@ -190,13 +185,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IFacturaBIBusiness facturaBIBusiness;
 
     @Autowired
-    private ILlamadaRABusiness llamadaRABusiness;
-    @Autowired
     private IAbonadosBIBusiness abonadosBIBusiness;
-    @Autowired
-    private IAcumuladoRABusiness acumuladoRABusiness;
-    @Autowired
-    private IIncidenciasSPBusiness incidenciasSPBusiness;
+
     @Autowired
     private ValidarEntidades<AbonadosCCDTO> validarEntidadesAbonado;
     @Autowired
@@ -545,7 +535,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
         actualizarConsumosMinimos(dto);
 
-        if (debePasarBI(dto)) {
+        if (AbonadoCCUtils.debePasarBI(dto)) {
 
             // crear abonado en bi
             // duplicar
@@ -989,7 +979,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
-            if (dto.getFecBaja() == null && debePasarBI(dto) && !instalado) {
+            if (dto.getFecBaja() == null && AbonadoCCUtils.debePasarBI(dto) && !instalado) {
 
                 AbonadosServicioBIDTO asbi = null;
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
@@ -1132,7 +1122,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private boolean modificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
         // aplicamos los cambios en bi
         boolean instalado = false;
-        if (debePasarBI(dto)) {
+        if (AbonadoCCUtils.debePasarBI(dto)) {
 
             AbonadosBIDTO abdto = abonadosBIBusiness.findById(new AbonadosBIDTO(dto.getId()));
 
@@ -2051,7 +2041,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         // restauramos la fecha de instalación por si estamos tratando una desinstalación y la hemos puesto a null
         dto.setFecInstalacion(fecInstall);
         // Trasalado a bi
-        if (debePasarBI(dto)) {
+        if (AbonadoCCUtils.debePasarBI(dto)) {
 
             if (dto.getFecInstalacion() != null && UtilsEnum.instance.compararFechas(dto.getFecBaja(), dto.getFecInstalacion()) < 0) {
                 // la fecha de baja es inferior a la fecha de instalacion
@@ -2383,7 +2373,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
-        if (orig != null && debePasarBI(orig)) {
+        if (orig != null && AbonadoCCUtils.debePasarBI(orig)) {
             AbonadosBIDTO abonadobi = new AbonadosBIDTO();
             abonadobi.setId(dto.getId());
             abonadobi.setFecHasta(dto.getFecBaja());
@@ -2492,7 +2482,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
-        if (debePasarBI(entity)) {
+        if (AbonadoCCUtils.debePasarBI(entity)) {
             AbonadosBIDTO bidto = new AbonadosBIDTO();
             bidto = new AbonadosBIDTO();
             bidto.setFecDesde(fecOperacion);
@@ -2555,103 +2545,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             alarma.setCodProvision(Long.parseLong(param.getValor()));
             alarmasRABusiness.borrarBaja(alarma);
         }
-    }
-
-    /**
-     * 
-     * dto.getFecInstalacion() != null && ((dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) ||
-     * (dto.getPaquete() != null && dto.getPaquete().getId() != null && dto.getPaquete().getId() > 0))
-     * 
-     * @param dto
-     * @param origen
-     * @return
-     */
-    private boolean debePasarBI(AbonadosCCDTO dto) {
-        return dto.getFecInstalacion() != null
-                && (dto.getFecHasta() == null || UtilsEnum.instance.compararFechas(dto.getFecHasta(), dto.getFecInstalacion()) >= 0)
-                && ((dto.getPaquete() != null && dto.getPaquete().getId() != null)
-                        || (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())));
-        // return ;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambiarAbonoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        if (dto == null || dto.getId() == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
-
-        AbonadosCCDTO original = findById(dto);
-
-        if (original.getCodAbonadoPadre() != null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CHANGE_CUSTOMER_SUBSCRIBER_REQUIRED_FATHER));
-        }
-
-        dto.setOldCodCliente(original.getCliente().getId());
-        if (debePasarBI(original)) {
-            AbonadosBIDTO ab = new AbonadosBIDTO();
-            ab.setId(dto.getId());
-            ab.setCodCliente(dto.getCliente().getId());
-            ab.setFecDesde(original.getFecInstalacion());
-            ab.setCodCiclo(dto.getCiclo() != null ? dto.getCiclo().getId() : null);
-            abonadosBIBusiness.cambiarAbonoCliente(ab);
-        }
-
-        CargosBIDTO cargos = new CargosBIDTO();
-        cargos.setCodAbonado(dto.getId());
-        cargos.setCodCliente(dto.getCliente().getId());
-        cargosBIBusiness.cambiarAbonoCliente(cargos);
-        cargos = null;
-
-        try {
-            getDao().cambiarAbonoCliente(dto);
-            // vemos si usa la dirección del cliente
-            Long total = getDao().consultaDireccionAbonado(dto);
-            if (total != null && total.longValue() > 0) {
-                // usa la direcciondel cliente --> actualizar con la dirección del cliente del cambio
-                getDao().acutalizarDireccionCambioCliente(dto);
-            }
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
-
-        // las llamadas antes xq filtramos por los registros que moveremos de ra acumulado.
-        LlamadaRADTO llamada = new LlamadaRADTO();
-        llamada.setCodAbonado(dto.getId());
-        llamada.setCodCliente(dto.getCliente().getId());
-        llamadaRABusiness.cambiarAbonoCliente(llamada);
-        llamada = null;
-
-        AcumuladoRADTO acum = new AcumuladoRADTO();
-        acum.setCodAbonado(dto.getId());
-        acum.setCodCliente(dto.getCliente().getId());
-        acumuladoRABusiness.cambiarAbonoCliente(acum);
-        acum = null;
-
-        IncidenciasSPDTO incidencia = new IncidenciasSPDTO();
-        incidencia.setAbonado(dto);
-        incidencia.setCliente(dto.getCliente());
-        incidenciasSPBusiness.cambiarAbonoCliente(incidencia);
-        incidencia = null;
-
-        AbonadoConsumoMinimoCCDTO consumoMinimo = new AbonadoConsumoMinimoCCDTO();
-        consumoMinimo.setCodAbonado(dto.getId());
-        consumoMinimo.setCodCliente(dto.getCliente().getId());
-        abonadoConsumoMinimoCCBusiness.cambiarAbonadoCliente(consumoMinimo);
-        consumoMinimo = null;
-
-        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
-        entrada.setTxtOperacion(LogCCBusiness.OPERACION.CAMBIAR_ABONADO_CLIENTE.name());
-        entrada.setTxtDetalle(
-                "Cliente viejo:" + String.valueOf(dto.getOldCodCliente()) + " -> Cliente Nuevo: " + String.valueOf(dto.getCliente().getId()));
-        entrada.setClass(AbonadosCCBusiness.class);
-        try {
-            logCCBusiness.create(entrada);
-        } catch (RuleException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-
-        operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.CAMBIAR_CLIENTE);
     }
 
     @Override

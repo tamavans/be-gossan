@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
@@ -41,6 +42,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
 
     @Autowired
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
+    @Autowired
+    private CambiaAbonadosCCBusiness cambiaAbonadosCCBusiness;
 
     @Override
     @Autowired
@@ -167,7 +170,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     @RequestMapping(path = "/cambiarAbonoCliente", method = RequestMethod.POST)
     public void cambiarAbonoCliente(@RequestBody AbonadosCCDTO dto) {
         try {
-            getBusiness().cambiarAbonoCliente(dto);
+            cambiaAbonadosCCBusiness.cambiarAbonoCliente(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
