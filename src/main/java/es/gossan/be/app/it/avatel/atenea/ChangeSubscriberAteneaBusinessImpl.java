@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
@@ -38,6 +39,8 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
+    private CambiaAbonadosCCBusiness cambiaAbonadosCCBusiness;
+    @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired
     private transient IUtilsMessages utilsMessages;
@@ -52,7 +55,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
         if (!serviceFactory.isPresent())
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
 
-        abonadosCCBusiness.cambiarAbonoCliente(subscriber);
+        cambiaAbonadosCCBusiness.cambiarAbonoCliente(subscriber);
 
         try {
             CustomerService customerService = serviceFactory.get().createCustomerService();

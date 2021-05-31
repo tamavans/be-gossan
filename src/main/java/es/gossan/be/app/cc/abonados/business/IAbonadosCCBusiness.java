@@ -72,8 +72,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      */
     void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException;
 
-    void cambiarAbonoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException;
-
     /**
      * DEvuelve el historico de abonados cod_abonado, sec, fec desde y hasta.
      * 

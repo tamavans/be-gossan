@@ -204,6 +204,7 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void generarPeriodosClienteCambioAbonado(ClientesBIDTO dto) throws BusinessException {
+
         // duplicar cliente para el periodo de instalación
         PeriodosBIDTO filtro = new PeriodosBIDTO();
         filtro.setCodCliente(dto.getCodCliente());
