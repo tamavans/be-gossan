@@ -1592,8 +1592,9 @@
     
     
     <select id="abonadosConPaquetesRelacinados" parameterType="AbonadosCCDTO" resultMap="abonadosPaqueteRelMap">
-    select cod_abonado, txt_terminal, a.cod_paquete, mkr.cod_paquete_relacionado
+     select cod_abonado, txt_terminal, a.cod_paquete, mkr.cod_paquete_relacionado, mk.cod_producto
         from cc_abonados a inner join MK_PAQUETE_RELACION mkr on (a.cod_paquete = mkr.cod_paquete)
+                inner join MK_PAQUETES mk on (mk.cod_paquete = a.cod_paquete)
         where 
             a.cod_cliente = #{cliente.id}
             and a.cod_sec = (select max(b.cod_sec) from cc_abonados b where a.cod_abonado = b.cod_abonado)
@@ -1718,6 +1719,7 @@
          <id column="COD_ABONADO"   property="codAbonado"       javaType="long" />
          <id column="TXT_TERMINAL"  property="txtTerminal"      javaType="String" />
          <id column="COD_PAQUETE"   property="packageId"        javaType="long" />
+         <result column="cod_producto"  property="productId"        javaType="long" />
          
          <collection property="relPackagesId" ofType="Long" javaType="ArrayList">
             <result column="cod_paquete_relacionado"/>

@@ -1076,6 +1076,7 @@
         c.TXT_PASSWORD_WEB as "txtPasswordWeb",
         c.IND_NUM_INTENTOS_WEB, 
         c.FEC_NACIMIENTO, 
+        c.COD_NACIONALIDAD,
         c.IND_GENERO,
         c.IND_FORMAPAGO,
         c.COD_CICLO as "codCiclo"
@@ -1102,6 +1103,7 @@
             c.TXT_PASSWORD_WEB as "txtPasswordWeb",
             c.IND_NUM_INTENTOS_WEB, 
             c.FEC_NACIMIENTO, 
+            c.COD_NACIONALIDAD,
             c.IND_GENERO,
             c.IND_FORMAPAGO,
             c.COD_CICLO as "codCiclo"
