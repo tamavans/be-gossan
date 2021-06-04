@@ -150,6 +150,7 @@ import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioMasMovilPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
 import es.gossan.be.app.pr.mapper.ServicioPTVFijoPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioPTVFtthPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioPTVMovilPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
 import es.gossan.be.app.pr.mapper.ServiciosAteneaPRMapper;
@@ -1207,6 +1208,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public ServicioPTVFijoPRMapper createServicioPTVFijoPRDAO() {
         return getMapper(ServicioPTVFijoPRMapper.class);
+    }
+
+    @Bean(name = "servicioPTVFtthPRDAO")
+    @RequestScope
+    public ServicioPTVFtthPRMapper createServicioPTVFtthPRDAO() {
+        return getMapper(ServicioPTVFtthPRMapper.class);
     }
 
     @Bean(name = "iPTVPRDAO")
