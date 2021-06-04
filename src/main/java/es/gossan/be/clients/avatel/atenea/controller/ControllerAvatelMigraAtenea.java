@@ -32,7 +32,7 @@ public class ControllerAvatelMigraAtenea {
     private AvatelAteneaMigrationBusiness avatelAteneaMigrationBusiness;
     @Autowired
     private ContextApp contextApp;
-    
+
     @PostMapping(path = "/subscriber-migra")
     public void subscriberMigra(@RequestBody MigrationSubscriber migrationSubscriber) {
         logger.info(migrationSubscriberToString(migrationSubscriber));
@@ -40,22 +40,22 @@ public class ControllerAvatelMigraAtenea {
         try {
             avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
         } catch (RuleException re) {
-        	writeUserInLog();
-    		logger.warn(re.getMessage(), re);
+            writeUserInLog();
+            logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
-        	writeUserInLog();
+            writeUserInLog();
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-	private void writeUserInLog() {
-		GosUserDTO user = contextApp.getUser();
-		if (user != null) {
-		    logger.warn(String.format("User: %s PF: %s", user.getUsername(), user.getConnectionProfile().name()));
-		}
-	}
+    private void writeUserInLog() {
+        GosUserDTO user = contextApp.getUser();
+        if (user != null) {
+            logger.warn(String.format("User: %s PF: %s", user.getUsername(), user.getConnectionProfile().name()));
+        }
+    }
 
     private String migrationSubscriberToString(MigrationSubscriber migrationSubscriber) {
         StringBuilder sbuild = new StringBuilder();
@@ -67,7 +67,8 @@ public class ControllerAvatelMigraAtenea {
         sbuild.append(migrationSubscriber.getSubscriberPrincipalLineId()).append(",[");
         if (migrationSubscriber.getOptionalService() != null && !migrationSubscriber.getOptionalService().isEmpty()) {
             for (MigrationService service : migrationSubscriber.getOptionalService()) {
-                sbuild.append("(").append(service.getIdService()).append(",").append(service.getAmount()).append(",");
+                sbuild.append("(").append(service.getIdService()).append(",").append(service.getAmount()).append(",").append(service.getName())
+                        .append("),");
             }
         }
 
