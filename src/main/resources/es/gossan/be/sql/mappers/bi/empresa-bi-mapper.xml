@@ -17,6 +17,7 @@
             ,TXT_PERSONA_CONTACTO
             ,TXT_TELEF
             ,TXT_WEB
+            ,TXT_XML_CONFIG_MAIL
         FROM BI_EMPRESA 
         WHERE COD_EMPRESA = #{id}
     </select>
@@ -32,6 +33,7 @@
             ,TXT_PERSONA_CONTACTO
             ,TXT_TELEF
             ,TXT_WEB
+            ,TXT_XML_CONFIG_MAIL
         FROM BI_EMPRESA
         <where>
             <if test="id!= null">
@@ -60,5 +62,6 @@
         <result column="TXT_PERSONA_CONTACTO"   property="personaContacto"      javaType="String"/>
         <result column="TXT_TELEF"              property="telefono"             javaType="String"/>
         <result column="TXT_WEB"                property="web"                  javaType="String"/>
+        <result column="TXT_XML_CONFIG_MAIL"    property="txtXmlConfigMail"     javaType="String"/>
     </resultMap>
 </mapper>

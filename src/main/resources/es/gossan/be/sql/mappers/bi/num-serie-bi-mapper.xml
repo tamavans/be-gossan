@@ -12,14 +12,15 @@
             select BI_SEQ_NUM_SERIE.nextval as id from dual
         </selectKey>
         INSERT INTO BI_NUM_SERIE(ID, TXT_NAME, COD_EMPRESA) 
-        VALUES (#{id}, #{name}, #{id} )
+        VALUES (#{id}, #{name}, #{empresa.id})
     </insert>
     
 
     <update id="update" parameterType="NumSerieBIDTO">
         UPDATE BI_NUM_SERIE
         <set>
-             TXT_NAME = #{name}
+             TXT_NAME = #{name},
+             COD_EMPRESA = #{empresa.id}
         </set>
         WHERE ID = #{id}
     </update>
@@ -47,6 +48,9 @@
         <where>
             <if test="name != null">
                 TXT_NAME like #{name}
+            </if>
+            <if test="empresa != null and empresa.id != null">
+                COD_EMPRESA = #{empresa.id}
             </if>
         </where>
         ORDER BY TXT_NAME
@@ -82,5 +86,9 @@
         <id     column="ID"                 property="id"               javaType="long"/>
         <result column="TXT_NAME"           property="name"             javaType="String"/>
         <result column="IND_VISIBLE"            property="indVisible"             javaType="Integer"/>
+        
+        <association property="empresa" javaType="EmpresaBIDTO">
+            <id property="id" column="COD_EMPRESA" />
+        </association>
     </resultMap>
 </mapper>

@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 
 import javax.annotation.PostConstruct;
 
@@ -17,7 +16,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
@@ -29,23 +27,22 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
+import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
+import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
-import es.gossan.common.dto.app.cc.clientes.CATClienteDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.app.re.informes.FieldItemDTO;
-import es.gossan.common.dto.app.re.informes.PIConfigDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.ProcesoImpresionConfig;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 
@@ -63,8 +60,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     @Autowired
     private ILogCCBusiness logCCBusiness;
     @Autowired
-    private ICATClienteBusiness catClienteBusiness;
-    @Autowired
     private IClienteMailBusiness clienteMailBusiness;
 
     @Autowired
@@ -73,6 +68,10 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     private IGestionDocumentalStrategy strategy = null;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
+    @Autowired
+    private IConfigMailBusiness configMailBusiness;
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
 
     @Override
     @Autowired(required = true)
@@ -274,37 +273,15 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                 }
                 mdto.setSubject(mailRequest.getSubject());
 
-                CATClienteDTO catcli = null;
                 if (mailRequest.getCodCliente() != null) {
-                    catcli = catClienteBusiness.obtenerCatCliente(new CATClienteDTO().setCodClienteObject(mailRequest.getCodCliente()));
-                }
-                if (catcli != null && !StringUtils.isBlank(catcli.getTxtFichero())) {
+                    ConfigMailDTO configMail = configMailBusiness
+                            .ofCliente(clienteCCBusiness.findById(new ClienteCCDTO(mailRequest.getCodCliente())));
 
-                    Properties javaMailProperties = null;
-                    Map<String, String> mapConfig = new HashMap<String, String>();
-
-                    PIConfigDTO pic;
-                    try {
-                        pic = ProcesoImpresionConfig.parser.obtenerDatos(catcli.getTxtFichero());
-                        if (pic.getControl() != null && !pic.getControl().isEmpty()) {
-                            for (FieldItemDTO i : pic.getControl()) {
-                                if (StringUtils.startsWith(i.getName(), ProcesoImpresionConfig.TOKEN_JAVA_MAIL_PROPERTIES)) {
-                                    if (javaMailProperties == null) {
-                                        javaMailProperties = new Properties();
-                                    }
-                                    javaMailProperties.put(
-                                            StringUtils.replace(i.getName(), ProcesoImpresionConfig.TOKEN_JAVA_MAIL_PROPERTIES, StringUtils.EMPTY),
-                                            i.getValue());
-                                } else {
-                                    mapConfig.put(i.getName(), i.getValue());
-                                }
-                            }
-                        }
-                    } catch (Exception e) {
-                        logger.error(e.getMessage(), e);
+                    if (configMail != null) {
+                        clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
                     }
-                    clienteMailBusiness.inicializarJavaMail(mapConfig, javaMailProperties);
                 }
+
                 String[] listMail = StringUtils.split(StringUtils.replace(mailRequest.getMail(), ",", ";"), ";");
                 if (listMail != null && listMail.length > 0) {
                     mdto.setMails(new ArrayList<>());
