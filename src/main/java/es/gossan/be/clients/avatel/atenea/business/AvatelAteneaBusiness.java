@@ -185,7 +185,7 @@ public class AvatelAteneaBusiness implements IAvatelAteneaBusiness {
         AbonadosCCDTO abonado = list.get(0);
 
         if (abonado.getFecBaja() != null)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_EN_BAJA));
 
         AbonadosCCDTO abn = new AbonadosCCDTO();
         abn.setId(abonado.getId());
