@@ -25,6 +25,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.bi.process.business.IProcessBusiness;
 import es.gossan.be.app.bi.process.dto.ProcessDTO;
@@ -45,6 +49,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -75,6 +80,10 @@ import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
+import es.gossan.common.dto.mq.ConstantesMQ;
+import es.gossan.common.dto.mq.MessageMQDTO;
+import es.gossan.common.dto.mq.QueueMQDTO;
+import es.gossan.common.dto.mq.messages.MessagePasoACobrosDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
@@ -136,6 +145,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     private IClientesBIBusiness clientesBIBusiness;
     @Autowired
     private ISSHBusiness sshBusiness;
+    @Autowired
+    private IMessageMQBusiness messageMQBusiness;
 
     @Override
     @Autowired(required = true)
@@ -2141,6 +2152,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 cartera = carteraCOBusiness.create(crearCartera(intro, factura, fechaGeneracion));
                 factura.setIndPacobros(Constantes.Facturas.EN_COBRO);
                 getDao().actualizarPasoACobros(factura);
+
+                createMessagePasoACobros(factura);
+
             } catch (RuleException | SQLException | GossanMapperException ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
             }
@@ -2556,6 +2570,27 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
             if (procesosPasoCobrosActivos == 0)
                 PROCESO_PASO_COBROS_ON = false;
+        }
+    }
+
+    private void createMessagePasoACobros(FacturaBIDTO factura) throws BusinessException, RuleException {
+        try {
+            TipoDocumentoEnum tdoc = TipoDocumentoEnum.inverse(factura.getTipDocum());
+
+            // Alfredo comenta que sólo notifiquemos los pasos a cobros de las facturas inmediatas o abonos
+            if (tdoc.equals(TipoDocumentoEnum.INSTANTANEA) || tdoc.equals(TipoDocumentoEnum.ABONO)) {
+                ObjectMapper mapper = new ObjectMapper();
+                mapper.setSerializationInclusion(Include.NON_NULL);
+
+                MessagePasoACobrosDTO messagePagoManual = new MessagePasoACobrosDTO();
+                messagePagoManual.setCodEjecucion(0);
+                messagePagoManual.setNumFactInterno(factura.getId());
+
+                messageMQBusiness
+                        .create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PASO_A_COBROS)));
+            }
+        } catch (JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
     }
 

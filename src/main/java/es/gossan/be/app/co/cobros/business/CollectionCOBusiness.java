@@ -841,8 +841,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                             }
                         }
 
-                        createMessagePago(dtoCO, deuda);
-
                         LogCCDTO log = new LogCCDTO();
                         log.setClass(CollectionCOBusiness.class);
                         log.setCodCliente(String.valueOf(dtoCO.getCodCliente()));
@@ -856,13 +854,20 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         }
                     }
 
+                    double impAmortizado;
+
                     if (impDeuda == null) {
-                        return 0d;
+                        impAmortizado = 0d;
                     } else if (impDeuda <= 0) {
-                        return impDeudaInicial;
+                        impAmortizado = impDeudaInicial;
                     } else {
-                        return impDeudaInicial - impDeuda;
+                        impAmortizado = impDeudaInicial - impDeuda;
                     }
+
+                    if (impAmortizado > 0)
+                        createMessagePago(dtoCO, deuda);
+
+                    return impAmortizado;
                 });
             }
 
