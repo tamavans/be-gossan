@@ -657,7 +657,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * Las amortizaciones no van a caja.
      * 
      * @param dtoCO
-     *            .{tipDocum,codCliente, observ, codIntroCartera, numFactInterno, numFact}
+     *            {codIntroCartera, codCliente, ?numfactinterno, ?numFact, ?soloAbonoFactura, ?tipDocum, ?txtObservaciones)
      * @return Double Devuelve el importe amortizado
      * @throws BusinessException
      */
@@ -673,6 +673,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     StringBuilder sbuild = new StringBuilder();
                     Double impDeudaInicial = null;
                     Double impDeuda = null;
+
+                    dtoCO.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getId());
 
                     try {
                         deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
@@ -838,6 +840,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                 }
                             }
                         }
+
+                        createMessagePago(dtoCO, deuda);
 
                         LogCCDTO log = new LogCCDTO();
                         log.setClass(CollectionCOBusiness.class);
