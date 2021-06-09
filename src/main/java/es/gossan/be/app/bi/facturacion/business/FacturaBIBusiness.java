@@ -2582,12 +2582,12 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 ObjectMapper mapper = new ObjectMapper();
                 mapper.setSerializationInclusion(Include.NON_NULL);
 
-                MessagePasoACobrosDTO messagePagoManual = new MessagePasoACobrosDTO();
-                messagePagoManual.setCodEjecucion(0);
-                messagePagoManual.setNumFactInterno(factura.getId());
+                MessagePasoACobrosDTO messagePasoACobrosManual = new MessagePasoACobrosDTO();
+                messagePasoACobrosManual.setCodEjecucion(0);
+                messagePasoACobrosManual.setNumFactInterno(factura.getId());
 
                 messageMQBusiness
-                        .create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PASO_A_COBROS)));
+                        .create(new MessageMQDTO(mapper.writeValueAsString(messagePasoACobrosManual), new QueueMQDTO(ConstantesMQ.Queues.PASO_A_COBROS)));
             }
         } catch (JsonProcessingException ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
