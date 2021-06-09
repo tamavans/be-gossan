@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.clients.avatel.atenea.business.IAvatelAteneaBusiness;
+import es.gossan.be.clients.avatel.atenea.business.AvatelAteneaBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.BusinessException;
@@ -31,7 +31,7 @@ public class ControllerAvatelAtenea {
     @Autowired
     private ContextApp contextApp;
     @Autowired
-    private IAvatelAteneaBusiness avatelAteneaBusiness;
+    private AvatelAteneaBusiness avatelAteneaBusiness;
 
     @PostMapping(path = "/subscriber-confirm")
     public void subscriberConfirm(@RequestBody PhoneTransactionInfo phoneTransaction) {

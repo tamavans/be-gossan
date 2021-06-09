@@ -25,6 +25,7 @@ import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
@@ -78,6 +79,42 @@ public class MigrationAvatelAteneaBusinessTest {
         Assertions.assertThat(updateSubscriber.getValue().getPaquete().getId()).isEqualTo(migrationSubscriber.getPackageId());
         Assertions.assertThat(updateSubscriber.getValue().getFechaOperacion())
                 .isEqualTo(UtilsEnum.instance.limpiarFecha(migrationSubscriber.getOperationDate()));
+
+    }
+
+    @Test
+    public void shouldMigrateSubscriberNoLockWhenSubscriber_NoOptional_NoFather_NoDefaultService_NoDismissOldServices()
+            throws RuleException, BusinessException {
+
+        // given
+        final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
+        migrationSubscriber.setCustomerId(1l);
+        migrationSubscriber.setSubscriberId(1l);
+        migrationSubscriber.setPackageId(1l);
+        migrationSubscriber.setOperationDate(Date.from(LocalDate.of(2021, 4, 9).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));
+
+        final AbonadosCCDTO subscriberEntity = new AbonadosCCDTO(migrationSubscriber.getSubscriberId());
+        subscriberEntity.setFecInstalacion(Date.from(LocalDate.of(2021, 1, 1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));
+        subscriberEntity.setId(migrationSubscriber.getSubscriberId());
+        subscriberEntity.setPaquete(new PaquetesMKDTO(1l));
+        subscriberEntity.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+
+        given(abonadosCCBusiness.findByIdWithServices(argThat(ab -> ab.getId().equals(migrationSubscriber.getSubscriberId()))))
+                .willReturn(subscriberEntity);
+
+        // when
+        avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
+
+        // then
+        ArgumentCaptor<AbonadosCCDTO> updateSubscriber = ArgumentCaptor.forClass(AbonadosCCDTO.class);
+        verify(abonadosCCBusiness).modify(updateSubscriber.capture());
+
+        Assertions.assertThat(updateSubscriber.getValue().getCodProvision()).isEqualTo(ProvisionEnum.ATENEA.getValue());
+        Assertions.assertThat(updateSubscriber.getValue().getHistorico()).isEqualTo(Boolean.TRUE);
+        Assertions.assertThat(updateSubscriber.getValue().getPaquete().getId()).isEqualTo(migrationSubscriber.getPackageId());
+        Assertions.assertThat(updateSubscriber.getValue().getFechaOperacion())
+                .isEqualTo(UtilsEnum.instance.limpiarFecha(migrationSubscriber.getOperationDate()));
+        Assertions.assertThat(updateSubscriber.getValue().getLockStatus()).isNull();
 
     }
 

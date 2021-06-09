@@ -56,6 +56,7 @@ public class AvatelAteneaMigrationBusinessImpl implements AvatelAteneaMigrationB
         subscriber.setFechaOperacion(UtilsEnum.instance.limpiarFecha(migrationData.getOperationDate()));
         subscriber.setHistorico(Boolean.TRUE);
         subscriber.getPaquete().setId(migrationData.getPackageId());
+        subscriber.setLockStatus(null);
 
         if (migrationData.getSubscriberFtthId() != null)
             subscriber.setCodAbonadoPadre(migrationData.getSubscriberFtthId());
