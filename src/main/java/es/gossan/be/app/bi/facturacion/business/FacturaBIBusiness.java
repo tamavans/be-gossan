@@ -1977,7 +1977,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                         c.setCodCliente(deudaFacturaOrigen.getCodCliente());
                         c.setNumfactinterno(deudaFacturaOrigen.getFactura().getId());
                         c.setNumFact(deudaFacturaOrigen.getFactura().getNumFactura());
-                        c.setCodtipdocum(deudaFacturaOrigen.getTipDocum().intValue());
+                        c.setTipDocum(deudaFacturaOrigen.getTipDocum());
                         c.setCodIntroCartera(deudaFacturaOrigen.getId());
                         c.setSoloAbonoFactura(Boolean.TRUE);
                         collectionCOBusiness.amortizar(c);
@@ -2330,7 +2330,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                             c.setCodCliente(cartera.getCodCliente());
                             c.setNumfactinterno(cartera.getFactura().getId());
                             c.setNumFact(cartera.getFactura().getNumFactura());
-                            c.setCodtipdocum(factura.getTipDocum().intValue());
+                            c.setTipDocum(factura.getTipDocum());
                             c.setCodIntroCartera(cartera.getId());
                             collectionCOBusiness.amortizar(c);
                         }
