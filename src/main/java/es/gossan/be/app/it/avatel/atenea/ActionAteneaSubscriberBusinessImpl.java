@@ -207,4 +207,24 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
 
     }
 
+    @Override
+    public void cancelMigration(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+
+        AteneaServiceFactory ateneaService = getAteneaService(subscriber);
+
+        abonadosCCBusiness.unLockStatus(new AbonadosCCDTO(subscriber.getId()));
+
+        try {
+            String msisdn = subscriber.getTxtTerminal();
+            if (StringUtils.isBlank(msisdn)) {
+                AbonadosCCDTO subscriberEntity = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(subscriber.getId()));
+                msisdn = subscriberEntity.getTxtTerminal();
+            }
+            ateneaService.createDismissLineService().cancelPortability(new MsisdnObject(msisdn));
+        } catch (AteneaDataException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
+
+    }
+
 }

@@ -3,6 +3,7 @@ package es.gossan.be.app.it.controller.avatel.atenea;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,7 +39,7 @@ public class ControllerActionsAtenea {
     }
 
     @PostMapping("/cancel-portability")
-    public void cancelPortability(AbonadosCCDTO subscriber) {
+    public void cancelPortability(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.cancelPortability(subscriber);
         } catch (RuleException re) {
@@ -50,7 +51,7 @@ public class ControllerActionsAtenea {
     }
 
     @PostMapping("/lock-non-payment")
-    public void lockNonPayment(AbonadosCCDTO subscriber) {
+    public void lockNonPayment(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.lockNonPayment(subscriber);
         } catch (RuleException re) {
@@ -62,7 +63,7 @@ public class ControllerActionsAtenea {
     }
 
     @PostMapping("/lock-lost")
-    public void lockLost(AbonadosCCDTO subscriber) {
+    public void lockLost(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.lockLost(subscriber);
         } catch (RuleException re) {
@@ -74,7 +75,7 @@ public class ControllerActionsAtenea {
     }
 
     @PostMapping("/unlock-status")
-    public void unLockStatus(AbonadosCCDTO subscriber) {
+    public void unLockStatus(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.unLockStatus(subscriber);
         } catch (RuleException re) {
@@ -84,4 +85,17 @@ public class ControllerActionsAtenea {
             throw new InternalErrorException();
         }
     }
+
+    @PostMapping("/cancel-migration/{subscriberId}")
+    public void cancelMigration(@PathVariable Long subscriberId) {
+        try {
+            actionAteneaSubscriberBusiness.cancelMigration(new AbonadosCCDTO(subscriberId));
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
 }

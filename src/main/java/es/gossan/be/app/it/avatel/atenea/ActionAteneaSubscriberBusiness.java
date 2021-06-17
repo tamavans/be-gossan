@@ -17,4 +17,7 @@ public interface ActionAteneaSubscriberBusiness extends Serializable {
     void lockLost(AbonadosCCDTO subscriber) throws RuleException, BusinessException;
 
     void unLockStatus(AbonadosCCDTO subscriber) throws RuleException, BusinessException;
+
+    void cancelMigration(AbonadosCCDTO subscriber) throws RuleException, BusinessException;
+
 }

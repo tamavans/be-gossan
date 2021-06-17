@@ -146,7 +146,7 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void generarPeriodosClienteAltaAbonado(ClientesBIDTO cliente) throws BusinessException {
         try {
-            generaPeriodoClienteSync.execute(cliente.getId(), cliente, (dto) -> {
+            generaPeriodoClienteSync.execute(getId(cliente), cliente, (dto) -> {
                 // duplicar cliente para el periodo de instalación
                 PeriodosBIDTO filtro = new PeriodosBIDTO();
                 filtro.setCodCliente(dto.getCodCliente());
@@ -199,6 +199,12 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
         } catch (RuleException re) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
         }
+    }
+
+    private Long getId(ClientesBIDTO cliente) {
+        if (cliente == null || cliente.getId() == null)
+            return 1l;
+        return cliente.getId();
     }
 
     @Override

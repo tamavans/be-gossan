@@ -16,6 +16,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.security.DomainDTO;
@@ -61,8 +62,17 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         if (!service.isPresent())
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
 
-        AbonadosCCDTO createSubscriber = abonadosCCBusiness.create(subscriber);
+        AbonadosCCDTO createSubscriber = null;
+        if (subscriber.getId() == null) {
+            createSubscriber = abonadosCCBusiness.create(subscriber);
+        } else {
+            createSubscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getId()));
+            createSubscriber.setAtributos(subscriber.getAtributos());
+            createSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString());
+            createSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
 
+            abonadosCCBusiness.modify(createSubscriber);
+        }
         ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
 
         updateTransactionInfo(createSubscriber, transaction);

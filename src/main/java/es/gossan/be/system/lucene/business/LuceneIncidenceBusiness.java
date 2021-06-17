@@ -5,12 +5,13 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.lucene.analysis.core.SimpleAnalyzer;
 import org.apache.lucene.analysis.standard.ClassicAnalyzer;
-import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexWriter;
@@ -58,6 +59,8 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     private static final Logger logger = Logger.getLogger(LuceneIncidenceBusiness.class);
     private static final int MAX_HITS = 200;
 
+    private static final Executor executor = Executors.newSingleThreadExecutor();
+
     @Autowired(required = true)
     private ParamGSBusiness paramGSBusiness;
     @Autowired
@@ -68,27 +71,25 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     private static boolean indexing = false;
 
     @Override
-    public synchronized void indexAll() throws BusinessException {
+    public void indexAll() throws BusinessException {
 
         if (!isIndexing()) {
-            synchronized (LuceneIncidenceBusiness.class) {
-                List<IncidenciasPasosSPDTO> listadoIndexar = null;
-                logger.info("Start index incidence");
-                try {
-                    listadoIndexar = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO());
+            List<IncidenciasPasosSPDTO> listadoIndexar = null;
+            logger.info("Start index incidence");
+            try {
+                listadoIndexar = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO());
 
-                    if (listadoIndexar != null && !listadoIndexar.isEmpty()) {
-                        File indexPath = createNewIndexPath();
-                        indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listadoIndexar);
-                    }
-                } catch (Exception e) {
-                    logger.error(e.getMessage(), e);
-                } finally {
-                    indexing = false;
+                if (listadoIndexar != null && !listadoIndexar.isEmpty()) {
+                    File indexPath = createNewIndexPath();
+                    indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listadoIndexar);
                 }
-
-                logger.info("End index incidence");
+            } catch (Exception e) {
+                logger.error(e.getMessage(), e);
+            } finally {
+                indexing = false;
             }
+
+            logger.info("End index incidence");
         }
     }
 
@@ -145,95 +146,6 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     private void indexIncidence(IndexWriter indexWriter, IncidenciasPasosSPDTO incidencia) throws Exception {
         Document document = LuceneParserIncidence.get.documentFromIncidence(incidencia);
         indexWriter.addDocument(document);
-    }
-
-    @Override
-    public void createDocument(IncidenciasPasosSPDTO incidence) {
-
-        if (isActive()) {
-            synchronized (LuceneIncidenceBusiness.class) {
-
-                File pathDirectory = pathDirectoryIndex();
-                try (Directory indexDirectory = FSDirectory.open(pathDirectory);
-                        IndexWriter indexWriter = new IndexWriter(indexDirectory,
-                                new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41)))) {
-
-                    indexWriter.addDocument(LuceneParserIncidence.get.documentFromIncidence(getEntity(incidence)));
-                } catch (Exception e) {
-                    logger.error(e.getMessage(), e);
-                }
-            }
-        }
-    }
-
-    public IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidence) throws BusinessException, RuleException {
-        List<IncidenciasPasosSPDTO> list = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(incidence.getIncidencia().getId()));
-        incidenciasPasosSPBusiness.loadExtraData(list, 0, 1);
-        return list.get(0);
-    }
-
-    @Override
-    public void updateDocument(IncidenciasPasosSPDTO incidence) {
-
-        if (isActive()) {
-            synchronized (LuceneIncidenceBusiness.class) {
-
-                File pathDirectory = pathDirectoryIndex();
-                try (Directory indexDirectory = FSDirectory.open(pathDirectory);
-                        IndexWriter indexWriter = new IndexWriter(indexDirectory,
-                                new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41)))) {
-
-                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41,
-                            new String[] { IncidenciaFieldsLuceneDocument.ID.name() }, new StandardAnalyzer(Version.LUCENE_41));
-                    queryParser.setPhraseSlop(0);
-                    queryParser.setLowercaseExpandedTerms(true);
-                    Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
-                    indexWriter.deleteDocuments(query);
-
-                    indexWriter.addDocument(LuceneParserIncidence.get.documentFromIncidence(getEntity(incidence)));
-                } catch (Exception e) {
-                    logger.error(e.getMessage(), e);
-                } finally {
-                    indexing = false;
-                }
-            }
-        }
-    }
-
-    private boolean isActive() {
-        try {
-            return !StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_INCIDENCIA_URL));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-        }
-        return false;
-    }
-
-    @Override
-    public void deleteDocument(IncidenciasPasosSPDTO incidence) {
-        if (isActive()) {
-            synchronized (LuceneIncidenceBusiness.class) {
-
-                File pathDirectory = pathDirectoryIndex();
-                try (Directory indexDirectory = FSDirectory.open(pathDirectory);
-                        IndexWriter indexWriter = new IndexWriter(indexDirectory,
-                                new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41)))) {
-
-                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41,
-                            new String[] { IncidenciaFieldsLuceneDocument.ID.name() }, new StandardAnalyzer(Version.LUCENE_41));
-                    queryParser.setPhraseSlop(0);
-                    queryParser.setLowercaseExpandedTerms(true);
-                    Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
-
-                    indexWriter.deleteDocuments(query);
-
-                } catch (Exception e) {
-                    logger.error(e.getMessage(), e);
-                } finally {
-                    indexing = false;
-                }
-            }
-        }
     }
 
     public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidence) throws RuleException, BusinessException {
@@ -336,4 +248,62 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
         return resultados;
     }
 
+    @Override
+    public void createDocument(IncidenciasPasosSPDTO incidence) {
+
+        if (isActive()) {
+            File pathDirectory = pathDirectoryIndex();
+            if (pathDirectory != null) {
+                try {
+                    executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
+                } catch (Exception e) {
+                    logger.error(e.getMessage(), e);
+                }
+            }
+        }
+    }
+
+    private boolean isActive() {
+        try {
+            return !StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_INCIDENCIA_URL));
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+        return false;
+    }
+
+    private IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidence) throws BusinessException, RuleException {
+        List<IncidenciasPasosSPDTO> list = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(incidence.getIncidencia().getId()));
+        incidenciasPasosSPBusiness.loadExtraData(list, 0, 1);
+        return list.get(0);
+    }
+
+    @Override
+    public void updateDocument(IncidenciasPasosSPDTO incidence) {
+
+        if (isActive()) {
+            File pathDirectory = pathDirectoryIndex();
+            if (pathDirectory != null) {
+                try {
+                    executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
+                } catch (Exception e) {
+                    logger.error(e.getMessage(), e);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void deleteDocument(IncidenciasPasosSPDTO incidence) {
+        if (isActive()) {
+            File pathDirectory = pathDirectoryIndex();
+            if (pathDirectory != null) {
+                try {
+                    executor.execute(new DeleteIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
+                } catch (Exception e) {
+                    logger.error(e.getMessage(), e);
+                }
+            }
+        }
+    }
 }
