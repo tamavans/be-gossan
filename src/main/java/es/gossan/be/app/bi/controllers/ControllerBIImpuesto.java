@@ -21,12 +21,12 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.BI.CONTROLLER_BI_IMPUESTO)
 public class ControllerBIImpuesto extends BasicController<ImpuestoBIDTO, ImpuestoBIMapper, IImpuestoBIBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerBICargos.class);
+    private static Logger logger = Logger.getLogger(ControllerBIImpuesto.class);
 
     @Autowired
     @Override
-    protected void setBusiness(IImpuestoBIBusiness ImpuestoBIBusiness) {
-        super.setBusiness(ImpuestoBIBusiness);
+    protected void setBusiness(IImpuestoBIBusiness impuestoBIBusiness) {
+        super.setBusiness(impuestoBIBusiness);
     }
 
     @Override

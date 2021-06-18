@@ -31,7 +31,8 @@
             IND_VISIBLE,
             TXT_PROPOSITO_PAGO,
             IND_TIPO,
-            IND_ORDEN
+            IND_ORDEN,
+            COD_EMPRESA
         ) 
         VALUES (
             #{id},
@@ -55,7 +56,8 @@
             #{indVisible, javaType=int,jdbcType=NUMERIC},
             #{propositoPago, javaType=String,jdbcType=VARCHAR},
             #{indTipo, javaType=int,jdbcType=NUMERIC},
-            #{indOrden, javaType=int,jdbcType=NUMERIC}
+            #{indOrden, javaType=int,jdbcType=NUMERIC},
+            #{empresa.id, javaType=long,jdbcType=NUMERIC}
             )
     </insert>
     
@@ -82,7 +84,8 @@
             IND_VISIBLE             = #{indVisible, javaType=int,jdbcType=NUMERIC},
             TXT_PROPOSITO_PAGO 		= #{propositoPago, javaType=String,jdbcType=VARCHAR},
             IND_TIPO                = #{indTipo, javaType=int,jdbcType=NUMERIC},
-            IND_ORDEN               = #{indOrden, javaType=int,jdbcType=NUMERIC}
+            IND_ORDEN               = #{indOrden, javaType=int,jdbcType=NUMERIC},
+            COD_EMPRESA             = #{empresa.id, javaType=long,jdbcType=NUMERIC}
         </set>
         WHERE COD_FORMAPAGO = #{id}
     </update>
@@ -114,8 +117,13 @@
             f.IND_PERSONA_ALTER,
             f.IND_VISIBLE,
             f.TXT_PROPOSITO_PAGO,
-            f.IND_TIPO
-        FROM CO_FORMAPAGO f
+            f.IND_TIPO,
+            f.IND_ORDEN,
+            e.COD_EMPRESA EMPRESA_COD_EMPRESA,
+            e.TXT_RAZON_SOCIAL EMPRESA_TXT_RAZON_SOCIAL
+        FROM           CO_FORMAPAGO f
+             LEFT JOIN BI_EMPRESA e
+                    ON f.COD_EMPRESA = e.COD_EMPRESA
         WHERE f.COD_FORMAPAGO = #{id}
     </select>
 
@@ -142,8 +150,12 @@
             f.IND_VISIBLE,
             f.TXT_PROPOSITO_PAGO,
             f.IND_TIPO,
-            f.IND_ORDEN
-        FROM CO_FORMAPAGO f
+            f.IND_ORDEN,
+            e.COD_EMPRESA EMPRESA_COD_EMPRESA,
+            e.TXT_RAZON_SOCIAL EMPRESA_TXT_RAZON_SOCIAL
+        FROM           CO_FORMAPAGO f
+             LEFT JOIN BI_EMPRESA e
+                    ON f.COD_EMPRESA = e.COD_EMPRESA
         ORDER BY f.IND_ORDEN, f.TXT_FORMAPAGO
     </select>
 
@@ -170,8 +182,12 @@
             f.IND_VISIBLE,
             f.TXT_PROPOSITO_PAGO,
             f.IND_TIPO,
-            f.IND_ORDEN
-        FROM CO_FORMAPAGO f
+            f.IND_ORDEN,
+            e.COD_EMPRESA EMPRESA_COD_EMPRESA,
+            e.TXT_RAZON_SOCIAL EMPRESA_TXT_RAZON_SOCIAL
+        FROM           CO_FORMAPAGO f
+             LEFT JOIN BI_EMPRESA e
+                    ON f.COD_EMPRESA = e.COD_EMPRESA
         <where>
             <if test="name != null">
                f.TXT_FORMAPAGO like #{name}
@@ -198,6 +214,9 @@
             </if>
             <if test="indTipo != null">
                 AND f.IND_TIPO = #{indTipo}
+            </if>
+            <if test="empresa != null and empresa.id != null">
+                AND f.COD_EMPRESA = #{empresa.id}
             </if>
         </where>
         ORDER BY f.IND_ORDEN, f.TXT_FORMAPAGO
@@ -240,6 +259,11 @@
         <result column="IND_VISIBLE"                property="indVisible"               javaType="int" />
         <result column="IND_TIPO"                   property="indTipo"                  javaType="int" />
         <result column="IND_ORDEN"                  property="indOrden"                 javaType="int" />
+        
+        <association property="empresa" javaType="EmpresaBIDTO" columnPrefix="EMPRESA_">
+            <result column="COD_EMPRESA"     	property="id" javaType="Long" />
+            <result column="TXT_RAZON_SOCIAL" 	property="name" javaType="String" />
+        </association>
     </resultMap>
     
 </mapper>

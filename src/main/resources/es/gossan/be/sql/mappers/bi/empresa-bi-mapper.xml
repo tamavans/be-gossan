@@ -46,9 +46,25 @@
                                         where id = #{numSerie} )
                 ]]>
             </if>
-        </where> 
+        </where>
+        ORDER BY TXT_RAZON_SOCIAL
     </select>
     
+    <select id="getAll" parameterType="EmpresaBIDTO" resultMap="mapperDTO">
+        SELECT 
+            COD_EMPRESA
+            ,TXT_RAZON_SOCIAL
+            ,TXT_CIF
+            ,TXT_DOMICILIO
+            ,TXT_EMAIL
+            ,TXT_FAX
+            ,TXT_PERSONA_CONTACTO
+            ,TXT_TELEF
+            ,TXT_WEB
+            ,TXT_XML_CONFIG_MAIL
+        FROM BI_EMPRESA
+    ORDER BY TXT_RAZON_SOCIAL
+    </select>
     
     <!-- Result Maps  -->
     <resultMap type="EmpresaBIDTO" id="mapperDTO">
