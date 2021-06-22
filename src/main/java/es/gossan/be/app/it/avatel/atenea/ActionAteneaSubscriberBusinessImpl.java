@@ -220,7 +220,10 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
                 AbonadosCCDTO subscriberEntity = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(subscriber.getId()));
                 msisdn = subscriberEntity.getTxtTerminal();
             }
-            ateneaService.createDismissLineService().cancelPortability(new MsisdnObject(msisdn));
+            Optional<String> transaction = ateneaService.createServicesLineService().hasActiveTransaction(msisdn);
+            if (transaction.isPresent()) {
+             ateneaService.createDismissLineService().cancelPortability(new MsisdnObject(msisdn));
+            }
         } catch (AteneaDataException e) {
             throw new RuleException(e.getMessage(), e);
         }
