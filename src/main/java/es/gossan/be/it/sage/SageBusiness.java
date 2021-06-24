@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.apache.commons.lang.NotImplementedException;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -36,8 +37,13 @@ public class SageBusiness implements ISageBusiness {
     @PostConstruct
     public void init() {
         try {
+            String societat = paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_SOCIETAT);
+            if (StringUtils.isBlank(societat)) {
+                societat = "RFER";
+            }
+
             sage = new GSContextImpl(paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_URL_SERVICE),
-                    paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_KEY));
+                    paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_KEY), societat);
 
         } catch (BusinessException be) {
             logger.error("Sage Init Failed", be);
