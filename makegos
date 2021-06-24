@@ -3,7 +3,7 @@
 #
 
 echo PERFIL -- ${1}
-git pull
+git pull --rebase
 rev=`git log | head -1 | cut -d  ' ' -f2`
 
 echo "Actualizado - Revision: $rev"
