@@ -70,6 +70,8 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
             createSubscriber.setAtributos(subscriber.getAtributos());
             createSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString());
             createSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+            if (subscriber.getCodComercial() != null)
+                createSubscriber.setCodComercial(subscriber.getCodComercial());
 
             abonadosCCBusiness.modify(createSubscriber);
         }

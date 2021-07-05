@@ -102,7 +102,7 @@
 
     <delete id="deleteServiciosNoVinculados" parameterType="AbonadosServicioBIDTO">
         DELETE 
-        FROM CC_ABONADO_SERVICIO ABS
+        FROM BI_ABONADOSERVICIO ABS
         WHERE ABS.COD_SERVICIO NOT IN (SELECT COD_SERVICIO 
                                     FROM MK_PAQUETE_SERVICIO 
                                     WHERE COD_PAQUETE IN (
