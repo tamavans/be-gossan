@@ -3,11 +3,9 @@ package es.gossan.be.app.ra.alarmas.legacy;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -68,7 +66,7 @@ public class LlamadasLegRABusiness {
     }
 
     public synchronized List<LlamadaRADTO> obtenerLlamadas(LlamadaRADTO dto) throws BusinessException {
-        List<LlamadaRADTO> list = null;
+        List<LlamadaRADTO> list = Collections.emptyList();
 
         try {
             list = obtenerLlamadasDisco(dto);
@@ -123,19 +121,13 @@ public class LlamadasLegRABusiness {
     }
 
     private List<LlamadaRADTO> obtenerLlamadasDiscoAbonado(AbonadosCCDTO dto, long periodo) throws BusinessException {
-        List<LlamadaRADTO> list = null;
+        List<LlamadaRADTO> list = Collections.emptyList();
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LEGACY_LLAMADAS_DISCO);
 
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             try {
-                File cdrFile = getCdr(dto, periodo, param.getValor());
-
-                list = csvToDtos(cdrFile);
-
-                if (!cdrFile.delete()) {
-                    logger.error("No se ha podido borrar el fichero " + cdrFile.getPath());
-                }
+                list = getCdr(dto, periodo, param.getValor());
             } catch (IOException | ParseException e) {
                 logger.error(e.getMessage(), e);
             }
@@ -144,13 +136,13 @@ public class LlamadasLegRABusiness {
         return list;
     }
 
-    private List<LlamadaRADTO> csvToDtos(File cdrFile) throws IOException, ParseException {
+    private List<LlamadaRADTO> csvToDtos(InputStream cdrFile) throws IOException, ParseException {
         List<LlamadaRADTO> list;
         String lineCdr;
         String[] splitLineCdr;
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 
-        try (BufferedReader vBrCdr = new BufferedReader(new InputStreamReader(new FileInputStream(cdrFile), "UTF-8"))) {
+        try (BufferedReader vBrCdr = new BufferedReader(new InputStreamReader(cdrFile))) {
 
             list = new ArrayList<>();
 
@@ -195,29 +187,22 @@ public class LlamadasLegRABusiness {
         return list;
     }
 
-    private File getCdr(AbonadosCCDTO dto, long periodo, String path) throws IOException {
-        File tempFile = File.createTempFile("temp", Long.toString(System.nanoTime()));
+    private List<LlamadaRADTO> getCdr(AbonadosCCDTO dto, long periodo, String path) throws IOException, ParseException {
+        File cdrFile = new File(path + "/" + periodo + "/" + dto.getId().toString() + ".gz");
 
-        File cdrFile = new File(path + "/" + String.valueOf(periodo) + "/" + dto.getId().toString() + ".gz");
-
-        try (InputStream in = new FileInputStream(cdrFile)) {
-
-            try (OutputStream out = new FileOutputStream(tempFile)) {
-
-                try (InputStream inGz = new GZIPInputStream(in)) {
-                    byte[] buffer = new byte[65536];
-                    int noRead;
-                    while ((noRead = inGz.read(buffer)) != -1) {
-                        out.write(buffer, 0, noRead);
-                    }
-                }
+        if (cdrFile.exists()) {
+            try (InputStream in = new FileInputStream(cdrFile)) {
+                return csvToDtos(new GZIPInputStream(in));
+            }
+        } else {
+            try (InputStream in = new FileInputStream(new File(path + "/" + periodo + "/" + dto.getId().toString()))) {
+                return csvToDtos(in);
             }
         }
-        return tempFile;
     }
 
     private List<LlamadaRADTO> obtenerLlamadasBD(LlamadaRADTO dto) throws BusinessException {
-        List<LlamadaRADTO> list = null;
+        List<LlamadaRADTO> list = Collections.emptyList();
 
         if (dto != null && dto.getCodCliente() != null && dto.getCodPeriodo() != null) {
             String urlConn = null;
