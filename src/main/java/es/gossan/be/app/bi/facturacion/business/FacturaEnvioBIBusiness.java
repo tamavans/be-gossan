@@ -67,9 +67,9 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
 
         if (xmlMailConfig != null) {
             if (data.getFormaPago() == null) {
-                list = getFacturas("", data);
+                list = getFacturas(xmlMailConfig.getQuery(), data);
             } else {
-                list = getFacturasPorFormaPago("", data);
+                list = getFacturasPorFormaPago(xmlMailConfig.getQuery(), data);
             }
 
             Properties javaMailProperties = null;
