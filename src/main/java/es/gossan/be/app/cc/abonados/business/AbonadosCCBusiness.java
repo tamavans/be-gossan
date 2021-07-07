@@ -1509,6 +1509,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             dto.setPenalizacion(penalizaciones.get(0));
         }
 
+        if (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
+            dto.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), null)));
+        }
         abonadoGolixCCBusiness.abonadosBusinessAfterFindById(dto);
     }
 
