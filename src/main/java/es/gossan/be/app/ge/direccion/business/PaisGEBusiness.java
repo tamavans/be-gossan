@@ -139,4 +139,12 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
         }).start();
     }
 
+    @Override
+    public List<PaisGEDTO> obtenerPaisDefault() throws BusinessException {
+        try {
+            return getDao().obtenerPaisDefault();
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
 }

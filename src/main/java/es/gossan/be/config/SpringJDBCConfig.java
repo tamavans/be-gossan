@@ -39,6 +39,7 @@ import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionConcep
 import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoConsumoMinimoCCMapper;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoGolixCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoObsCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
@@ -332,6 +333,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public AbonadosCCMapper createAbonadosCCDAO() {
         return getMapper(AbonadosCCMapper.class);
+    }
+
+    @Bean(name = "abonadoGolixCCDAO")
+    @RequestScope
+    public AbonadoGolixCCMapper createAbonadoGolixCCDAO() {
+        return getMapper(AbonadoGolixCCMapper.class);
     }
 
     @Bean(name = "abonadoConsumoMinimoCCDAO")

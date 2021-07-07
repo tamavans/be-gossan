@@ -89,6 +89,15 @@
         )
     </select>
     
+    <select id="obtenerPaisDefault" resultType="PaisGEDTO">
+        SELECT
+             COD_PAIS as "id",
+             TXT_PAIS as "name",
+             IND_DEFECTO as "order"
+        FROM GE_PAIS 
+        WHERE IND_DEFECTO = 1
+    </select>
+    
     <!-- Result Maps  -->
     <resultMap type="PaisGEDTO" id="samplePaisGE">
         <constructor>

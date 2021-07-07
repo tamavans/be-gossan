@@ -27,4 +27,6 @@ public interface PaisGEMapper extends BaseMapperInterface<PaisGEDTO> {
      * @throws SQLException
      */
     Integer erasable(PaisGEDTO criteria) throws GossanMapperException, SQLException;
+
+    List<PaisGEDTO> obtenerPaisDefault() throws GossanMapperException, SQLException;
 }

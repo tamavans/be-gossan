@@ -1,7 +1,10 @@
 package es.gossan.be.app.ge.direccion.business;
 
+import java.util.List;
+
 import es.gossan.be.app.ge.direccion.mapper.PaisGEMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
 
 /**
@@ -11,5 +14,7 @@ import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
  * 
  */
 public interface IPaisGEBusiness extends IBasicBusiness<PaisGEDTO, PaisGEMapper> {
+
+    List<PaisGEDTO> obtenerPaisDefault() throws BusinessException;
 
 }
