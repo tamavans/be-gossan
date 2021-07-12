@@ -106,7 +106,7 @@
         WHERE ABS.COD_SERVICIO NOT IN (SELECT COD_SERVICIO 
                                     FROM MK_PAQUETE_SERVICIO 
                                     WHERE COD_PAQUETE IN (
-                                      SELECT DISTINCT COD_PAQUETE FROM CC_ABONADOS A
+                                      SELECT DISTINCT A.COD_PAQUETESERVICIO FROM BI_ABONADOS A
                                           WHERE A.COD_ABONADO = ABS.COD_ABONADO)
                                           )
               AND ABS.COD_ABONADO = #{codAbonado} 
