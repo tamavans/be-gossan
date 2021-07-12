@@ -337,6 +337,13 @@
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
 
+		<!-- paymill -->
+		<dependency>
+            <groupId>com.paymill</groupId>
+            <artifactId>paymill-java</artifactId>
+            <version>5.0.0</version>
+        </dependency>
+
 		<!-- Swagger -->
 		<dependency>
 			<groupId>io.springfox</groupId>
