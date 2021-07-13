@@ -1253,16 +1253,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     this.paymefy(dto, cartera);
 
-                    /*
-                     * Cuando se hacen pago masivos la funcionalidad de crear los mensajes de pago manual crea un hilo por cada petición lo que hace
-                     * que se llene la memoria de pila y falle la aplicación.
-                     * 
-                     * Se condicona a que no sea un pago bancario mientras se busca una solución
-                     */
-                    if (dt.getCodProceso() != null //
-                            && dt.getCodProceso().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getId()) {
-                        this.createMessagePago(dto, cartera);
-                    }
+                    this.createMessagePago(dto, cartera);
 
                     double sobrante = 0;
 
@@ -1514,24 +1505,39 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     private void createMessagePago(CollectionsCODTO collections, CarteraCODTO cartera) throws BusinessException, RuleException {
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Include.NON_NULL);
+            boolean create;
+            ParamGSDTO param;
 
-            MessagePagoManualDTO messagePagoManual = new MessagePagoManualDTO();
-            messagePagoManual.setCodEjecucion(0);
-            messagePagoManual.setCartera(cartera);
-            messagePagoManual.setCollections(collections);
+            /*
+             * Ahora que los mensajes de MQ se crean directamente en BD, damos la opción de que se creen todos los mensajes de pago
+             */
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CREATE_MESSAGE_PAGO_ALL_CODIGO_PROCESO_PAGO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                create = true;
+            } else {
+                create = collections.getCodProceso() != null && collections.getCodProceso().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getId();
+            }
 
-            messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO)));
+            if (create) {
+                ObjectMapper mapper = new ObjectMapper();
+                mapper.setSerializationInclusion(Include.NON_NULL);
 
-            if (gosSecurity.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
-                messagePagoManual = new MessagePagoManualDTO();
+                MessagePagoManualDTO messagePagoManual = new MessagePagoManualDTO();
                 messagePagoManual.setCodEjecucion(0);
                 messagePagoManual.setCartera(cartera);
                 messagePagoManual.setCollections(collections);
 
-                messageMQBusiness.create(
-                        new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO_MANUAL_PAYMEFY)));
+                messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO)));
+
+                if (gosSecurity.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
+                    messagePagoManual = new MessagePagoManualDTO();
+                    messagePagoManual.setCodEjecucion(0);
+                    messagePagoManual.setCartera(cartera);
+                    messagePagoManual.setCollections(collections);
+
+                    messageMQBusiness.create(
+                            new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO_MANUAL_PAYMEFY)));
+                }
             }
         } catch (JsonProcessingException ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);

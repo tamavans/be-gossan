@@ -2576,9 +2576,18 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     private void createMessagePasoACobros(FacturaBIDTO factura) throws BusinessException, RuleException {
         try {
             TipoDocumentoEnum tdoc = TipoDocumentoEnum.inverse(factura.getTipDocum());
+            boolean create;
+            ParamGSDTO param;
 
-            // Alfredo comenta que sólo notifiquemos los pasos a cobros de las facturas inmediatas o abonos
-            if (tdoc.equals(TipoDocumentoEnum.INSTANTANEA) || tdoc.equals(TipoDocumentoEnum.ABONO)) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CREATE_MESSAGE_PASO_A_COBROS_ALL_TIPO_DOCUMENTO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                create = true;
+            } else {
+                // Alfredo comenta que sólo notifiquemos los pasos a cobros de las facturas inmediatas o abonos
+                create = tdoc.equals(TipoDocumentoEnum.INSTANTANEA) || tdoc.equals(TipoDocumentoEnum.ABONO);
+            }
+
+            if (create) {
                 ObjectMapper mapper = new ObjectMapper();
                 mapper.setSerializationInclusion(Include.NON_NULL);
 
@@ -2586,8 +2595,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 messagePasoACobrosManual.setCodEjecucion(0);
                 messagePasoACobrosManual.setNumFactInterno(factura.getId());
 
-                messageMQBusiness
-                        .create(new MessageMQDTO(mapper.writeValueAsString(messagePasoACobrosManual), new QueueMQDTO(ConstantesMQ.Queues.PASO_A_COBROS)));
+                messageMQBusiness.create(
+                        new MessageMQDTO(mapper.writeValueAsString(messagePasoACobrosManual), new QueueMQDTO(ConstantesMQ.Queues.PASO_A_COBROS)));
             }
         } catch (JsonProcessingException ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
