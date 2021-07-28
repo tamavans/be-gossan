@@ -71,6 +71,7 @@
 			, COD_CONCEPTO 
 			, IND_TIPO
         FROM CC_PENALIZACIONES 
+        ORDER BY TXT_NOMBRE
     </select>
     
     <select id="find"  parameterType="PenalizacionCCDTO" resultMap="mapBasic">
