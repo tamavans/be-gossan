@@ -109,6 +109,7 @@
 	        <result column="NUM_DURACION"   	property="numDuracion"      javaType="long" />
 	        <result column="COD_CONCEPTO"   	property="codConcepto"      javaType="long" />
 	        <result column="IND_TIPO"   		property="indTipo"         	javaType="int" />
+	        <result column="IND_VISIBLE"        property="indVisible"       javaType="int" />
         </association>
     </resultMap>
            

@@ -18,6 +18,7 @@
 			, NUM_DURACION 
 			, COD_CONCEPTO 
 			, IND_TIPO
+			, IND_VISIBLE
         ) 
         VALUES (
             #{id},
@@ -26,7 +27,8 @@
             #{numImporte},
             #{numDuracion},
             #{codConcepto},
-            #{indTipo}
+            #{indTipo},
+            #{indVisible}
         )
     </insert>
     
@@ -38,6 +40,7 @@
 			, NUM_DURACION = #{numDuracion} 
 			, COD_CONCEPTO = #{codConcepto} 
 			, IND_TIPO = #{indTipo}
+			, IND_VISIBLE = #{indVisible}
         </set>
         WHERE  COD_PENALIZACION = #{id}
     </update>
@@ -56,6 +59,7 @@
 			, NUM_DURACION 
 			, COD_CONCEPTO 
 			, IND_TIPO
+			, IND_VISIBLE
         FROM CC_PENALIZACIONES 
         WHERE COD_PENALIZACION = #{id}
     </select>
@@ -70,7 +74,9 @@
 			, NUM_DURACION 
 			, COD_CONCEPTO 
 			, IND_TIPO
-        FROM CC_PENALIZACIONES 
+			, IND_VISIBLE
+        FROM CC_PENALIZACIONES
+        WHERE IND_VISIBLE = 1 
         ORDER BY TXT_NOMBRE
     </select>
     
@@ -83,6 +89,7 @@
 			, NUM_DURACION 
 			, COD_CONCEPTO 
 			, IND_TIPO
+			, IND_VISIBLE
         FROM CC_PENALIZACIONES
         <where>
             <if test="name != null">
@@ -113,6 +120,7 @@
         <result column="COD_CONCEPTO"       property="codConcepto"     	javaType="long" />
         
         <result column="IND_TIPO"			property="indTipo"      	javaType="Integer" />
+        <result column="IND_VISIBLE"        property="indVisible"       javaType="Integer" />
     </resultMap>
            
 </mapper>
