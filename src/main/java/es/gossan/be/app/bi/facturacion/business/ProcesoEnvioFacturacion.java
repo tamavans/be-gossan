@@ -76,6 +76,8 @@ public class ProcesoEnvioFacturacion {
     private ILogNotificacionCCBusiness logNotificacionCCBusiness;
     @Autowired(required = true)
     private IUtilsMessages utilsMessages;
+    @Autowired
+    private IFacturaBIBusiness facturaBIBusiness;
 
     //
     public void enviar(Map<String, String> configMail, Properties javaMailProperties, String mailNotificacion, String nombreFactura,
@@ -210,6 +212,7 @@ public class ProcesoEnvioFacturacion {
             }
 
             for (FacturaBIDTO factura : list) {
+
                 if (!StringUtils.isBlank(factura.getMail())) {
                     if (EmailValidator.instance.validarMail(factura.getMail())) {
                         adjunto = new AttachementDTO();
@@ -265,6 +268,14 @@ public class ProcesoEnvioFacturacion {
                                 mailDataBuilder.replyName(configMail.get("replyName"));
 
                                 envioFacturasMailBusiness.enviarMail(mailSender, mailDataBuilder.build(), map);
+
+                                if (facturaBIBusiness != null) {
+                                    facturaBIBusiness.actualizarFechaEnvio(factura);
+                                } else {
+                                    logger.error(
+                                            "Es null facturaBIBusiness, no update de fecha envio para factura:" + String.valueOf(factura.getId()));
+                                }
+
                                 if (delay != null)
                                     Thread.sleep(delay);
                             } catch (Throwable th) {

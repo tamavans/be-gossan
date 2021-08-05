@@ -116,6 +116,8 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void actualizarObservaciones(FacturaBIDTO dto) throws RuleException, BusinessException;
 
+    void actualizarFechaEnvio(FacturaBIDTO dto) throws RuleException, BusinessException;
+
     void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException;
 
     byte[] imprime(FacturaBIDTO factura, int origenPeticion) throws BusinessException, RuleException;

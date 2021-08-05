@@ -1884,6 +1884,21 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
+    public void actualizarFechaEnvio(FacturaBIDTO dto) throws RuleException, BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error al actualizar fecha envio.");
+        }
+        try {
+            getDao().actualizarFechaEnvio(dto);
+        } catch (SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
     public FacturaBIDTO obtenerFacturaDelAbono(FacturaBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");

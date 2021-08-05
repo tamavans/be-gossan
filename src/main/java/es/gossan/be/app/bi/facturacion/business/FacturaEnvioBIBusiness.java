@@ -11,14 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
@@ -37,7 +34,6 @@ import es.gossan.common.utils.ProcesoImpresionConfig;
 
 @Component("facturaEnvioBIBusiness")
 @RequestScope
-@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
 
     @Autowired
