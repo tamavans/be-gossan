@@ -944,6 +944,7 @@
                 WHERE catrib.cod_cliente = c.cod_cliente
                 AND catrib.COD_ATRIBUTO = #{codAtributo}
                 <if test="txtAtributo != null">
+                	AND catrib.cod_sec = (SELECT MAX(catrib_.cod_sec) FROM CC_CLIENTE_ATRIBUTO catrib_ where catrib_.cod_cliente = catrib.cod_cliente AND catrib_.cod_atributo = catrib.cod_atributo)
                     AND UPPER(catrib.txt_valor) like UPPER(#{txtAtributo})
                 </if>
                 )
