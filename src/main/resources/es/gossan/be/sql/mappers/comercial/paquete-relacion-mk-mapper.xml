@@ -8,7 +8,8 @@
     <select id="find" parameterType="PaqueteRelacionMKDTO" resultMap="basicMap">
         SELECT 
             COD_PAQUETE, 
-            COD_PAQUETE_RELACIONADO
+            COD_PAQUETE_RELACIONADO,
+            NUM_MAX_REL
         FROM MK_PAQUETE_RELACION
         <where>
             <if test="codPaquete != null">
@@ -25,6 +26,7 @@
     <resultMap id="basicMap" type="PaqueteRelacionMKDTO">
         <id property="codPaquete" column="COD_PAQUETE" />
         <id property="codPaqueteRelacion" column="COD_PAQUETE_RELACIONADO" />
+        <result property="numMaxRel" column="NUM_MAX_REL" javaType="int" />
     </resultMap>
     
 
