@@ -14,12 +14,14 @@
             COD_PATRON_DESCUENTO,
             COD_PLANTARIF,
             TXT_PATRON_DESCUENTO,
-            IMP_PRECIO
+            IMP_PRECIO,
+            IND_VISIBLE,
         ) VALUES (
             #{id},
             #{planTarifario.codPlantarif},
             #{name},
-            #{impPrecio, javaType=double,jdbcType=NUMERIC}
+            #{impPrecio, javaType=double,jdbcType=NUMERIC},
+            #{indVisible, javaType=integer,jdbcType=NUMERIC}
         )
     </insert>
     
@@ -28,7 +30,8 @@
         <set>
             COD_PLANTARIF = #{planTarifario.codPlantarif},
             TXT_PATRON_DESCUENTO = #{name},
-            IMP_PRECIO = #{impPrecio, javaType=double,jdbcType=NUMERIC}
+            IMP_PRECIO = #{impPrecio, javaType=double,jdbcType=NUMERIC},
+            IND_VISIBLE = #{indVisible, javaType=integer,jdbcType=NUMERIC}
         </set>
         WHERE COD_PATRON_DESCUENTO = #{id}
     </update>
@@ -50,7 +53,8 @@
             COD_PATRON_DESCUENTO
             COD_PLANTARIF
             TXT_PATRON_DESCUENTO,
-            IMP_PRECIO
+            IMP_PRECIO,
+            IND_VISIBLE
         FROM RA_MK_PATDESCULLAM des
                 INNER JOIN RA_PLANTARIF pt ON (des.COD_PLANTARIF = pt.COD_PLANTARIF)
         WHERE des.COD_PATRON_DESCUENTO = #{id}
@@ -62,7 +66,8 @@
             des.COD_PATRON_DESCUENTO,
             des.TXT_PATRON_DESCUENTO,
             pt.DES_PLANTARIF,
-            des.IMP_PRECIO
+            des.IMP_PRECIO,
+            des.IND_VISIBLE
         FROM RA_MK_PATDESCULLAM des
                 INNER JOIN RA_PLANTARIF pt ON (des.COD_PLANTARIF = pt.COD_PLANTARIF)
         ORDER BY des.TXT_PATRON_DESCUENTO
@@ -74,7 +79,8 @@
             des.COD_PATRON_DESCUENTO,
             des.TXT_PATRON_DESCUENTO,
             pt.DES_PLANTARIF,
-            des.IMP_PRECIO
+            des.IMP_PRECIO,
+            des.IND_VISIBLE
         FROM RA_MK_PATDESCULLAM des
                 INNER JOIN RA_PLANTARIF pt ON (des.COD_PLANTARIF = pt.COD_PLANTARIF)
         <where>
@@ -83,6 +89,9 @@
             </if>
             <if test="planTarifario != null and planTarifario.codPlantarif != null">
                AND des.COD_PLANTARIF = #{planTarifario.codPlantarif}
+            </if>
+            <if test="indVisible != null">
+               AND des.IND_VISIBLE = #{indVisible}
             </if>
         </where>
         ORDER BY  des.TXT_PATRON_DESCUENTO
@@ -96,6 +105,7 @@
         <result property="id"  column="COD_PATRON_DESCUENTO" javaType="long"/>
         <result property="name"  column="TXT_PATRON_DESCUENTO" javaType="String"/>
         <result property="impPrecio"  column="IMP_PRECIO" javaType="Double"/>
+        <result property="indVisible"  column="IND_VISIBLE" javaType="Integer"/>
 
         <association property="planTarifario" javaType="PlanTarifRADTO">
             <id property="codPlantarif" column="COD_PLANTARIF" />

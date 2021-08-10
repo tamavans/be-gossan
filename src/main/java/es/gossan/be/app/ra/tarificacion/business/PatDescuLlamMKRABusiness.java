@@ -42,6 +42,9 @@ public class PatDescuLlamMKRABusiness extends AdapterBasicBusiness<PatDescuLlamM
         if (dto.getImpPrecio() == null || dto.getImpPrecio().doubleValue() < 0) {
             dto.setImpPrecio(0d);
         }
+        if (dto.getIndVisible() == null) {
+            dto.setIndVisible(1);
+        }
     }
 
     @Override
@@ -73,6 +76,9 @@ public class PatDescuLlamMKRABusiness extends AdapterBasicBusiness<PatDescuLlamM
         }
         if (dto.getImpPrecio() == null || dto.getImpPrecio().doubleValue() < 0) {
             dto.setImpPrecio(0d);
+        }
+        if (dto.getIndVisible() == null) {
+            dto.setIndVisible(1);
         }
     }
 
