@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,6 +30,8 @@ public class CreateAteneaFactory implements Serializable {
      * 
      */
     private static final long serialVersionUID = 6267284501701753740L;
+    private static final Logger LOGGER = Logger.getLogger(CreateAteneaFactory.class);
+
     @Autowired
     private IParamGSBusiness paramGSBusiness;
 
@@ -58,7 +61,15 @@ public class CreateAteneaFactory implements Serializable {
             authData.setClientSecret(paramGSBusiness.obtenerParametro(FinalParamGSEnum.ATENEA_AUTH_CLI_SECRET + suffix).getValor());
             authData.setScope(paramGSBusiness.obtenerParametro(FinalParamGSEnum.ATENEA_AUTH_SCOPE + suffix).getValor());
 
-            return new AteneaServiceFactoryImpl(urlService.getValor(), authData, true);
+            return new AteneaServiceFactoryImpl(urlService.getValor(), authData, Optional.of(new es.gossan.it.connection.ConnectionLogger() {
+
+                private final String profile = authData.getUsername();
+
+                @Override
+                public void log(String message) {
+                    LOGGER.info(String.format("[%s]: %s", profile, message));
+                }
+            }));
         }
         return null;
     }
