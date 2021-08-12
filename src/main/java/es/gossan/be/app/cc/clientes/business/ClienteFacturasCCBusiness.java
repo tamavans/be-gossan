@@ -9,16 +9,22 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
+import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
+import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.validate.ValidateCCCIBAN;
 
 @Component("clienteFacturasCCBusiness")
 @RequestScope
@@ -32,6 +38,12 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
 
     @Autowired
     private IReferenciasRemesaCOBusiness referenciasRemesaCOBusiness;
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
+    private IFormaPagoCOBusiness formaPagoCOBusiness;
+    @Autowired
+    private INumSerieBIBusiness numSerieBIBusiness;
 
     @Override
     @Autowired(required = true)
@@ -41,6 +53,56 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
 
     @Override
     public void init() {
+    }
+
+    @Override
+    protected void beforeCreate(ClienteFacturasCCDTO dto) throws RuleException, BusinessException {
+        super.beforeCreate(dto);
+
+        if (dto.getCliente() == null || dto.getCliente().getId() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "cliente"));
+        }
+
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "name"));
+        }
+
+        if (dto.getFormapago() == null || dto.getFormapago().getId() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "formapago"));
+        }
+
+        FormaPagoCODTO formaPago = formaPagoCOBusiness.findById(new FormaPagoCODTO(dto.getFormapago().getId()));
+
+        if (formaPago.getCodN19() != null && formaPago.getCodN19() > 0) {
+            if (!StringUtils.isBlank(dto.getTxtNumformatopago())) {
+                String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
+
+                if (!StringUtils.isBlank(ccc) && ccc.length() == 20 && ValidateCCCIBAN.instance.validarCCCC(ccc)) {
+                    ccc = ValidateCCCIBAN.instance.getIBAN(ccc);
+                }
+
+                if (!ValidateCCCIBAN.instance.validarIBAN(ccc)) {
+                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_NVALID));
+                } else {
+                    dto.setTxtNumformatopago(ccc);
+                }
+
+            } else {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_OBLIGATORIO));
+            }
+        }
+
+        // existe cliente
+        if (clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(dto.getCliente().getId())) == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+
+        // existe numSerie
+        if (dto.getNumSerie() != null && dto.getNumSerie().getId() != null
+                && numSerieBIBusiness.findById(new NumSerieBIDTO(dto.getNumSerie().getId())) == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+
     }
 
     @Override
