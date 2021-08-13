@@ -66,19 +66,31 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         if (subscriber.getId() == null) {
             createSubscriber = abonadosCCBusiness.create(subscriber);
         } else {
-            createSubscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getId()));
-            createSubscriber.setAtributos(subscriber.getAtributos());
-            createSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString());
-            createSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
-            if (subscriber.getCodComercial() != null)
-                createSubscriber.setCodComercial(subscriber.getCodComercial());
-
+            createSubscriber = prepareMigrateSubscriber(subscriber);
             abonadosCCBusiness.modify(createSubscriber);
         }
         ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
 
         updateTransactionInfo(createSubscriber, transaction);
 
+    }
+
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void fixSubscriber(AbonadosCCDTO subscriber, String orderId) throws RuleException, BusinessException {
+        AbonadosCCDTO createSubscriber = prepareMigrateSubscriber(subscriber);
+        createSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, orderId);
+        abonadosCCBusiness.modify(createSubscriber);
+    }
+
+    private AbonadosCCDTO prepareMigrateSubscriber(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+        AbonadosCCDTO prepareSubscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getId()));
+        prepareSubscriber.setAtributos(subscriber.getAtributos());
+        prepareSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString());
+        prepareSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+        if (subscriber.getCodComercial() != null) {
+            prepareSubscriber.setCodComercial(subscriber.getCodComercial());
+        }
+        return prepareSubscriber;
     }
 
     private ResponseTransaction sendAteneaLine(CreateLineService ateneaCreateServiceLine, CreateSubscriberLine ateneaLine) throws RuleException {
