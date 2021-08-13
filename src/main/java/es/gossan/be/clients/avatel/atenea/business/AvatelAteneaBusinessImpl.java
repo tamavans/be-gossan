@@ -246,34 +246,34 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
         AbonadosCCDTO abonado = list.get(0);
 
-        if (abonado.getFecBaja() != null)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_EN_BAJA));
+        if (abonado.getFecBaja() == null) {
+            AbonadosCCDTO abn = new AbonadosCCDTO();
+            abn.setId(abonado.getId());
 
-        AbonadosCCDTO abn = new AbonadosCCDTO();
-        abn.setId(abonado.getId());
+            GregorianCalendar now = new GregorianCalendar();
+            now.set(Calendar.DAY_OF_MONTH, 1);
+            now.add(Calendar.MONTH, 1);
+            abn.setFecBaja(UtilsEnum.instance.limpiarFecha(now.getTime()));
 
-        GregorianCalendar now = new GregorianCalendar();
-        now.set(Calendar.DAY_OF_MONTH, 1);
-        now.add(Calendar.MONTH, 1);
-        abn.setFecBaja(UtilsEnum.instance.limpiarFecha(now.getTime()));
+            abn.setFecDesde(abonado.getFecDesde());
+            abn.setFecInstalacion(abonado.getFecInstalacion());
 
-        abn.setFecDesde(abonado.getFecDesde());
-        abn.setFecInstalacion(abonado.getFecInstalacion());
+            abn.setTxtTerminal(abonado.getTxtTerminal());
+            abn.setPaquete(abonado.getPaquete());
+            abn.setPlanTarifario(abonado.getPlanTarifario());
+            abn.setCliente(abonado.getCliente());
+            abn.setAbonadoObs(new AbonadoObsCCDTO());
+            abn.getAbonadoObs().setAbonado(abn);
+            abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
+            abn.getAbonadoObs().getMotivo().setId(MotivosOperEnum.PORTABILIDAD_DONANTE.getValor());
+            abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.PORTABILIDAD_DONANTE.getAccion().getValor());
+            abn.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
+            abn.getAbonadoObs().setTxtObservacion(String.format("Portabilidad Donante, fecha solicitud %s",
+                    new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).format(phoneTransaction.getOperationDate())));
+            abn.setPropagateMQ(false);
+            abonadosCCBusiness.bajaAbonado(abn);
 
-        abn.setTxtTerminal(abonado.getTxtTerminal());
-        abn.setPaquete(abonado.getPaquete());
-        abn.setPlanTarifario(abonado.getPlanTarifario());
-        abn.setCliente(abonado.getCliente());
-        abn.setAbonadoObs(new AbonadoObsCCDTO());
-        abn.getAbonadoObs().setAbonado(abn);
-        abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
-        abn.getAbonadoObs().getMotivo().setId(MotivosOperEnum.PORTABILIDAD_DONANTE.getValor());
-        abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.PORTABILIDAD_DONANTE.getAccion().getValor());
-        abn.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
-        abn.getAbonadoObs().setTxtObservacion(String.format("Portabilidad Donante, fecha solicitud %s",
-                new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).format(phoneTransaction.getOperationDate())));
-        abn.setPropagateMQ(false);
-        abonadosCCBusiness.bajaAbonado(abn);
+        }
 
     }
 
