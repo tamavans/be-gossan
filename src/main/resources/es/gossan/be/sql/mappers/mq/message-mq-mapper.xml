@@ -28,4 +28,46 @@
         	#{statusDetail, 	javaType=String,	jdbcType=VARCHAR}
         )
     </insert>
+    
+    <select id="find" parameterType="MessageMQDTO" resultMap="paramMap">
+        SELECT
+            ID,
+            QUEUE,
+            MESSAGE,
+            STATUS,
+            DATE_IN,
+            DATE_EX
+        FROM MQ_MESSAGES 
+        <where>
+            <if test="queue != null and queue.id != null"  >
+                QUEUE = #{queue.id}
+            </if>
+            <if test="message != null">
+                AND MESSAGE LIKE #{message}
+            </if>
+            <if test="intStatus != null">
+                AND STATUS = #{intStatus}
+            </if>
+        </where>
+    </select>
+    
+    <delete id="delete" parameterType="MessageMQDTO">
+        DELETE FROM MQ_MESSAGES
+        WHERE ID = #{id}
+       
+    </delete>
+    
+    <resultMap type="MessageMQDTO" id="paramMap">
+        <id column="ID" property="id" javaType="Long"/>
+        <result     column="ID"      property="id"           javaType="Long"/>
+        <result     column="MESSAGE"       property="message"         javaType="String"/>
+        <result     column="STATUS"   property="intStatus"     javaType="Integer"/>
+        <result     column="DATE_IN"   property="dateIn"     javaType="date"/>
+        <result     column="DATE_EX"   property="dateEx"     javaType="date"/>
+        
+        <association property="queue" javaType="QueueMQDTO">
+            <result column="QUEUE" property="id" javaType="Long" />
+        </association>
+        
+    </resultMap>
 </mapper>

@@ -28,6 +28,7 @@ import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
@@ -42,6 +43,10 @@ import es.gossan.common.dto.app.ge.MotivosOperEnum;
 import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
+import es.gossan.common.dto.mq.ConstantesMQ;
+import es.gossan.common.dto.mq.MessageMQDTO;
+import es.gossan.common.dto.mq.QueueMQDTO;
+import es.gossan.common.dto.mq.StatusMessageMQ;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
@@ -83,6 +88,9 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
     @Autowired
     private IUtilsMessages utilsMessages;
+
+    @Autowired
+    private IMessageMQBusiness messageMQBusiness;
 
     public void subscriberConfirm(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException {
         AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
@@ -273,6 +281,20 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
             abn.setPropagateMQ(false);
             abonadosCCBusiness.bajaAbonado(abn);
 
+        } else {
+            MessageMQDTO mssg = new MessageMQDTO();
+            mssg.setStatus(StatusMessageMQ.NO_READ);
+            mssg.setQueue(new QueueMQDTO(ConstantesMQ.Queues.BAJA_ABONADO));
+            mssg.setMessage(new StringBuilder().append("%\"").append(ConstantesMQ.AttributesJSON.COD_ABONADO).append("\": ").append(abonado.getId())
+                    .append("%").toString());
+
+            List<MessageMQDTO> listMessage = messageMQBusiness.find(mssg);
+            if (listMessage != null) {
+                for (MessageMQDTO message : listMessage) {
+                    messageMQBusiness.delete(message);
+                }
+
+            }
         }
 
     }
