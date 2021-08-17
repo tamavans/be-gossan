@@ -71,4 +71,8 @@ public interface AbonadosServicioBIMapper extends BaseMapperInterface<AbonadosSe
     void deleteServiciosNoVinculados(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 
     List<AbonadosServicioBIDTO> findCCMatch(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
+
+    void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
+
+    void cerrarSuspension(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 }

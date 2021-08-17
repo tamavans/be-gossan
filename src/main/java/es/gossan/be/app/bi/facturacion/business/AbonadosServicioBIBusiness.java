@@ -335,7 +335,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void altaSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
-        if (dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getFecDesde() == null) {
+        if (dto.getCodAbonado() == null || dto.getFecDesde() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }
         try {
@@ -346,6 +346,14 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
             if (dto.getFecHasta() != null) {
                 dto.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));
             }
+
+            dto.setCodServicio(AbonadoServicioCCBusiness.SUSPENSION_ABONADO);
+            dto.setImpServicio(0d);
+            dto.setNumCiclosAplicarServicio(null);
+            dto.setNumContadorDesc(1l);
+            dto.setNumContadorOrig(1l);
+            dto.setIndProrrate(0);
+
             doCreate(dto);
         } catch (BusinessInternalException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
@@ -373,6 +381,19 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
+    public void cerrarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
+        if (dto.getCodAbonado() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            getDao().cerrarSuspension(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -380,6 +401,19 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
         try {
             doDelete(dto);
         } catch (BusinessInternalException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws BusinessException {
+        if (dto == null || dto.getCodAbonado() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            getDao().eliminarSuspensionesVigenteYFuturas(dto);
+        } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }

@@ -87,6 +87,14 @@
             AND COD_SERVICIO= #{codServicio}
    </update>
    
+    <update id="cerrarSuspension" parameterType="AbonadoServicioCCDTO">
+        update BI_ABONADOSERVICIO
+        set
+            fec_hasta = trunc(sysdate)
+        where 
+            cod_servicio = -999 and cod_abonado = #{codAbonado} 
+                and fec_hasta is null
+    </update>
    
     <delete id="delete" parameterType="AbonadosServicioBIDTO">
         DELETE FROM BI_ABONADOSERVICIO
@@ -113,6 +121,12 @@
               <![CDATA[
                   AND ABS.COD_SERVICIO <> -999
               ]]>
+    </delete>
+    
+    <delete id="eliminarSuspensionesVigenteYFuturas" parameterType="AbonadoServicioCCDTO">
+        delete from BI_ABONADOSERVICIO 
+        where cod_servicio = -999 and cod_abonado = #{codAbonado}
+            and (fec_hasta is null or fec_hasta>= trunc(sysdate))
     </delete>
     
 

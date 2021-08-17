@@ -35,4 +35,9 @@ public interface IAbonadosServicioBIBusiness extends IBasicBusiness<AbonadosServ
     void deleteServiciosNoVinculados(AbonadosServicioBIDTO dto) throws BusinessException;
 
     AbonadosServicioBIDTO findCCMatch(AbonadosServicioBIDTO dto) throws BusinessException;
+
+    void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws BusinessException;
+
+    void cerrarSuspension(AbonadosServicioBIDTO dto) throws BusinessException;
+
 }
