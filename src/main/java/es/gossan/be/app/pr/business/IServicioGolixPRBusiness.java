@@ -1,0 +1,19 @@
+package es.gossan.be.app.pr.business;
+
+import java.util.List;
+
+import es.gossan.be.app.pr.mapper.ServicioGolixPRMapper;
+import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.pr.ServicioGolixPRDTO;
+
+public interface IServicioGolixPRBusiness extends IBasicBusiness<ServicioGolixPRDTO, ServicioGolixPRMapper> {
+
+    void modifyAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException;
+
+    void createAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException;
+
+    void deleteAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException;
+
+}

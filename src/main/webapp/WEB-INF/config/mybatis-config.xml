@@ -241,7 +241,7 @@
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioMasMovilPRDTO"                alias="ServicioMasMovilPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioPTVZapiPRDTO"                 alias="ServicioPTVZapiPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioFinetworkPRDTO"               alias="ServicioFinetworkPRDTO" />
-        <typeAlias type="es.gossan.common.dto.app.pr.PaqueteServicioGolixPRDTO"       	   alias="PaqueteServicioGolixPRDTO" />
+        <typeAlias type="es.gossan.common.dto.app.pr.ServicioGolixPRDTO"       	   		   alias="ServicioGolixPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioOpencablePRDTO"               alias="ServicioOpencablePRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioPTVMovilPRDTO"                alias="ServicioPTVMovilPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioPTVFijoPRDTO"                 alias="ServicioPTVFijoPRDTO" />

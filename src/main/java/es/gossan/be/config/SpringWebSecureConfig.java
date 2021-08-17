@@ -674,17 +674,14 @@ public class SpringWebSecureConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.DELETE, "/api/app/mk/paquete-servicio/*").hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
                 .antMatchers("/api/app/mk/paquete-servicio/**").hasAuthority(GosPermisosEnum.CONSULTA_PAQUETE.name())
 
-                // ControllerPRPaqueteServicioGolix
-                .antMatchers(HttpMethod.POST,
-                        new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_PAQUETE_SERVICIO_GOLIX).append("/").toString())
+                // ControllerPRServicioGolix
+                .antMatchers(HttpMethod.POST, new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX).append("/").toString())
                 .hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
-                .antMatchers(HttpMethod.PUT,
-                        new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_PAQUETE_SERVICIO_GOLIX).append("/").toString())
+                .antMatchers(HttpMethod.PUT, new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX).append("/").toString())
                 .hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
-                .antMatchers(HttpMethod.DELETE,
-                        new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_PAQUETE_SERVICIO_GOLIX).append("/*").toString())
+                .antMatchers(HttpMethod.DELETE, new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX).append("/*").toString())
                 .hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
-                .antMatchers(new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_PAQUETE_SERVICIO_GOLIX).append("/**").toString())
+                .antMatchers(new StringBuilder(BEURI.API).append(BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX).append("/**").toString())
                 .hasAuthority(GosPermisosEnum.CONSULTA_PAQUETE.name())
 
                 // ControllerMKServicios

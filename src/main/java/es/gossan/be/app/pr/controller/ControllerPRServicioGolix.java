@@ -14,32 +14,31 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.pr.business.IPaqueteServicioGolixPRBusiness;
+import es.gossan.be.app.pr.business.IServicioGolixPRBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
-import es.gossan.common.dto.app.pr.PaqueteServicioGolixPRDTO;
+import es.gossan.common.dto.app.pr.ServicioGolixPRDTO;
 import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping(BEURI.PR.CONTROLLER_PR_PAQUETE_SERVICIO_GOLIX)
-public class ControllerPRPaqueteServicioGolix {
+@RequestMapping(BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX)
+public class ControllerPRServicioGolix {
 
-    private static Logger logger = Logger.getLogger(ControllerPRPaqueteServicioGolix.class);
+    private static Logger logger = Logger.getLogger(ControllerPRServicioGolix.class);
 
     @Autowired
-    private IPaqueteServicioGolixPRBusiness paqueteServicioGolixPRBusiness;
+    private IServicioGolixPRBusiness servicioGolixPRBusiness;
 
     @GetMapping(path = "/")
-    public List<PaqueteServicioGolixPRDTO> obtenerTodos() {
+    public List<ServicioGolixPRDTO> obtenerTodos() {
 
-        List<PaqueteServicioGolixPRDTO> list = null;
+        List<ServicioGolixPRDTO> list = null;
         try {
-            list = paqueteServicioGolixPRBusiness.findAll(null);
+            list = servicioGolixPRBusiness.findAll(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -49,13 +48,12 @@ public class ControllerPRPaqueteServicioGolix {
         return list;
     }
 
-    @GetMapping(path = "/{codPaquete}/{codServicio}")
-    public PaqueteServicioGolixPRDTO obtenerPorID(@PathVariable Long codPaquete, @PathVariable Long codServicio) {
+    @GetMapping(path = "/{codServicio}")
+    public ServicioGolixPRDTO obtenerPorID(@PathVariable Long codServicio) {
         try {
-            PaqueteServicioGolixPRDTO ps = new PaqueteServicioGolixPRDTO();
-            ps.setPaquete(new PaquetesMKDTO(codPaquete));
+            ServicioGolixPRDTO ps = new ServicioGolixPRDTO();
             ps.setServicio(new ServiciosMKDTO(codServicio, null));
-            return paqueteServicioGolixPRBusiness.findById(ps);
+            return servicioGolixPRBusiness.findById(ps);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -65,9 +63,9 @@ public class ControllerPRPaqueteServicioGolix {
     }
 
     @PostMapping(path = "/search")
-    public List<PaqueteServicioGolixPRDTO> search(@RequestBody PaqueteServicioGolixPRDTO dto) {
+    public List<ServicioGolixPRDTO> search(@RequestBody ServicioGolixPRDTO dto) {
         try {
-            return paqueteServicioGolixPRBusiness.find(dto);
+            return servicioGolixPRBusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -77,9 +75,9 @@ public class ControllerPRPaqueteServicioGolix {
     }
 
     @PostMapping(path = "/")
-    public PaqueteServicioGolixPRDTO create(@RequestBody PaqueteServicioGolixPRDTO dto) {
+    public ServicioGolixPRDTO create(@RequestBody ServicioGolixPRDTO dto) {
         try {
-            return paqueteServicioGolixPRBusiness.create(dto);
+            return servicioGolixPRBusiness.create(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -89,9 +87,9 @@ public class ControllerPRPaqueteServicioGolix {
     }
 
     @PutMapping(path = "/")
-    public PaqueteServicioGolixPRDTO update(@RequestBody PaqueteServicioGolixPRDTO dto) {
+    public ServicioGolixPRDTO update(@RequestBody ServicioGolixPRDTO dto) {
         try {
-            return paqueteServicioGolixPRBusiness.modify(dto);
+            return servicioGolixPRBusiness.modify(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -100,27 +98,12 @@ public class ControllerPRPaqueteServicioGolix {
         }
     }
 
-    @DeleteMapping(path = "/{codPaquete}")
-    public void delete(@PathVariable Long codPaquete) {
-        try {
-            PaqueteServicioGolixPRDTO psg = new PaqueteServicioGolixPRDTO();
-            psg.setPaquete(new PaquetesMKDTO(codPaquete));
-            paqueteServicioGolixPRBusiness.delete(psg);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @DeleteMapping(path = "/{codPaquete}/{codServicio}")
+    @DeleteMapping(path = "/{codServicio}")
     public void delete(@PathVariable Long codPaquete, @PathVariable Long codServicio) {
         try {
-            PaqueteServicioGolixPRDTO psg = new PaqueteServicioGolixPRDTO();
-            psg.setPaquete(new PaquetesMKDTO(codPaquete));
+            ServicioGolixPRDTO psg = new ServicioGolixPRDTO();
             psg.setServicio(new ServiciosMKDTO(codServicio, null));
-            paqueteServicioGolixPRBusiness.delete(psg);
+            servicioGolixPRBusiness.delete(psg);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -130,9 +113,9 @@ public class ControllerPRPaqueteServicioGolix {
     }
 
     @PostMapping(path = "/createAll")
-    public void createAll(@RequestBody List<PaqueteServicioGolixPRDTO> dto) {
+    public void createAll(@RequestBody List<ServicioGolixPRDTO> dto) {
         try {
-            paqueteServicioGolixPRBusiness.createAll(dto);
+            servicioGolixPRBusiness.createAll(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -142,9 +125,21 @@ public class ControllerPRPaqueteServicioGolix {
     }
 
     @PutMapping(path = "/modifyAll")
-    public void modifyAll(@RequestBody List<PaqueteServicioGolixPRDTO> dto) {
+    public void modifyAll(@RequestBody List<ServicioGolixPRDTO> dto) {
         try {
-            paqueteServicioGolixPRBusiness.modifyAll(dto);
+            servicioGolixPRBusiness.modifyAll(dto);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+    @DeleteMapping(path = "/deleteAll")
+    public void deleteAll(@RequestBody List<ServicioGolixPRDTO> dto) {
+        try {
+            servicioGolixPRBusiness.deleteAll(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {

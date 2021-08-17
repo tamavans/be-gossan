@@ -144,10 +144,10 @@ import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
 import es.gossan.be.app.pr.mapper.IPTVPRMapper;
 import es.gossan.be.app.pr.mapper.Libro340PRMapper;
 import es.gossan.be.app.pr.mapper.MikrokitConnPRMapper;
-import es.gossan.be.app.pr.mapper.PaqueteServicioGolixPRMapper;
 import es.gossan.be.app.pr.mapper.ProvisionPRMapper;
 import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
+import es.gossan.be.app.pr.mapper.ServicioGolixPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioMasMovilPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
 import es.gossan.be.app.pr.mapper.ServicioPTVFijoPRMapper;
@@ -743,10 +743,10 @@ public class SpringJDBCConfig {
         return getMapper(PaqueteServicioMKMapper.class);
     }
 
-    @Bean(name = "paqueteServicioGolixPRDAO")
+    @Bean(name = "servicioGolixPRDAO")
     @RequestScope
-    public PaqueteServicioGolixPRMapper createPaqueteServicioGolixPRDAO() {
-        return getMapper(PaqueteServicioGolixPRMapper.class);
+    public ServicioGolixPRMapper createServicioGolixPRDAO() {
+        return getMapper(ServicioGolixPRMapper.class);
     }
 
     @Bean(name = "planComisionesMKDAO")
