@@ -382,6 +382,20 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws RuleException
      */
     private void validarRALLamadas(AbonadosCCDTO dto) throws BusinessException, RuleException {
+        Date fechaLimite = null;
+        fechaLimite = fechaMenorRALLamadas(dto);
+        // comparamos que la fecha de instalacion no sea inferior a la fecha indicada.
+        if (fechaLimite != null && UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()).after(UtilsEnum.instance.limpiarFecha(fechaLimite))) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_INS, sdf.format(fechaLimite)));
+        }
+    }
+
+    /**
+     * @param dto
+     * @throws BusinessException
+     */
+    public Date fechaMenorRALLamadas(AbonadosCCDTO dto) throws BusinessException {
         Date fechaLimiteAn = null;
         Date fechaLimite = null;
         AnomaliaRADTO afiltro = new AnomaliaRADTO();
@@ -401,11 +415,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
         }
 
-        // comparamos que la fecha de instalacion no sea inferior a la fecha indicada.
-        if (fechaLimite != null && UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()).after(UtilsEnum.instance.limpiarFecha(fechaLimite))) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_INS, sdf.format(fechaLimite)));
-        }
+        return fechaLimite;
     }
 
     public void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException {

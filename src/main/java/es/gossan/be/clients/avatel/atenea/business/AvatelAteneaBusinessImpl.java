@@ -122,9 +122,17 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
         if (abonado.getFecInstalacion() != null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
+        Date fechaInstall = null;
+        Date fechaLimite = abonadosCCBusiness.fechaMenorRALLamadas(abonado);
 
+        // Nos quedamos con la menor
+        if (fechaLimite != null && UtilsEnum.instance.limpiarFecha(install).after(UtilsEnum.instance.limpiarFecha(fechaLimite))) {
+            fechaInstall = fechaLimite;
+        } else {
+            fechaInstall = UtilsEnum.instance.limpiarFecha(install);
+        }
         abonado.setPropagateMQ(Boolean.FALSE);
-        abonado.setFecInstalacion(install);
+        abonado.setFecInstalacion(UtilsEnum.instance.limpiarFecha(fechaInstall));
         abonadosCCBusiness.instalar(abonado);
 
         addCharges(abonado);
