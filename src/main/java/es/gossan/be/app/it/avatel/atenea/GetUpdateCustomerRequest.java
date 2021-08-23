@@ -27,7 +27,7 @@ public enum GetUpdateCustomerRequest {
             owner.setType(CustomerType.EMPRESA.value());
         } else {
             owner.setName(customer.getTxtNombre());
-            owner.setFisrtName(customer.getTxtApellido());
+            owner.setFirstName(customer.getTxtApellido());
             owner.setLastName(customer.getTxtLastApellido());
             owner.setType(CustomerType.PARTICULAR.value());
         }
