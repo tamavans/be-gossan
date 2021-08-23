@@ -1,6 +1,7 @@
 package es.gossan.be.app.cc.abonados.business;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,33 +89,48 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
         }
 
-        dto.setOldCodCliente(original.getCliente().getId());
+        Long codClienteDestino = dto.getCliente().getId();
+
+        Long codClienteOrigen = original.getCliente().getId();
+
+        Long codCiclo = null;
+        if (dto.getCiclo() != null && dto.getCiclo().getId() != null) {
+            codCiclo = dto.getCiclo().getId();
+        } else {
+            codCiclo = clienteDestino.getCiclo().getId();
+        }
+
+        cambiarAbonadoClienteConHijos(original, codClienteOrigen, codClienteDestino, codCiclo);
+
+    }
+
+    private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
+            throws BusinessException, RuleException {
+
         if (AbonadoCCUtils.debePasarBI(original)) {
             AbonadosBIDTO ab = new AbonadosBIDTO();
-            ab.setId(dto.getId());
-            ab.setCodCliente(clienteDestino.getId());
+            ab.setId(original.getId());
+            ab.setCodCliente(codClienteDestino);
             ab.setFecDesde(original.getFecInstalacion());
-            if (dto.getCiclo() != null && dto.getCiclo().getId() != null) {
-                ab.setCodCiclo(dto.getCiclo().getId());
-            } else {
-                ab.setCodCiclo(clienteDestino.getCiclo().getId());
-            }
+            ab.setCodCiclo(codCiclo);
             abonadosBIBusiness.cambiarAbonoCliente(ab);
         }
 
         CargosBIDTO cargos = new CargosBIDTO();
-        cargos.setCodAbonado(dto.getId());
-        cargos.setCodCliente(clienteDestino.getId());
+        cargos.setCodAbonado(original.getId());
+        cargos.setCodCliente(codClienteDestino);
         cargosBIBusiness.cambiarAbonoCliente(cargos);
         cargos = null;
 
         try {
-            dao.cambiarAbonoCliente(dto);
+            AbonadosCCDTO cambioCC = new AbonadosCCDTO(original.getId());
+            cambioCC.setCliente(new ClienteCCDTO(codClienteDestino));
+            dao.cambiarAbonoCliente(cambioCC);
             // vemos si usa la dirección del cliente
-            Long total = dao.consultaDireccionAbonado(dto);
+            Long total = dao.consultaDireccionAbonado(new AbonadosCCDTO(original.getId()));
             if (total != null && total.longValue() > 0) {
                 // usa la direcciondel cliente --> actualizar con la dirección del cliente del cambio
-                dao.acutalizarDireccionCambioCliente(dto);
+                dao.acutalizarDireccionCambioCliente(cambioCC);
             }
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
@@ -122,39 +138,40 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
 
         // las llamadas antes xq filtramos por los registros que moveremos de ra acumulado.
         LlamadaRADTO llamada = new LlamadaRADTO();
-        llamada.setCodAbonado(dto.getId());
-        llamada.setCodCliente(clienteDestino.getId());
+        llamada.setCodAbonado(original.getId());
+        llamada.setCodCliente(codClienteDestino);
         llamadaRABusiness.cambiarAbonoCliente(llamada);
         llamada = null;
 
         AcumuladoRADTO acum = new AcumuladoRADTO();
-        acum.setCodAbonado(dto.getId());
-        acum.setCodCliente(clienteDestino.getId());
+        acum.setCodAbonado(original.getId());
+        acum.setCodCliente(codClienteDestino);
         acumuladoRABusiness.cambiarAbonoCliente(acum);
         acum = null;
 
         IncidenciasSPDTO incidencia = new IncidenciasSPDTO();
-        incidencia.setAbonado(dto);
-        incidencia.setCliente(clienteDestino);
+        incidencia.setAbonado(new AbonadosCCDTO(original.getId()));
+        incidencia.setCliente(new ClienteCCDTO(codClienteDestino));
         incidenciasSPBusiness.cambiarAbonoCliente(incidencia);
         incidencia = null;
 
         AbonadoConsumoMinimoCCDTO consumoMinimo = new AbonadoConsumoMinimoCCDTO();
-        consumoMinimo.setCodAbonado(dto.getId());
-        consumoMinimo.setCodCliente(clienteDestino.getId());
+        consumoMinimo.setCodAbonado(original.getId());
+        consumoMinimo.setCodCliente(codClienteDestino);
         abonadoConsumoMinimoCCBusiness.cambiarAbonadoCliente(consumoMinimo);
         consumoMinimo = null;
 
-        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
+        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(original);
         entrada.setTxtOperacion(LogCCBusiness.OPERACION.CAMBIAR_ABONADO_CLIENTE.name());
-        entrada.setTxtDetalle(
-                "Cliente viejo:" + String.valueOf(dto.getOldCodCliente()) + " -> Cliente Nuevo: " + String.valueOf(clienteDestino.getId()));
+        entrada.setTxtDetalle("Cliente viejo:" + String.valueOf(codClienteOrigen) + " -> Cliente Nuevo: " + String.valueOf(codClienteDestino));
         entrada.setClass(AbonadosCCBusiness.class);
         try {
             logCCBusiness.create(entrada);
         } catch (RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
+
+        changeChilds(original, codClienteOrigen, codClienteDestino, codCiclo);
     }
 
     private void validarDatosObligatorios(AbonadosCCDTO dto) throws RuleException {
@@ -180,6 +197,20 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
 
         try {
             return Optional.ofNullable(dao.getById(getOriginal));
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    private void changeChilds(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
+            throws BusinessException, RuleException {
+        try {
+            List<AbonadosCCDTO> childs = dao.getChilds(new AbonadosCCDTO(original.getId()));
+            if (childs != null && !childs.isEmpty()) {
+                for (AbonadosCCDTO item : childs) {
+                    cambiarAbonadoClienteConHijos(item, codClienteOrigen, codClienteDestino, codCiclo);
+                }
+            }
         } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

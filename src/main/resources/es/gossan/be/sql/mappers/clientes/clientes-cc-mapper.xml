@@ -429,7 +429,15 @@
     <select id="secuenceId" resultType="long">
         select CC_SEQ_CLIENTE.nextval as id from dual
     </select>
-
+    
+    <select id="tieneAbonadosAtenea" resultType="long">
+        select count(1) 
+        from cc_abonados ab 
+        where ab.cod_cliente = #{id} 
+            and ab.cod_sec= (select max(sab.cod_sec) from cc_abonados sab where sab.cod_abonado = ab.cod_abonado) 
+            and cod_provision=8
+    </select>
+    
     <select id="siguienteCliente" parameterType="ClienteCCDTO" resultType="long">
         SELECT MIN(c.cod_cliente)
         FROM cc_clientes c

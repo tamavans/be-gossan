@@ -22,7 +22,7 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
-import es.gossan.it.atenea.service.customer.CustomerService;
+import es.gossan.it.atenea.service.line.ChangeCustomerLineService;
 
 @Component("changeSubscriberAteneaBusiness")
 @RequestScope
@@ -47,6 +47,12 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
 
     public void changeCustomer(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
 
+        cambiaAbonadosCCBusiness.cambiarAbonoCliente(subscriber);
+
+        changeAteneaSubscriber(subscriber);
+    }
+
+    private void changeAteneaSubscriber(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
         AbonadosCCDTO origenSubscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getId()));
 
         Optional<AteneaServiceFactory> serviceFactory = createAteneaFactory
@@ -55,26 +61,38 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
         if (!serviceFactory.isPresent())
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
 
-        cambiaAbonadosCCBusiness.cambiarAbonoCliente(subscriber);
-
         try {
-            CustomerService customerService = serviceFactory.get().createCustomerService();
+            ChangeCustomerLineService changeCustomerService = serviceFactory.get().createChangeCustomerLineService();
             ClienteCCDTO destinoCustomer = clienteCCBusiness.findById(new ClienteCCDTO(subscriber.getCliente().getId()));
+            ClienteCCDTO origenCustomer = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(origenSubscriber.getCliente().getId()));
 
             if (origenSubscriber.getCodProvision() != null && origenSubscriber.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) {
-                customerService.updateCustomer(GetUpdateCustomerRequest.from.customer(destinoCustomer, origenSubscriber));
+                ateneaChangeSubmit(changeCustomerService, destinoCustomer, origenCustomer, origenSubscriber);
             } else {
                 List<AbonadosCCDTO> listChilds = abonadosCCBusiness.getChilds(new AbonadosCCDTO(origenSubscriber.getId()));
                 for (AbonadosCCDTO item : listChilds) {
                     if (item.getCodProvision() != null && item.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) {
-                        customerService.updateCustomer(GetUpdateCustomerRequest.from.customer(destinoCustomer, item));
-                        break;
+                        ateneaChangeSubmit(changeCustomerService, destinoCustomer, origenCustomer, item);
                     }
                 }
             }
         } catch (AteneaDataException e) {
             throw new RuleException(e.getMessage(), e);
         }
+    }
+
+    private void ateneaChangeSubmit(ChangeCustomerLineService changeCustomerService, ClienteCCDTO destinoCustomer, ClienteCCDTO origenCustomer,
+            AbonadosCCDTO origenSubscriber) throws RuleException, AteneaDataException {
+        if (noTienenMismoDominio(origenCustomer, destinoCustomer)) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ABONADO_CAMBIO_CLIENTE_DIFERENTES_DOMINIOS));
+        } else {
+            changeCustomerService.update(GetUpdateCustomerRequest.from.customer(destinoCustomer, origenSubscriber));
+        }
+    }
+
+    private boolean noTienenMismoDominio(ClienteCCDTO origen, ClienteCCDTO destino) {
+        return origen.getDomain() == null && destino.getDomain() != null
+                || origen.getDomain() != null && !origen.getDomain().equals(destino.getDomain());
     }
 
 }

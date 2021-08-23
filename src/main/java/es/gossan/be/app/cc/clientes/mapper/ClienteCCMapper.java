@@ -235,4 +235,6 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
     Long minCliente(ClienteCCDTO dto) throws SQLException, GossanMapperException;
 
     Long maxCliente(ClienteCCDTO dto) throws SQLException, GossanMapperException;
+
+    Long tieneAbonadosAtenea(ClienteCCDTO dto) throws SQLException, GossanMapperException;
 }

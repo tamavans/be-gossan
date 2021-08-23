@@ -28,7 +28,10 @@ import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
 import es.gossan.be.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
 import es.gossan.be.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.be.app.ge.direccion.business.ITipoCalleCCBusiness;
+import es.gossan.be.app.it.avatel.atenea.CreateAteneaFactory;
+import es.gossan.be.app.it.avatel.atenea.GetUpdateCustomerRequest;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
+import es.gossan.be.app.pr.IProvisionStatus;
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
@@ -66,6 +69,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.it.intranet.UserIntranetDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
+import es.gossan.common.dto.app.pr.ProvisionEnum;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
@@ -73,11 +77,14 @@ import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.formatters.DireccionFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
+import es.gossan.it.atenea.AteneaDataException;
+import es.gossan.it.atenea.AteneaServiceFactory;
 
 @Component("clienteCCBusiness")
 @RequestScope
@@ -126,6 +133,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
+
+    @Autowired
+    private CreateAteneaFactory createAteneaFactory;
+    @Autowired
+    private IProvisionStatus provisionStatus;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @Autowired
     private IUserIntranetBusiness userIntranetBusiness;
@@ -554,6 +568,17 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             carteraCOBusiness.changeIBAN(new CarteraUpdatePayInfoDTO(cartera, dto.getTxtNumformatopago()));
         }
 
+        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto)) {
+            try {
+                Optional<AteneaServiceFactory> ateneafactory = createAteneaFactory.getInstance(Optional.of(new DomainDTO(dto.getDomain())));
+                if (!ateneafactory.isPresent())
+                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
+                ateneafactory.get().createCustomerService().updateCustomer(GetUpdateCustomerRequest.from.customer(dto));
+            } catch (AteneaDataException adex) {
+                throw new RuleException(adex.getMessage());
+            }
+        }
+
         LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
         logDTO.setClass(ClienteCCBusiness.class);
         logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
@@ -573,6 +598,18 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
 
+    }
+
+    public boolean esClienteAtenea(ClienteCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del cliente");
+        }
+
+        try {
+            return getDao().tieneAbonadosAtenea(new ClienteCCDTO(dto.getId())) > 0;
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
     }
 
     @Override
