@@ -73,6 +73,7 @@ import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoCCUtils;
 import es.gossan.common.dto.app.cc.abonados.AbonadoConsumoMinimoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoGolixCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
@@ -105,6 +106,7 @@ import es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
 import es.gossan.common.dto.app.mk.comercial.RegCuadranteDescuentoMKDTO;
 import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
+import es.gossan.common.dto.app.pr.ProvisionEnum;
 import es.gossan.common.dto.app.pr.TipoAccionProgramada;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.dto.app.ra.llamadas.AnomaliaRADTO;
@@ -3011,4 +3013,23 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException {
+        try {
+            List<AbonadosCCDTO> listAbonados = getDao().find(dto);
+
+            for (AbonadosCCDTO abonadoLoop : listAbonados) {
+                if (abonadoLoop.getCodProvision() != null && abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+                    AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
+                    abonadoGolix.setAbonado(abonadoLoop);
+                    abonadoLoop.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
+                }
+            }
+
+            return listAbonados;
+        } catch (Exception ex) {
+            throw new BusinessException(ex.getMessage(), ex);
+        }
+    }
 }

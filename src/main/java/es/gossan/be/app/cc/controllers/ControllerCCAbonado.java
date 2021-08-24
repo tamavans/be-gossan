@@ -474,4 +474,13 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         return null;
     }
 
+    @RequestMapping(path = "/search-servicios-clientes", method = RequestMethod.POST)
+    public List<AbonadosCCDTO> searchServiciosClientes(@RequestBody AbonadosCCDTO criteria) {
+        try {
+            return getBusiness().findServiciosClientes(criteria);
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
 }
