@@ -29,7 +29,6 @@ import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
 import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
-import es.gossan.common.utils.UtilsEnum;
 
 @RunWith(MockitoJUnitRunner.class)
 public class LlamadaRABusinessConsultaOMVTest {
@@ -216,7 +215,7 @@ public class LlamadaRABusinessConsultaOMVTest {
 
     }
 
-    @Test(timeout = 120)
+    @Test(timeout = 200)
     public void shouldGetResponseWithHeavyRecords() throws RuleException, BusinessException, SQLException, GossanMapperException {
         // given
         final LlamadaRADTO query = new LlamadaRADTO();
