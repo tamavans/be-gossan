@@ -24,7 +24,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.ui.velocity.VelocityEngineUtils;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
@@ -60,8 +59,6 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
     @Autowired(required = true)
     @Qualifier("velocityEngineExterno")
     private transient VelocityEngine velocityEngine;
-    @Autowired(required = true)
-    private ICATClienteBusiness catClienteBusiness;
 
     private JavaMailSender clienteMailSender;
     private String from;
