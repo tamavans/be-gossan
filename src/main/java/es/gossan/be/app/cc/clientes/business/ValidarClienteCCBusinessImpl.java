@@ -24,12 +24,14 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.TipoIdentificacionEnum;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.it.intranet.UserIntranetDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -56,6 +58,9 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
 
     @Autowired
     private GosSecurity gosSecurity;
+
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
 
     @Autowired
     private IFormaPagoCOBusiness formaPagoCOBusiness;
@@ -291,7 +296,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
         }
     }
 
-    private void checkFiscalId(ClienteCCDTO dto) throws RuleException {
+    private void checkFiscalId(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (StringUtils.isBlank(dto.getTxtIndfiscal())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_CIFNIF));
         }
@@ -300,60 +305,64 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_CIFNIF));
         }
 
-        switch (TipoIdentificacionEnum.inverse(dto.getTipoIdentificador().getId().longValue())) {
-            case NIF:
-                if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID));
-                }
-                if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
-                        || dto.getNacionalidad().getId() != Constantes.Direcciones.PAIS_ESP) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_ESP_OBL));
-                }
-                break;
-            case DNI:
-                if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DNI_NVALID));
-                }
-                if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
-                        || dto.getNacionalidad().getId() != Constantes.Direcciones.PAIS_ESP) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_ESP_OBL));
-                }
-                break;
-            case CIF:
-                if (!ValidateCIFNIF.instance.validateCIF(dto.getTxtIndfiscal())) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CIF_NVALID));
-                }
-                if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
-                        || dto.getNacionalidad().getId() != Constantes.Direcciones.PAIS_ESP) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_ESP_OBL));
-                }
-                break;
-            case NIE:
-                if (!ValidateCIFNIF.instance.validarNIE(dto.getTxtIndfiscal())) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID));
-                }
-                if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
-                        || dto.getNacionalidad().getId() == Constantes.Direcciones.PAIS_ESP) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_NO_ESP_OBL));
-                }
-                break;
-            case PASAPORTE:
-                if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
-                        || dto.getNacionalidad().getId() == Constantes.Direcciones.PAIS_ESP) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_NO_ESP_OBL));
-                }
-                break;
-            default:
-                // Nada que hacer
-                //
-        }
+        String deshabilitarValidacionFiscal = paramGSBusiness.obtenerValor(FinalParamGSEnum.BE_DESHABILITAR_VALIDACION_FISCAL);
+        if (StringUtils.isBlank(deshabilitarValidacionFiscal)) {
+            switch (TipoIdentificacionEnum.inverse(dto.getTipoIdentificador().getId().longValue())) {
+                case NIF:
+                    if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID));
+                    }
+                    if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
+                            || dto.getNacionalidad().getId() != Constantes.Direcciones.PAIS_ESP) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_ESP_OBL));
+                    }
+                    break;
+                case DNI:
+                    if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DNI_NVALID));
+                    }
+                    if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
+                            || dto.getNacionalidad().getId() != Constantes.Direcciones.PAIS_ESP) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_ESP_OBL));
+                    }
+                    break;
+                case CIF:
+                    if (!ValidateCIFNIF.instance.validateCIF(dto.getTxtIndfiscal())) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CIF_NVALID));
+                    }
+                    if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
+                            || dto.getNacionalidad().getId() != Constantes.Direcciones.PAIS_ESP) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_ESP_OBL));
+                    }
+                    break;
+                case NIE:
+                    if (!ValidateCIFNIF.instance.validarNIE(dto.getTxtIndfiscal())) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID));
+                    }
+                    if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
+                            || dto.getNacionalidad().getId() == Constantes.Direcciones.PAIS_ESP) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_NO_ESP_OBL));
+                    }
+                    break;
+                case PASAPORTE:
+                    if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
+                            || dto.getNacionalidad().getId() == Constantes.Direcciones.PAIS_ESP) {
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PAIS_NO_ESP_OBL));
+                    }
+                    break;
+                default:
+                    // Nada que hacer
+                    //
+            }
 
-        if ((dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.DNI.getValue()
-                || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.DNI_SIN_VALIDAR.getValue()
-                || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.NIF.getValue()
-                || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.NIE.getValue()
-                || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.PASAPORTE.getValue()) && StringUtils.isBlank(dto.getTxtApellido())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PRIMER_APELL_OBL));
+            if ((dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.DNI.getValue()
+                    || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.DNI_SIN_VALIDAR.getValue()
+                    || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.NIF.getValue()
+                    || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.NIE.getValue()
+                    || dto.getTipoIdentificador().getId() == TipoIdentificacionEnum.PASAPORTE.getValue())
+                    && StringUtils.isBlank(dto.getTxtApellido())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_PRIMER_APELL_OBL));
+            }
         }
     }
 

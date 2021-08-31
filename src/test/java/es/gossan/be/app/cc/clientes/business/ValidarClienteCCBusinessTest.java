@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
 import java.util.Collections;
+import java.util.UUID;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -26,6 +27,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.security.GosSecurity;
+import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.test.utils.ClienteTestHelper;
 import es.gossan.be.test.utils.DireccionesTestHelper;
 import es.gossan.be.test.utils.UserTestHelper;
@@ -41,6 +43,7 @@ import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.app.ge.TipoImpresionGEDTO;
 import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.it.intranet.UserIntranetDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
@@ -76,6 +79,9 @@ public class ValidarClienteCCBusinessTest {
 
     @Mock
     private IBlackListCLBusiness blackListCLBusiness;
+
+    @Mock
+    private IParamGSBusiness paramGSBusiness;
 
     @Before
     public void setUp() throws Exception {
@@ -158,6 +164,20 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("345678");
         dto.setTipoIdentificador(new TipoIdentificadorCCDTO(TipoIdentificacionEnum.DNI.getValue(), null));
+        // when
+        validarClienteCCBusinessImpl.checkCliente(dto);
+    }
+
+    @Test
+    public void should_passValidation_When_CheckCliente_DNInoValidFiscalId_AndDisableActive()
+            throws RuleException, BusinessException, SQLException, GossanMapperException {
+        // given
+        final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
+        dto.setTxtIndfiscal("345678");
+        dto.setTipoIdentificador(new TipoIdentificadorCCDTO(TipoIdentificacionEnum.DNI.getValue(), null));
+
+        given(paramGSBusiness.obtenerValor(FinalParamGSEnum.BE_DESHABILITAR_VALIDACION_FISCAL)).willReturn(UUID.randomUUID().toString());
+
         // when
         validarClienteCCBusinessImpl.checkCliente(dto);
     }
@@ -419,6 +439,21 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
         dto.setTipoIdentificador(new TipoIdentificadorCCDTO(TipoIdentificacionEnum.DNI.getValue(), ""));
+        // when
+        validarClienteCCBusinessImpl.checkCliente(dto);
+
+    }
+
+    @Test
+    public void should_passValidation_When_CheckCliente_sinApellidoidFiscalDNI_AndDisableFiscalValidation()
+            throws RuleException, BusinessException, SQLException, GossanMapperException {
+        // given
+        final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
+        dto.setTxtApellido(null);
+        dto.setTipoIdentificador(new TipoIdentificadorCCDTO(TipoIdentificacionEnum.DNI.getValue(), ""));
+
+        given(paramGSBusiness.obtenerValor(FinalParamGSEnum.BE_DESHABILITAR_VALIDACION_FISCAL)).willReturn(UUID.randomUUID().toString());
+
         // when
         validarClienteCCBusinessImpl.checkCliente(dto);
 
