@@ -57,6 +57,8 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
+    private RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea;
+    @Autowired
     private CambiaAbonadosCCBusiness cambiaAbonadosCCBusiness;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
@@ -147,10 +149,14 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                 ateneaLineChangeCustomerService
                         .update(Collections.singletonList(GetUpdateCustomerRequest.from.customer(destinoCustomer, origenSubscriber)));
             } else {
-                ateneaLineChangeCustomerService.update(getUpdateCustomers(destinoCustomer, listChilds));
+                List<UpdateCustomer> updateLineCustomer = getUpdateCustomers(destinoCustomer, listChilds);
+                if (!updateLineCustomer.isEmpty()) {
+                    ateneaLineChangeCustomerService.update(updateLineCustomer);
+                }
             }
 
         } catch (AteneaDataException e) {
+            rollbackIndexChangeSubscriberAtenea.rollbackIndexlucene(origenSubscriber.getCliente().getId(), destinoCustomer.getId());
             throw new RuleException(e.getMessage(), e);
         }
     }

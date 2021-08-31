@@ -40,6 +40,7 @@ public class ControllerGSParam {
         try {
             list = paramGSBusiness.findAll(null);
         } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
@@ -76,6 +77,7 @@ public class ControllerGSParam {
         try {
             return paramGSBusiness.modify(modifyParam);
         } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
@@ -93,6 +95,19 @@ public class ControllerGSParam {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    public List<ParamGSDTO> search(@RequestBody ParamGSDTO dto) {
+        try {
+            return paramGSBusiness.find(dto);
+        } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }

@@ -17,7 +17,7 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/it/avatel/atenea/movil/change-subscriber")
+@RequestMapping("/app/it/avatel/atenea/movil/action/change-subscriber")
 public class ControllerChangeSubscriberAtenea {
 
     private Logger logger = Logger.getLogger(ControllerChangeSubscriberAtenea.class);

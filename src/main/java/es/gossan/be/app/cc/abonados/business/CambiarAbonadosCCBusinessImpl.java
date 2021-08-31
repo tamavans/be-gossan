@@ -26,6 +26,7 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoCCUtils;
@@ -65,6 +66,8 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     private IIncidenciasSPBusiness incidenciasSPBusiness;
     @Autowired
     private IAbonadoConsumoMinimoCCBusiness abonadoConsumoMinimoCCBusiness;
+    @Autowired
+    private IGosLuceneBusiness gosLuceneBusiness;
 
     @Autowired
     private ContextApp contextApp;
@@ -102,6 +105,8 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
 
         cambiarAbonadoClienteConHijos(original, codClienteOrigen, codClienteDestino, codCiclo);
 
+        gosLuceneBusiness.indexarClienteModificado(new ClienteCCDTO(codClienteOrigen));
+        gosLuceneBusiness.indexarClienteModificado(new ClienteCCDTO(codClienteDestino));
     }
 
     private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
