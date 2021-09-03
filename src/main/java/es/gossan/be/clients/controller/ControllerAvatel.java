@@ -5,9 +5,13 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -58,5 +62,43 @@ public class ControllerAvatel {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
+    }
+
+    @PostMapping(path = "/datos-clientes-abonados-comerciales", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ClienteCCDTO>> create(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO) throws BusinessException {
+        try {
+            validarDatosEntrada(abonadoDTO);
+            return new ResponseEntity<>(avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO), HttpStatus.OK);
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new BusinessException(ex.getMessage(), ex);
+        } catch (InternalErrorException ex) {
+            throw new InternalErrorException();
+        }
+    }
+
+    private void validarDatosEntrada(AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO) throws BusinessException {
+
+        // fechas desde y hasta
+        if (abonadoDTO.getFecha() != null) {
+            if (abonadoDTO.getFecha().getHasta() != null && abonadoDTO.getFecha().getHasta().before(abonadoDTO.getFecha().getDesde())) {
+                throw new BusinessException("Error fecha Hasta < fechas Desde", "La fecha Hasta es anterior a la fecha Desde");
+            } else if (abonadoDTO.getFecha().getDesde() != null && abonadoDTO.getFecha().getDesde().after(abonadoDTO.getFecha().getHasta())) {
+                throw new BusinessException("Error fecha Desde < fechas Hasta", "La fecha Desde es anterior a la fecha Hasta");
+            }
+
+        }
+
+        // página y numRegistros
+        if (abonadoDTO.getPaginacion() != null) {
+            if (abonadoDTO.getPaginacion().getPagina() != null && abonadoDTO.getPaginacion().getPagina().intValue() <= 0) {
+                abonadoDTO.getPaginacion().setPagina(1);
+            }
+
+            if (abonadoDTO.getPaginacion().getNumResultados() != null && abonadoDTO.getPaginacion().getNumResultados().intValue() <= 0) {
+                abonadoDTO.getPaginacion().setNumResultados(1);
+            }
+        }
+
     }
 }

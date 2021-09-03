@@ -158,6 +158,22 @@
             <if test="codComercial != null">
                AND A.COD_COMERCIAL =  #{codComercial}
             </if>
+            
+             <if test="codComeriales != null and codComeriales.size()>0">
+               AND A.COD_COMERCIAL IN
+               <foreach item="item" collection="codComeriales" open="(" separator="," close=")">
+                  #{item}
+               </foreach>
+            </if>
+            
+            <if test="fecha!=null and fecha.desde !=null">
+                AND A.FEC_ALTA <![CDATA[ >= ]]> #{fecha.desde}
+            </if>
+            
+            <if test="fecha!=null and fecha.hasta !=null">
+                AND A.FEC_ALTA <![CDATA[ <= ]]> #{fecha.hasta}
+            </if>
+            
             <if test="listadoDominio != null and listadoDominio.size()>0">
                AND CL.COD_EMPRESA IN
                <foreach item="item" collection="listadoDominio" open="(" separator="," close=")">
@@ -166,6 +182,7 @@
             </if>
         </where>
         ORDER BY A.FEC_ALTA DESC
+        OFFSET #{paginacion.pagina} ROWS FETCH NEXT #{paginacion.numResultados} ROWS ONLY
     </select>
     
     <resultMap type="DireccionCCDTO" id="direccionMap">
