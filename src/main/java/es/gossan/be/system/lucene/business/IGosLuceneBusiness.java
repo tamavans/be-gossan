@@ -44,4 +44,6 @@ public interface IGosLuceneBusiness {
      * @param cliente
      */
     void indexarClienteModificado(ClienteCCDTO cliente);
+
+    void eliminarCliente(long codCliente);
 }

@@ -218,7 +218,23 @@
              SET COD_ABONADO = NULL
              WHERE cod_abonado = #{id}
     </update>
-    
+        
+    <update id="updateMigraManual" parameterType="AbonadosCCDTO">
+        UPDATE CC_ABONADOS ab
+        <set>
+            LOCK_STATUS = #{lockStatus, javaType=int,jdbcType=NUMERIC}
+            <if test="codComercial != null">
+                ,COD_COMERCIAL = #{codComercial, javaType=long,jdbcType=NUMERIC}
+            </if>
+        </set>
+        <where>
+            COD_ABONADO = #{id} 
+            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                    FROM CC_ABONADOS subAB
+                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                    )
+        </where>
+    </update>
     
     <delete id="delete" parameterType="AbonadosCCDTO">
         DELETE FROM CC_ABONADOS

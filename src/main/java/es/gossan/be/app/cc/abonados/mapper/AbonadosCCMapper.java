@@ -180,4 +180,6 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     Long obtenerDominio(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
+    void updateMigraManual(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
 }

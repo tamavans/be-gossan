@@ -67,7 +67,9 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
             createSubscriber = abonadosCCBusiness.create(subscriber);
         } else {
             createSubscriber = prepareMigrateSubscriber(subscriber);
-            abonadosCCBusiness.modify(createSubscriber);
+            abonadosCCBusiness.updateMigraManual(createSubscriber);
+            abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
+                    Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString()));
         }
         ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
 
@@ -78,18 +80,18 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void fixSubscriber(AbonadosCCDTO subscriber, String orderId) throws RuleException, BusinessException {
         AbonadosCCDTO createSubscriber = prepareMigrateSubscriber(subscriber);
-        createSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, orderId);
-        abonadosCCBusiness.modify(createSubscriber);
+        abonadosCCBusiness.updateMigraManual(createSubscriber);
+        abonadoAtributoCCBusiness
+                .persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, orderId));
+        abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID,
+                subscriber.getPaquete().getId().toString()));
     }
 
     private AbonadosCCDTO prepareMigrateSubscriber(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
-        AbonadosCCDTO prepareSubscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getId()));
-        prepareSubscriber.setAtributos(subscriber.getAtributos());
-        prepareSubscriber.addAttribute(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString());
+        AbonadosCCDTO prepareSubscriber = new AbonadosCCDTO(subscriber.getId());
         prepareSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
-        if (subscriber.getCodComercial() != null) {
-            prepareSubscriber.setCodComercial(subscriber.getCodComercial());
-        }
+        prepareSubscriber.setCodComercial(subscriber.getCodComercial());
+
         return prepareSubscriber;
     }
 

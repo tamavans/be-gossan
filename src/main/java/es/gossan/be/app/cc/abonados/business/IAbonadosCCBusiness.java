@@ -138,4 +138,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
     Date fechaMenorRALLamadas(AbonadosCCDTO abonado) throws BusinessException;
 
     List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException;
+
+    void updateMigraManual(AbonadosCCDTO dto) throws BusinessException;
 }
