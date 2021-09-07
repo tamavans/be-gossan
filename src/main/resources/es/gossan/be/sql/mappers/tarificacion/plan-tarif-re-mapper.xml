@@ -20,7 +20,8 @@
             pt.NUM_SEGUNDOS_LIBRES,
             pt.IND_TARIFICACION,
             pt.IMP_CAPACIDAD,
-            prod.DES_PRODUCTO
+            pt.IND_VISIBLE,
+            prod.DES_PRODUCTO 
         FROM RA_PLANTARIF pt left join ge_producto prod on (prod.cod_producto = pt.cod_producto)
         WHERE pt.COD_PLANTARIF = #{codPlantarif}
     </select>
@@ -38,6 +39,7 @@
             pt.COD_EMPRESA,
             pt.NUM_SEGUNDOS_LIBRES,
             pt.IND_TARIFICACION,
+            pt.IND_VISIBLE,
             pt.IMP_CAPACIDAD
         FROM RA_PLANTARIF pt
         ORDER BY pt.DES_PLANTARIF
@@ -57,6 +59,7 @@
             pt.NUM_SEGUNDOS_LIBRES,
             pt.IND_TARIFICACION,
             pt.IMP_CAPACIDAD,
+            pt.IND_VISIBLE,
             t.DES_TIPPLANTAR
         FROM RA_PLANTARIF pt 
                 LEFT JOIN RA_TIPPLANTARIF t ON (pt.TIP_PLANTARIF = t.TIP_PLANTARIF)
@@ -103,6 +106,8 @@
         <result property="fecHasta"  column="FEC_HASTA" javaType="Date"/>
         <result property="indTarificacion"  column="IND_TARIFICACION" javaType="Integer"/>
 
+        <result property="indVisible"  column="IND_VISIBLE" javaType="Integer"/>
+        
         <association property="tipPlanTarifRADTO" javaType="TipPlanTarifRADTO">
             <id property="tipPlanTarif" column="TIP_PLANTARIF" />
             <result  column="TIP_PLANTARIF"   property="tipPlanTarif"       javaType="String" />
