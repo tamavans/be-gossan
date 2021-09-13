@@ -179,6 +179,24 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
+    @RequestMapping(path = "/cambiarAbonadoCliente", method = RequestMethod.POST)
+    public void cambiarAbonadoCliente(@RequestBody List<AbonadosCCDTO> listaCambios) {
+
+        if (listaCambios != null && !listaCambios.isEmpty()) {
+
+            try {
+                cambiaAbonadosCCBusiness.cambiarAbonadoCliente(listaCambios);
+            } catch (RuleException re) {
+                throw new UnprocessableEntity(re.getMessage());
+            } catch (BusinessException ex) {
+                logger.error(ex.getMessage(), ex);
+                throw new InternalErrorException();
+            }
+
+        }
+
+    }
+
     @RequestMapping(path = "/costeTotalPaqueteContratado", method = RequestMethod.POST)
     public Double costeTotalPaqueteContratado(@RequestBody AbonadosCCDTO dto) {
         try {

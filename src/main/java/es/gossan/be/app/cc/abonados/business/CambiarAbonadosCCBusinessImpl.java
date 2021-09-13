@@ -221,4 +221,16 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
         }
     }
 
+    @Override
+    public void cambiarAbonadoCliente(List<AbonadosCCDTO> listaCambios) throws BusinessException, RuleException {
+
+        // volvemos a comprobar
+        if (listaCambios != null && !listaCambios.isEmpty()) {
+            for (AbonadosCCDTO dto : listaCambios) {
+                cambiarAbonoCliente(dto);
+            }
+        }
+
+    }
+
 }
