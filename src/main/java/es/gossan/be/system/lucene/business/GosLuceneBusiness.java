@@ -224,8 +224,11 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
 
     private Path pathDirectoryIndex() {
         try {
-            return Paths.get(paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_URL));
-        } catch (BusinessException e) {
+            String lucenePath = paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_URL);
+            if (!StringUtils.isBlank(lucenePath)) {
+                return Paths.get(paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_URL));
+            }
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
         return null;
