@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.ge.direccion.business.IPaisGEBusiness;
@@ -25,6 +26,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -37,7 +39,6 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
-import es.gossan.common.utils.UtilsMessagesEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.it.atenea.model.customer.AteneaDocumentType;
 import es.gossan.it.atenea.model.customer.CustomerType;
@@ -70,6 +71,8 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
+    private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
+    @Autowired
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     @Autowired
     private IPaisGEBusiness paisGEBusiness;
@@ -86,13 +89,15 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
         ClienteCCDTO customer = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
         AbonadosCCDTO subscriber = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(codAbonado));
+        subscriber.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(new AbonadosCCDTO(codAbonado))));
+
         boolean modeAddtionalLine = false;
         String fatherMsisdn = "";
 
         if (subscriber.getCodAbonadoPadre() != null) {
 
-            AbonadoAtributoCCDTO subscriberIDOrden = abonadoAtributoCCBusiness
-                    .findById(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
+            AbonadoAtributoCCDTO subscriberIDOrden = abonadoAtributoCCBusiness.findById(
+                    new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
             AbonadoAtributoCCDTO fatherIDOrden = abonadoAtributoCCBusiness.findById(new AbonadoAtributoCCDTO(
                     new AbonadosCCDTO(subscriber.getCodAbonadoPadre()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
 
@@ -184,7 +189,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         SubscriberLine principalLine = new SubscriberLine();
         principalLine.setMsisdn(subscriber.getTxtTerminal());
 
-        configureOfferId(principalLine, subscriber.getPaquete().getId());
+        configureOfferId(principalLine, subscriber.getPaquete().getId(), subscriber.getServicios());
 
         Map<Long, String> attributes = subscriber.getAttributeMap();
         principalLine.setIccid(attributes.get(Constantes.Atributos.Telefonia.MOVIL_ICCID));
@@ -198,17 +203,46 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return principalLine;
     }
 
-    private void configureOfferId(Line line, Long gossanOfferId) throws RuleException {
-        Optional<Long> ateneaProduct = getAteneaProduct(gossanOfferId);
-        if (!ateneaProduct.isPresent()) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_PACKAGE_NOT_CONFIG));
-        }
-        line.setOfferId(ateneaProduct.get());
-    }
-
-    private Optional<Long> getAteneaProduct(Long gossanOfferId) throws RuleException {
+    private void configureOfferId(Line line, Long gossanOfferId, List<AbonadoServicioCCDTO> abonadoServicios) throws RuleException {
         try {
             Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(gossanOfferId);
+
+            Optional<Long> ateneaProduct = getAteneaProduct(mapServiciosAteneaProduct, gossanOfferId);
+            if (!ateneaProduct.isPresent()) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_PACKAGE_NOT_CONFIG));
+            }
+
+            line.setOfferId(ateneaProduct.get());
+
+            List<Integer> bonus = getAteneaBonus(mapServiciosAteneaProduct, abonadoServicios);
+            if (!bonus.isEmpty()) {
+                line.setBonusIds(bonus);
+            }
+        } catch (BusinessException be) {
+            logger.error(be.getMessage(), be);
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_PACKAGE_NOT_CONFIG));
+        }
+    }
+
+    private List<Integer> getAteneaBonus(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct, List<AbonadoServicioCCDTO> abonadoServicios) {
+        List<Integer> bonus = new ArrayList<>();
+
+        if (abonadoServicios != null) {
+            ServiciosAteneaPRDTO ateneaService = null;
+            for (AbonadoServicioCCDTO selecteService : abonadoServicios) {
+                if (mapServiciosAteneaProduct.containsKey(selecteService.getServicio().getId())) {
+                    ateneaService = mapServiciosAteneaProduct.get(selecteService.getServicio().getId());
+                    if (ateneaService.getIndTipo() != null && ateneaService.getIndTipo().intValue() == 1) {
+                        bonus.add(Integer.parseInt(ateneaService.getCodAtenea()));
+                    }
+                }
+            }
+        }
+        return bonus;
+    }
+
+    private Optional<Long> getAteneaProduct(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct, Long gossanOfferId) throws RuleException {
+        try {
             ServiciosAteneaPRDTO serviceAtenea = null;
             List<PaqueteServicioMKDTO> packServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(gossanOfferId)));
             for (PaqueteServicioMKDTO service : packServices) {
@@ -225,7 +259,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
     }
 
     private void setupPortability(Line line, Map<Long, String> attributes) throws RuleException {
-        if (attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_TIPO_ALTA, "").equals(Constantes.Provision. TIPO_ALTA_MOVIL_PORTABILIDAD)) {
+        if (attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_TIPO_ALTA, "").equals(Constantes.Provision.TIPO_ALTA_MOVIL_PORTABILIDAD)) {
             line.setPortability(new Portability());
             line.getPortability().setIccid(attributes.get(Constantes.Atributos.Telefonia.MOVIL_ICCID_DONANTE));
 
@@ -242,8 +276,8 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
             if (!StringUtils.isBlank(otherTitularFiscalId)) {
                 line.getPortability().setChildCustomer(new Customer());
                 line.getPortability().getChildCustomer().setDocument(otherTitularFiscalId);
-                line.getPortability().getChildCustomer().setDocumentType(
-                        AteneaDocumentType.ofGossan(Long.parseLong(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_FISCAL_TIPO))).value());
+                line.getPortability().getChildCustomer().setDocumentType(AteneaDocumentType
+                        .ofGossan(Long.parseLong(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_FISCAL_TIPO))).value());
 
                 PaisGEDTO nation = null;
 
@@ -264,8 +298,10 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
                 } else {
                     line.getPortability().getChildCustomer().setType(CustomerType.PARTICULAR.value());
                     line.getPortability().getChildCustomer().setName(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_NOMBRE));
-                    line.getPortability().getChildCustomer().setFirstName(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_PRIMER_APELLIDO));
-                    line.getPortability().getChildCustomer().setLastName(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_SEGUNDO_APELLIDO));
+                    line.getPortability().getChildCustomer()
+                            .setFirstName(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_PRIMER_APELLIDO));
+                    line.getPortability().getChildCustomer()
+                            .setLastName(attributes.get(Constantes.Atributos.Telefonia.MOVIL_TITULAR_SEGUNDO_APELLIDO));
                 }
 
             }
@@ -274,20 +310,21 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
     private void setupRestrictions(Line line, Map<Long, String> attributes) {
         line.setRestrictions(new Restrictions());
+        line.getRestrictions().setOutgoingCalls(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_OUTGOING_CALLS)));
         line.getRestrictions()
-                .setOutgoingCalls(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_OUTGOING_CALLS)));
-        line.getRestrictions().setData(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DATA)));
+                .setData(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DATA)));
         line.getRestrictions().setInternationalCalls(
                 UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_INTERNATIONA_CALLS)));
-        line.getRestrictions().setPremiumInformationNumbers(
-                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_PREMIUM_INFORMATION_NUMBERS)));
-        line.getRestrictions()
-                .setOutgoingSms(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_OUTGOING_SMS)));
-        line.getRestrictions()
-                .setIncomingSms(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_INCOMING_SMS)));
+        line.getRestrictions().setPremiumInformationNumbers(UtilsEnum.instance
+                .esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_PREMIUM_INFORMATION_NUMBERS)));
+        line.getRestrictions().setOutgoingSms(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_OUTGOING_SMS)));
+        line.getRestrictions().setIncomingSms(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_INCOMING_SMS)));
 
-        line.getRestrictions().setDisableInternationalFordwarding(
-                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DISABLE_INTERNATIONAL_FORDWARDING)));
+        line.getRestrictions().setDisableInternationalFordwarding(UtilsEnum.instance
+                .esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DISABLE_INTERNATIONAL_FORDWARDING)));
         line.getRestrictions().setDisableGlobalRoaming(
                 UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DISABLE_GLOBAL_ROAMING)));
         line.getRestrictions().setDisableGlobalRoaming(UtilsEnum.instance
@@ -295,18 +332,18 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         line.getRestrictions().setDisableGlobalRoaming(
                 UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DISABLE_PREMIUM_SMS)));
 
-        line.getRestrictions()
-                .setZonesRoaming(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_ZONES_ROAMING)));
-        line.getRestrictions()
-                .setDataRoaming(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DATA_ROAMING)));
-        line.getRestrictions()
-                .setVoiceRoaming(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_VOICE_ROAMING)));
+        line.getRestrictions().setZonesRoaming(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_ZONES_ROAMING)));
+        line.getRestrictions().setDataRoaming(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_DATA_ROAMING)));
+        line.getRestrictions().setVoiceRoaming(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_RESTRICTIONS_VOICE_ROAMING)));
     }
 
     private void setupMailbox(Line line, Map<Long, String> attributes) {
         line.setLanguage(attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_MAILBOX_LANG, Language.es.name()));
-        line.setTimezone(
-                Integer.parseInt(attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_MAILBOX_TZ, String.valueOf(AteneaTimeZone.PENINSULAR.value()))));
+        line.setTimezone(Integer.parseInt(
+                attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_MAILBOX_TZ, String.valueOf(AteneaTimeZone.PENINSULAR.value()))));
     }
 
     private void addAddtionalLine(SubscriberLine principalLine, AbonadosCCDTO subscriber) throws RuleException {
@@ -317,7 +354,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
             for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
                 ShareLine shareLine = new ShareLine();
                 shareLine.setMsisdn(child.getTxtTerminal());
-                configureOfferId(shareLine, child.getPaquete().getId());
+                configureOfferId(shareLine, child.getPaquete().getId(), subscriber.getServicios());
 
                 Map<Long, String> childAttributes = child.getAttributeMap();
                 shareLine.setIccid(childAttributes.get(Constantes.Atributos.Telefonia.MOVIL_ICCID));
@@ -336,7 +373,8 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
         line.setLimits(new Limits());
 
-        line.getLimits().setSendSmsBehavior(UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_LIMITS_SMS_BEHAVIOR)));
+        line.getLimits().setSendSmsBehavior(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.Atributos.Telefonia.MOVIL_LIMITS_SMS_BEHAVIOR)));
 
         String limitValue = attributes.get(Constantes.Atributos.Telefonia.MOVIL_LIMITS_BILLSHOCK_LIMIT);
         if (!StringUtils.isBlank(limitValue))
