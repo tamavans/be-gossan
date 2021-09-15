@@ -1,12 +1,15 @@
 package es.gossan.be.clients.avatel.atenea.business;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -184,9 +187,9 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
         migrationSubscriber.setPackageId(packageId.get());
 
-        Optional<MigrationService> migrationService = getOptionalService(packageId.get());
-        if (migrationService.isPresent()) {
-            migrationSubscriber.setOptionalService(Collections.singletonList(migrationService.get()));
+        List<MigrationService> migrationService = getOptionalService(subscriber.getId(), packageId.get());
+        if (!migrationService.isEmpty()) {
+            migrationSubscriber.setOptionalService(migrationService);
         }
         avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
     }
@@ -199,20 +202,42 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return Optional.empty();
     }
 
-    private Optional<MigrationService> getOptionalService(Long packageId) throws BusinessException, RuleException {
+    private List<MigrationService> getOptionalService(Long subscriberId, Long packageId) throws BusinessException, RuleException {
 
         List<PaqueteServicioMKDTO> servicios = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(packageId)));
 
+        Set<Long> servicesSelecteds = getUserSelectedServices(subscriberId);
         if (servicios != null) {
+            List<MigrationService> createNewServices = new ArrayList<>();
             for (PaqueteServicioMKDTO item : servicios) {
-                if (Boolean.TRUE.equals(item.getbIndOpcional()) && item.getIndSelected() != null && item.getIndSelected().intValue() == 1) {
+                if (servicesSelecteds.contains(item.getServicio().getId())
+                        || Boolean.TRUE.equals(item.getbIndOpcional()) && item.getIndSelected() != null && item.getIndSelected().intValue() == 1) {
                     MigrationService migrationService = new MigrationService();
                     migrationService.setIdService(item.getServicio().getId());
-                    return Optional.of(migrationService);
+                    createNewServices.add(migrationService);
                 }
             }
+            return createNewServices;
         }
-        return Optional.empty();
+        return Collections.emptyList();
+    }
+
+    private Set<Long> getUserSelectedServices(Long subscriberId) {
+        try {
+            AbonadoAtributoCCDTO packageMigration = abonadoAtributoCCBusiness.findById(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriberId),
+                    new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_SERVICES_ID)));
+            if (packageMigration != null && !StringUtils.isBlank(packageMigration.getValue())) {
+                Set<Long> servicesId = new TreeSet<>();
+                for (String item : UtilsEnum.instance.tokenizer(packageMigration.getValue())) {
+                    servicesId.add(Long.parseLong(item));
+                }
+                return servicesId;
+            }
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+
+        return Collections.emptySet();
     }
 
     public PeriodosBIDTO obtenerPeriodoActual(Long codCliente) throws BusinessException, RuleException {

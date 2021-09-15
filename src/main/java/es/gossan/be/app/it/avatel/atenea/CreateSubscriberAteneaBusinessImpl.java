@@ -17,6 +17,7 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
+import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.security.DomainDTO;
@@ -70,6 +71,15 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
             abonadosCCBusiness.updateMigraManual(createSubscriber);
             abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
                     Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString()));
+            if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
+                StringBuilder serviceList = new StringBuilder();
+                for (AbonadoServicioCCDTO item : subscriber.getServicios()) {
+                    serviceList.append(",").append(item.getServicio().getId());
+                }
+                abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
+                        Constantes.Atributos.Telefonia.MOVIL_MIGRATED_SERVICES_ID, serviceList.substring(1)));
+
+            }
         }
         ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
 
@@ -85,6 +95,16 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
                 .persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, orderId));
         abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID,
                 subscriber.getPaquete().getId().toString()));
+
+        if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
+            StringBuilder serviceList = new StringBuilder();
+            for (AbonadoServicioCCDTO item : subscriber.getServicios()) {
+                serviceList.append(",").append(item.getServicio().getId());
+            }
+            abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
+                    Constantes.Atributos.Telefonia.MOVIL_MIGRATED_SERVICES_ID, serviceList.substring(1)));
+
+        }
     }
 
     private AbonadosCCDTO prepareMigrateSubscriber(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
