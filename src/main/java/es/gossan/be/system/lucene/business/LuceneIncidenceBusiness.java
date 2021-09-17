@@ -119,7 +119,10 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
     private Path pathDirectoryIndex() {
         try {
-            return Paths.get(paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_INCIDENCIA_URL));
+            String stringPath = paramGSBusiness.obtenerValor(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
+            if (!StringUtils.isBlank(stringPath)) {
+                return Paths.get(stringPath);
+            }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
         }

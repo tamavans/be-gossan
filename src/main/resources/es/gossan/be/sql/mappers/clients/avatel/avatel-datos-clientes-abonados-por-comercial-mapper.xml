@@ -182,7 +182,7 @@
             </if>
         </where>
         ORDER BY A.FEC_ALTA DESC
-        OFFSET #{paginacion.pagina} ROWS FETCH NEXT #{paginacion.numResultados} ROWS ONLY
+<!--         OFFSET #{paginacion.pagina} ROWS FETCH NEXT #{paginacion.numResultados} ROWS ONLY -->
     </select>
     
     <resultMap type="DireccionCCDTO" id="direccionMap">
