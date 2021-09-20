@@ -110,13 +110,32 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
         Optional<String> ordenId = getOrdenId(abonado);
 
-        if (!ordenId.isPresent() || !ordenId.get().equalsIgnoreCase(phoneTransaction.getTransactionId()))
+        if (ordenId.isPresent() && !ordenId.get().equalsIgnoreCase(phoneTransaction.getTransactionId()))
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_ATENEA_VALIDAR_TX));
+
+        else if (!ordenId.isPresent()) {
+            saveOrdenId(abonado, phoneTransaction.getTransactionId());
+        }
 
         if (abonado.getLockStatus() != null && abonado.getLockStatus().intValue() == AbonadoLockStatus.MIGRATING.value()) {
             migration(abonado, UtilsEnum.instance.limpiarFecha(phoneTransaction.getOperationDate()));
         } else {
             install(abonado, UtilsEnum.instance.limpiarFecha(phoneTransaction.getOperationDate()));
+        }
+
+    }
+
+    private void saveOrdenId(AbonadosCCDTO abonado, String transactionId) {
+        try {
+            AbonadoAtributoCCDTO ordenAttr = abonadoAtributoCCBusiness.findById(
+                    new AbonadoAtributoCCDTO(new AbonadosCCDTO(abonado.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
+
+            if (ordenAttr != null) {
+                ordenAttr.setValue(transactionId);
+                abonadoAtributoCCBusiness.modify(ordenAttr);
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
         }
 
     }
