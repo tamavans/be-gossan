@@ -1,5 +1,6 @@
 package es.gossan.be.app.it.avatel.atenea;
 
+import java.net.SocketTimeoutException;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
@@ -117,6 +118,7 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     private ResponseTransaction sendAteneaLine(CreateLineService ateneaCreateServiceLine, CreateSubscriberLine ateneaLine) throws RuleException {
         ResponseTransaction transaction = null;
+        boolean obtenemosTimeout = false;
         try {
             if (ateneaLine instanceof CreateLine) {
                 transaction = ateneaCreateServiceLine.create((CreateLine) ateneaLine);
@@ -124,9 +126,15 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
                 transaction = ateneaCreateServiceLine.createAdditionalLine((CreateAdditionalLine) ateneaLine);
             }
         } catch (AteneaDataException e) {
-            throw new RuleException(e.getMessage(), e);
+
+            if (e.getCause() instanceof SocketTimeoutException) {
+                obtenemosTimeout = true;
+            } else {
+                throw new RuleException(e.getMessage(), e);
+            }
+
         }
-        if (transaction == null || StringUtils.isBlank(transaction.getTransactionId())) {
+        if (!obtenemosTimeout && (transaction == null || StringUtils.isBlank(transaction.getTransactionId()))) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_AVAILABLE));
         }
         return transaction;
@@ -134,14 +142,14 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
 
-        abonadoAtributoCCBusiness.persistir(
-                new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+        abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID,
+                (transaction != null) ? transaction.getTransactionId() : null));
 
         if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
             for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
-                child.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId());
-                abonadoAtributoCCBusiness.persistir(
-                        new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+                child.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, (transaction != null) ? transaction.getTransactionId() : null);
+                abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID,
+                        (transaction != null) ? transaction.getTransactionId() : null));
             }
         }
     }
