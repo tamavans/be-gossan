@@ -124,6 +124,9 @@
             <if test="abonado != null and abonado.id != null">
                AND c.COD_ABONADO = #{abonado.id}
             </if>
+            <if test="atributo != null and atributo.id != null">
+               AND c.COD_ATRIBUTO = #{atributo.id}
+            </if>
         </where>
     </select>
 
