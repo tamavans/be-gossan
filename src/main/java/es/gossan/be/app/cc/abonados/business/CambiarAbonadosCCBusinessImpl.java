@@ -31,6 +31,7 @@ import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoCCUtils;
 import es.gossan.common.dto.app.cc.abonados.AbonadoConsumoMinimoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
@@ -61,6 +62,8 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     @Autowired
     private IAbonadosBIBusiness abonadosBIBusiness;
     @Autowired
+    private IAbonadosCCBusiness abonadosCCBusiness;
+    @Autowired
     private IAcumuladoRABusiness acumuladoRABusiness;
     @Autowired
     private IIncidenciasSPBusiness incidenciasSPBusiness;
@@ -90,6 +93,14 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
         ClienteCCDTO clienteDestino = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(dto.getCliente().getId()));
         if (clienteDestino == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+
+        // si el abonado está bloqueado lock_status = 3, no dejamos realizar el cambio de cliente
+        // previamente lo recuperamos de BBDD ya que en el DTO del JSON, no enviamos el lock_status
+        AbonadosCCDTO orginialSuscriber = abonadosCCBusiness.findById(dto);
+        if (orginialSuscriber != null && orginialSuscriber.getLockStatus() != null
+                && orginialSuscriber.getLockStatus().equals(AbonadoLockStatus.MIGRATING.ordinal())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ABONADO_ESTADO_BLOQUEADO));
         }
 
         Long codClienteDestino = dto.getCliente().getId();
@@ -226,9 +237,30 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
 
         // volvemos a comprobar
         if (listaCambios != null && !listaCambios.isEmpty()) {
+            boolean abonadoBloqueado = false;
+            StringBuilder lockedSuscribersList = new StringBuilder();
+            // primero miramos que no haya ningún abonado bloqueado (lock_status = 3)
             for (AbonadosCCDTO dto : listaCambios) {
-                cambiarAbonoCliente(dto);
+                AbonadosCCDTO orginialSuscriber = abonadosCCBusiness.findById(dto);
+                if (orginialSuscriber != null && orginialSuscriber.getLockStatus() != null
+                        && orginialSuscriber.getLockStatus().equals(AbonadoLockStatus.MIGRATING.ordinal())) {
+                    abonadoBloqueado = true;
+                    lockedSuscribersList.append(dto.getId() + ",");
+                }
             }
+
+            if (abonadoBloqueado) {
+
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ABONADOS_ESTADO_BLOQUEADO,
+                        lockedSuscribersList.toString().substring(0, lockedSuscribersList.length() - 1)));
+
+            } else {
+
+                for (AbonadosCCDTO dto : listaCambios) {
+                    cambiarAbonoCliente(dto);
+                }
+            }
+
         }
 
     }
