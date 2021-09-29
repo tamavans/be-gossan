@@ -2954,20 +2954,20 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         AbonadosCCDTO filtroPorId = new AbonadosCCDTO(abonado.getId());
 
-        AbonadosCCDTO subscriber = this.findById(filtroPorId);
+        AbonadosCCDTO entity = this.findById(filtroPorId);
 
-        if (subscriber.getFecBaja() != null)
+        if (entity.getFecBaja() != null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_EN_BAJA));
 
-        if (abonado.getFecInstalacion() != null)
+        if (entity.getFecInstalacion() != null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
 
-        subscriber.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(filtroPorId)));
-        subscriber.setPropagateMQ(abonado.getPropagateMQ());
-        subscriber.setFecInstalacion(abonado.getFecInstalacion());
-        subscriber.setFechaOperacion(new Date());
+        entity.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(filtroPorId)));
+        entity.setPropagateMQ(abonado.getPropagateMQ());
+        entity.setFecInstalacion(abonado.getFecInstalacion());
+        entity.setFechaOperacion(new Date());
 
-        this.modify(subscriber);
+        this.modify(entity);
     }
 
     @Override
