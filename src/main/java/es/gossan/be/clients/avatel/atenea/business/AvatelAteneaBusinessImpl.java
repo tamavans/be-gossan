@@ -52,6 +52,7 @@ import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.StatusMessageMQ;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.Constantes.Atributos.Telefonia;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
@@ -133,6 +134,8 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
             if (ordenAttr != null) {
                 ordenAttr.setValue(transactionId);
                 abonadoAtributoCCBusiness.modify(ordenAttr);
+            } else {
+                abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(abonado.getId(), Telefonia.MOVIL_ORDEN_ID, transactionId));
             }
         } catch (Exception ex) {
             logger.warn(ex.getMessage(), ex);
