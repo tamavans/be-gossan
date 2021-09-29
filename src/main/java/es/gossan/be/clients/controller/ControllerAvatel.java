@@ -5,9 +5,7 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -65,10 +63,11 @@ public class ControllerAvatel {
     }
 
     @PostMapping(path = "/datos-clientes-abonados-comerciales", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteCCDTO>> create(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO) throws BusinessException {
+    public List<ClienteCCDTO> avatelDatosClientesAbonadosPorComerciales(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO)
+            throws BusinessException {
         try {
             validarDatosEntrada(abonadoDTO);
-            return new ResponseEntity<>(avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO), HttpStatus.OK);
+            return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO);
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new BusinessException(ex.getMessage(), ex);
