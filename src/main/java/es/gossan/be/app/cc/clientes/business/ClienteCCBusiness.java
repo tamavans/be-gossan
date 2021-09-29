@@ -568,7 +568,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             carteraCOBusiness.changeIBAN(new CarteraUpdatePayInfoDTO(cartera, dto.getTxtNumformatopago()));
         }
 
-        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto)) {
+        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto) && estanModificadosDatosAtenea(dto)) {
             try {
                 Optional<AteneaServiceFactory> ateneafactory = createAteneaFactory.getInstance(Optional.of(new DomainDTO(dto.getDomain())));
                 if (!ateneafactory.isPresent())
@@ -610,6 +610,21 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
+    }
+
+    private boolean estanModificadosDatosAtenea(ClienteCCDTO dto) throws BusinessException {
+        try {
+            ClienteCCDTO entity = getDao().versionAnteriorCliente(new ClienteCCDTO(dto.getId()));
+            return !StringUtils.equals(dto.getTxtNombre(), entity.getTxtNombre()) //
+                    || !StringUtils.equals(dto.getTxtApellido(), entity.getTxtApellido()) //
+                    || !StringUtils.equals(dto.getTxtLastApellido(), entity.getTxtLastApellido()) //
+                    || !StringUtils.equals(dto.getTxtIndfiscal(), entity.getTxtIndfiscal()) //
+                    || !UtilsEnum.instance.equalsBASICDTO(dto.getNacionalidad(), entity.getNacionalidad()) //
+                    || !UtilsEnum.instance.equalsBASICDTO(dto.getTipoIdentificador(), entity.getTipoIdentificador()); //
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
     }
 
     @Override

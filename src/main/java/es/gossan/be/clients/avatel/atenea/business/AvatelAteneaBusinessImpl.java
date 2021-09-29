@@ -147,6 +147,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
         if (abonado.getFecInstalacion() != null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
+
         Date fechaInstall = null;
         Date fechaLimite = abonadosCCBusiness.fechaMenorRALLamadas(abonado);
 
@@ -200,7 +201,6 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
         migrationSubscriber.setCustomerId(subscriber.getCliente().getId());
         migrationSubscriber.setSubscriberId(subscriber.getId());
-        migrationSubscriber.setSubscriberFtthId(subscriber.getCodAbonadoPadre());
         migrationSubscriber.setOperationDate(migrationDate);
 
         Optional<Long> packageId = getPackageMigration(subscriber.getId());
@@ -213,6 +213,11 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         if (!migrationService.isEmpty()) {
             migrationSubscriber.setOptionalService(migrationService);
         }
+
+        Optional<Long> fatherSubscriber = getFatherMigration(subscriber.getId());
+        if (fatherSubscriber.isPresent())
+            migrationSubscriber.setSubscriberFtthId(fatherSubscriber.get());
+
         avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
     }
 
@@ -221,6 +226,14 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
                 new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriberId), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID)));
         if (packageMigration != null)
             return Optional.of(Long.parseLong(StringUtils.trim(packageMigration.getValue())));
+        return Optional.empty();
+    }
+
+    private Optional<Long> getFatherMigration(Long subscriberId) throws BusinessException, RuleException {
+        AbonadoAtributoCCDTO fatherMigration = abonadoAtributoCCBusiness.findById(
+                new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriberId), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_FATHER_ID)));
+        if (fatherMigration != null)
+            return Optional.of(Long.parseLong(StringUtils.trim(fatherMigration.getValue())));
         return Optional.empty();
     }
 

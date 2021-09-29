@@ -226,6 +226,8 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
 
     ClienteCCDTO clienteBasicoPorIDCodSec(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
+    ClienteCCDTO versionAnteriorCliente(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
+
     void updateVisible(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     List<ClienteCCDTO> findBasic(ClienteCCDTO cliente) throws SQLException, GossanMapperException;

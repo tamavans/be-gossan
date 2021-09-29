@@ -70,17 +70,8 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         } else {
             createSubscriber = prepareMigrateSubscriber(subscriber);
             abonadosCCBusiness.updateMigraManual(createSubscriber);
-            abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
-                    Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString()));
-            if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
-                StringBuilder serviceList = new StringBuilder();
-                for (AbonadoServicioCCDTO item : subscriber.getServicios()) {
-                    serviceList.append(",").append(item.getServicio().getId());
-                }
-                abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
-                        Constantes.Atributos.Telefonia.MOVIL_MIGRATED_SERVICES_ID, serviceList.substring(1)));
 
-            }
+            persistirAtributosMigracion(subscriber, createSubscriber);
         }
         ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
 
@@ -94,8 +85,18 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         abonadosCCBusiness.updateMigraManual(createSubscriber);
         abonadoAtributoCCBusiness
                 .persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, orderId));
+
+        persistirAtributosMigracion(subscriber, createSubscriber);
+    }
+
+    private void persistirAtributosMigracion(AbonadosCCDTO subscriber, AbonadosCCDTO createSubscriber) throws BusinessException, RuleException {
         abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID,
                 subscriber.getPaquete().getId().toString()));
+
+        if (subscriber.getCodAbonadoPadre() != null) {
+            abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(),
+                    Constantes.Atributos.Telefonia.MOVIL_MIGRATED_FATHER_ID, String.valueOf(subscriber.getCodAbonadoPadre())));
+        }
 
         if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
             StringBuilder serviceList = new StringBuilder();
@@ -112,6 +113,7 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         AbonadosCCDTO prepareSubscriber = new AbonadosCCDTO(subscriber.getId());
         prepareSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
         prepareSubscriber.setCodComercial(subscriber.getCodComercial());
+        prepareSubscriber.setCodAbonadoPadre(subscriber.getCodAbonadoPadre());
 
         return prepareSubscriber;
     }

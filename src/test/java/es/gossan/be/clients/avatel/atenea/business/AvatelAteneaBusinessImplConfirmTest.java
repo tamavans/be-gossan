@@ -79,6 +79,7 @@ public class AvatelAteneaBusinessImplConfirmTest {
         phoneInfo.setTransactionId(UUID.randomUUID().toString());
 
         final long packageId = 5l;
+        final long fatherSubscriber = 11l;
 
         final AbonadosCCDTO subscriberEntity = new AbonadosCCDTO(23l);
         subscriberEntity.setTxtTerminal(phoneInfo.getMsisdn());
@@ -95,7 +96,9 @@ public class AvatelAteneaBusinessImplConfirmTest {
                 .willReturn(new AbonadoAtributoCCDTO(subscriberEntity.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID,
                         phoneInfo.getTransactionId()))
                 .willReturn(new AbonadoAtributoCCDTO(subscriberEntity.getId(), Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID,
-                        String.valueOf(packageId)));
+                        String.valueOf(packageId)))
+                .willReturn(new AbonadoAtributoCCDTO(subscriberEntity.getId(), Constantes.Atributos.Telefonia.MOVIL_MIGRATED_FATHER_ID,
+                        String.valueOf(fatherSubscriber)));
 
         // add optional services
         final PaqueteServicioMKDTO selectedService = new PaqueteServicioMKDTO(new PaquetesMKDTO(packageId));
@@ -115,7 +118,7 @@ public class AvatelAteneaBusinessImplConfirmTest {
         Assertions.assertThat(expectedMigration.getCustomerId()).isEqualTo(phoneInfo.getCustomerId());
         Assertions.assertThat(expectedMigration.getOperationDate()).isEqualTo(UtilsEnum.instance.limpiarFecha(phoneInfo.getOperationDate()));
         Assertions.assertThat(expectedMigration.getSubscriberId()).isEqualTo(subscriberEntity.getId());
-        Assertions.assertThat(expectedMigration.getSubscriberFtthId()).isNull();
+        Assertions.assertThat(expectedMigration.getSubscriberFtthId()).isEqualTo(fatherSubscriber);
         Assertions.assertThat(expectedMigration.getSubscriberPrincipalLineId()).isNull();
         Assertions.assertThat(expectedMigration.getPackageId()).isEqualTo(packageId);
         Assertions.assertThat(expectedMigration.getOptionalService()).isNotEmpty().asList()
