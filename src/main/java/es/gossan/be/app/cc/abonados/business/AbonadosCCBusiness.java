@@ -844,6 +844,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     protected void afterModify(AbonadosCCDTO dto) throws RuleException, BusinessException {
         super.afterModify(dto);
 
+        if (dto.getServicios() == null)
+            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+
         // se mueve al método afterModify
         // actualizarAtributos(dto);
         // "instalado" indica si se acaba de instalar el abonado, si ya estaba instalado devuelve false
@@ -1019,12 +1022,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      */
     private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean instalado) throws BusinessException, RuleException {
 
-        if (dto.getServicios() == null)
-            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
-
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
-            if (dto.getFecBaja() == null && AbonadoCCUtils.debePasarBI(dto) && !instalado) {
+            if (AbonadoCCUtils.debePasarBI(dto) && !instalado) {
 
                 AbonadosServicioBIDTO asbi = null;
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
