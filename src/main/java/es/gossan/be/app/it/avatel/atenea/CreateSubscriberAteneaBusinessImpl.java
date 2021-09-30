@@ -144,19 +144,17 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
 
-        if (transaction != null) {
+        String transactionId = (transaction != null) ? transaction.getTransactionId() : "0"; // Asignamos 0 en caso de obtener TimeOut en ATENEA
 
-            abonadoAtributoCCBusiness.persistir(
-                    new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+        abonadoAtributoCCBusiness
+                .persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transactionId));
 
-            if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
-                for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
-                    child.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId());
-                    abonadoAtributoCCBusiness.persistir(
-                            new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
-                }
+        if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
+            for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
+                child.addAttribute(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transactionId);
+                abonadoAtributoCCBusiness
+                        .persistir(new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transactionId));
             }
-
         }
 
     }
