@@ -1,5 +1,8 @@
 package es.gossan.be.app.it.avatel.atenea;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.TipoIdentificacionEnum;
@@ -19,10 +22,14 @@ public enum GetUpdateCustomerRequest {
         return updateCustomer;
     }
 
-    public UpdateCustomer customer(ClienteCCDTO customer, AbonadosCCDTO subscriber) {
+    public UpdateCustomer customer(ClienteCCDTO customer, List<AbonadosCCDTO> subscriber) {
         UpdateCustomer updateCustomer = new UpdateCustomer();
 
-        updateCustomer.setMsisdn(subscriber.getTxtTerminal());
+        List<String> numbers = new ArrayList<>();
+        for (AbonadosCCDTO item : subscriber) {
+            numbers.add(item.getTxtTerminal());
+        }
+        updateCustomer.setNumbers(numbers);
 
         updateCustomer.setNewOwner(createOwner(customer));
 

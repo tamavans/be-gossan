@@ -439,6 +439,18 @@
             and fec_baja is null
     </select>
     
+    
+    <select id="tieneAbonadosAteneaSinInstalar" resultType="String">
+        select txt_terminal 
+        from cc_abonados ab 
+        where ab.cod_cliente = #{id} 
+            and ab.cod_sec= (select max(sab.cod_sec) from cc_abonados sab where sab.cod_abonado = ab.cod_abonado) 
+            and cod_provision=8
+            and fec_baja is null
+            and fec_instalacion is null
+    </select>
+    
+    
     <select id="siguienteCliente" parameterType="ClienteCCDTO" resultType="long">
         SELECT MIN(c.cod_cliente)
         FROM cc_clientes c

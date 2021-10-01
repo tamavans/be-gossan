@@ -193,6 +193,8 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
 
     Long comprobarDominio(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
+    List<String> tieneAbonadosAteneaSinInstalar(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
+
     @Deprecated
     Long validarPLOTPolaris(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 

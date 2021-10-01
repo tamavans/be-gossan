@@ -36,7 +36,6 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
-import es.gossan.it.atenea.model.customer.UpdateCustomer;
 import es.gossan.it.atenea.service.line.ChangeCustomerLineService;
 import es.gossan.it.atenea.service.line.ServicesLineService;
 
@@ -144,28 +143,26 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
             AbonadosCCDTO origenSubscriber, List<AbonadosCCDTO> listChilds) throws RuleException {
 
         try {
-            // TODO si es provision atenea sólo puede tener hijos --> regla de negocio un abonado atenea de telefono hijo no puede tener otro hijo!!!
             if (origenSubscriber.getCodProvision() != null && origenSubscriber.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) {
                 ateneaLineChangeCustomerService
-                        .update(Collections.singletonList(GetUpdateCustomerRequest.from.customer(destinoCustomer, origenSubscriber)));
+                        .update(GetUpdateCustomerRequest.from.customer(destinoCustomer, Collections.singletonList(origenSubscriber)));
             } else {
-                List<UpdateCustomer> updateLineCustomer = getUpdateCustomers(destinoCustomer, listChilds);
+                List<AbonadosCCDTO> updateLineCustomer = getAteneaListMSISDN(listChilds);
                 if (!updateLineCustomer.isEmpty()) {
-                    ateneaLineChangeCustomerService.update(updateLineCustomer);
+                    ateneaLineChangeCustomerService.update(GetUpdateCustomerRequest.from.customer(destinoCustomer, updateLineCustomer));
                 }
             }
-
         } catch (AteneaDataException e) {
             rollbackIndexChangeSubscriberAtenea.rollbackIndexlucene(origenSubscriber.getCliente().getId(), destinoCustomer.getId());
             throw new RuleException(e.getMessage(), e);
         }
     }
 
-    private List<UpdateCustomer> getUpdateCustomers(ClienteCCDTO destinoCustomer, List<AbonadosCCDTO> listChilds) {
-        List<UpdateCustomer> data = new ArrayList<>(listChilds.size());
+    private List<AbonadosCCDTO> getAteneaListMSISDN(List<AbonadosCCDTO> listChilds) {
+        List<AbonadosCCDTO> data = new ArrayList<>(listChilds.size());
         for (AbonadosCCDTO item : listChilds) {
             if (item.getCodProvision() != null && item.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) {
-                data.add(GetUpdateCustomerRequest.from.customer(destinoCustomer, item));
+                data.add(item);
             }
         }
         return data;

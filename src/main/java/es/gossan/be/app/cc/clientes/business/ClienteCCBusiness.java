@@ -570,6 +570,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto) && estanModificadosDatosAtenea(dto)) {
             try {
+                comprobarAbobadosAteneaSinInstalar(dto);
+
                 Optional<AteneaServiceFactory> ateneafactory = createAteneaFactory.getInstance(Optional.of(new DomainDTO(dto.getDomain())));
                 if (!ateneafactory.isPresent())
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
@@ -609,6 +611,28 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             return getDao().tieneAbonadosAtenea(new ClienteCCDTO(dto.getId())) > 0;
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
+
+    private void comprobarAbobadosAteneaSinInstalar(ClienteCCDTO dto) throws BusinessException, RuleException {
+
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del cliente");
+        }
+
+        List<String> listTxtTerminal = null;
+        try {
+            listTxtTerminal = getDao().tieneAbonadosAteneaSinInstalar(new ClienteCCDTO(dto.getId()));
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+        if (listTxtTerminal != null && !listTxtTerminal.isEmpty()) {
+            StringBuilder sbuild = new StringBuilder();
+            for (String terminal : listTxtTerminal) {
+                sbuild.append(",").append(terminal);
+            }
+            throw new RuleException(
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_ATENEA_ABONADO_SIN_INSTALAR, sbuild.substring(1)));
         }
     }
 

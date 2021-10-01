@@ -2239,6 +2239,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (StringUtils.isBlank(dto.getAbonadoObs().getTxtOperacion()))
             dto.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
 
+        if (dto.getPropagateMQ() != null) {
+            subscriptonDown.setPropagateMQ(dto.getPropagateMQ());
+        }
+
         return subscriptonDown;
     }
 
