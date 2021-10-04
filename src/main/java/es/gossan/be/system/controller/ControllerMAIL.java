@@ -45,17 +45,13 @@ public class ControllerMAIL {
         }
     }
 
-    @PostMapping(path = "/enviar/{codcliente}")
-    public void enviarCliente(
-            @PathVariable(required = true, value = "Código de cliente a través del cual se obtendrá la configuración de envío") Long codCliente,
-            @RequestBody MailDTO dto) {
+    @PostMapping(path = "/enviar/{codCliente}")
+    public void enviarCliente(@PathVariable(required = true) Long codCliente, @RequestBody MailDTO dto) {
         try {
-            if (codCliente != null) {
-                ConfigMailDTO configMail = configMailBusiness.ofCliente(clienteCCBusiness.findById(new ClienteCCDTO(codCliente)));
+            ConfigMailDTO configMail = configMailBusiness.ofCliente(clienteCCBusiness.findById(new ClienteCCDTO(codCliente)));
 
-                if (configMail != null) {
-                    clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
-                }
+            if (configMail != null) {
+                clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
             }
 
             clienteMailBusiness.sendMail(dto);
