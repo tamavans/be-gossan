@@ -40,6 +40,10 @@
                 AND s.IND_FORMAPAGO = #{indFormapago}
             </if>
             
+			<if test="numSerieBIDTO != null and numSerieBIDTO.id != null">
+                AND s.COD_NUM_SERIE = #{numSerieBIDTO.id}
+          	</if>
+            
         </where>
     </delete>
     
@@ -95,6 +99,10 @@
             <if test="indFormapago != null">
                 AND IND_FORMAPAGO = #{indFormapago}
             </if>
+            
+			<if test="numSerieBIDTO != null and numSerieBIDTO.id != null">
+                AND COD_NUM_SERIE = #{numSerieBIDTO.id}
+          	</if>
             
         </where>
     </select>
@@ -270,6 +278,10 @@
             <if test="indFormapago != null">
                 AND s.IND_FORMAPAGO = #{indFormapago}
             </if>
+            
+			<if test="numSerieBIDTO != null and numSerieBIDTO.id != null">
+                AND s.COD_NUM_SERIE = #{numSerieBIDTO.id}
+          	</if>
             
         </where>
     </select>

@@ -2533,6 +2533,14 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             list.add("-e " + (new SimpleDateFormat("yyyyMMdd")).format(factura.getFecEmision()));
         }
 
+        if (factura.getNumSerieBIDTO() != null && factura.getNumSerieBIDTO().getId() != null) {
+            list.add("-r" + factura.getNumSerieBIDTO().getId());
+        }
+
+        if (factura.getCodClienteFacturaGsParam() != null) {
+            list.add("-w" + factura.getCodClienteFacturaGsParam());
+        }
+
         return list;
     }
 
