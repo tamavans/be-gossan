@@ -2224,8 +2224,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private AbonadosCCDTO setUpSubscripcionToDown(AbonadosCCDTO dto) throws BusinessException {
 
         AbonadosCCDTO subscriptonDown = getMinimalById(dto);
-        subscriptonDown.setAbonadoObs(dto.getAbonadoObs());
+
+        if (StringUtils.isBlank(dto.getAbonadoObs().getTxtOperacion()))
+            dto.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
         dto.getAbonadoObs().setAbonado(subscriptonDown);
+
+        subscriptonDown.setAbonadoObs(dto.getAbonadoObs());
 
         if (dto.getFecBaja() == null || UtilsEnum.instance.equalsObject(dto.getFecBaja(), new Date())) {
             GregorianCalendar gc = new GregorianCalendar();
@@ -2235,9 +2239,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         } else {
             subscriptonDown.setFecBaja(UtilsEnum.instance.limpiarFecha(dto.getFecBaja()));
         }
-
-        if (StringUtils.isBlank(dto.getAbonadoObs().getTxtOperacion()))
-            dto.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
 
         if (dto.getPropagateMQ() != null) {
             subscriptonDown.setPropagateMQ(dto.getPropagateMQ());

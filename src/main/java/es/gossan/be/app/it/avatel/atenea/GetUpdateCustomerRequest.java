@@ -53,8 +53,8 @@ public enum GetUpdateCustomerRequest {
             owner.setType(CustomerType.PARTICULAR.value());
         }
 
-        if (customer.getNacionalidad() != null) {
-            owner.setNacionalidad(customer.getNacionalidad().getName());
+        if (customer.getNacionalidad() != null && customer.getNacionalidad().getId() != null) {
+            owner.setNacionalidad(String.valueOf(customer.getNacionalidad().getId()));
         } else {
             owner.setNacionalidad("");
         }

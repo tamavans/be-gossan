@@ -58,19 +58,19 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
         if (!service.isPresent())
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
 
-        List<AbonadoAtributoCCDTO> attr = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId())));
-        if (attr != null) {
-            Set<Long> selectedIdAttr = subscriber.getAttributeMap().keySet();
-            subscriber.setAtributosEliminar(new ArrayList<>());
-            for (AbonadoAtributoCCDTO item : attr) {
-                if (!selectedIdAttr.contains(item.getAtributo().getId())) {
-                    subscriber.getAtributosEliminar().add(item);
+        if (subscriber.getFecInstalacion() != null) {
+            List<AbonadoAtributoCCDTO> attr = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId())));
+            if (attr != null) {
+                Set<Long> selectedIdAttr = subscriber.getAttributeMap().keySet();
+                subscriber.setAtributosEliminar(new ArrayList<>());
+                for (AbonadoAtributoCCDTO item : attr) {
+                    if (!selectedIdAttr.contains(item.getAtributo().getId())) {
+                        subscriber.getAtributosEliminar().add(item);
+                    }
                 }
             }
-        }
-        abonadosCCBusiness.modify(subscriber);
+            abonadosCCBusiness.modify(subscriber);
 
-        if (subscriber.getFecInstalacion() != null) {
             try {
                 ResponseTransaction transaction = service.get().createUpdateLineService().update(updatePackageAtenea);
 
@@ -81,7 +81,10 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
                 throw new RuleException(e.getMessage(), e);
             }
         } else {
-            if (subscriber.getSubscribersChild() != null && subscriber.getSubscribersChild().size() > 0) {
+
+            abonadosCCBusiness.modify(subscriber);
+
+            if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
                 for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
                     updateAtributosChilds(child);
                 }
