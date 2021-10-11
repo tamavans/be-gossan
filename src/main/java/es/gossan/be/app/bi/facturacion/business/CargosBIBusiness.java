@@ -12,6 +12,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.app.cc.almacen.business.IIVOrdenesCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
@@ -359,10 +363,18 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     private void createMessage(CargosBIDTO dto, Long queue) throws BusinessException, RuleException {
-        messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
+        try {
+            messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
+        } catch (JsonProcessingException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
     }
 
-    private String getBodyMessage(CargosBIDTO dto) {
-        return String.format("{\"%s\": %d}", ConstantesMQ.AttributesJSON.COD_EJECUCION, dto.getId());
+    private String getBodyMessage(CargosBIDTO dto) throws JsonProcessingException {
+        // Se decice meter el DTO completo ya que en los mensajes para el borrado son necesarios, ya que cuando MQ vaya a tratar el mensaje no
+        // existirá
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.setSerializationInclusion(Include.NON_NULL);
+        return mapper.writeValueAsString(dto);
     }
 }

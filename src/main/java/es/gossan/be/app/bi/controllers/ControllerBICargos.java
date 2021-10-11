@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -62,4 +63,16 @@ public class ControllerBICargos extends BasicController<CargosBIDTO, CargosBIMap
         }
     }
 
+    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    public void delete(@PathVariable Long id) {
+        try {
+            getBusiness().delete(getBusiness().findById(getObjectFor(id)));
+        } catch (RuleException re) {
+            getLogger().warn(re.getMessage(), re);
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
 }
