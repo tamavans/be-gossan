@@ -146,12 +146,20 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadoAtributoCCDTO orderId = getOrder(subscriber);
+
         if (subscriber.getCodAbonadoPadre() != null) {
-            AbonadoAtributoCCDTO fatherOrderId = getOrder(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
-            if (fatherOrderId != null && StringUtils.isNotBlank(fatherOrderId.getValue()) && fatherOrderId.getValue().equals(orderId.getValue())) {
-                subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+
+            AbonadosCCDTO subscriberFather = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+            if (UtilsEnum.instance.esTelefonoMovil(subscriberFather.getTxtTerminal())) {
+
+                AbonadoAtributoCCDTO fatherOrderId = getOrder(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+                if (fatherOrderId != null && StringUtils.isNotBlank(fatherOrderId.getValue()) && fatherOrderId.getValue().equals(orderId.getValue())
+                        && subscriberFather.getFecInstalacion() == null) {
+                    subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+                }
             }
         }
+
         checkDismiss(subscriber, orderId.getValue());
 
         dismissSubscriber(subscriber);
