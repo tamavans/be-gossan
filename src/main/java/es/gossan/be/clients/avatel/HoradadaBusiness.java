@@ -211,16 +211,16 @@ public class HoradadaBusiness implements IHoradadaBusiness {
 
                 // actualizar cliente
                 if (!StringUtils.isBlank(logDTO.getEmail()) && EmailValidator.instance.validarMail(logDTO.getEmail())) {
-                    try {
-                        if (!StringUtils.containsIgnoreCase(cliente.getTxtEmail(), logDTO.getEmail())) {
-                            cliente = clienteCCBusiness.findById(cliente);
-                            if (EmailValidator.instance.validarMail(cliente.getTxtEmail())) {
+                    if (!StringUtils.containsIgnoreCase(cliente.getTxtEmail(), logDTO.getEmail())) {
+                        cliente = clienteCCBusiness.findById(cliente);
+                        if (EmailValidator.instance.validarMail(cliente.getTxtEmail())) {
+                            if (StringUtils.isBlank(cliente.getTxtEmail())) {
+                                cliente.setTxtEmail(logDTO.getEmail());
+                            } else {
                                 cliente.setTxtEmail(cliente.getTxtEmail() + UtilsEnum.TOKEN_PTOCOMA + logDTO.getEmail());
-                                clienteCCBusiness.modify(cliente);
                             }
+                            clienteCCBusiness.modify(cliente);
                         }
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
                     }
                 }
 
