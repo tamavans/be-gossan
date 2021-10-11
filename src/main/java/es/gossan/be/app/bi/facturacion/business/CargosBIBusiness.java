@@ -22,6 +22,7 @@ import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
@@ -34,6 +35,9 @@ import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
 import es.gossan.common.dto.app.cc.almacen.TipoOrdenesEnum;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
+import es.gossan.common.dto.mq.ConstantesMQ;
+import es.gossan.common.dto.mq.MessageMQDTO;
+import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
@@ -58,6 +62,8 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     private IPeriodosBIBusiness periodosBIBusiness;
     @Autowired
     private ContextApp contextApp;
+    @Autowired
+    private IMessageMQBusiness messageMQBusiness;
 
     @Override
     @Autowired(required = true)
@@ -152,6 +158,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
             ivOrdenesCCBusiness.create(orden);
         }
 
+        createMessage(dto, ConstantesMQ.Queues.CREAR_CARGO_EXTRA);
     }
 
     @Override
@@ -176,6 +183,8 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         if (dto.getConcepto() != null && StringUtils.isBlank(dto.getTxtConcepto())) {
             dto.setTxtConcepto(dto.getConcepto().getName());
         }
+
+        createMessage(dto, ConstantesMQ.Queues.EDITAR_CARGO_EXTRA);
     }
 
     @Override
@@ -218,6 +227,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
             ivOrdenesCCBusiness.create(orden);
         }
 
+        createMessage(dto, ConstantesMQ.Queues.ELIMINAR_CARGO_EXTRA);
     }
 
     @Override
@@ -348,4 +358,11 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
     }
 
+    private void createMessage(CargosBIDTO dto, Long queue) throws BusinessException, RuleException {
+        messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
+    }
+
+    private String getBodyMessage(CargosBIDTO dto) {
+        return String.format("{\"%s\": %d}", ConstantesMQ.AttributesJSON.COD_EJECUCION, dto.getId());
+    }
 }
