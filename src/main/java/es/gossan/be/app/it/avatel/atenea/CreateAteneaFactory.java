@@ -19,6 +19,7 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.AteneaServiceFactoryImpl;
+import es.gossan.it.atenea.ITimeOutNotification;
 import es.gossan.it.atenea.model.security.AutenticationData;
 
 @Component("createAteneaFactory")
@@ -34,6 +35,8 @@ public class CreateAteneaFactory implements Serializable {
 
     @Autowired
     private IParamGSBusiness paramGSBusiness;
+    @Autowired
+    private ITimeOutNotification timeOutNotification;
 
     public Optional<AteneaServiceFactory> getInstance(Optional<DomainDTO> domain) throws BusinessException {
 
@@ -69,9 +72,17 @@ public class CreateAteneaFactory implements Serializable {
                 public void log(String message) {
                     LOGGER.info(String.format("[%s]: %s", profile, message));
                 }
-            }));
+            }), Optional.of(timeOutNotification));
         }
         return null;
+    }
+
+    public ITimeOutNotification getTimeOutNotification() {
+        return timeOutNotification;
+    }
+
+    public void setTimeOutNotification(ITimeOutNotification timeOutNotification) {
+        this.timeOutNotification = timeOutNotification;
     }
 
 }
