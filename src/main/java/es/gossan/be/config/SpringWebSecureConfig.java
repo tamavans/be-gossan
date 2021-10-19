@@ -331,7 +331,8 @@ public class SpringWebSecureConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/app/cc/gestion-documental/**").hasAuthority(GosPermisosEnum.CONSULTA_GESTOR_DOCUMENTAL.name())
 
                 // ControllerCCTipoIdentificador
-                .antMatchers("/api/app/cc/tipo-identificador/**").hasAuthority(GosPermisosEnum.CONSULTA_CLIENTE.name())
+                .antMatchers(new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_TIPOIDENTIFICADOR).append("/**").toString())
+                .hasAuthority(GosPermisosEnum.CONSULTA_CLIENTE.name())
 
                 // ControllerCCAbonado
                 .antMatchers(HttpMethod.POST, new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_ABONADO).append("/").toString())

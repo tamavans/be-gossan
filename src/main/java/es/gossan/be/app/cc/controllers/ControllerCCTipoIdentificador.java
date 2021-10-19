@@ -10,10 +10,11 @@ import es.gossan.be.app.cc.clientes.business.ITipoIdentificadorCCBusiness;
 import es.gossan.be.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.clientes.TipoIdentificadorCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/tipo-identificador")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_TIPOIDENTIFICADOR)
 public class ControllerCCTipoIdentificador extends BasicController<TipoIdentificadorCCDTO, TipoIdentificadorCCMapper, ITipoIdentificadorCCBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerCCTipoIdentificador.class);
