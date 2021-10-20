@@ -216,11 +216,28 @@
             <if test="filtrarBaja != null and filtrarBaja">
                 AND ps.FEC_HASTA is null
             </if>
-            <if test="vigente">
+            <if test="vigente and (listadoServiciosAbonado == null or (listadoServiciosAbonado !=null and listadoServiciosAbonado.isEmpty()))">
+                AND (( TO_DATE( TO_CHAR(sysdate,'DD/MM/YYYY') ,'DD/MM/YYYY') BETWEEN TO_DATE (TO_CHAR(ps.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY') 
+                             AND TO_DATE( TO_CHAR(ps.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY') ) OR ps.FEC_HASTA IS NULL)
                 AND (( TO_DATE( TO_CHAR(sysdate,'DD/MM/YYYY') ,'DD/MM/YYYY') BETWEEN TO_DATE (TO_CHAR(serv.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY') 
                              AND TO_DATE( TO_CHAR(serv.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY') ) OR serv.FEC_HASTA IS NULL)
                 AND ps.IND_VISIBLE = 1
             </if>
+            
+            <if test="vigente and listadoServiciosAbonado !=null and !listadoServiciosAbonado.isEmpty()">
+             AND
+                ( 
+                    (
+                      (( TO_DATE( TO_CHAR(sysdate,'DD/MM/YYYY') ,'DD/MM/YYYY') BETWEEN TO_DATE (TO_CHAR(ps.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY') 
+                      AND TO_DATE( TO_CHAR(ps.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY') ) OR ps.FEC_HASTA IS NULL)
+                      AND (( TO_DATE( TO_CHAR(sysdate,'DD/MM/YYYY') ,'DD/MM/YYYY') BETWEEN TO_DATE (TO_CHAR(serv.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY') 
+                      AND TO_DATE( TO_CHAR(serv.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY') ) OR serv.FEC_HASTA IS NULL)
+                      AND ps.IND_VISIBLE = 1
+                    ) 
+                    OR ps.COD_SERVICIO in <foreach item="id" collection="listadoServiciosAbonado" open="(" separator="," close=")">#{id}</foreach>
+                )
+            </if>
+            
             <if test="vigenteSoloEntreFecha">
                 AND (( TO_DATE( TO_CHAR(sysdate,'DD/MM/YYYY') ,'DD/MM/YYYY') BETWEEN TO_DATE (TO_CHAR(ps.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY') 
                              AND TO_DATE( TO_CHAR(ps.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY') ) OR ps.FEC_HASTA IS NULL)
