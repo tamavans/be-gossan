@@ -1,9 +1,13 @@
 package es.gossan.be.app.bi.facturacion.business;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +31,7 @@ import es.gossan.be.app.cc.log.business.ILogNotificacionCCBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.MailDataBuilder;
 import es.gossan.be.system.communication.mail.business.IEnvioFacturasMailBusiness;
 import es.gossan.be.system.communication.mail.business.IMailBusiness;
@@ -78,10 +83,12 @@ public class ProcesoEnvioFacturacion {
     private IUtilsMessages utilsMessages;
     @Autowired
     private IFacturaBIBusiness facturaBIBusiness;
+    private String fileLog;
+    private String tokenInfo = "";
+    private String esquema = "";
 
-    //
     public void enviar(Map<String, String> configMail, Properties javaMailProperties, String mailNotificacion, String nombreFactura,
-            List<FacturaBIDTO> list) throws BusinessException, RuleException {
+            List<FacturaBIDTO> list, boolean envioMasivo, GosUserDTO gosUserDTO) throws BusinessException, RuleException {
 
         Map<String, Object> map = new HashMap<>();
         JavaMailSender mailSender = null;
@@ -160,6 +167,39 @@ public class ProcesoEnvioFacturacion {
                 }
             }
         }
+
+        fileLog = null;
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOG_ENVIO_MAIL);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            try {
+                File f = new File(param.getValor());
+                if (f.exists() && f.canWrite()) {
+                    if (envioMasivo) {
+                        fileLog = param.getValor();
+                        fileLog += new SimpleDateFormat("yyyyMMdd_hhmm").format(new Date());
+                        if (gosUserDTO != null) {
+                            userName = gosUserDTO.getUsername();
+                            esquema = gosUserDTO.getConnectionProfile().name();
+                            fileLog += "_" + userName;
+                        }
+                    } else {
+                        fileLog = param.getValor() + "envio_manual";
+
+                        if (gosUserDTO != null) {
+                            userName = gosUserDTO.getUsername();
+                            esquema = gosUserDTO.getConnectionProfile().name();
+                            fileLog += "_" + userName;
+                        }
+                        tokenInfo = " - Usuario: [" + userName + "] Esquema: [" + esquema + "] Hora: ["
+                                + new SimpleDateFormat("dd/MM/yyyy hh:mm").format(new Date()) + "]";
+                    }
+                }
+            } catch (Exception ex) {
+                fileLog = null;
+                logger.error(ex.getMessage(), ex);
+            }
+        }
+
         try {
             JavaMailSenderImpl temp = new JavaMailSenderImpl();
             temp.setHost(configMail.get("host"));
@@ -190,6 +230,32 @@ public class ProcesoEnvioFacturacion {
         } catch (Exception ex) {
             logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+        }
+
+        FileWriter file = null;
+        PrintWriter pw = null;
+
+        if (fileLog != null) {
+            try {
+                file = new FileWriter(fileLog, true);
+                pw = new PrintWriter(file);
+                if (StringUtils.isBlank(tokenInfo)) {
+                    pw.println("#### Impresion de Facturas ####");
+                    pw.println(
+                            "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
+                    pw.println(" ");
+                    pw.println("Usuario: " + userName);
+                    pw.println("Esquema: " + esquema);
+                    pw.println("Hora de Inicio: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm:SS").format(new Date())));
+                    pw.println("LT: " + String.valueOf(System.currentTimeMillis()));
+                    pw.println(
+                            "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
+                    pw.println(" ");
+                }
+            } catch (IOException e) {
+                file = null;
+                logger.error(e.getMessage(), e);
+            }
         }
 
         if (list != null) {
@@ -230,6 +296,11 @@ public class ProcesoEnvioFacturacion {
                                 } else {
                                     formatParamFechaEmision = new SimpleDateFormat(FORMATO_MM_YY, locale);
                                 }
+                                if (pw != null) {
+                                    pw.print(" Factura [" + (factura.getCodCliente() != null ? " CLI " + String.valueOf(factura.getCodCliente()) : "")
+                                            + (StringUtils.isBlank(factura.getNumFactura()) ? " # NF " + factura.getNumFactura() : "") + " # FID "
+                                            + String.valueOf(factura.getId()) + " # ML " + String.valueOf(factura.getMail()) + "]: ");
+                                }
 
                                 fechaEmi = formatParamFechaEmision.format(factura.getFecEmision());
                                 mesaniotxt = StringUtils.capitalize(formatMonthName.format(factura.getFecEmision()).toLowerCase() + " "
@@ -269,6 +340,9 @@ public class ProcesoEnvioFacturacion {
 
                                 envioFacturasMailBusiness.enviarMail(mailSender, mailDataBuilder.build(), map);
 
+                                if (pw != null)
+                                    pw.println("OK" + tokenInfo);
+
                                 if (facturaBIBusiness != null) {
                                     facturaBIBusiness.actualizarFechaEnvio(factura);
                                 } else {
@@ -280,16 +354,22 @@ public class ProcesoEnvioFacturacion {
                                     Thread.sleep(delay);
                             } catch (Throwable th) {
                                 logger.error(th.getMessage(), th);
+                                if (pw != null)
+                                    pw.println("Error al Enviar el correo " + tokenInfo);
                                 facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "Error al Enviar el correo: " + th.getMessage()));
                                 logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
                                         TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "Error al Enviar el correo: " + th.getMessage()));
                             }
                         } else {
+                            if (pw != null)
+                                pw.println("Error al recuperar la factura " + tokenInfo);
                             facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "Error al recuperar la factura."));
                             logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
                                     TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "Error al recuperar la factura."));
                         }
                     } else {
+                        if (pw != null)
+                            pw.println("La cuenta de correo no es correcta: " + factura.getMail() + tokenInfo);
                         facturasErrores
                                 .add(new WrapperDTO<FacturaBIDTO, String>(factura, "La cuenta de correo no es correcta: " + factura.getMail()));
                         logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
@@ -297,6 +377,8 @@ public class ProcesoEnvioFacturacion {
                     }
 
                 } else {
+                    if (pw != null)
+                        pw.println("No tiene correo " + tokenInfo);
                     facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "No tiene correo"));
                     logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
                             TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "No tiene Correo"));
@@ -304,6 +386,20 @@ public class ProcesoEnvioFacturacion {
             }
 
             userNotification(mailNotificacion, facturasErrores);
+
+            if (file != null) {
+                if (pw != null) {
+                    pw.flush();
+                    pw.close();
+                }
+
+                try {
+                    file.close();
+                } catch (Exception ex) {
+                    logger.error(ex.getMessage(), ex);
+                }
+            }
+
         }
     }
 

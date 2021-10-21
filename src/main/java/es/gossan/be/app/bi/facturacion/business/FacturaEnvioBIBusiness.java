@@ -17,6 +17,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -50,7 +51,7 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
     private IClienteCCBusiness clienteCCBusiness;
 
     @Override
-    public void envioFacturaDesdeFichero(FacturaEnvioDTO data) throws BusinessException, RuleException {
+    public void envioFacturaDesdeFichero(FacturaEnvioDTO data, GosUserDTO gosUserDTO) throws BusinessException, RuleException {
 
         List<FacturaBIDTO> list = null;
 
@@ -88,12 +89,13 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
                 mapConfig.put("origenPeticion", Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO.getValor()));
             }
 
-            procesoEnvioFacturacion.enviar(mapConfig, javaMailProperties, data.getMailNotification(), data.getNombreFactura(), list);
+            procesoEnvioFacturacion.enviar(mapConfig, javaMailProperties, data.getMailNotification(), data.getNombreFactura(), list, true,
+                    gosUserDTO);
         }
     }
 
     @Override
-    public void enviarFactura(FacturaBIDTO dto, String mailNotificacion) throws BusinessException, RuleException {
+    public void enviarFactura(FacturaBIDTO dto, String mailNotificacion, GosUserDTO gosUserDTO) throws BusinessException, RuleException {
         if (dto == null || dto.getId() == null || StringUtils.isBlank(dto.getMail()) || dto.getCodCliente() == null || dto.getFecEmision() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
         }
@@ -117,7 +119,7 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
             }
 
             procesoEnvioFacturacion.enviar(configMail.getConfig(), configMail.getProperties(), mailNotificacion, dto.getNumFactura(),
-                    Arrays.asList(dto));
+                    Arrays.asList(dto), false, gosUserDTO);
         } else {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_MAIL_NOT_CONFIG, dto.getMail()));
         }

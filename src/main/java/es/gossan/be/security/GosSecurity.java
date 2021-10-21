@@ -49,4 +49,13 @@ public class GosSecurity {
         }
         return false;
     }
+
+    public ContextApp getContextApp() {
+        return contextApp;
+    }
+
+    public void setContextApp(ContextApp contextApp) {
+        this.contextApp = contextApp;
+    }
+
 }

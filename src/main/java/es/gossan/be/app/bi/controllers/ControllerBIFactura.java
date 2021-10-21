@@ -477,7 +477,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @RequestMapping(path = "/enviarFactura", method = RequestMethod.POST)
     public void enviarFactura(@RequestBody FacturaBIDTO dto, @RequestParam(value = "mailNotificacion", required = false) String mailNotificacion) {
         try {
-            facturaEnvioBIBusiness.enviarFactura(dto, mailNotificacion);
+            facturaEnvioBIBusiness.enviarFactura(dto, mailNotificacion, gosSecurity.getContextApp().getUser());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
@@ -489,7 +489,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @RequestMapping(path = "/envioMasivoFactura", method = RequestMethod.POST)
     public void envioMasivoFactura(@RequestBody FacturaEnvioDTO dto) {
         try {
-            facturaEnvioBIBusiness.envioFacturaDesdeFichero(dto);
+            facturaEnvioBIBusiness.envioFacturaDesdeFichero(dto, gosSecurity.getContextApp().getUser());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
