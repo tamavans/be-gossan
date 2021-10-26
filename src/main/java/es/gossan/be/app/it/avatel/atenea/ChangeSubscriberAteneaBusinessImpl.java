@@ -209,10 +209,12 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                     data.put("title", mailMessage.getValor());
                     data.put("values", values);
 
-                    values.put("APPId: ", nombrePerfil.getValor());
+                    if (nombrePerfil != null && StringUtils.isNotBlank(nombrePerfil.getValor())) {
+                        values.put("APPId: ", nombrePerfil.getValor());
+                    }
                     values.put("Cliente origen: ", String.valueOf(origenCustomer.getId()));
                     values.put("Cliente destino: ", String.valueOf(destinoCustomer.getId()));
-                    values.put("MSISDN Afectados: ", txtTerminals.toString());
+                    values.put("MSISDN Afectados: ", txtTerminals.substring(2));
 
                     try {
                         clienteMailBusiness.sendMail(mailConfig, values);
