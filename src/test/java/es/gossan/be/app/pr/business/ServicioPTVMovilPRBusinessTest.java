@@ -79,7 +79,7 @@ public class ServicioPTVMovilPRBusinessTest {
     @Test(expected = RuleException.class)
     public void shouldBeValidIndTipo() throws BusinessException, RuleException {
         // given
-        ServicioPTVMovilPRDTO servicioPTVMovil = new ServicioPTVMovilPRDTO(1l, "1", 3);
+        ServicioPTVMovilPRDTO servicioPTVMovil = new ServicioPTVMovilPRDTO(1l, "1", 100);
         // when
         servicioPTVMovilPRBusiness.create(servicioPTVMovil);
     }
