@@ -12,14 +12,16 @@
         	SERIAL_NUMBER,
         	ID_HOGAR,
         	PROCESS_STATUS,
-        	PROCESS_STATUS_DETAIL
+        	PROCESS_STATUS_DETAIL,
+        	PROVIDE
         )
         VALUES (
 	        #{abonado.id, 			javaType=long,		jdbcType=NUMERIC},
 	        #{serialNumber, 		javaType=String,	jdbcType=VARCHAR},
 	        #{idHogar, 				javaType=String,	jdbcType=VARCHAR},
 	        #{processStatus, 		javaType=integer,	jdbcType=NUMERIC},
-	        #{processStatusDetail, 	javaType=String,	jdbcType=VARCHAR}
+	        #{processStatusDetail, 	javaType=String,	jdbcType=VARCHAR},
+	        #{provide,				javaType=integer,	jdbcType=NUMERIC}
         )
     </insert>
 
@@ -29,7 +31,8 @@
             SERIAL_NUMBER = 		#{serialNumber, 		javaType=String,	jdbcType=VARCHAR},
             ID_HOGAR = 				#{idHogar, 				javaType=String,	jdbcType=VARCHAR},
             PROCESS_STATUS = 		#{processStatus, 		javaType=integer,	jdbcType=NUMERIC},
-            PROCESS_STATUS_DETAIL = #{processStatusDetail, 	javaType=String,	jdbcType=VARCHAR} 
+            PROCESS_STATUS_DETAIL = #{processStatusDetail, 	javaType=String,	jdbcType=VARCHAR},
+            PROVIDE = 				#{provide,				javaType=integer,	jdbcType=NUMERIC}
         </set>
         WHERE COD_ABONADO = #{abonado.id}
     </update>
@@ -44,7 +47,8 @@
         	SERIAL_NUMBER,
         	ID_HOGAR,
         	PROCESS_STATUS,
-        	PROCESS_STATUS_DETAIL
+        	PROCESS_STATUS_DETAIL,
+        	PROVIDE
         FROM CC_ABONADO_GOLIX
         WHERE COD_ABONADO = #{abonado.id}
     </select>
@@ -54,7 +58,8 @@
         	SERIAL_NUMBER,
         	ID_HOGAR,
         	PROCESS_STATUS,
-        	PROCESS_STATUS_DETAIL
+        	PROCESS_STATUS_DETAIL,
+        	PROVIDE
         FROM CC_ABONADO_GOLIX
     </select>
 
@@ -63,7 +68,8 @@
         	SERIAL_NUMBER,
         	ID_HOGAR,
         	PROCESS_STATUS,
-        	PROCESS_STATUS_DETAIL
+        	PROCESS_STATUS_DETAIL,
+        	PROVIDE
         FROM CC_ABONADO_GOLIX
         <where>
         	<if test="abonado != null and abonado.id != null">
@@ -80,6 +86,7 @@
         <result column="ID_HOGAR" 				property="idHogar" 				javaType="String" />
         <result column="PROCESS_STATUS" 		property="processStatus" 		javaType="integer" />
         <result column="PROCESS_STATUS_DETAIL" 	property="processStatusDetail" 	javaType="String" />
+		<result column="PROVIDE" 				property="provide"		 		javaType="integer" />
   
         <association property="abonado" resultMap="abonadoMap">
         </association>
