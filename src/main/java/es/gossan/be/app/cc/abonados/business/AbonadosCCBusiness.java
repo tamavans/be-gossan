@@ -2308,10 +2308,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             accionesProgramadasPRBusiness.create(accion);
         }
 
-        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esAbonadoAtenea(dto) && esBajaInmediata(dto)) {
-            dismissSubscriber(dto);
-        } else {
-            createMessageAt(dto, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
+        if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
+            if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esAbonadoAtenea(dto) && esBajaInmediata(dto)) {
+                dismissSubscriber(dto);
+            } else {
+                createMessageAt(dto, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
+            }
         }
     }
 
