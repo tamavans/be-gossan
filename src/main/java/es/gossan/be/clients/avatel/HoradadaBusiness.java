@@ -180,7 +180,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         if (dto != null && !StringUtils.isBlank(dto.getNif())) {
             List<ClienteCCDTO> list = null;
             ClienteCCDTO filtro = new ClienteCCDTO();
-            filtro.setTxtIndfiscal(dto.getNif());
+            filtro.setTxtIndfiscal(StringUtils.upperCase(dto.getNif()));
             if (dto.getCodCliente() != null) {
                 filtro.setCodCliente(dto.getCodCliente());
             }

@@ -1478,7 +1478,7 @@
         <where>
             cod_sec=(select max(b.cod_sec) from cc_clientes b where b.cod_cliente=c.cod_cliente)
             <if test="txtIndfiscal != null">
-                AND c.txt_indfiscal like #{txtIndfiscal}
+                AND UPPER(c.txt_indfiscal) like #{txtIndfiscal}
             </if>
              <if test="codCliente != null">
                 AND (
