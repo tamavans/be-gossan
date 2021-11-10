@@ -382,7 +382,7 @@
 		 -->
 		SELECT cod_incidencia as "codIncidencia"
         FROM CO_INTRO_CARTERA
-        WHERE num_factinterno=#{factura.id} and ind_desaplicado>0 and cod_incidencia is not null
+        WHERE num_factinterno=#{factura.id} and cod_incidencia is not null
     </select>
     
     <select id="obtenerIndDesaplicado" parameterType="IntroCarteraCODTO" resultType="Long">
