@@ -2154,50 +2154,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         accionBajaAbonado.realizarAccion(dto);
 
-        if (activeAleaOnOff && !StringUtils.isBlank(dto.getIdProvision()) && dto.getCodProvision() != null) {
-            AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
-            accion.setFecEjecucion(dto.getFecBaja());
-            accion.setFecIntro(new Date());
-            accion.setIndAccion(TipoAccionProgramada.DESACTIVAR.getId());
-            accion.setIndAjuste(0);
-            accion.setCodProvision(dto.getCodProvision());
-            accion.setTxtRequest(createJSONObject(dto));
-            accionesProgramadasPRBusiness.create(accion);
-        }
-
-        // si el padre ya está de baja NO debemos llamar a ATENEA
-        if (padreAbonadoActivo(dto) && provisionStatus.isActive(ProvisionEnum.ATENEA)
-                && UtilsEnum.instance.compararFechas(dto.getFecBaja(), new Date()) <= 0) {
-
-            dismissSubscriber(dto);
-
-        } else {
-            // si NO se ha llamado a ATENEA, añadir baja en la cola
-            createMessageAt(dto, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
-        }
-
         bajaHijosAbonado(dto);
-    }
 
-    private boolean padreAbonadoActivo(AbonadosCCDTO dto) {
-        AbonadosCCDTO abonadoPadre = null;
-        Long idPadre = dto.getCodAbonadoPadre();
+        provisionParaBajaAbonado(dto);
 
-        try {
-
-            // Si idPadre es null, él es el padre y por tanto, está activo
-            if (idPadre == null) {
-                return true;
-            }
-
-            AbonadosCCDTO newDto = new AbonadosCCDTO(idPadre);
-            abonadoPadre = getDao().getById(newDto);
-
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-        }
-
-        return abonadoPadre.getFecBaja() == null || (abonadoPadre.getFecBaja() != null && abonadoPadre.getFecBaja().after(new Date()));
     }
 
     private void validateBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
@@ -2331,22 +2291,37 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     child.setAbonadoObs(dto.getAbonadoObs());
                     child.setPropagateMQ(dto.getPropagateMQ());
                     bajaAbonado(child);
-
-                    // si uno de los hijos fuera una producción de ATENEA... (codProvision = 8 y txtTerminal es un teléfono) también se tiene que
-                    // llamar a ATENA
-
-                    if (esAbonadoAtenea(child)) {
-                        dismissSubscriber(child);
-                    }
-
                 }
             }
         }
     }
 
-    private boolean esAbonadoAtenea(AbonadosCCDTO child) {
-        return child.getCodProvision() != null && child.getCodProvision() == ProvisionEnum.ATENEA.getValue()
-                && UtilsEnum.instance.esTelefonoMovil(child.getTxtTerminal());
+    private void provisionParaBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+        if (activeAleaOnOff && !StringUtils.isBlank(dto.getIdProvision()) && dto.getCodProvision() != null) {
+            AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
+            accion.setFecEjecucion(dto.getFecBaja());
+            accion.setFecIntro(new Date());
+            accion.setIndAccion(TipoAccionProgramada.DESACTIVAR.getId());
+            accion.setIndAjuste(0);
+            accion.setCodProvision(dto.getCodProvision());
+            accion.setTxtRequest(createJSONObject(dto));
+            accionesProgramadasPRBusiness.create(accion);
+        }
+
+        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esAbonadoAtenea(dto) && esBajaInmediata(dto)) {
+            dismissSubscriber(dto);
+        } else {
+            createMessageAt(dto, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
+        }
+    }
+
+    private boolean esBajaInmediata(AbonadosCCDTO dto) {
+        return UtilsEnum.instance.compararFechas(dto.getFecBaja(), new Date()) <= 0;
+    }
+
+    public boolean esAbonadoAtenea(AbonadosCCDTO subscriber) {
+        return subscriber.getCodProvision() != null && subscriber.getCodProvision() == ProvisionEnum.ATENEA.getValue()
+                && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal());
     }
 
     public List<AbonadosCCDTO> getChilds(AbonadosCCDTO dto) throws BusinessException {
@@ -3096,7 +3071,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    public void dismissSubscriber(AbonadosCCDTO subscriber) {
+    public void dismissSubscriber(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
 
         try {
             Optional<DomainDTO> domain = obtenerDominio(subscriber);
@@ -3109,10 +3084,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             if (dismissLineService != null)
                 dismissLineService.cancelActiveLine(subscriber.getTxtTerminal());
 
-        } catch (AteneaDataException | BusinessException | RuleException e) {
-
-            logger.error(e.getMessage(), e);
-
+        } catch (AteneaDataException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
