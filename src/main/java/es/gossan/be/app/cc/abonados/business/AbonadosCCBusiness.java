@@ -2161,7 +2161,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         provisionParaBajaAbonado(dto);
 
-            }
+    }
 
     private void validateBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
         if (!gosSecurity.tienePermiso(GosPermisosEnum.BAJA_ABONADO)) {
@@ -2309,16 +2309,16 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             accion.setCodProvision(dto.getCodProvision());
             accion.setTxtRequest(createJSONObject(dto));
             accionesProgramadasPRBusiness.create(accion);
-                    }
+        }
 
         if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
             if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esAbonadoAtenea(dto) && esBajaInmediata(dto)) {
                 dismissSubscriber(dto);
             } else {
-                createMessageAt(dto, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
-                }
+                createMessageAt(dto, null, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
             }
         }
+    }
 
     private boolean esBajaInmediata(AbonadosCCDTO dto) {
         return UtilsEnum.instance.compararFechas(dto.getFecBaja(), new Date()) <= 0;
