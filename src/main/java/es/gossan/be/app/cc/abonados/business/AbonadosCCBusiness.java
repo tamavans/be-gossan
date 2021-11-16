@@ -3173,6 +3173,20 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     private boolean hayCambioPaquete(AbonadosCCDTO dto, AbonadosCCDTO original) {
+        if (dto.getPaquete() == null && original.getPaquete() == null)
+            return false;
+
+        if (dto.getPaquete() == null && original.getPaquete() != null //
+                || dto.getPaquete() != null && original.getPaquete() == null)
+            return true;
+
+        if (dto.getPaquete().getId() == null && original.getPaquete().getId() == null)
+            return false;
+
+        if (dto.getPaquete().getId() == null && original.getPaquete().getId() != null //
+                || dto.getPaquete().getId() != null && original.getPaquete().getId() == null)
+            return true;
+
         return !dto.getPaquete().getId().equals(original.getPaquete().getId());
     }
 
