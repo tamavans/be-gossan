@@ -207,6 +207,7 @@ import es.gossan.be.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.SubIncidenciaSPMapper;
 import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
+import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
 import es.gossan.be.mq.mapper.ListenerMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.be.mq.mapper.QueueMQMapper;
@@ -1506,5 +1507,11 @@ public class SpringJDBCConfig {
     @RequestScope
     public AvatelDatosClientesAbonadosPorComercialMapper avatelDatosClientesAbonadosPorComercialDAO() {
         return getMapper(AvatelDatosClientesAbonadosPorComercialMapper.class);
+    }
+
+    @Bean(name = "parlemPimServiciosPRDAO")
+    @RequestScope
+    public ParlemPimServiciosPRMapper createParlemPimServiciosPRDAO() {
+        return getMapper(ParlemPimServiciosPRMapper.class);
     }
 }

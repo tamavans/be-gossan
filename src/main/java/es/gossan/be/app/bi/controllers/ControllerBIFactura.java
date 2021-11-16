@@ -19,7 +19,7 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaEnvioBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.clients.parlem.IParlemPagosBusiness;
+import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;

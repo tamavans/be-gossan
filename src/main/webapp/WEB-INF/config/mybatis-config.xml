@@ -270,6 +270,7 @@
         
         <!-- CLIENTES -->
         <typeAlias type="es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDTO"		alias="AvatelDatosClientesAbonadosPorComercialDTO" />
+        <typeAlias type="es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO"							alias="ParlemPimServiciosPRDTO" />
     </typeAliases>
 
    

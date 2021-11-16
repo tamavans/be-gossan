@@ -1,4 +1,4 @@
-package es.gossan.be.clients.parlem;
+package es.gossan.be.clients.parlem.dto;
 
 import java.util.Date;
 import java.util.List;
@@ -8,6 +8,7 @@ public class AplicarCambiosPimDTO {
     private Date fechaOperacion;
     private Long codPim;
     private List<String> lineas;
+    private Boolean Baja;
 
     public Long getCodCliente() {
         return codCliente;
@@ -39,5 +40,13 @@ public class AplicarCambiosPimDTO {
 
     public void setLineas(List<String> lineas) {
         this.lineas = lineas;
+    }
+
+    public Boolean getBaja() {
+        return Baja;
+    }
+
+    public void setBaja(Boolean baja) {
+        Baja = baja;
     }
 }

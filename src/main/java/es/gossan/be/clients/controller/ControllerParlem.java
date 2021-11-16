@@ -10,10 +10,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.clients.parlem.AplicarCambiosPimDTO;
-import es.gossan.be.clients.parlem.DWHBusiness;
-import es.gossan.be.clients.parlem.DevolucionFacturaDTO;
-import es.gossan.be.clients.parlem.IParlemPagosBusiness;
+import es.gossan.be.clients.parlem.business.DWHBusiness;
+import es.gossan.be.clients.parlem.business.IParlemPIMBusiness;
+import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
+import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
+import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -33,6 +34,9 @@ public class ControllerParlem {
 
     @Autowired
     private IParlemPagosBusiness parlemPagosBusiness;
+
+    @Autowired
+    private IParlemPIMBusiness parlemPIMBusiness;
 
     private static final Logger logger = Logger.getLogger(ControllerParlem.class);
 
@@ -82,7 +86,7 @@ public class ControllerParlem {
     @PostMapping(path = "/aplicar-cambios-pim")
     public void aplicarCambiosPim(@RequestBody AplicarCambiosPimDTO aplicarCambiosPim) {
         try {
-            parlemPagosBusiness.aplicarCambiosPim(aplicarCambiosPim);
+            parlemPIMBusiness.aplicarCambiosPim(aplicarCambiosPim);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
