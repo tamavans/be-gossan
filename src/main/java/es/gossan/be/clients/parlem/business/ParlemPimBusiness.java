@@ -14,9 +14,14 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.app.ge.direccion.business.ILocalidadGEBusiness;
+import es.gossan.be.app.ge.direccion.business.IPaisGEBusiness;
+import es.gossan.be.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO;
+import es.gossan.be.clients.parlem.dto.PimClient;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -25,12 +30,25 @@ import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.TipoIdentificacionEnum;
+import es.gossan.common.dto.app.cc.clientes.TipoIdentificadorCCDTO;
+import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
+import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
+import es.gossan.common.dto.app.ge.direccion.LocalidadGEDTO;
+import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
+import es.gossan.common.dto.app.ge.direccion.ProvinciaGEDTO;
+import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
+import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
+import es.gossan.common.utils.Constantes;
 
 @Component("parlemPIMBusiness")
 @RequestScope
@@ -54,6 +72,14 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
     private IParamGSBusiness paramGSBusiness;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
+    private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
+    @Autowired
+    private IPaisGEBusiness paisGEBusiness;
+    @Autowired
+    private IProvinciaGEBusiness provinciaGEBusiness;
+    @Autowired
+    private ILocalidadGEBusiness localidadGEBusiness;
 
     @Override
     public void aplicarCambiosPim(AplicarCambiosPimDTO aplicarCambiosPim) throws BusinessException, RuleException {
@@ -219,5 +245,131 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
                 abonado.getServicios().add(abonadoServicio);
             }
         }
+    }
+
+    /**
+     * <p>
+     * Crea o actualiza el cliente en Gossan
+     * </p>
+     * <p>
+     * Devuelve el cliente creado o modificado
+     * </p>
+     * <p>
+     * Se relaciona el cliente SalesForce con Gossan a través del atributo
+     * 
+     * <pre>
+     * Constantes.Atributos.SalesForce.CUSTOMER_ID
+     * </pre>
+     * <p>
+     */
+    public ClienteCCDTO sincroniceCliente(PimClient pimCliente) throws BusinessException, RuleException {
+        ClienteCCDTO cliente;
+        List<ClienteAtributoCCDTO> listClienteAtributo = clienteAtributoCCBusiness
+                .find(new ClienteAtributoCCDTO(new AtributosDTO(Constantes.Atributos.SalesForce.CUSTOMER_ID), pimCliente.getId()));
+
+        if (listClienteAtributo.isEmpty()) {
+            cliente = new ClienteCCDTO();
+            pimClienteToGossanCliente(pimCliente, cliente);
+            cliente = clienteCCBusiness.create(cliente);
+            cliente.addAtribute(clienteAtributoCCBusiness
+                    .persistir(new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.SalesForce.CUSTOMER_ID))));
+        } else {
+            cliente = clienteCCBusiness.findById(listClienteAtributo.get(0).getCliente());
+            pimClienteToGossanCliente(pimCliente, cliente);
+            cliente = clienteCCBusiness.modify(cliente);
+            cliente.setAtributos(clienteAtributoCCBusiness.find(new ClienteAtributoCCDTO(cliente)));
+        }
+
+        return cliente;
+    }
+
+    /**
+     * <p>
+     * Toma la dirección Gossan y le asginar los valores de la dirección PIM
+     * <p>
+     */
+    private void pimAddressToGossanDireccion(PimClient.Address pimAddress, DireccionCCDTO gossanDireccion) throws BusinessException, RuleException {
+        PaisGEDTO pais = new PaisGEDTO();
+        pais.setName(pimAddress.getCountry());
+        List<PaisGEDTO> listPais = paisGEBusiness.findAll(pais);
+        if (listPais.isEmpty()) {
+            pais = paisGEBusiness.create(pais);
+        } else {
+            pais = listPais.get(0);
+        }
+
+        ProvinciaGEDTO provincia = new ProvinciaGEDTO();
+        provincia.setName(pimAddress.getState());
+        provincia.setPaisGEDTO(pais);
+        List<ProvinciaGEDTO> listProvincia = provinciaGEBusiness.find(provincia);
+        if (listProvincia.isEmpty()) {
+            provincia = provinciaGEBusiness.create(provincia);
+        } else {
+            provincia = listProvincia.get(0);
+        }
+
+        LocalidadGEDTO localidad = new LocalidadGEDTO();
+        localidad.setName(pimAddress.getCity());
+        localidad.setPaisGEDTO(pais);
+        localidad.setProvinciaGEDTO(provincia);
+        List<LocalidadGEDTO> listLocalidad = localidadGEBusiness.find(localidad);
+        if (listLocalidad.isEmpty()) {
+            localidad.setPostalCode(pimAddress.getPostalCode());
+            localidad = localidadGEBusiness.create(localidad);
+        } else {
+            localidad = listLocalidad.get(0);
+        }
+
+        gossanDireccion.setTxtCalle(pimAddress.getStreet());
+        gossanDireccion.setCodPostal(pimAddress.getPostalCode());
+        gossanDireccion.setLocalidad(localidad);
+    }
+
+    /**
+     * <p>
+     * Devuelve la dirección del cliente del tipo indicado. Si el cliente no tiene asociado una dirección del tipo indicado, devuelve una dirección
+     * con el tipo indicado
+     * </p>
+     */
+    private DireccionCCDTO direccionCliente(ClienteCCDTO cliente, TipoDireccionEnum tipoDireccion) {
+        DireccionCCDTO direccion = new DireccionCCDTO();
+        direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValor()));
+
+        if (cliente.getDirecciones() != null) {
+            for (DireccionClienteCCDTO direccionClienteLoop : cliente.getDirecciones()) {
+                if (direccionClienteLoop.getDireccion().getTipoCalle().getId().equals(tipoDireccion.getValor())) {
+                    direccion = direccionClienteLoop.getDireccion();
+                    break;
+                }
+            }
+        }
+
+        return direccion;
+    }
+
+    /**
+     * <p>
+     * Toma el cliente Gossan y le asginar los valores del cliente PIM
+     * <p>
+     */
+    private void pimClienteToGossanCliente(PimClient pimCliente, ClienteCCDTO gossanCliente) throws BusinessException, RuleException {
+        gossanCliente.setTxtNumtelf1(pimCliente.getPhone());
+        gossanCliente.setTxtLastApellido(pimCliente.getLastName());
+        gossanCliente.setTxtApellido(pimCliente.getFirstName());
+        gossanCliente.setTxtNumformatopago(pimCliente.getIban());
+        gossanCliente.setTipoIdentificador(new TipoIdentificadorCCDTO(TipoIdentificacionEnum.DNI_SIN_VALIDAR.getValue(), null));
+        gossanCliente.setTxtIndfiscal(pimCliente.getDocumentNumber());
+        gossanCliente.setTxtNombre(pimCliente.getName());
+        gossanCliente.setTxtEmail(pimCliente.getEmail());
+        gossanCliente.setFormapago(new FormaPagoCODTO(1l));
+        gossanCliente.setDirecciones(new ArrayList<>());
+
+        DireccionCCDTO direccion = direccionCliente(gossanCliente, TipoDireccionEnum.INSTALACION);
+        pimAddressToGossanDireccion(pimCliente.getShippingAddress(), direccion);
+        gossanCliente.getDirecciones().add(new DireccionClienteCCDTO(gossanCliente, direccion));
+
+        direccion = direccionCliente(gossanCliente, TipoDireccionEnum.FACTURACION);
+        pimAddressToGossanDireccion(pimCliente.getBillingAddress(), direccion);
+        gossanCliente.getDirecciones().add(new DireccionClienteCCDTO(gossanCliente, direccion));
     }
 }
