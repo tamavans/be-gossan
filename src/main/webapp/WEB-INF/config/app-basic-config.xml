@@ -14,7 +14,7 @@
             value="SELECT g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id AND g.id = gm.group_id " />
         <property name="authoritiesByUsernameQuery" value="SELECT ua.USERNAME, ua.AUTHORITY  FROM AUTHORITIES ua WHERE ua.username = ? " />
         <property name="usersByUsernameQuery"
-            value="SELECT username, password, enabled, datasource, personalname FROM users WHERE username = ? " />
+            value="SELECT username, password, enabled, datasource, personalname FROM users WHERE UPPER(username) = ? " />
     </bean>
 
 <!-- MAIL CONFIG -->
