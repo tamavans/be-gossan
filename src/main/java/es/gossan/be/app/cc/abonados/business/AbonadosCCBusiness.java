@@ -1426,7 +1426,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         deleteSubscriberRel(dto);
 
-        abonadoGolixCCBusiness.abonadosBusinessBeforeDelete(dto);
+        abonadoGolixCCBusiness.abonadosCCBusinessBeforeDelete(dto);
     }
 
     public void checkBeforeDelete(AbonadosCCDTO abonado) throws RuleException, BusinessException {
@@ -1552,7 +1552,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
         }
 
-        abonadoGolixCCBusiness.abonadosBusinessAfterFindById(dto);
+        abonadoGolixCCBusiness.abonadosCCBusinessAfterFindById(dto);
     }
 
     /**

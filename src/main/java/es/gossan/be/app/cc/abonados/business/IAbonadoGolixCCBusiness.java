@@ -13,8 +13,8 @@ public interface IAbonadoGolixCCBusiness extends IBasicBusiness<AbonadoGolixCCDT
 
     void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException;
 
-    void abonadosBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void abonadosCCBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException;
 
-    void abonadosBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void abonadosCCBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException;
 
 }
