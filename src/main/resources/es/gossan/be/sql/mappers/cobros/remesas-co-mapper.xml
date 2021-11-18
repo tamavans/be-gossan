@@ -30,6 +30,27 @@
     </select>
     
     
+    <select id="getById" parameterType="RemesaCODTO" resultMap="mapper">
+     SELECT 
+            COD_REMESA,
+            FEC_EN_REMESA,
+            FEC_REMESA,
+            IND_PACONTABLE,
+            TXT_FICHERO_REMESA
+        FROM CO_REMESAS
+        WHERE COD_REMESA = #{id}
+    </select>
+
+    <update id="updateRemesaTratada" parameterType="RemesaCODTO">
+	    UPDATE CO_REMESAS
+	    <set>
+	    REM_TRATADA = #{tratado, javaType=Integer, jdbcType=NUMERIC} 
+	    </set>
+	    
+	    WHERE COD_REMESA = #{id}
+   
+    </update>
+    
     <select id="find"  parameterType="RemesaCODTO" resultMap="mapper">
         SELECT 
             COD_REMESA,
@@ -47,6 +68,11 @@
                 </if>
                 )
             </if>
+            
+            <if test="tratado != null">
+                AND REM_TRATADA = #{tratado}
+            </if>
+            
         </where>
         ORDER BY FEC_REMESA DESC
     </select>
