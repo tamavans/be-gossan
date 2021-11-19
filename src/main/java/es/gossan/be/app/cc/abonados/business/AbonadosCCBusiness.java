@@ -1033,6 +1033,24 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
                 // !! vamos actualizando el valor de numCiclosAplicar
                 for (AbonadoServicioCCDTO item : dto.getServicios()) {
+
+                    /*
+                     * Pongo esto aquí porque se ha detectado abonadosServicios facturables que no estaban en BI, expongo la siguación:
+                     * 
+                     * - Se modificada el abonado y se añade un nuevo abonadoServicio al que no se le establece un valor a "indFacturable"
+                     * 
+                     * - Cuando se pregunta si "isbIndFacturable" se devuelve un false y en la otra parte del if no se hace nada ya que es condición
+                     * que el id (abonadoServicio) != null, y dado que es un nuevo servicio no tiene id
+                     * 
+                     * - Cuando se va a aplicar los cambios en CC al comprobar que el id == null se solicita la creación donde está establecido que si
+                     * indFacturabe == null se ponga por defecto a 1
+                     * 
+                     * - Por tanto tenemos un servicio creado en CC como indFacturable = 1 que no está en BI
+                     */
+                    if (item.getIndFacturable() == null) {
+                        item.setIndFacturable(1);
+                    }
+
                     if (item.isbIndFacturable()) {
                         asbi = new AbonadosServicioBIDTO();
                         asbi.setCodAbonado(dto.getId());
