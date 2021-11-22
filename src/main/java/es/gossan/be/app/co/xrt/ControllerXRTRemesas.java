@@ -43,6 +43,7 @@ public class ControllerXRTRemesas {
         try {
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
+
             if (param != null && !param.getValor().isEmpty())
                 remesaInfo.setPathRemesasGeneradas(param.getValor());
 
@@ -50,6 +51,26 @@ public class ControllerXRTRemesas {
 
             if (param != null && !param.getValor().isEmpty())
                 remesaInfo.setNombreOperador(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_MACHINE);
+
+            if (param != null && !param.getValor().isEmpty())
+                remesaInfo.setIpSSH(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_PASSWD);
+
+            if (param != null && !param.getValor().isEmpty())
+                remesaInfo.setPasswordSSH(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_PORT);
+
+            if (param != null && !param.getValor().isEmpty())
+                remesaInfo.setPuertoSSH(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_USUARIO);
+
+            if (param != null && !param.getValor().isEmpty())
+                remesaInfo.setUsuarioSSH(param.getValor());
 
             RemesaCODTO remesa = new RemesaCODTO();
             remesa.setTratado(0);
