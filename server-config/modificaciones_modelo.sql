@@ -2994,3 +2994,5 @@ where c.cod_sec = (select max (s.cod_sec) from cc_clientes s where s.cod_cliente
 
 -- Actualizar binarios
 
+-- CREACIÓN columna en co_remesas
+ALTER TABLE co_remesas ADD (REM_TRATADA NUMBER (1,0) NULL);
