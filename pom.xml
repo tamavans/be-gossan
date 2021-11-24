@@ -169,13 +169,6 @@
 			<version>3.8</version>
 		</dependency>
 
-		<!-- ssh -->
-		<dependency>
-			<groupId>com.mindbright</groupId>
-			<artifactId>mindterm</artifactId>
-			<version>1.0</version>
-		</dependency>
-
 		<!-- mail -->
 		<dependency>
 			<groupId>org.apache.velocity</groupId>
