@@ -69,8 +69,8 @@
                 )
             </if>
             
-            <if test="tratado != null">
-                AND REM_TRATADA = #{tratado}
+            <if test="tratado != null and tratado == 5">
+                AND REM_TRATADA is null
             </if>
             
         </where>

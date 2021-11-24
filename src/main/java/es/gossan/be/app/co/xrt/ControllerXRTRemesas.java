@@ -73,7 +73,7 @@ public class ControllerXRTRemesas {
                 remesaInfo.setUsuarioSSH(param.getValor());
 
             RemesaCODTO remesa = new RemesaCODTO();
-            remesa.setTratado(0);
+            remesa.setTratado(5);
 
             List<RemesaCODTO> listado = remesaBusiness.find(remesa);
 
