@@ -286,6 +286,9 @@
         DELETE BI_CARGOS WHERE cod_abonado= #{id}
     </delete>
     
+    <delete id="deleteAbonadoAtributo"     parameterType="AbonadosCCDTO">
+        DELETE CC_ABONADO_ATRIBUTO WHERE cod_abonado= #{id}
+    </delete>
     <!-- fin eliminar dependencias abonado -->
     
     <!-- se eliminan todos los registros con vigencia a futuro desde la fecha baja indicada -->

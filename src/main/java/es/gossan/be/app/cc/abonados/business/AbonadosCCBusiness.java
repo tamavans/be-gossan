@@ -1503,6 +1503,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             getDao().deleteAbonadoServicios(dto);
             getDao().deleteAbonadoConumoMinimo(dto);
             getDao().deleteDescuentoTarifario(dto);
+            getDao().deleteAbonadoAtributo(dto);
 
             // INCIDENCIAS
             getDao().eliminarReferenciasIncidencias(dto);

@@ -130,6 +130,8 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     void deleteDescuentoTarifario(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
+    void deleteAbonadoAtributo(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
     void eliminarReferenciasIncidencias(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     List<AbonadosCCDTO> costeTotalPaquete(AbonadosCCDTO dto) throws SQLException, GossanMapperException;

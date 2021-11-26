@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
@@ -29,6 +32,8 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.it.tvup.ITVPlusBusiness;
+import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
+import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
@@ -45,9 +50,11 @@ import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusDTO;
+import es.gossan.common.dto.app.it.tvup.UserTVPlusReadDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
+import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
@@ -83,11 +90,14 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
     private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
-
     @Autowired
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
     @Autowired
     private ITVPlusBusiness tvplusBusiness;
+    @Autowired
+    private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
+    @Autowired
+    private IClienteMailBusiness clienteMailBusiness;
 
     public void confirmarContrato(RecepcionConfirmacionContrato dto) throws RuleException, BusinessException {
 
@@ -177,7 +187,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
         AbonadosCCDTO abonado = new AbonadosCCDTO();
         abonado.setCliente(basic);
-        abonado.setPaquete(new PaquetesMKDTO(Constantes.Packages.EMAGINA_TV_UP));
+        abonado.setPaquete(new PaquetesMKDTO(Constantes.Packages.Emagina.EMAGINA_TV_UP));
 
         List<AbonadosCCDTO> list = abonadosCCBusiness.find(abonado);
 
@@ -199,8 +209,8 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
             abonado.setServicios(new ArrayList<>());
 
             // contratación servicio básico gratuito.
-            PaqueteServicioMKDTO ps = new PaqueteServicioMKDTO(new ServiciosMKDTO(Constantes.Services.EMAGINA_TV_ADVANCE_FREE, null));
-            ps.setPaquete(new PaquetesMKDTO(Constantes.Packages.EMAGINA_TV_UP));
+            PaqueteServicioMKDTO ps = new PaqueteServicioMKDTO(new ServiciosMKDTO(Constantes.Services.Emagina.EMAGINA_TV_ADVANCE_FREE, null));
+            ps.setPaquete(new PaquetesMKDTO(Constantes.Packages.Emagina.EMAGINA_TV_UP));
             ps = paqueteServicioMKBusiness.findById(ps);
             abServicio = new AbonadoServicioCCDTO(abonado);
             abServicio.setFecDesde(new Date());
@@ -254,4 +264,282 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
     }
 
+    @Override
+    public void contratarEmaginaTvNadal21(Long codCliente) throws RuleException, BusinessException {
+        ClienteCCDTO cliente = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
+
+        if (cliente == null || cliente.getId() == null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+
+        AbonadosCCDTO abonado = new AbonadosCCDTO();
+        abonado.setCliente(cliente);
+        abonado.setPaquete(new PaquetesMKDTO(Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21));
+
+        List<AbonadosCCDTO> list = abonadosCCBusiness.find(abonado);
+
+        if (list == null || list.isEmpty()) {
+            Date now = UtilsEnum.instance.limpiarFecha(new Date());
+
+            // configuración de abonado
+            abonado.setTxtTerminal("TV NADAL 21 - " + cliente.getId());
+            abonado.setFecInstalacion(now);
+            abonado.setFechaOperacion(now);
+            List<DireccionClienteCCDTO> direcciones = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(cliente,
+                    new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()))));
+            abonado.setDireccion(direcciones.get(0).getDireccion());
+            abonado.setCiclo(cliente.getCiclo());
+            abonado.setHistorico(false);
+
+            abonado.setFecInstalacion(now);
+            abonado.setFechaOperacion(now);
+            abonado.setHistorico(Boolean.FALSE);
+            abonado.setServicios(new ArrayList<>());
+
+            // contratación servicio premium promo
+            abonado.getServicios().add(createAbonadoServicio(abonado, now, Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21,
+                    Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO));
+
+            abonado = abonadosCCBusiness.create(abonado);
+
+            ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_TV_PREMIUM);
+            if (p == null || StringUtils.isBlank(p.getValor())) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), FinalParamGSEnum.EMAGINA_TV_PREMIUM.name() + " null");
+            }
+
+            UserTVPlusDTO userTvPlus = createUserTVPlus(cliente, abonado, p.getValor());
+
+            userTvPlus = tvplusBusiness.createUser(userTvPlus);
+
+            AbonadoAtributoCCDTO atributo = new AbonadoAtributoCCDTO(
+                    new AbonadosCCDTO(abonado.getId()).setClienteObject(new ClienteCCDTO(cliente.getId())));
+            atributo.setAtributo(new AtributosDTO(Constantes.Atributos.TV_PLUS_ID));
+            atributo.setName(userTvPlus.getId());
+            abonadoAtributoCCBusiness.create(atributo);
+
+            contratarEmaginaTvNadal21EnviarCorreo(abonado.getId());
+        } else {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_EMAGINA_TVUP_ALTA));
+        }
+    }
+
+    private UserTVPlusDTO createUserTVPlus(ClienteCCDTO cliente, AbonadosCCDTO abonado, String planTvup) throws BusinessException {
+        UserTVPlusDTO userTvPlus = new UserTVPlusDTO();
+
+        Map<Long, String> mapAbonadoAtributos = abonado.getAttributeMap();
+
+        if (mapAbonadoAtributos.containsKey(Constantes.Atributos.TV_PLUS_ID)) {
+            userTvPlus.setId(mapAbonadoAtributos.get(Constantes.Atributos.TV_PLUS_ID));
+
+            UserTVPlusReadDTO userTvPlusRead = tvplusBusiness.getUser(userTvPlus);
+
+            userTvPlus.setUsername(userTvPlusRead.getUsername());
+        } else {
+            userTvPlus.setUsername(StringUtils.substringAfterLast(UUID.randomUUID().toString(), "-"));
+        }
+
+        userTvPlus.setName(cliente.getName());
+        userTvPlus.setDni(cliente.getTxtIndfiscal());
+        userTvPlus.setCity(abonado.getDireccion().getLocalidad().getName());
+        userTvPlus.setPostcode(abonado.getDireccion().getCodPostal());
+
+        String telefonos = null;
+        if (!StringUtils.isBlank(cliente.getTxtNumtelf1())) {
+            telefonos = cliente.getTxtNumtelf1();
+        }
+        if (!StringUtils.isBlank(cliente.getTxtNumtelf2())) {
+            telefonos = (telefonos != null) ? (telefonos + UtilsEnum.TOKEN_PTOCOMA + cliente.getTxtNumtelf2()) : cliente.getTxtNumtelf2();
+        }
+        Optional<String> value = Arrays.stream(UtilsEnum.instance.tokenizer(telefonos)).filter(t -> UtilsEnum.instance.esTelefono(t)).findFirst();
+
+        if (value.isPresent())
+            userTvPlus.setMobile(value.get());
+
+        value = Arrays.stream(UtilsEnum.instance.tokenizer(cliente.getTxtEmail())).filter(m -> EmailValidator.instance.validarMail(m)).findFirst();
+        if (value.isPresent())
+            userTvPlus.setEmail(value.get());
+
+        userTvPlus.setPlan(planTvup);
+
+        return userTvPlus;
+    }
+
+    private AbonadoServicioCCDTO createAbonadoServicio(AbonadosCCDTO abonado, Date fecDesde, long codPaquete, long codServicio)
+            throws BusinessException, RuleException {
+        PaqueteServicioMKDTO ps = new PaqueteServicioMKDTO(new ServiciosMKDTO(codServicio, null));
+        ps.setPaquete(new PaquetesMKDTO(codPaquete));
+        ps = paqueteServicioMKBusiness.findById(ps);
+        AbonadoServicioCCDTO abonadoServicio = new AbonadoServicioCCDTO(abonado);
+        abonadoServicio.setFecDesde(fecDesde);
+        abonadoServicio.setFecHasta(null);
+        abonadoServicio.setImpPrecio(0d);
+        abonadoServicio.setIndFacturable(1);
+        abonadoServicio.setName(ps.getServicio().getName());
+        abonadoServicio.setServicio(ps.getServicio());
+        return abonadoServicio;
+    }
+
+    @Override
+    public void controlEmaginaTvNadal21ChangeEmagineTvPremiumPromoToEmaginaTvFree(long codAbonado) throws BusinessException, RuleException {
+        AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
+
+        if (abonado.getPaquete() == null //
+                || abonado.getPaquete().getId() == null//
+                || !abonado.getPaquete().getId().equals(Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21)) {
+
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "El abonado " + abonado.getId() + " no tiene el paquete " + Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21);
+        }
+
+        abonado.setAtributos(abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(abonado)));
+
+        if (!abonado.getAttributeMap().containsKey(Constantes.Atributos.TV_PLUS_ID)) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "El abonado " + abonado.getId() + " no tiene el atributo " + Constantes.Atributos.TV_PLUS_ID);
+        }
+
+        Date now = UtilsEnum.instance.limpiarFecha(new Date());
+
+        if (abonado.getFecBaja() != null && !now.before(abonado.getFecBaja())) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El abonado " + abonado.getId() + " está en baja");
+        }
+
+        abonado.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(abonado)));
+
+        if (abonado.getServicios() == null || abonado.getServicios().isEmpty()) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "El abonado " + abonado.getId() + " no tiene servicios opcionales");
+        }
+
+        AbonadoServicioCCDTO abonadoServicioEmaginaTvFree = null;
+        AbonadoServicioCCDTO abonadoServicioEmaginaTvPremiumPromo = null;
+
+        for (AbonadoServicioCCDTO abonadoServicioLoop : abonado.getServicios()) {
+            if (abonadoServicioLoop.getServicio().getId().equals(Constantes.Services.Emagina.EMAGINA_TV_FREE)) {
+                abonadoServicioEmaginaTvFree = abonadoServicioLoop;
+            } else if (abonadoServicioLoop.getServicio().getId().equals(Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO)) {
+                abonadoServicioEmaginaTvPremiumPromo = abonadoServicioLoop;
+            }
+        }
+
+        if (abonadoServicioEmaginaTvPremiumPromo == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "El abonado " + abonado.getId() + " no tiene el servicio " + Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO);
+        }
+
+        if (abonadoServicioEmaginaTvPremiumPromo.getFecBaja() != null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "El servicio " + Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO + " del abonado " + abonado.getId() + " está en baja");
+        }
+
+        abonadoServicioEmaginaTvPremiumPromo.setFecHasta(now);
+
+        if (abonadoServicioEmaginaTvFree == null) {
+            abonado.getServicios().add(createAbonadoServicio(abonado, now, Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21,
+                    Constantes.Services.Emagina.EMAGINA_TV_FREE));
+        } else {
+            abonadoServicioEmaginaTvFree.setFecDesde(now);
+            abonadoServicioEmaginaTvFree.setFecHasta(null);
+            abonadoServicioEmaginaTvFree.setImpPrecio(0d);
+        }
+
+        abonadosCCBusiness.modify(abonado);
+
+        ClienteCCDTO cliente = clienteCCBusiness.findById(abonado.getCliente());
+
+        ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_TV_FREE);
+        if (p == null || StringUtils.isBlank(p.getValor())) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "El parámetro " + FinalParamGSEnum.EMAGINA_TV_FREE.name() + " es nulo");
+        }
+
+        UserTVPlusDTO userTvPlus = createUserTVPlus(cliente, abonado, p.getValor());
+
+        tvplusBusiness.updateUser(userTvPlus);
+    }
+
+    @Override
+    public void controlEmaginaTvNadal21EnviarCorreoProximaFinalizacion(long codAbonado) throws BusinessException, RuleException {
+        try {
+            AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
+            ClienteCCDTO cliente = clienteCCBusiness.findById(abonado.getCliente());
+
+            if (StringUtils.isNoneBlank(cliente.getTxtEmail())) {
+
+                Map<String, Object> values = new HashMap<>();
+
+                values.put("Cliente: ", cliente.getName());
+
+                Map<String, Object> params = new HashMap<>();
+                params.put("values", values);
+                params.put("title", "");
+
+                MailDTO mail = new MailDTO();
+                mail.setSubject("Proxima finalización servicio");
+                mail.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(cliente.getTxtEmail())));
+                mail.setTemplate("notificacion_generico.vm");
+                mail.setParamsTemplate(params);
+
+                clienteMailBusiness.sendMail(mail);
+            }
+        } catch (MailGosException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public void controlEmaginaTvNadal21EnviarCorreoFinalizacion(long codAbonado) throws BusinessException, RuleException {
+        try {
+            AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
+            ClienteCCDTO cliente = clienteCCBusiness.findById(abonado.getCliente());
+
+            if (StringUtils.isNoneBlank(cliente.getTxtEmail())) {
+
+                Map<String, Object> values = new HashMap<>();
+
+                values.put("Cliente: ", cliente.getName());
+
+                Map<String, Object> params = new HashMap<>();
+                params.put("values", values);
+                params.put("title", "");
+
+                MailDTO mail = new MailDTO();
+                mail.setSubject("Servicio finalizado");
+                mail.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(cliente.getTxtEmail())));
+                mail.setTemplate("notificacion_generico.vm");
+                mail.setParamsTemplate(params);
+
+                clienteMailBusiness.sendMail(mail);
+            }
+        } catch (MailGosException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    private void contratarEmaginaTvNadal21EnviarCorreo(long codAbonado) throws BusinessException, RuleException {
+        try {
+            AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
+            ClienteCCDTO cliente = clienteCCBusiness.findById(abonado.getCliente());
+
+            if (StringUtils.isNoneBlank(cliente.getTxtEmail())) {
+
+                Map<String, Object> values = new HashMap<>();
+
+                values.put("Cliente: ", cliente.getName());
+
+                Map<String, Object> params = new HashMap<>();
+                params.put("values", values);
+                params.put("title", "");
+
+                MailDTO mail = new MailDTO();
+                mail.setSubject("Servicio contratado");
+                mail.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(cliente.getTxtEmail())));
+                mail.setTemplate("notificacion_generico.vm");
+                mail.setParamsTemplate(params);
+
+                clienteMailBusiness.sendMail(mail);
+            }
+        } catch (MailGosException e) {
+            logger.error(e);
+        }
+    }
 }
