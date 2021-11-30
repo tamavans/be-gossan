@@ -1,7 +1,9 @@
 package es.gossan.be.app.bi.facturacion.business;
 
 import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +12,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.app.bi.facturacion.mapper.AbonadosBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.AbonadosServicioBIMapper;
 import es.gossan.be.app.cc.abonados.business.AbonadoServicioCCBusiness;
+import es.gossan.be.app.cc.abonados.business.AbonadoServicioCalcularFecha;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
@@ -20,8 +24,10 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.TipoDescuentoServicio;
+import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
@@ -42,6 +48,12 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
 
     @Autowired
     private IServiciosMKBusiness serviciosMKBusiness;
+
+    @Autowired
+    private AbonadoServicioCalcularFecha abonadoServicioCalcularFecha;
+
+    @Autowired
+    private AbonadosBIMapper abonadosBIDAO;
 
     @Override
     @Autowired(required = true)
@@ -95,6 +107,24 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
                 default: // no hya validacioens se supone que han pasado las de cc
                     break;
             }
+        }
+
+        if (dto.getFecHasta() == null) {
+            dto.setFecHasta(getDefaultFecHasta(dto));
+        }
+    }
+
+    private Date getDefaultFecHasta(AbonadosServicioBIDTO dto) throws BusinessException {
+        try {
+
+            AbonadosBIDTO abonado = abonadosBIDAO.getById(new AbonadosBIDTO(dto.getCodAbonado()));
+
+            Optional<Date> fecHasta = abonadoServicioCalcularFecha.obtenerFecha(dto.getFecDesde(),
+                    new PaqueteServicioMKDTO(abonado.getCodPaqueteservicio(), dto.getCodServicio()));
+            return fecHasta.orElse(dto.getFecHasta());
+
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(e.getMessage(), e);
         }
     }
 

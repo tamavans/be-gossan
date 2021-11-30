@@ -1,0 +1,70 @@
+package es.gossan.be.app.cc.abonados.business;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
+import es.gossan.common.utils.DateUtils;
+
+@Component("abonadoServicioCalcularFecha")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
+public class AbonadoServicioCalcularFecha {
+
+    @Autowired
+    private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
+
+    public enum TipoDuaracion {
+        MES(1), DIAS(0);
+
+        private int value;
+
+        private TipoDuaracion(int value) {
+            this.value = value;
+        }
+
+        public int getValue() {
+            return value;
+        }
+    }
+
+    public Optional<Date> obtenerFecha(Date initDate, PaqueteServicioMKDTO identificadorServicio) throws BusinessException {
+
+        List<PaqueteServicioMKDTO> listaServicio;
+        try {
+            listaServicio = paqueteServicioMKBusiness
+                    .find(new PaqueteServicioMKDTO(identificadorServicio.getPaquete().getId(), identificadorServicio.getServicio().getId()));
+        } catch (RuleException e) {
+            throw new BusinessException(e.getMessage(), e);
+        }
+
+        if (listaServicio != null && !listaServicio.isEmpty()) {
+            PaqueteServicioMKDTO servicioTipo = listaServicio.get(0);
+            if (servicioTipo.getNumDurUnidades() != null && servicioTipo.getNumDurTipo() != null) {
+                if (TipoDuaracion.MES.getValue() == servicioTipo.getNumDurTipo()) {
+                    return Optional.of(DateUtils.toDate(DateUtils.toLocalDate(initDate).plusMonths(servicioTipo.getNumDurUnidades())));
+                } else {
+                    return Optional.of(DateUtils.toDate(DateUtils.toLocalDate(initDate).plusDays(servicioTipo.getNumDurUnidades())));
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    public void setPaqueteServicioMKBusiness(IPaqueteServicioMKBusiness paqueteServicioMKBusiness) {
+        this.paqueteServicioMKBusiness = paqueteServicioMKBusiness;
+    }
+
+}

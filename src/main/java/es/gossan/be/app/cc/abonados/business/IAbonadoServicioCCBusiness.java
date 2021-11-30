@@ -1,6 +1,7 @@
 package es.gossan.be.app.cc.abonados.business;
 
 import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
@@ -133,5 +134,7 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
     List<AbonadoServicioCCDTO> findBasic(AbonadoServicioCCDTO dto) throws BusinessException;
 
     List<AbonadoServicioCCDTO> findRequiredServices(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException;
 
 }

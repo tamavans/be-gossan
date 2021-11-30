@@ -841,7 +841,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         // se mueve al método afterModify
         // actualizarAtributos(dto);
         // "instalado" indica si se acaba de instalar el abonado, si ya estaba instalado devuelve false
-        boolean instalado = modificarBIAbonado(dto);
+        boolean instalado = instalarYmodificarBIAbonado(dto);
 
         if (instalado) {
             if (dto.getFecInstalacion() != null) {
@@ -1025,11 +1025,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws BusinessException
      * @throws RuleException
      */
-    private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean instalado) throws BusinessException, RuleException {
+    private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean recienInstalado) throws BusinessException, RuleException {
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
-            if (AbonadoCCUtils.debePasarBI(dto) && !instalado) {
+            if (AbonadoCCUtils.debePasarBI(dto) && !recienInstalado) {
 
                 AbonadosServicioBIDTO asbi = null;
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
@@ -1141,7 +1141,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 asbi = null;
             }
 
-            // segunda iteración cambios en cc
+            // segunda iteración cambios en cc; sólo se hace este if cuando se instala el abonado en esta petición
             for (AbonadoServicioCCDTO item : dto.getServicios()) {
                 item.setAbonado(dto);
                 // si el historico está activado se guarda la información. id de servicio abonado cod_s
@@ -1187,7 +1187,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws RuleException
      * @return devuelve instalado a true si acaba de instalar el abonado, si ya estaba devuelve false
      */
-    private boolean modificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private boolean instalarYmodificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
         // aplicamos los cambios en bi
         boolean instalado = false;
         if (AbonadoCCUtils.debePasarBI(dto)) {
@@ -1196,12 +1196,24 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             // No existe, lo creamos
             if (abdto == null || abdto.getId() == null) {
+
+                // instalar...
+
                 // existe en bi
                 abdto = toAbonadoBI(dto, IndicadorActuacion.ALTA_ABONADO.getValue(), true);
                 if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
                     AbonadosServicioBIDTO abiserv = null;
-                    abdto.setServicios(new ArrayList<AbonadosServicioBIDTO>());
+                    abdto.setServicios(new ArrayList<>());
+
                     for (AbonadoServicioCCDTO item : dto.getServicios()) {
+
+                        // es necesario revisar los servicios de cc
+                        if (item.getFecHasta() == null) {
+                            item.getAbonado().setFecInstalacion(dto.getFecInstalacion());
+                            item.getAbonado().setPaquete(dto.getPaquete());
+                            item.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(item));
+                        }
+
                         if (item.getIndFacturable() != null && item.getIndFacturable().intValue() == 1) {
                             abiserv = new AbonadosServicioBIDTO();
                             abiserv.setCodAbonado(dto.getId());

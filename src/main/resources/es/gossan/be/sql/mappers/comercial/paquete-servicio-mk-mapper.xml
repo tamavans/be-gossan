@@ -24,7 +24,9 @@
             NUM_CICLOS_APLICAR,
             NUM_CICLOS_FACT,
             IND_VISIBLE,
-            IND_SELECTED
+            IND_SELECTED,
+            NUM_DUR_UNIDADES,
+            NUM_DUR_TIPO
         ) VALUES (
             #{id},
             #{paquete.id},
@@ -37,7 +39,9 @@
             #{numCiclosAplicar, javaType=long,jdbcType=NUMERIC},
             #{numCiclosFact},
             #{indVisible, javaType=int,jdbcType=NUMERIC},
-            #{indSelected, javaType=int,jdbcType=NUMERIC}
+            #{indSelected, javaType=int,jdbcType=NUMERIC},
+            #{numDurUnidades, javaType=int,jdbcType=NUMERIC},
+            #{numDurTipo, javaType=int,jdbcType=NUMERIC}
         )
     </insert>
     
@@ -53,7 +57,9 @@
             NUM_CICLOS_APLICAR  =  #{numCiclosAplicar, javaType=long,jdbcType=NUMERIC},
             NUM_CICLOS_FACT     =  #{numCiclosFact},
             IND_VISIBLE         =  #{indVisible, javaType=int,jdbcType=NUMERIC},
-            IND_SELECTED        =  #{indSelected, javaType=int,jdbcType=NUMERIC}
+            IND_SELECTED        =  #{indSelected, javaType=int,jdbcType=NUMERIC},
+            NUM_DUR_UNIDADES    =  #{numDurUnidades, javaType=int,jdbcType=NUMERIC},
+            NUM_DUR_TIPO        =  #{numDurTipo, javaType=int,jdbcType=NUMERIC}
         </set>
         WHERE COD_SERVICIO = #{servicio.id}
               AND COD_PAQUETE = #{paquete.id}
@@ -103,6 +109,8 @@
             ps.NUM_CICLOS_APLICAR,
             ps.IND_VISIBLE,
             ps.IND_SELECTED,
+            ps.NUM_DUR_UNIDADES,
+            ps.NUM_DUR_TIPO,
             serv.TXT_SERVICIO as SV_TXT_SERVICIO,
             serv.COD_PRODUCTO as SV_COD_PRODUCTO,
             serv.COD_CONCEPTO_CARGO as SV_COD_CONCEPTO_CARGO,
@@ -152,6 +160,8 @@
             ps.NUM_CICLOS_APLICAR,
             ps.IND_VISIBLE,
             ps.IND_SELECTED,
+            ps.NUM_DUR_UNIDADES,
+            ps.NUM_DUR_TIPO,
             serv.TXT_SERVICIO as SV_TXT_SERVICIO,
             serv.COD_PRODUCTO as SV_COD_PRODUCTO,
             serv.COD_CONCEPTO_CARGO as SV_COD_CONCEPTO_CARGO,
@@ -186,6 +196,8 @@
             ps.NUM_CICLOS_APLICAR,
             ps.IND_VISIBLE,
             ps.IND_SELECTED,
+            ps.NUM_DUR_UNIDADES,
+            ps.NUM_DUR_TIPO,
             serv.TXT_SERVICIO as SV_TXT_SERVICIO,
             serv.COD_PRODUCTO as SV_COD_PRODUCTO,
             serv.COD_CONCEPTO_CARGO as SV_COD_CONCEPTO_CARGO,
@@ -291,6 +303,9 @@
         <result column="NUM_CICLOS_FACT"           property="numCiclosFact" javaType="long" />
         <result column="NUM_CICLOS_APLICAR"        property="numCiclosAplicar" javaType="long" />
             
+        <result column="NUM_DUR_UNIDADES"          property="numDurUnidades"   javaType="int" />
+        <result column="NUM_DUR_TIPO"              property="numDurTipo"       javaType="int" />
+                    
         <association property="paquete" javaType="PaquetesMKDTO">
             <id property="id" column="COD_PAQUETE" />
             <result column="COD_PAQUETE"      property="id" javaType="long" />
