@@ -67,6 +67,7 @@ import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
@@ -144,6 +145,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      */
     private static final long serialVersionUID = -376630386427787719L;
     private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
+    private static final FSync<String, AbonadosCCDTO, AbonadosCCDTO> createSync = new FSync<>();
 
     @Autowired
     private ContextApp contextApp;
@@ -3245,5 +3247,19 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         Collections.sort(listServicioOriginal);
 
         return !listServiciosActuales.equals(listServicioOriginal);
+    }
+
+    @Override
+    public AbonadosCCDTO create(AbonadosCCDTO abonado) throws BusinessException, RuleException {
+        return createSync.execute(getTxtTerminal(abonado), abonado, (dto) -> {
+            return super.create(dto);
+        });
+    }
+
+    private String getTxtTerminal(AbonadosCCDTO abonado) throws BusinessException {
+        if (abonado == null || abonado.getTxtTerminal() == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. TXT Terminal");
+
+        return abonado.getTxtTerminal();
     }
 }
