@@ -1,0 +1,49 @@
+package es.gossan.be.app.co.cobros.controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.gossan.be.app.co.cobros.business.IProcessDevolucionesBancariasBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
+import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
+
+@RestController
+@Scope("prototype")
+@RequestMapping("/app/co/devoluciones")
+public class ControllerCODevoluciones {
+
+    @Autowired
+    private IProcessDevolucionesBancariasBusiness iProcessDevolucionesBancariasBusiness;
+
+    @PostMapping(path = "/devolver")
+    public List<ErroresRecepcionCSBDTO> devolver(List<GenCSBSEPADTO> listaGenCSB) {
+
+        List<ErroresRecepcionCSBDTO> listadoErrores = null;
+
+        try {
+
+            if (listaGenCSB == null)
+                return listadoErrores;
+
+            for (GenCSBSEPADTO dto : listaGenCSB)
+                iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
+
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            throw new InternalErrorException();
+        }
+
+        return listadoErrores;
+
+    }
+}

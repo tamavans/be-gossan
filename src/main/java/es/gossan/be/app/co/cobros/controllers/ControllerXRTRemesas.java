@@ -1,7 +1,9 @@
-package es.gossan.be.app.co.xrt;
+package es.gossan.be.app.co.cobros.controllers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +22,6 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.co.cobros.RemesaCODTO;
 import es.gossan.common.dto.app.co.cobros.RemesaInfoDTO;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 
 @RestController
@@ -42,35 +43,14 @@ public class ControllerXRTRemesas {
 
         try {
 
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
+            List<ParamGSDTO> listadoParam = paramGSBusiness.findAll(null);
 
-            if (param != null && !param.getValor().isEmpty())
-                remesaInfo.setPathRemesasGeneradas(param.getValor());
+            Map<String, String> map = null;
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_PERFIL);
+            if (listadoParam != null && !listadoParam.isEmpty())
+                map = listadoParam.parallelStream().collect(Collectors.toMap(item -> item.getKey(), item -> item.getValor()));
 
-            if (param != null && !param.getValor().isEmpty())
-                remesaInfo.setNombreOperador(param.getValor());
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_MACHINE);
-
-            if (param != null && !param.getValor().isEmpty())
-                remesaInfo.setIpSSH(param.getValor());
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_PASSWD);
-
-            if (param != null && !param.getValor().isEmpty())
-                remesaInfo.setPasswordSSH(param.getValor());
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_PORT);
-
-            if (param != null && !param.getValor().isEmpty())
-                remesaInfo.setPuertoSSH(param.getValor());
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_USUARIO);
-
-            if (param != null && !param.getValor().isEmpty())
-                remesaInfo.setUsuarioSSH(param.getValor());
+            remesaInfo.setListadoParams(map);
 
             RemesaCODTO remesa = new RemesaCODTO();
             remesa.setTratado(5);
