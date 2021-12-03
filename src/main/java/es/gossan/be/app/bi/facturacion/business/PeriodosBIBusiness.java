@@ -472,9 +472,22 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> obtenerPeriodosFecha(PeriodosBIDTO dto) throws BusinessException {
-        if (dto == null || dto.getFecDesde() != null) {
+        if (dto != null && dto.getFecDesde() != null) {
             try {
                 return getDao().obtenerPeriodosFecha(dto);
+            } catch (Exception ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            }
+        }
+        return null;
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<Long> obtenerPeriodosRangoFechas(PeriodosBIDTO dto) throws BusinessException {
+        if (dto != null && dto.getFecDesde() != null && dto.getFecHasta() != null) {
+            try {
+                return getDao().obtenerPeriodosRangoFechas(dto);
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
             }

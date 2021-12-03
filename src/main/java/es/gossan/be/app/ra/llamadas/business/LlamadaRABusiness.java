@@ -264,8 +264,13 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_FECHA_DESDE));
         }
 
-        // dto.setFecInillamada(UtilsEnum.instance.limpiarFecha(dto.getFecInillamada()));
-        // dto.setFecHastallam(UtilsEnum.instance.limpiarFecha(dto.getFecHastallam()));
+        PeriodosBIDTO rangoPeriodos = new PeriodosBIDTO();
+        rangoPeriodos.setFecDesde(dto.getFecInillamada());
+        rangoPeriodos.setFecHasta(dto.getFecHastallam());
+        List<Long> periodos = periodosBIBusiness.obtenerPeriodosRangoFechas(rangoPeriodos);
+        if (periodos != null) {
+            dto.setPeriodosFiltrar(periodos);
+        }
 
         List<LlamadaRADTO> agrupedList = new LinkedList<>();
 

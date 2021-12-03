@@ -1,5 +1,6 @@
 package es.gossan.be.app.ra.llamadas.business;
 
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
@@ -21,6 +22,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.ra.llamadas.mapper.LlamadaRAMapper;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
@@ -40,6 +42,8 @@ public class LlamadaRABusinessConsultaOMVTest {
     private IUtilsMessages utilsMessages;
     @Mock
     private LlamadaRAMapper llamadaRADAO;
+    @Mock
+    private IPeriodosBIBusiness periodosBIBusiness;
 
     @Test
     public void shouldRuleExceptionWhenNoCodAbonado() throws RuleException, BusinessException {
@@ -118,6 +122,33 @@ public class LlamadaRABusinessConsultaOMVTest {
         Assertions.assertThat(queryCaptor.getValue().getFecInillamada()).isEqualTo(query.getFecInillamada());
         Assertions.assertThat(queryCaptor.getValue().getFecHastallam()).isEqualTo(query.getFecHastallam());
 
+    }
+
+    @Test
+    public void shouldAddPeriodsWhenSearchAnyDate() throws RuleException, BusinessException, SQLException, GossanMapperException {
+        // given
+        final LlamadaRADTO query = new LlamadaRADTO();
+        query.setCodAbonado(32l);
+        query.setFecInillamada(new Date());
+        query.setFecHastallam(new Date(query.getFecInillamada().getTime() + 1000));
+
+        final List<Long> periodos = Collections.singletonList(1l);
+
+        given(periodosBIBusiness.obtenerPeriodosRangoFechas(
+                argThat(rango -> rango.getFecDesde().equals(query.getFecInillamada()) && rango.getFecHasta().equals(query.getFecHastallam()))))
+                        .willReturn(periodos);
+
+        given(llamadaRADAO.findOMV(query)).willReturn(Collections.emptyList());
+
+        // when
+        llamadaRABusiness.findOMV(query);
+
+        ArgumentCaptor<LlamadaRADTO> queryCaptor = ArgumentCaptor.forClass(LlamadaRADTO.class);
+        verify(llamadaRADAO).findOMV(queryCaptor.capture());
+
+        Assertions.assertThat(queryCaptor.getValue().getFecInillamada()).isEqualTo(query.getFecInillamada());
+        Assertions.assertThat(queryCaptor.getValue().getFecHastallam()).isEqualTo(query.getFecHastallam());
+        Assertions.assertThat(queryCaptor.getValue().getPeriodosFiltrar().containsAll(periodos));
     }
 
     @Test

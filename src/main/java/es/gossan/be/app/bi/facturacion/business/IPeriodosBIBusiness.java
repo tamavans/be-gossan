@@ -75,4 +75,6 @@ public interface IPeriodosBIBusiness extends IBasicBusiness<PeriodosBIDTO, Perio
 
     List<Long> obtenerPeriodosFecha(PeriodosBIDTO dto) throws BusinessException;
 
+    List<Long> obtenerPeriodosRangoFechas(PeriodosBIDTO dto) throws BusinessException;
+
 }

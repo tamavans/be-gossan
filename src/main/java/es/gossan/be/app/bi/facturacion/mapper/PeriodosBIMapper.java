@@ -107,4 +107,6 @@ public interface PeriodosBIMapper extends BaseMapperInterface<PeriodosBIDTO> {
      */
     List<Long> obtenerPeriodosFecha(PeriodosBIDTO dto) throws SQLException, GossanMapperException;
 
+    List<Long> obtenerPeriodosRangoFechas(PeriodosBIDTO dto) throws SQLException, GossanMapperException;
+
 }

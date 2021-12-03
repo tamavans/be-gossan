@@ -424,6 +424,18 @@
         ]]>
     </select>
     
+       
+    <select id="obtenerPeriodosRangoFechas" parameterType="PeriodosBIDTO" resultType="Long" useCache="true">
+        select cod_periodo from bi_periodos 
+        where 
+        <![CDATA[
+            fec_desde<= TRUNC(#{fecHasta}) and fec_hasta >= TRUNC(#{fecDesde})
+        ]]>
+            <if test="codCiclo != null">
+                AND COD_CICLO = #{codCiclo}
+            </if>
+    </select>
+    
     <resultMap id="mapCargosBI" type="PeriodosBIDTO">
         <id column="COD_PERIODO" property="id" javaType="Long"/>
         <result  column="COD_PERIODO" property="id" javaType="Long"/>

@@ -131,6 +131,12 @@
                     AND FEC_INILLAMADA <= #{fecHastallam}
                 ]]>
             </if>
+            <if test="periodosFiltrar != null and periodosFiltrar.size()>0">
+                    AND COD_PERIODO in 
+                    <foreach item="item" collection="periodosFiltrar" open="(" separator="," close=")">
+                         #{item}
+                    </foreach>
+            </if>
         </where>
         ORDER BY l.FEC_INILLAMADA
     </select>
