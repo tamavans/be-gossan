@@ -10,12 +10,4 @@ public interface IEmaginaProcessBusiness {
 
     void instalacionTVUP(Long codCliente) throws RuleException, BusinessException;
 
-    void contratarEmaginaTvNadal21(Long codCliente) throws RuleException, BusinessException;
-
-    void controlEmaginaTvNadal21EnviarCorreoFinalizacion(long codAbonado) throws BusinessException, RuleException;
-
-    void controlEmaginaTvNadal21EnviarCorreoProximaFinalizacion(long codAbonado) throws BusinessException, RuleException;
-
-    void controlEmaginaTvNadal21ChangeEmagineTvPremiumPromoToEmaginaTvFree(long codAbonado) throws BusinessException, RuleException;
-
 }

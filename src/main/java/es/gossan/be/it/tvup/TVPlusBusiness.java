@@ -186,6 +186,10 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             if (StringUtils.isBlank(dto.getPassword())) {
                 dto.setPassword(null);
             }
+
+            dto.setId(null); // No está permitido en el update
+            dto.setDni(null); // No está permitido en el update
+
             HttpResponse response = doRequest(METHOD.PUT, urlBase + "user/" + String.valueOf(dto.getUsername()), omap.writeValueAsString(dto));
             if (response != null) {
                 if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {

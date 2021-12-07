@@ -1,9 +1,6 @@
 package es.gossan.be.clients.controller;
 
-import java.text.SimpleDateFormat;
 import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +17,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaFinesDeSemanaBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaImpagadoBusiness;
+import es.gossan.be.clients.emagina.business.IEmaginaNadal21Business;
 import es.gossan.be.clients.emagina.business.IEmaginaProcessBusiness;
 import es.gossan.be.clients.emagina.dto.ConfirmacionContratoDTO;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
@@ -38,17 +35,14 @@ import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
-import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.PayDTO;
 import es.gossan.common.dto.app.co.cobros.RedSysResponseDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.dto.clients.emagina.InfoContratacion;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import springfox.documentation.annotations.ApiIgnore;
@@ -80,7 +74,7 @@ public class ControllerEmagina {
     @Autowired
     private IParamGSBusiness paramGSBusiness;
     @Autowired
-    private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
+    private IEmaginaNadal21Business emaginaNadal21Business;
 
     @RequestMapping(path = "/confirmacion-contrato", method = RequestMethod.POST)
     public ConfirmacionContratoDTO procesoInstalacion(@RequestBody RecepcionConfirmacionContrato dto) {
@@ -272,7 +266,7 @@ public class ControllerEmagina {
     @RequestMapping(path = "/tv-up/contratar-emagina-tv-nadal-21/{codCliente}", method = RequestMethod.POST)
     public void contratarEmaginaTvNadal21(@PathVariable Long codCliente) {
         try {
-            emaginaProcessBusiness.contratarEmaginaTvNadal21(codCliente);
+            emaginaNadal21Business.contratarEmaginaTvNadal21(codCliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -284,17 +278,7 @@ public class ControllerEmagina {
     @RequestMapping(path = "/tv-up/control-emagina-tv-nadal-21/{meses}/{dias}", method = RequestMethod.POST, produces = "text/plain")
     public String controlEmaginaTvNadal21(@PathVariable Integer meses, @PathVariable Integer dias) {
         try {
-            AbonadoServicioCCDTO abonadoServicioFind = new AbonadoServicioCCDTO();
-            abonadoServicioFind.setServicio(new ServiciosMKDTO(Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO));
-            List<AbonadoServicioCCDTO> listAbonadoServicioEmaginaTvPremiumPromo = abonadoServicioCCBusiness.find(abonadoServicioFind);
-
-            StringBuilder logs = new StringBuilder();
-
-            for (AbonadoServicioCCDTO abonadoServicioEmaginaTvPremiumPromoLoop : listAbonadoServicioEmaginaTvPremiumPromo) {
-                controlEmaginaTvNadal21AbonadoServicio(abonadoServicioEmaginaTvPremiumPromoLoop, meses, dias, logs);
-            }
-
-            return logs.toString();
+            return emaginaNadal21Business.controlEmaginaTvNadal21(meses, dias);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -303,51 +287,4 @@ public class ControllerEmagina {
         }
     }
 
-    private void controlEmaginaTvNadal21LogAddMessage(StringBuilder logs, String message) {
-        SimpleDateFormat sdfLog = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss,SSS");
-        logs.append(sdfLog.format(new Date()));
-        logs.append(" - ");
-        logs.append(message);
-        logs.append(System.getProperty("line.separator"));
-    }
-
-    private void controlEmaginaTvNadal21AbonadoServicio(AbonadoServicioCCDTO abonadoServicio, int meses, int dias, StringBuilder logs) {
-        try {
-            Date now = UtilsEnum.instance.limpiarFecha(new Date());
-
-            if (abonadoServicio.getFecHasta() == null) {
-                controlEmaginaTvNadal21LogAddMessage(logs, "Inicio abonado " + abonadoServicio.getAbonado().getId());
-
-                Calendar calendar = Calendar.getInstance();
-
-                calendar.setTime(abonadoServicio.getFecDesde());
-                calendar.add(Calendar.MONTH, meses);
-                calendar.add(Calendar.DAY_OF_MONTH, dias);
-
-                if (now.after(calendar.getTime())) {
-                    emaginaProcessBusiness.controlEmaginaTvNadal21ChangeEmagineTvPremiumPromoToEmaginaTvFree(abonadoServicio.getAbonado().getId());
-                    controlEmaginaTvNadal21LogAddMessage(logs, "Se realiza el cambio de servicio a EmaginaTvFree");
-                    emaginaProcessBusiness.controlEmaginaTvNadal21EnviarCorreoFinalizacion(abonadoServicio.getAbonado().getId());
-                    controlEmaginaTvNadal21LogAddMessage(logs, "Se notifica la finalización del servicio EmaginaTvPremium");
-                } else {
-                    calendar.add(Calendar.DAY_OF_MONTH, -7);
-
-                    if (now.compareTo(calendar.getTime()) == 0) {
-                        emaginaProcessBusiness.controlEmaginaTvNadal21EnviarCorreoProximaFinalizacion(abonadoServicio.getAbonado().getId());
-                        controlEmaginaTvNadal21LogAddMessage(logs, "Se notifica la próxima finalización del servicio EmaginaTvPremium");
-                    } else {
-                        controlEmaginaTvNadal21LogAddMessage(logs,
-                                "En promoción, fecha de inicio " + (new SimpleDateFormat("yyyy-MM-dd").format(abonadoServicio.getFecDesde())));
-                    }
-                }
-
-                controlEmaginaTvNadal21LogAddMessage(logs, "Fin abonado " + abonadoServicio.getAbonado().getId());
-                logs.append(System.getProperty("line.separator"));
-            }
-        } catch (Exception e) {
-            logger.error(e);
-
-            controlEmaginaTvNadal21LogAddMessage(logs, e.toString());
-        }
-    }
 }
