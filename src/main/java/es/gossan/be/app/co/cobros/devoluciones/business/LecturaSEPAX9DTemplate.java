@@ -42,7 +42,7 @@ public class LecturaSEPAX9DTemplate implements ILecturaDevolucionesTemplate {
         try {
             ByteArrayOutputStream baos = null;
             int read = 0;
-            while ((read = dto.getIs().read()) != -1) {
+            while ((read = new ByteArrayInputStream(dto.getIs()).read()) != -1) {
                 addLastBytes((byte) read);
                 if (isLastByteEqualToken()) {
                     if (baos != null) {

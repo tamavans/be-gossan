@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,7 +26,7 @@ public class ControllerCODevoluciones {
     private IProcessDevolucionesBancariasBusiness iProcessDevolucionesBancariasBusiness;
 
     @PostMapping(path = "/devolver")
-    public List<ErroresRecepcionCSBDTO> devolver(List<GenCSBSEPADTO> listaGenCSB) {
+    public List<ErroresRecepcionCSBDTO> devolver(@RequestBody List<GenCSBSEPADTO> listaGenCSB) {
 
         List<ErroresRecepcionCSBDTO> listadoErrores = null;
 

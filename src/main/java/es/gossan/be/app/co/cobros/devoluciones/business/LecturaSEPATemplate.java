@@ -1,5 +1,6 @@
 package es.gossan.be.app.co.cobros.devoluciones.business;
 
+import java.io.ByteArrayInputStream;
 import java.util.List;
 
 import org.apache.log4j.Logger;
@@ -31,8 +32,8 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
         // tokens para buscar
 
         try {
-            devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName()).xmlStream(dto.getIs())
-                    .tokensNFactura(tokensNFactura).build().leerDevoluciones();
+            devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName())
+                    .xmlStream(new ByteArrayInputStream(dto.getIs())).tokensNFactura(tokensNFactura).build().leerDevoluciones();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_LECTURA));

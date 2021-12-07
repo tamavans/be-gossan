@@ -2,6 +2,7 @@ package es.gossan.be.app.bi.facturacion.business;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -102,6 +103,7 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
 
     private enum TIPO_FICHERO {
         N19("51"), SEPA_RECHAZOS("12"), SEPA_DEVOLUCIONES("22"), SEPA_DEVOLUCIONES_XML("CstmrPmtStsRpt");
+
         private String code;
 
         private TIPO_FICHERO(String code) {
@@ -137,7 +139,7 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
         lista = new ArrayList<ErroresRecepcionCSBDTO>();
 
         try {
-            BufferedInputStream bis = new BufferedInputStream(dto.getIs());
+            BufferedInputStream bis = new BufferedInputStream(new ByteArrayInputStream(dto.getIs()));
             boolean leerfechafichero = false;
             // dto.getFechaDevolucion() != null;
 
@@ -188,7 +190,8 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
                                     leerLineaDeudorSEPARechazos(dto, sLinea, lista, fecha);
                                     break;
                                 default:
-                                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_TIPO_FICH));
+                                    throw new RuleException(
+                                            utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_TIPO_FICH));
                             }
                         }
                     }
@@ -235,7 +238,8 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
         return false;
     }
 
-    private TIPO_FICHERO tratarSEPAXML(GenCSBSEPADTO dto, List<ErroresRecepcionCSBDTO> errores, InputStream file, Date fechaUsuario) throws Exception {
+    private TIPO_FICHERO tratarSEPAXML(GenCSBSEPADTO dto, List<ErroresRecepcionCSBDTO> errores, InputStream file, Date fechaUsuario)
+            throws Exception {
         // StringBuilder xml = new StringBuilder();
         // String line = "";
         // while ((line = file.readLine()) != null) {
@@ -368,7 +372,8 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
     /**
      * lee lineas del fichero de tipo N19
      */
-    private void leerLineaDeudorN19(GenCSBSEPADTO dto, String sLinea, List<ErroresRecepcionCSBDTO> lista, Date fecha) throws RuleException, BusinessException {
+    private void leerLineaDeudorN19(GenCSBSEPADTO dto, String sLinea, List<ErroresRecepcionCSBDTO> lista, Date fecha)
+            throws RuleException, BusinessException {
 
         ErroresRecepcionCSBDTO error = null;
 
@@ -535,8 +540,8 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
         }
     }
 
-    private ErroresRecepcionCSBDTO realizarAccion(TIPO_FICHERO tipoFichero, String nombre, String refInterna, String numFactura, String motivo, String sFile,
-            Date fecha) throws RuleException, BusinessException {
+    private ErroresRecepcionCSBDTO realizarAccion(TIPO_FICHERO tipoFichero, String nombre, String refInterna, String numFactura, String motivo,
+            String sFile, Date fecha) throws RuleException, BusinessException {
 
         ErroresRecepcionCSBDTO error = null;
         boolean gestionDeuda = false;
