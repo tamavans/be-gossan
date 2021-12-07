@@ -36,7 +36,7 @@ public class ControllerCODevoluciones {
                 return listadoErrores;
 
             for (GenCSBSEPADTO dto : listaGenCSB)
-                iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
+                listadoErrores = iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
 
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
