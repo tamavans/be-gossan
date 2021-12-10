@@ -26,12 +26,14 @@ public class LecturaSEPAX9DTemplate implements ILecturaDevolucionesTemplate {
 
     private List<WrapperDTO<String, String>> tokensNFactura = null;
     private IUtilsMessages utilsMessages;
+    private String prefixCodRemesa;
 
     private final byte[] lastBytes = new byte[token.length];
 
-    public LecturaSEPAX9DTemplate(List<WrapperDTO<String, String>> tokensNFactura, IUtilsMessages utilsMessages) {
+    public LecturaSEPAX9DTemplate(List<WrapperDTO<String, String>> tokensNFactura, IUtilsMessages utilsMessages, String prefixCodRemesa) {
         this.tokensNFactura = tokensNFactura;
         this.utilsMessages = utilsMessages;
+        this.prefixCodRemesa = prefixCodRemesa;
     }
 
     @Override
@@ -65,6 +67,8 @@ public class LecturaSEPAX9DTemplate implements ILecturaDevolucionesTemplate {
                     devoluciones.addAll(new LectorSEPAXMLBuilder()
 
                             .fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName()).xmlStream(xmlFile).tokensNFactura(tokensNFactura)
+
+                            .prefixCodRemesa(prefixCodRemesa)
 
                             .validateCodRemesa(Boolean.TRUE.equals(dto.getValidarCodigoRemesa()))
 

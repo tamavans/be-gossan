@@ -14,7 +14,6 @@ import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
@@ -22,8 +21,6 @@ import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 
@@ -41,8 +38,6 @@ public class Devolucion implements IDevolucionesBancarias {
     private ICarteraCOBusiness carteraCOBusiness;
     @Autowired
     private IUtilsMessages utilsMessages;
-    @Autowired
-    private IParamGSBusiness paramGSBusiness;
 
     @Override
     public void comprobarRequisitos(DevolucionDTO dto) throws RuleException {
@@ -111,7 +106,7 @@ public class Devolucion implements IDevolucionesBancarias {
         return intro;
     }
 
-    private ErroresRecepcionCSBDTO validarMovimientoADesaplicar(DevolucionDTO dto, IntroCarteraCODTO intro) throws BusinessException {
+    private ErroresRecepcionCSBDTO validarMovimientoADesaplicar(DevolucionDTO dto, IntroCarteraCODTO intro) {
         ErroresRecepcionCSBDTO error = null;
         if (intro == null) {
             error = new ErroresRecepcionCSBDTO();
@@ -120,14 +115,12 @@ public class Devolucion implements IDevolucionesBancarias {
             error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_GET_N19_CSB_NO_ENCONTRADO));
         } else {
 
-            if (Boolean.TRUE.equals(dto.getContexto().getValidateCodRemesa())) {
-
-                ParamGSDTO paramGS = null;
-
-                paramGS = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
-
-                error = validarCodigoRemesa(dto, intro, error, paramGS);
-
+            if (Boolean.TRUE.equals(dto.getContexto().getValidateCodRemesa())
+                    && (dto.getCodRemesa() == null || intro.getCodRemesa() == null || !intro.getCodRemesa().equals(dto.getCodRemesa()))) {
+                error = new ErroresRecepcionCSBDTO();
+                error.setNombre(dto.getNombre());
+                error.setCodigo(dto.getRefInterna());
+                error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
             } else {
                 if (Boolean.TRUE.equals(dto.getContexto().getValidateRefereciaSEPA())
                         && !StringUtils.equalsIgnoreCase(intro.getMandato(), dto.getMandato())) {
@@ -144,29 +137,6 @@ public class Devolucion implements IDevolucionesBancarias {
                     }
                 }
             }
-        }
-        return error;
-    }
-
-    private ErroresRecepcionCSBDTO validarCodigoRemesa(DevolucionDTO dto, IntroCarteraCODTO intro, ErroresRecepcionCSBDTO error, ParamGSDTO paramGS) {
-
-        if (paramGS != null && !paramGS.getValor().isEmpty()) {
-
-            if (!(paramGS.getValor() + intro.getCodRemesa()).equals(dto.getCodRemesa())) {
-
-                error = new ErroresRecepcionCSBDTO();
-                error.setNombre(dto.getNombre());
-                error.setCodigo(dto.getRefInterna());
-                error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
-            }
-
-        } else if (intro.getCodRemesa() != dto.getCodRemesa()) {
-
-            error = new ErroresRecepcionCSBDTO();
-            error.setNombre(dto.getNombre());
-            error.setCodigo(dto.getRefInterna());
-            error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
-
         }
         return error;
     }

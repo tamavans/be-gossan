@@ -13,8 +13,11 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.core.WrapperDTO;
 import es.gossan.common.utils.IUtilsMessages;
 
@@ -28,6 +31,8 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     @Autowired
     private IUtilsMessages utilsMessages;
+    @Autowired
+    private IParamGSBusiness paramGSBusiness;
 
     @Override
     public ILecturaDevolucionesTemplate crearLector(TipoFicheroDevolucion tipo) throws BusinessException {
@@ -56,12 +61,23 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
 
     private ILecturaDevolucionesTemplate crearLecturaSEPAXML() throws BusinessException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
-        return new LecturaSEPATemplate(tokensNFactura, utilsMessages);
+        return new LecturaSEPATemplate(tokensNFactura, utilsMessages, getPrefixRemesa());
     }
 
     private ILecturaDevolucionesTemplate crearLecturaSEPAX9D() throws BusinessException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
-        return new LecturaSEPAX9DTemplate(tokensNFactura, utilsMessages);
+        return new LecturaSEPAX9DTemplate(tokensNFactura, utilsMessages, getPrefixRemesa());
+    }
+
+    private String getPrefixRemesa() {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
+            if (param != null && StringUtils.isNotBlank(param.getValor()))
+                return param.getValor();
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
+        return null;
     }
 
     private List<WrapperDTO<String, String>> recuperarNFacturaTemplates() throws BusinessException {

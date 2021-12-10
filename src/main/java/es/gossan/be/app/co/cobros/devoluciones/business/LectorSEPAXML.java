@@ -34,18 +34,20 @@ public class LectorSEPAXML {
     private Date fechaDevolucion;
     private List<WrapperDTO<String, String>> tokensNFactura;
     private String fileName;
+    private String prefixCodRemesa;
     private Boolean validateCodRemesa;
     private Boolean validateRefereciaSEPA;
     private InputStream xmlStream;
 
     public LectorSEPAXML(String fileName, InputStream xmlStream, List<WrapperDTO<String, String>> tokensNFactura, Date fechaDevolucion,
-            Boolean validateCodRemesa, Boolean validateRefereciaSEPA) {
+            Boolean validateCodRemesa, Boolean validateRefereciaSEPA, String prefixCodRemesa) {
         this.fileName = fileName;
         this.xmlStream = xmlStream;
         this.tokensNFactura = tokensNFactura;
         this.fechaDevolucion = fechaDevolucion;
         this.validateCodRemesa = validateCodRemesa;
         this.validateRefereciaSEPA = validateRefereciaSEPA;
+        this.prefixCodRemesa = prefixCodRemesa;
     }
 
     public List<DevolucionDTO> leerDevoluciones()
@@ -64,6 +66,9 @@ public class LectorSEPAXML {
         String sremesa = null;
         try {
             sremesa = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlMsgId").evaluate(doc);
+            if (StringUtils.isNotBlank(prefixCodRemesa)) {
+                sremesa = StringUtils.substringAfter(sremesa, prefixCodRemesa);
+            }
             codRemesa = Long.parseLong(sremesa);
         } catch (Exception ex) {
             logger.warn(ex.getMessage());
@@ -149,6 +154,7 @@ public class LectorSEPAXML {
         private Date fechaDevolucion;
         private List<WrapperDTO<String, String>> tokensNFactura;
         private String fileName;
+        private String prefixCodRemesa;
         private InputStream xmlStream;
         private Boolean validateCodRemesa;
         private Boolean validateRefereciaSEPA;
@@ -186,8 +192,13 @@ public class LectorSEPAXML {
             return this;
         }
 
+        public LectorSEPAXMLBuilder prefixCodRemesa(String prefixCodRemesa) {
+            this.prefixCodRemesa = prefixCodRemesa;
+            return this;
+        }
+
         public LectorSEPAXML build() {
-            return new LectorSEPAXML(fileName, xmlStream, tokensNFactura, fechaDevolucion, validateCodRemesa, validateRefereciaSEPA);
+            return new LectorSEPAXML(fileName, xmlStream, tokensNFactura, fechaDevolucion, validateCodRemesa, validateRefereciaSEPA, prefixCodRemesa);
         }
 
     }
