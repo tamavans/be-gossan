@@ -73,7 +73,7 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
             if (param != null && StringUtils.isNotBlank(param.getValor()))
-                return param.getValor();
+                return param.getValor() + "_";
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
         }
