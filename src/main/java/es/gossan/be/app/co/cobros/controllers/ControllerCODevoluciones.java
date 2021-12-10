@@ -1,5 +1,6 @@
 package es.gossan.be.app.co.cobros.controllers;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,8 +33,8 @@ public class ControllerCODevoluciones {
 
         try {
 
-            if (listaGenCSB == null)
-                return listadoErrores;
+            if (listaGenCSB == null || listaGenCSB.isEmpty())
+                return Collections.emptyList();
 
             for (GenCSBSEPADTO dto : listaGenCSB)
                 listadoErrores = iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
