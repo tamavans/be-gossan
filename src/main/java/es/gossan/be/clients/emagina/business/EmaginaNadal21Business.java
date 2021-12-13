@@ -87,6 +87,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
     private IClienteMailBusiness clienteMailBusiness;
 
     @Override
+    @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRES_NEW)
     public void contratarEmaginaTvNadal21(Long codCliente) throws RuleException, BusinessException {
         ClienteCCDTO cliente = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
 
@@ -129,8 +130,6 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
             }
 
             UserTVPlusDTO userTvPlus = createUserTVPlus(cliente, abonado, p.getValor());
-
-            userTvPlus.setStatus("activo");
 
             userTvPlus = tvplusBusiness.createUser(userTvPlus);
 
