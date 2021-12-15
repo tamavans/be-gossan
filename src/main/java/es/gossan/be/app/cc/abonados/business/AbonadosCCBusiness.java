@@ -1209,6 +1209,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
                         // es necesario revisar los servicios de cc
                         if (item.getFecHasta() == null) {
+                            if (item.getAbonado() == null)
+                                item.setAbonado(new AbonadosCCDTO(dto.getId()));
+
                             item.getAbonado().setFecInstalacion(dto.getFecInstalacion());
                             item.getAbonado().setPaquete(dto.getPaquete());
                             item.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(item));
@@ -2576,6 +2579,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         if (existeTxtTerminal(entity)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL_REHABILITAR));
+        }
+
+        if (!dto.isInstalled()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_NO_INSTALADO));
         }
 
         try {
