@@ -31,7 +31,7 @@ public class RedSysResponseData {
         this.params = params;
         try {
             String json = ApiMacSha256.instance.decodeMerchantParameters(params);
-            Map<String, Object> map = new ObjectMapper().readValue(json, new TypeReference<Map<String, String>>() {
+            Map<String, Object> map = new ObjectMapper().readValue(json, new TypeReference<Map<String, Object>>() {
             });
 
             order = response = null;
