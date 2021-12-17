@@ -3,6 +3,7 @@ package es.gossan.be.app.co.cobros.controllers;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,8 @@ import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 @RequestMapping("/app/co/devoluciones")
 public class ControllerCODevoluciones {
 
+    private static Logger logger = Logger.getLogger(ControllerCODevoluciones.class);
+
     @Autowired
     private IProcessDevolucionesBancariasBusiness iProcessDevolucionesBancariasBusiness;
 
@@ -42,6 +45,7 @@ public class ControllerCODevoluciones {
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
 

@@ -97,6 +97,7 @@ public class ControllerXRTRemesas {
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
 

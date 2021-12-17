@@ -469,6 +469,7 @@
         <result column="COD_CAB_CAJA"               property="codCabeceraCaja" javaType="Long" />
         <result column="NUM_FACTURA_ABONADA"        property="numFacturaAbonada" javaType="String" />
         <result column="TXT_TITULAR"                property="txtTitular" javaType="String" />
+        <result column="REF_REMESA"                 property="mandato" javaType="String" />
         
         <association property="factura" javaType="FacturaBIDTO">
             <result column="NUM_FACTINTERNO" property="id" javaType="Long" />

@@ -129,7 +129,7 @@ public class Devolucion implements IDevolucionesBancarias {
                     error.setCodigo(dto.getRefInterna());
                     error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_MANDATO_NO_IGUALES));
                 } else {
-                    if (!intro.getTxtNumformatopago().equalsIgnoreCase(dto.getIban())) {
+                    if (!StringUtils.equalsIgnoreCase(intro.getTxtNumformatopago(), dto.getIban())) {
                         error = new ErroresRecepcionCSBDTO();
                         error.setNombre(dto.getNombre());
                         error.setCodigo(dto.getRefInterna());

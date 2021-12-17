@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.core.exceptions.BusinessException;
@@ -28,13 +27,8 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
 
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
-
-    ObjectMapper mapper;
-
-    public void init() {
-        mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(Include.NON_NULL);
-    }
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Override
     protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
@@ -43,7 +37,8 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
             messageDevolucion.setCodEjecucion(0);
             messageDevolucion.setDevolucion(dto);
 
-            messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messageDevolucion), new QueueMQDTO(ConstantesMQ.Queues.DEVOLUCION)));
+            messageMQBusiness
+                    .create(new MessageMQDTO(objectMapper.writeValueAsString(messageDevolucion), new QueueMQDTO(ConstantesMQ.Queues.DEVOLUCION)));
         } catch (IOException ex) {
             logger.error(ex.getMessage(), ex);
         }
