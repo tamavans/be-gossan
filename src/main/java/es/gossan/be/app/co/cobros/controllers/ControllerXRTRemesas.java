@@ -48,7 +48,8 @@ public class ControllerXRTRemesas {
             Map<String, String> map = null;
 
             if (listadoParam != null && !listadoParam.isEmpty())
-                map = listadoParam.parallelStream().collect(Collectors.toMap(item -> item.getKey(), item -> item.getValor()));
+                map = listadoParam.parallelStream()
+                        .collect(Collectors.toMap(item -> item.getKey(), item -> (item.getValor() == null) ? "" : item.getValor()));
 
             remesaInfo.setListadoParams(map);
 
