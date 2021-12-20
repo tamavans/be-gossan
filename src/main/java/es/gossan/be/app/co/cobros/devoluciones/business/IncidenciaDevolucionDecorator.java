@@ -150,7 +150,7 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
             incidenciasPasosSPBusiness.create(incidencia);
 
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
-            intro.setId(Long.parseLong(dto.getRefInterna()));
+            intro.setCodIntroCartera(Long.parseLong(dto.getRefInterna()));
             intro.setCodIncidencia(incidencia.getIncidencia().getId());
             introCarteraCOBusiness.updateIncidencia(intro);
         }
