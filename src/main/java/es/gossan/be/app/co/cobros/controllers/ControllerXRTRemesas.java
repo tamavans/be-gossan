@@ -81,9 +81,10 @@ public class ControllerXRTRemesas {
     public void marcaRemesaTratata(@PathVariable String id) {
 
         RemesaCODTO remesa = new RemesaCODTO();
-        remesa.setId(Long.parseLong(id));
 
         try {
+
+            remesa.setId(Long.parseLong(id));
 
             remesa = remesaBusiness.findById(remesa);
 
