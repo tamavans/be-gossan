@@ -82,6 +82,7 @@ import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoCCUtils;
 import es.gossan.common.dto.app.cc.abonados.AbonadoConsumoMinimoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoGolixCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoGolixVoipCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
@@ -227,6 +228,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IMessageMQBusiness messageMQBusiness;
     @Autowired
     private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
+    @Autowired
+    private IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness;
 
     @Autowired
     private CreateAteneaFactory createAteneaFactory;
@@ -394,6 +397,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setCodPassTokenSave(System.currentTimeMillis());
 
         abonadoGolixCCBusiness.abonadosCCBusinessBeforeCreate(dto);
+        abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeCreate(dto);
     }
 
     /**
@@ -771,6 +775,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setCodPassTokenSave(System.currentTimeMillis());
 
         abonadoGolixCCBusiness.abonadosCCBusinessBeforeModify(dto, original);
+        abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeModify(dto, original);
     }
 
     private AbonadosCCDTO doModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessInternalException {
@@ -1462,6 +1467,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         deleteSubscriberRel(dto);
 
         abonadoGolixCCBusiness.abonadosCCBusinessBeforeDelete(dto);
+        abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeDelete(dto);
     }
 
     public void checkBeforeDelete(AbonadosCCDTO abonado) throws RuleException, BusinessException {
@@ -1589,6 +1595,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         abonadoGolixCCBusiness.abonadosCCBusinessAfterFindById(dto);
+        abonadoGolixVoipCCBusiness.abonadosCCBusinessAfterFindById(dto);
     }
 
     /**
@@ -3154,10 +3161,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             List<AbonadosCCDTO> listAbonados = getDao().find(dto);
 
             for (AbonadosCCDTO abonadoLoop : listAbonados) {
-                if (abonadoLoop.getCodProvision() != null && abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
-                    AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
-                    abonadoGolix.setAbonado(abonadoLoop);
-                    abonadoLoop.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
+                if (abonadoLoop.getCodProvision() != null) {
+                    if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+                        AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
+                        abonadoGolix.setAbonado(abonadoLoop);
+                        abonadoLoop.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
+                    }
+
+                    if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+                        AbonadoGolixVoipCCDTO abonadoGolixVoip = new AbonadoGolixVoipCCDTO();
+                        abonadoGolixVoip.setAbonado(abonadoLoop);
+                        abonadoLoop.setAbonadoGolixVoip(abonadoGolixVoipCCBusiness.findById(abonadoGolixVoip));
+                    }
                 }
             }
 
