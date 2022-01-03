@@ -2491,8 +2491,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
              * Realizo la búsqueda de abonado por id estableciendo el cod_sec a null para obtener él ultimo cod_sec. En la incidencia #2859 se anuló
              * la baja en CC de un cod_sec anterior al último que válido y en BI del último cod_sec
              */
-            dto.setCodSec(null);
-            dto = doFindById(dto);
+            dto = doFindById(new AbonadosCCDTO(dto.getId()));
 
             dto.setCodPassTokenSave(System.currentTimeMillis());
             getDao().anularBajaAbonado(dto);
