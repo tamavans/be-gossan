@@ -231,6 +231,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
                         builder.append(splitName[1]);
 
                         gestionDocumentalCCDTO.setName(builder.toString());
+                        gestionDocumentalCCDTO.setTipo(paramGSBusiness.obtenerValor(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO));
 
                         gestionDocumentalCCBusiness.create(gestionDocumentalCCDTO);
                     }
