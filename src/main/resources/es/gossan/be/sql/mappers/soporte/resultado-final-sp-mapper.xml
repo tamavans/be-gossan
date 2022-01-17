@@ -45,6 +45,7 @@
             COD_RESULTADO,
            TXT_DESCRIPCION
         FROM SP_RESULTADO_FINAL
+        ORDER BY TXT_DESCRIPCION 
     </select>
 
     <select id="find"  parameterType="ResultadoFinalSPDTO" resultMap="incidenciasMap">
@@ -59,8 +60,9 @@
                TXT_DESCRIPCION like #{name}
             </if>
         </where>
+        ORDER BY TXT_DESCRIPCION 
     </select>
-    
+     
     <select id="existe"  parameterType="ResultadoFinalSPDTO" resultType="Long">
         SELECT count (*)
         FROM SP_RESULTADO_FINAL
