@@ -3025,3 +3025,7 @@ where c.cod_sec = (select max (s.cod_sec) from cc_clientes s where s.cod_cliente
 
 -- CREACIÓN columna en co_remesas
 ALTER TABLE co_remesas ADD (REM_TRATADA NUMBER (1,0) NULL);
+
+
+ALTER TABLE GE_MOTIVOS_OPER  ADD (IND_VISIBLE NUMBER(1) DEFAULT 1 );
+COMMENT ON COLUMN GE_MOTIVOS_OPER.IND_VISIBLE IS '1 - visible, 0 - oculto';
