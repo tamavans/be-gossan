@@ -3,6 +3,7 @@ package es.gossan.be.system.ssh;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Serializable;
 
@@ -59,6 +60,8 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
     private String passwd;
     private String server;
     private int port;
+    private String comandoGetOnline;
+    private String comandoStopServer;
 
     private UtilsMessagesEnum utilsMessages;
 
@@ -94,6 +97,15 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
                 }
             }
 
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_GETONLINE);
+            if (param != null) {
+                comandoGetOnline = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_STOPSERVER);
+            if (param != null) {
+                comandoStopServer = param.getValor();
+            }
         } catch (BusinessException e) {
             // Error de sistema
             logger.error(e.getMessage(), e);
@@ -101,8 +113,112 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
         }
     }
 
+    @Override
     public int createConexionSSH(String comando, ByteArrayOutputStream baos) throws BusinessException {
         int x = SSHUtils.instance.createConexionSSH(comando, user, passwd, server, port, baos);
+        log(comando);
+        return x;
+    }
+
+    /**
+     * Ejecuta un comando almacenado en la tabla de configuración
+     * 
+     * @param paramEnum
+     *            parametro de gs_param que contiene el comando a ejecutar.
+     */
+    @Override
+    public int ejecutarComando(FinalParamGSEnum paramEnum, String... args) throws BusinessException, RuleException {
+        return ejecutarComando(paramEnum.getKey(), args);
+    }
+
+    @Override
+    public int ejecutarComando(String paramKey, String... args) throws BusinessException, RuleException {
+        int error = -1;
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(paramKey);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            StringBuilder comandoSb = new StringBuilder(param.getValor());
+
+            if (args != null) {
+                for (String a : args) {
+                    comandoSb.append(" ").append(a);
+                }
+            }
+
+            error = ejecutarComandoInterno(param.getValor());
+
+            log(comandoSb.toString());
+        }
+
+        if (error == 0) {
+            if (cba != null) {
+                cba.action();
+            }
+        } else {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL));
+        }
+
+        return error;
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public boolean comprobarEstadoProceso() {
+        boolean estado = false;
+
+        try {
+            estado = StringUtils.isNotBlank(getProcesoId(comandoGetOnline));
+            log(comandoGetOnline);
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), new BusinessException("Error al comprobar el estado del proceso: " + ex.getMessage(), ex));
+        }
+
+        return estado;
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void arrancarProcesoFactuacion() throws BusinessException, RuleException {
+        ejecutarComando(FinalParamGSEnum.BI_STARTSERVER);
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void pararProcesoFactuacion() throws BusinessException, RuleException {
+        try {
+            String procesoId = getProcesoId(comandoGetOnline);
+            if (StringUtils.isNoneBlank(procesoId)) {
+                ejecutarComando(FinalParamGSEnum.BI_STOPSERVER, procesoId);
+            }
+        } catch (IOException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void pararProcesoFactuacionBackground() throws BusinessException, RuleException {
+
+        if (StringUtils.isNotBlank(comandoGetOnline) && StringUtils.isNotBlank(comandoStopServer)) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String procesoId = getProcesoId(comandoGetOnline);
+                        if (StringUtils.isNoneBlank(procesoId)) {
+                            ejecutarComandoInterno(comandoStopServer + " " + procesoId);
+                        }
+                    } catch (Exception ex) {
+                        logger.error(ex.getMessage(), ex);
+                    }
+                }
+            }).start();
+        }
+    }
+
+    private void log(String comando) throws BusinessException {
         try {
             LogCCDTO log = new LogCCDTO();
             log.setCodAbonado(null);
@@ -115,95 +231,47 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
             logger.error(e.getMessage(), e);
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
-        return x;
     }
 
-    /**
-     * Ejecuta un comando almacenado en la tabla de configuración
-     * 
-     * @param comando
-     *            parametro de gs_param que contiene el comando a ejecutar.
-     */
+    private String getProcesoId(String comando) throws IOException {
+        String pid = StringUtils.EMPTY;
 
-    public int ejecutarComando(FinalParamGSEnum comando, String... args) throws BusinessException, RuleException {
-        return ejecutarComando(comando.getKey(), args);
-    }
+        if (!StringUtils.isBlank(comando)) {
 
-    public int ejecutarComando(String comando, String... args) throws BusinessException, RuleException {
-        int error = -1;
-        ParamGSDTO param = null;
-        String scomando = null;
+            try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 
-        param = paramGSBusiness.obtenerParametro(comando);
-        if (param != null && !StringUtils.isBlank(param.getValor()) && !StringUtils.isBlank(user) && !StringUtils.isBlank(passwd)
-                && !StringUtils.isBlank(server)) {
-            scomando = param.getValor();
-            if (args != null) {
-                for (String a : args) {
-                    scomando += " " + a;
+                if (SSHUtils.instance.createConexionSSH(comando, user, passwd, server, port, baos) == 0) {
+
+                    String salida = null;
+
+                    try (BufferedReader breader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(baos.toByteArray())))) {
+
+                        while ((salida = breader.readLine()) != null) {
+
+                            if (salida.indexOf(Constantes.Process.PROCESO_BILLING) != -1) {
+                                pid = salida.substring(8, 14);
+                            }
+                        }
+                    }
                 }
             }
-            error = SSHUtils.instance.createConexionSSH(scomando, user, passwd, server, port, null);
-            LogCCDTO log = new LogCCDTO();
-            log.setCodAbonado(null);
-            log.setCodCliente(null);
-            log.setDescription("COMANDO: [" + scomando + "] ");
-            log.setTxtOperacion(LogCCBusiness.OPERACION.PROCESO_SISTEMA.name());
-            log.setClass(SSHBusiness.class);
-            logCCBusiness.create(log);
         }
-        if (error == 0) {
-            if (cba != null) {
-                cba.action();
-            }
 
-        } else {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL));
+        return pid;
+    }
+
+    private int ejecutarComandoInterno(String comando) {
+        int error = -1;
+
+        if (!StringUtils.isBlank(comando) //
+                && !StringUtils.isBlank(user) //
+                && !StringUtils.isBlank(passwd)//
+                && !StringUtils.isBlank(server)) {
+
+            error = SSHUtils.instance.createConexionSSH(comando, user, passwd, server, port, null);
         }
 
         return error;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public boolean comprobarEstadoProceso() {
-        String pid = "";
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_GETONLINE);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                int error = createConexionSSH(param.getValor(), baos);
-                if (error == 0) {
-                    String salida = null;
-                    BufferedReader breader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(baos.toByteArray())));
-
-                    while ((salida = breader.readLine()) != null) {
-                        if (salida.indexOf(Constantes.Process.PROCESO_BILLING) != -1) {
-                            pid = salida.substring(8, 14);
-                        }
-                    }
-                    baos.close();
-                    breader.close();
-                }
-            }
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), new BusinessException("Error al comprobar el estado del proceso: " + ex.getMessage(), ex));
-        }
-        return !StringUtils.isBlank(pid);
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void arrancarProcesoFactuacion() throws BusinessException, RuleException {
-        ejecutarComando(FinalParamGSEnum.BI_STARTSERVER);
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void pararProcesoFactuacion() throws BusinessException, RuleException {
-        ejecutarComando(FinalParamGSEnum.BI_STOPSERVER);
     }
 
     /**

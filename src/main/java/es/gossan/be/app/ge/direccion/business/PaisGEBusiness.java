@@ -123,20 +123,11 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
     @Override
     protected void afterCreate(PaisGEDTO dto, PaisGEDTO created) throws RuleException, BusinessException {
         super.afterCreate(dto, created);
-        new Thread(new Runnable() {
-
-            @Override
-            public void run() {
-                try {
-                    if (sshBusiness.comprobarEstadoProceso()) {
-                        sshBusiness.pararProcesoFactuacion();
-                    }
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                }
-
-            }
-        }).start();
+        try {
+            sshBusiness.pararProcesoFactuacionBackground();
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 
     @Override

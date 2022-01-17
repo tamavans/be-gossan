@@ -19,4 +19,6 @@ public interface ISSHBusiness {
     void arrancarProcesoFactuacion() throws BusinessException, RuleException;
 
     void pararProcesoFactuacion() throws BusinessException, RuleException;
+
+    void pararProcesoFactuacionBackground() throws BusinessException, RuleException;
 }
