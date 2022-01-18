@@ -18,6 +18,7 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
+import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
 
 @RestController
 @Scope("prototype")
@@ -32,6 +33,9 @@ public class ControllerCODevoluciones {
     @PostMapping(path = "/devolver")
     public List<ErroresRecepcionCSBDTO> devolver(@RequestBody List<GenCSBSEPADTO> listaGenCSB) {
 
+        logger.info(String.format("Devolución SEPA [ %s ] Inicio", String.valueOf(Thread.currentThread().getId())));
+        logger.info(String.format("List<GenCSBSEPADTO> size [ %s ]", String.valueOf((listaGenCSB != null) ? listaGenCSB.size() : 0)));
+
         List<ErroresRecepcionCSBDTO> listadoErrores = null;
 
         try {
@@ -39,8 +43,10 @@ public class ControllerCODevoluciones {
             if (listaGenCSB == null || listaGenCSB.isEmpty())
                 return Collections.emptyList();
 
-            for (GenCSBSEPADTO dto : listaGenCSB)
+            for (GenCSBSEPADTO dto : listaGenCSB) {
+                tracear(dto);
                 listadoErrores = iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
+            }
 
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
@@ -49,7 +55,19 @@ public class ControllerCODevoluciones {
             throw new InternalErrorException();
         }
 
+        logger.info(String.format("Devolución SEPA [ %s ] Fin", String.valueOf(Thread.currentThread().getId())));
+
         return listadoErrores;
 
+    }
+
+    private void tracear(GenCSBSEPADTO dto) {
+        logger.info(String.format("fechaDevolucion [ %s ]", dto.getFechaDevolucion()));
+        logger.info(String.format("is [ %s ]", dto.getIs() == null ? "vacío" : "contiene valor"));
+        logger.info(String.format("fileName  [ %s ]", dto.getFileName()));
+        TipoFicheroDevolucion tipoFichero = TipoFicheroDevolucion.fromValue(dto.getTipoFichero());
+        logger.info(String.format("tipoFichero [ %s ]", tipoFichero != null ? tipoFichero.name() : "tipoFichero no reconocido"));
+        logger.info(String.format("validarCodigoRemesa [ %s ]", String.valueOf(dto.getValidarCodigoRemesa())));
+        logger.info(String.format("validarReferenciaSEPA [ %s ]", String.valueOf(dto.getValidarReferenciaSEPA())));
     }
 }
