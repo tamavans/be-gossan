@@ -141,6 +141,7 @@ import es.gossan.it.atenea.service.line.DismissLineService;
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> implements IAbonadosCCBusiness {
+    private static final long LIMIT_SUBSCRIBER = 200l;
     /**
      * 
      */
@@ -1980,7 +1981,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (criteria != null) {
             try {
                 if (criteria.getLimiteQuery() == null)
-                    criteria.setLimiteQuery(200l);
+                    criteria.setLimiteQuery(LIMIT_SUBSCRIBER);
 
                 if (criteria.getFpaquetes() != null && criteria.getFpaquetes().isEmpty()) {
                     criteria.setFpaquetes(null);
@@ -3047,7 +3048,26 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosCCDTO> findBasic(AbonadosCCDTO dto) throws BusinessException {
         try {
+            if (dto.getLimiteQuery() == null)
+                dto.setLimiteQuery(LIMIT_SUBSCRIBER);
+
             return getDao().findBasic(dto);
+        } catch (Exception ex) {
+            throw new BusinessException(ex.getMessage(), ex);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<AbonadosCCDTO> findSubscriberByCustomerId(AbonadosCCDTO dto) throws RuleException, BusinessException {
+        try {
+            if (dto.getCliente() == null || dto.getCliente().getId() == null)
+                throw new RuleException("Es obligatorio indicar el cliente");
+
+            if (dto.getLimiteQuery() == null)
+                dto.setLimiteQuery(LIMIT_SUBSCRIBER);
+
+            return getDao().findSubscriberByCustomerId(dto);
         } catch (Exception ex) {
             throw new BusinessException(ex.getMessage(), ex);
         }

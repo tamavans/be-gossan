@@ -579,8 +579,13 @@
         INNER JOIN GE_PROVINCIA prov ON (dir.cod_provincia = prov.cod_provincia)
         INNER JOIN GE_LOCALIDAD loc ON (dir.cod_localidad = loc.cod_localidad)
         <where>
+            <if test="limiteQuery != null">
+                <![CDATA[
+                   rownum < #{limiteQuery}
+                ]]>
+            </if>
             <if test="cliente != null and  cliente.id != null">
-                ab.COD_CLIENTE = #{cliente.id}
+                AND ab.COD_CLIENTE = #{cliente.id}
             </if>
             <if test="fecBaja != null">
                 AND ab.FEC_BAJA = #{fecBaja}
@@ -674,8 +679,13 @@
         LEFT JOIN GE_TECNOLOGIA tec ON (ab.COD_TECNOLOGIA = tec.COD_TECNOLOGIA)
         LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
         <where>
+            <if test="limiteQuery != null">
+                <![CDATA[
+                   rownum < #{limiteQuery}
+                ]]>
+            </if>
             <if test="cliente != null and  cliente.id != null">
-                ab.COD_CLIENTE = #{cliente.id}
+                AND ab.COD_CLIENTE = #{cliente.id}
             </if>
             <if test="id != null">
                 and ab.cod_abonado =  #{id}
@@ -1196,7 +1206,7 @@
         SELECT count (1) as total
         FROM CC_ABONADOS ab
         <where>
-            TRIM(ab.TXT_TERMINAL) = TRIM(#{txtTerminal})
+            ab.TXT_TERMINAL = #{txtTerminal}
             AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
                                FROM CC_ABONADOS subAB
                                WHERE subAB.COD_ABONADO = ab.COD_ABONADO )
@@ -1533,6 +1543,54 @@
                                                 FROM CC_CLIENTES CLI_
                                                WHERE CLI_.COD_CLIENTE = CLI.COD_CLIENTE))
         </if>
+    </select>
+    
+    
+    <select id="findSubscriberByCustomerId" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc" useCache="false">
+        SELECT
+            ab.COD_ABONADO,
+            ab.COD_SEC,
+            ab.COD_CLIENTE as "codCliente",
+            ab.TXT_TERMINAL,
+            ab.COD_DIRECCION,
+            ab.FEC_ALTA,
+            ab.FEC_BAJA,
+            ab.FEC_INSTALACION,
+            ab.FEC_DESDE,
+            ab.FEC_HASTA,
+            ab.COD_PAQUETE,
+            ab.COD_AGRUPACIONDESCUENTO,
+            ab.COD_PLANTARIFARIO,
+            ab.TXT_OBSERVACIONES,
+            ab.IND_SNMP,
+            ab.TXT_ALIAS,
+            ab.COD_CICLO,
+            ab.COD_CTAFACTURABLE,
+            ab.NUM_MINUTOSLIBRES,
+            ab.COD_TECNOLOGIA,
+            ab.COD_PREPAGO,
+            ab.COD_DESCUENTOTARIFARIO,
+            ab.COD_ABONADO_PADRE,
+            ab.PR_STATUS,
+            ab.LOCK_STATUS,
+            ab.COD_PROVISION
+        FROM CC_ABONADOS ab
+        <where>
+             ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                FROM CC_ABONADOS subAB
+                WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                )
+                AND ab.COD_CLIENTE = #{cliente.id}
+            <if test="limiteQuery != null">
+                <![CDATA[
+                   AND rownum < #{limiteQuery}
+                ]]>
+            </if>
+            
+            <if test="txtTerminal != null">
+                AND ab.TXT_TERMINAL like #{txtTerminal}
+            </if>
+        </where> 
     </select>
     
     <select id="getChilds" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc" useCache="false">

@@ -501,4 +501,17 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             throw new InternalErrorException();
         }
     }
+
+    @RequestMapping(path = "/search-subscriber-id", method = RequestMethod.POST)
+    public List<AbonadosCCDTO> findSubscriberByCustomerId(@RequestBody AbonadosCCDTO criteria) {
+        try {
+            return getBusiness().findSubscriberByCustomerId(criteria);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
 }

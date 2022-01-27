@@ -140,4 +140,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
     List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException;
 
     void updateMigraManual(AbonadosCCDTO dto) throws BusinessException;
+
+    List<AbonadosCCDTO> findSubscriberByCustomerId(AbonadosCCDTO dto) throws RuleException, BusinessException;
 }
