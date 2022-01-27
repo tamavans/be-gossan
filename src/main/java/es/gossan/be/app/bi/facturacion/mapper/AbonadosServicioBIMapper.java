@@ -75,4 +75,6 @@ public interface AbonadosServicioBIMapper extends BaseMapperInterface<AbonadosSe
     void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 
     void cerrarSuspension(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
+
+    Integer solapeDeFechasGenerico(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 }

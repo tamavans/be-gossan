@@ -29,6 +29,7 @@ import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.TipoDescuentoServicio;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ClientList;
@@ -112,6 +113,8 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
         if (dto.getFecHasta() == null) {
             dto.setFecHasta(getDefaultFecHasta(dto));
         }
+
+        validarSolapeDeFechas(dto);
     }
 
     private Date getDefaultFecHasta(AbonadosServicioBIDTO dto) throws BusinessException {
@@ -172,6 +175,8 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
                     break;
             }
         }
+
+        validarSolapeDeFechas(dto);
     }
 
     @Override
@@ -490,4 +495,15 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
         return null;
     }
 
+    private void validarSolapeDeFechas(AbonadosServicioBIDTO dto) throws BusinessException, RuleException {
+        try {
+            if (this.getDao().solapeDeFechasGenerico(dto) > 0)
+                throw new RuleException(
+                        utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA, dto.getCodServicio().toString()));
+        } catch (SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (GossanMapperException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+    }
 }

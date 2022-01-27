@@ -620,6 +620,33 @@
                                     WHERE S.COD_SERVICIO = B.COD_SERVICIO AND S.COD_ABONADO = B.COD_ABONADO ) 
     </select>
     
+    <select id="solapeDeFechasGenerico" parameterType="AbonadoServicioCCDTO" resultType="int">
+        SELECT COUNT(*)
+          FROM CC_ABONADO_SERVICIO ASE
+         WHERE ASE.COD_ABONADO = #{abonado.id}
+           AND ASE.COD_SERVICIO = #{servicio.id}
+           <if test="id != null">
+	           <![CDATA[
+	              AND ASE.COD_SEC <> #{id}
+	           ]]>
+           </if>
+           AND NOT (
+           <![CDATA[
+              NVL (ASE.FEC_HASTA, TO_DATE ('01/01/4000', 'DD/MM/YYYY')) <= TO_DATE(TO_CHAR(#{fecDesde}, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+           ]]>
+           OR
+           <if test="fecHasta == null">
+	           <![CDATA[
+	              ASE.FEC_DESDE >= TO_DATE ('01/01/4000', 'DD/MM/YYYY')
+	           ]]>
+           </if>
+           <if test="fecHasta != null">
+	           <![CDATA[
+	              ASE.FEC_DESDE >= TO_DATE(TO_CHAR(#{fecHasta}, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+	           ]]>
+           </if>
+           )
+    </select>
     
     <!-- Result Maps -->
     <resultMap id="mapAbonadoServicio" type="AbonadoServicioCCDTO">
