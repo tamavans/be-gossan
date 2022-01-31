@@ -92,7 +92,6 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
         }
 
         dto.setCodPassTokenSave(System.currentTimeMillis());
-        dto.setVisible(true);
 
         if (StringUtils.isBlank(dto.getNumDiasvenc())) {
             dto.setNumDiasvenc("1");
@@ -130,8 +129,6 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
     public void setUpForUpdate(ClienteCCDTO dto, ClienteCCDTO entityOriginal) throws BusinessException {
 
         setUpCommon(dto);
-
-        dto.setVisible(entityOriginal.getVisible());
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)) {
             dto.setTxtNumformatopago(entityOriginal.getTxtNumformatopago());

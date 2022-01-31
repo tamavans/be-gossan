@@ -15,7 +15,7 @@
         COD_GRPIMPRESION, COD_CICLO, COD_TIPCLIENTE, TXT_NUMTELF1, TXT_NUMTELF2, TXT_DESCTELEF1, TXT_DESCTELEF2, TXT_NUMFAX, TXT_EMAIL,
         TXT_OBSERVACIONES, TXT_TITULAR, TXT_OBS_FACTURA, TXT_USUARIO_WEB, TXT_PASSWORD_WEB, COD_EMPRESA, 
         IND_NUM_INTENTOS_WEB, FEC_NACIMIENTO, IND_GENERO, IND_CENSADO, COD_NACIONALIDAD, COD_NUM_SERIE
-        ,COD_PASS_TOKEN, IND_VISIBLE)
+        ,COD_PASS_TOKEN)
         VALUES
         ( #{id, javaType=long,jdbcType=NUMERIC},
         (SELECT NVL(MAX (COD_SEC),0)+1 FROM CC_CLIENTES WHERE COD_CLIENTE = #{id, javaType=long,jdbcType=NUMERIC}) ,
@@ -61,8 +61,7 @@
         #{indCensado, javaType=int,jdbcType=NUMERIC},
         #{nacionalidad.id, javaType=long,jdbcType=NUMERIC},
         #{numSerie.id, javaType=long,jdbcType=NUMERIC},
-        #{codPassTokenSave, javaType=long,jdbcType=NUMERIC},
-        #{indVisible, javaType=int,jdbcType=NUMERIC})
+        #{codPassTokenSave, javaType=long,jdbcType=NUMERIC})
     </insert>
 
 
@@ -110,8 +109,7 @@
             COD_NACIONALIDAD = #{nacionalidad.id, javaType=long,jdbcType=NUMERIC},
             COD_NUM_SERIE = #{numSerie.id, javaType=long, jdbcType=NUMERIC},
             COD_PASS_TOKEN = #{codPassTokenSave, javaType=long,jdbcType=NUMERIC},
-            COD_EMPRESA = #{domain, javaType=long,jdbcType=NUMERIC},
-            IND_VISIBLE = #{indVisible, javaType=int,jdbcType=NUMERIC}
+            COD_EMPRESA = #{domain, javaType=long,jdbcType=NUMERIC}
         </set>
         WHERE COD_CLIENTE = #{codCliente} and COD_SEC = #{codSec}
     </update>
@@ -266,16 +264,6 @@
         update cc_clientes c
         set COD_CLIENTE_P= null
         where COD_CLIENTE_P=#{id}
-    </update>
-
-    <update id="updateVisible" parameterType="ClienteCCDTO">
-        UPDATE CC_CLIENTES C
-           SET C.IND_VISIBLE = #{indVisible},
-               C.COD_PASS_TOKEN = #{codPassTokenSave, javaType=long,jdbcType=NUMERIC}
-         WHERE C.COD_CLIENTE = #{id}
-           AND C.COD_SEC = (SELECT MAX (C_.COD_SEC)
-                              FROM CC_CLIENTES C_
-                             WHERE C_.COD_CLIENTE = C.COD_CLIENTE)
     </update>
 
     <delete id="delete" parameterType="ClienteCCDTO">
@@ -465,9 +453,6 @@
                 #{item.id}
             </foreach>
         </if>
-        <if test="indVisible != null">
-             AND C.IND_VISIBLE = #{indVisible}
-        </if>
     </select>
 
     <select id="anteriorCliente" parameterType="ClienteCCDTO" resultType="long">
@@ -483,9 +468,6 @@
             <foreach item="item" collection="listadoDominio" open="(" separator="," close=")">
                 #{item.id}
             </foreach>
-        </if>
-        <if test="indVisible != null">
-             AND C.IND_VISIBLE = #{indVisible}
         </if>
     </select>
 
@@ -661,9 +643,6 @@
                         )
                     </otherwise>
                 </choose>
-                <if test="indVisible != null">
-                    AND C.IND_VISIBLE = #{indVisible}
-                </if>
         </where>
     </select>
 
@@ -975,9 +954,6 @@
                 <foreach item="item" collection="listadoDominio" open="(" separator="," close=")">
                     #{item.id}
                 </foreach>
-            </if>
-            <if test="indVisible != null">
-                AND C.IND_VISIBLE = #{indVisible}
             </if>
         </where>
         ORDER BY c.TXT_NOMBRE, c.TXT_APELLIDO, c.TXT_LAST_APELLIDO
@@ -1748,7 +1724,6 @@
         <result column="IND_GENERO"             property="indGenero"             javaType="Integer" />
 
         <result column="COD_PASS_TOKEN" property="codPassToken" javaType="long" />
-        <result column="IND_VISIBLE"     property="indVisible"     javaType="Integer" />
 
         <association property="nacionalidad" javaType="PaisGEDTO">
             <result column="COD_NACIONALIDAD" property="id" javaType="long" />
@@ -1841,7 +1816,6 @@
 
         <result column="COD_PASS_TOKEN" property="codPassToken" javaType="long" />
         <result column="TXT_LOCALIDAD" property="localidad" javaType="String" />
-        <result column="IND_VISIBLE" property="indVisible" javaType="Integer" />
 
         <association property="nacionalidad" javaType="PaisGEDTO">
             <result column="COD_NACIONALIDAD" property="id" javaType="long" />

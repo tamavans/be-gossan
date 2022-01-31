@@ -703,11 +703,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void beforeFindById(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.beforeFindById(dto);
 
-        if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.setVisible(null);
-        } else {
-            dto.setVisible(true);
-        }
     }
 
     @Override
@@ -715,12 +710,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         GosUserDTO gu = contextApp.getUser();
         if (gu.getDominios() != null && !gu.getDominios().isEmpty()) {
             dto.setListadoDominio(gu.getDominios());
-        }
-
-        if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.setVisible(null);
-        } else {
-            dto.setVisible(true);
         }
 
         if (gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)) {
@@ -756,12 +745,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             clienteTemp.setListadoDominio(contextApp.getUser().getDominios());
 
-            if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                clienteTemp.setVisible(null);
-            } else {
-                clienteTemp.setVisible(true);
-            }
-
             return getDao().siguienteCliente(clienteTemp);
         } catch (Exception e) {
             throw new BusinessException(e.getMessage(), e);
@@ -779,12 +762,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             BeanUtils.copyProperties(clienteTemp, dto);
 
             clienteTemp.setListadoDominio(contextApp.getUser().getDominios());
-
-            if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                clienteTemp.setVisible(null);
-            } else {
-                clienteTemp.setVisible(true);
-            }
 
             return getDao().anteriorCliente(clienteTemp);
         } catch (Exception e) {
@@ -1444,30 +1421,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
         return false;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateVisible(ClienteCCDTO cliente) throws BusinessException {
-        if (cliente == null || cliente.getId() == null || cliente.getIndVisible() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
-        }
-        try {
-            if (cliente.getVisible()) { // Queremos hacer visible el cliente
-                if (!gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-                }
-            } else { // Queremos ocultar el cliente
-                if (!gosSecurity.tienePermiso(GosPermisosEnum.OCULTAR_CLIENTE)) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-                }
-            }
-
-            cliente.setCodPassTokenSave(System.currentTimeMillis());
-            getDao().updateVisible(cliente);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
     }
 
     @Override

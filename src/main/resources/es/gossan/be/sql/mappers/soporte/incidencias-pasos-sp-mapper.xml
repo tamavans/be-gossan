@@ -297,7 +297,7 @@
                AND spi.COD_TIPO = #{tipo.id}
             </if>
             
-             <if test="incidencia != null and incidencia.cliente != null and ( (incidencia.cliente.listadoDominio != null and incidencia.cliente.listadoDominio.size()>0) or incidencia.cliente.indVisible != null )">
+             <if test="incidencia != null and incidencia.cliente != null and ( (incidencia.cliente.listadoDominio != null and incidencia.cliente.listadoDominio.size()>0)  )">
                 AND (
                     SELECT count(1)
                     FROM cc_clientes cli
@@ -305,9 +305,6 @@
                     cli.cod_cliente = i.cod_cliente
                     AND cli.cod_sec = (select max (sc.cod_sec) from cc_clientes sc where sc.cod_cliente = cli.cod_cliente)
                     
-                    <if test="incidencia.cliente.indVisible != null ">
-                        AND CLI.IND_VISIBLE = #{incidencia.cliente.indVisible}
-                    </if>
                     
                     <if test="incidencia.cliente.listadoDominio != null and incidencia.cliente.listadoDominio.size()>0">
 	                    AND cli.COD_EMPRESA IN
@@ -502,9 +499,6 @@
 		                </foreach>
 		              )>0
             </if>
-            <if test="incidencia != null and incidencia.cliente != null and incidencia.cliente.indVisible != null">
-        		AND C.IND_VISIBLE = #{incidencia.cliente.indVisible}
-        	</if>
             AND (ab.cod_sec is null 
                   or ab.cod_sec = (SELECT MAX(sss.cod_sec) from cc_abonados sss where sss.cod_abonado = ab.cod_abonado)
                   )

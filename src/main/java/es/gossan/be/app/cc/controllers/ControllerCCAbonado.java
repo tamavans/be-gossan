@@ -502,10 +502,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
-    @RequestMapping(path = "/search-subscriber-id", method = RequestMethod.POST)
-    public List<AbonadosCCDTO> findSubscriberByCustomerId(@RequestBody AbonadosCCDTO criteria) {
+    @RequestMapping(path = "/search-by-ids-omv", method = RequestMethod.POST)
+    public List<AbonadosCCDTO> findByListId4OMV(@RequestBody List<Long> subscriberIds) {
         try {
-            return getBusiness().findSubscriberByCustomerId(criteria);
+            return getBusiness().findByListId4OMV(subscriberIds);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {

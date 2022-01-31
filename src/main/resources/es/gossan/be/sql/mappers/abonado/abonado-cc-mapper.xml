@@ -454,15 +454,6 @@
                                                             where scli.cod_cliente = cli.cod_cliente)
                                     )
         </if>
-        <if test="cliente != null and cliente.indVisible != null">
-            AND EXISTS (SELECT CLI.COD_CLIENTE
-                          FROM CC_CLIENTES CLI
-                         WHERE CLI.COD_CLIENTE = AB.COD_CLIENTE
-                           AND CLI.IND_VISIBLE = #{cliente.indVisible}
-                           AND CLI.COD_SEC = (SELECT MAX(CLI_.COD_SEC)
-                                                FROM CC_CLIENTES CLI_
-                                               WHERE CLI_.COD_CLIENTE = CLI.COD_CLIENTE))
-        </if>
     </select>
 
 
@@ -860,9 +851,6 @@
                 </foreach>
              </if>
 
-            <if test="cliente != null and cliente.indVisible != null">
-                 AND C.IND_VISIBLE = #{cliente.indVisible}
-            </if>
 
             <if test="codLocalidad != null ">
                 AND dir.COD_LOCALIDAD = #{codLocalidad}
@@ -1534,19 +1522,11 @@
                                                             where scli.cod_cliente = cli.cod_cliente)
                                     )
         </if>
-        <if test="cliente != null and cliente.indVisible != null">
-            AND EXISTS (SELECT CLI.COD_CLIENTE
-                          FROM CC_CLIENTES CLI
-                         WHERE CLI.COD_CLIENTE = AB.COD_CLIENTE
-                           AND CLI.IND_VISIBLE = #{cliente.indVisible}
-                           AND CLI.COD_SEC = (SELECT MAX(CLI_.COD_SEC)
-                                                FROM CC_CLIENTES CLI_
-                                               WHERE CLI_.COD_CLIENTE = CLI.COD_CLIENTE))
-        </if>
+       
     </select>
     
     
-    <select id="findSubscriberByCustomerId" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc" useCache="false">
+    <select id="findByListId4OMV" parameterType="List" resultMap="basicAbonadoDesc" useCache="false">
         SELECT
             ab.COD_ABONADO,
             ab.COD_SEC,
@@ -1580,16 +1560,10 @@
                 FROM CC_ABONADOS subAB
                 WHERE subAB.COD_ABONADO = ab.COD_ABONADO
                 )
-                AND ab.COD_CLIENTE = #{cliente.id}
-            <if test="limiteQuery != null">
-                <![CDATA[
-                   AND rownum < #{limiteQuery}
-                ]]>
-            </if>
-            
-            <if test="txtTerminal != null">
-                AND ab.TXT_TERMINAL like #{txtTerminal}
-            </if>
+            and ab.cod_abonado in 
+                    <foreach item="item" collection="list" open="(" separator="," close=")">
+                            #{item}
+                    </foreach> 
         </where> 
     </select>
     

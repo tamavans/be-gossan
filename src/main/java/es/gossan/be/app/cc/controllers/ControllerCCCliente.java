@@ -409,30 +409,6 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         }
     }
 
-    @RequestMapping(path = "/hacer-visible/{codCliente}", method = RequestMethod.PUT)
-    public void visible(@PathVariable Long codCliente) {
-        try {
-            ClienteCCDTO cliente = new ClienteCCDTO(codCliente);
-            cliente.setVisible(true);
-            getBusiness().updateVisible(cliente);
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
-    }
-
-    @RequestMapping(path = "/ocultar/{codCliente}", method = RequestMethod.PUT)
-    public void ocultar(@PathVariable Long codCliente) {
-        try {
-            ClienteCCDTO cliente = new ClienteCCDTO(codCliente);
-            cliente.setVisible(false);
-            getBusiness().updateVisible(cliente);
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
-    }
-
     @RequestMapping(path = "/search-basic", method = RequestMethod.POST)
     public List<ClienteCCDTO> searchBasic(@RequestBody ClienteCCDTO dto) throws BusinessException {
         try {
@@ -462,10 +438,11 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
             throw new InternalErrorException();
         }
     }
+
     @GetMapping(path = "/obtenerDominio/{codCliente}")
     public DomainDTO obtenerDominio(@PathVariable long codCliente) throws BusinessException {
         try {
-        	
+
             return getBusiness().obtenerDominio(new ClienteCCDTO(codCliente)).orElse(null);
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);

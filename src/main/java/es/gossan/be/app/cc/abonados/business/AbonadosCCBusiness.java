@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
 
@@ -1568,12 +1569,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (user.getDominios() != null && !user.getDominios().isEmpty()) {
             dto.getCliente().setListadoDominio(user.getDominios());
         }
-
-        if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.getCliente().setVisible(null);
-        } else {
-            dto.getCliente().setVisible(true);
-        }
     }
 
     @Override
@@ -1999,12 +1994,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     criteria.getCliente().setListadoDominio(gu.getDominios());
                 }
                 gu = null;
-
-                if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                    criteria.getCliente().setVisible(null);
-                } else {
-                    criteria.getCliente().setVisible(true);
-                }
 
                 list = getDao().findFineGranular(criteria);
 
@@ -2945,12 +2934,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             dto.getCliente().setListadoDominio(user.getDominios());
         }
 
-        if (gosSecurity.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.getCliente().setVisible(null);
-        } else {
-            dto.getCliente().setVisible(true);
-        }
-
         try {
             return getDao().getMinimalById(dto);
         } catch (Exception ex) {
@@ -3059,15 +3042,22 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<AbonadosCCDTO> findSubscriberByCustomerId(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    public List<AbonadosCCDTO> findByListId4OMV(List<Long> listId) throws RuleException, BusinessException {
+        if (listId == null || listId.isEmpty()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_OMV_SEARCH_ID_LIST_REQUIRED));
+        }
+
+        if (listId.size() > 20) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_OMV_SEARCH_QUERY_MAX, "20"));
+        }
+
+        final List<Long> filterList = listId.stream().filter(id -> id != null && id.longValue() > 0).distinct().collect(Collectors.toList());
+        if (filterList.isEmpty()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_OMV_SEARCH_ID_LIST_REQUIRED));
+        }
+
         try {
-            if (dto.getCliente() == null || dto.getCliente().getId() == null)
-                throw new RuleException("Es obligatorio indicar el cliente");
-
-            if (dto.getLimiteQuery() == null)
-                dto.setLimiteQuery(LIMIT_SUBSCRIBER);
-
-            return getDao().findSubscriberByCustomerId(dto);
+            return getDao().findByListId4OMV(filterList);
         } catch (Exception ex) {
             throw new BusinessException(ex.getMessage(), ex);
         }
