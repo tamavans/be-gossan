@@ -11,21 +11,21 @@ public class ParlemPimServiciosPRDTO extends BasicDTO {
      */
     private static final long serialVersionUID = -7083975220391625479L;
 
-    Long codPim;
+    String codPim;
     Long codServicio;
     Double impServicio;
     Long codServicioPromo;
-    Double impPromo;
+    Double impServicioPromo;
     Integer numMesesPromo;
-    Integer indMontoOPorcentajePromo;
+    Integer indMontoPorcentajePromo;
     Date fecDesde;
     Date fecHasta;
 
-    public Long getCodPim() {
+    public String getCodPim() {
         return codPim;
     }
 
-    public void setCodPim(Long codPim) {
+    public void setCodPim(String codPim) {
         this.codPim = codPim;
     }
 
@@ -53,12 +53,12 @@ public class ParlemPimServiciosPRDTO extends BasicDTO {
         this.codServicioPromo = codServicioPromo;
     }
 
-    public Double getImpPromo() {
-        return impPromo;
+    public Double getImpServicioPromo() {
+        return impServicioPromo;
     }
 
-    public void setImpPromo(Double impPromo) {
-        this.impPromo = impPromo;
+    public void setImpServicioPromo(Double impServicioPromo) {
+        this.impServicioPromo = impServicioPromo;
     }
 
     public Integer getNumMesesPromo() {
@@ -69,12 +69,12 @@ public class ParlemPimServiciosPRDTO extends BasicDTO {
         this.numMesesPromo = numMesesPromo;
     }
 
-    public Integer getIndMontoOPorcentajePromo() {
-        return indMontoOPorcentajePromo;
+    public Integer getIndMontoPorcentajePromo() {
+        return indMontoPorcentajePromo;
     }
 
-    public void setIndMontoOPorcentajePromo(Integer indMontoOPorcentajePromo) {
-        this.indMontoOPorcentajePromo = indMontoOPorcentajePromo;
+    public void setIndMontoPorcentajePromo(Integer indMontoPorcentajePromo) {
+        this.indMontoPorcentajePromo = indMontoPorcentajePromo;
     }
 
     public Date getFecDesde() {

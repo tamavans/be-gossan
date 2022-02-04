@@ -11,12 +11,12 @@
 			COD_SERVICIO,
 			IMP_SERVICIO,
 			COD_SERVICIO_PROMO,
-			IMP_PROMO,
+			IMP_SERVICIO_PROMO,
 			NUM_MESES_PROMO,
-			IND_MONTO_O_PORCEJAJE_PROMO,
+			IND_MONTO_PORCENTAJE,
 			FEC_DESDE,
 			FEC_HASTA
-        FROM PR_PARLEM_PIM_SERVICIOS 
+        FROM PR_SERVICIO_PARLEM_PIM 
        	<where>
        		<if test="codPim != null">
        			COD_PIM = #{codPim}
@@ -25,13 +25,13 @@
     </select>
     
     <resultMap type="ParlemPimServiciosPRDTO" id="mapParlemPimServiciosPR">        
-        <result column="COD_PIM" 							property="codPim" 						javaType="long" />
+        <result column="COD_PIM" 							property="codPim" 						javaType="String" />
        	<result column="COD_SERVICIO" 						property="codServicio" 					javaType="long" />
         <result column="IMP_SERVICIO" 						property="impServicio" 					javaType="Double" />
         <result column="COD_SERVICIO_PROMO" 				property="codServicioPromo"				javaType="long" />
-        <result column="IMP_PROMO" 							property="impPromo" 					javaType="Double" />
+        <result column="IMP_SERVICIO_PROMO" 				property="impServicioPromo" 			javaType="Double" />
         <result column="NUM_MESES_PROMO" 					property="numMesesPromo" 				javaType="Integer" />
-        <result column="IND_MONTO_O_PORCEJAJE_PROMO"		property="indMontoOPorcentajePromo"		javaType="Integer" />
+        <result column="IND_MONTO_PORCENTAJE"				property="indMontoPorcentajePromo"		javaType="Integer" />
         <result column="FEC_DESDE" 							property="fecDesde" 					javaType="Date" />
        	<result column="FEC_HASTA" 							property="fecHasta" 					javaType="Date" />
     </resultMap>

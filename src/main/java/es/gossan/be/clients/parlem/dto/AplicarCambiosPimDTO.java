@@ -6,7 +6,7 @@ import java.util.List;
 public class AplicarCambiosPimDTO {
     private Long codCliente;
     private Date fechaOperacion;
-    private Long codPim;
+    private String codPim;
     private List<String> lineas;
     private Boolean Baja;
 
@@ -26,11 +26,11 @@ public class AplicarCambiosPimDTO {
         this.fechaOperacion = fechaOperacion;
     }
 
-    public Long getCodPim() {
+    public String getCodPim() {
         return codPim;
     }
 
-    public void setCodPim(Long codPim) {
+    public void setCodPim(String codPim) {
         this.codPim = codPim;
     }
 

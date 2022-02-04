@@ -153,6 +153,8 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
                     abonado.setFecInstalacion(aplicarCambiosPim.getFechaOperacion());
                     abonado = abonadosCCBusiness.create(abonado);
                 } else {
+                    abonado.setFechaOperacion(aplicarCambiosPim.getFechaOperacion());
+                    abonado.setHistorico(true);
                     abonado = abonadosCCBusiness.modify(abonado);
                 }
 
@@ -235,7 +237,7 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
             if (abonado.getId() == null && parlemPimServiciosLoop.getCodServicioPromo() != null) {
                 abonadoServicio = new AbonadoServicioCCDTO();
                 abonadoServicio.setServicio(new ServiciosMKDTO(parlemPimServiciosLoop.getCodServicioPromo()));
-                abonadoServicio.setImpPrecio(parlemPimServiciosLoop.getImpPromo());
+                abonadoServicio.setImpPrecio(parlemPimServiciosLoop.getImpServicioPromo());
                 abonadoServicio.setFecDesde(aplicarCambiosPim.getFechaOperacion());
                 Calendar calendar = Calendar.getInstance();
                 calendar.setTime(aplicarCambiosPim.getFechaOperacion());
