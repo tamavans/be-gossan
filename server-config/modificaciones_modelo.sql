@@ -1,3 +1,90 @@
+
+-- OOOOOOOOOJJJJJJJJJJOOOOOOOOO Querys de correccion de datos
+Insert into BI_ABONADOS
+        (COD_ABONADO,COD_SEC,COD_CLIENTE,FEC_DESDE,FEC_HASTA,TXT_TERMINAL,COD_PATRONTASABLE,COD_PAQUETESERVICIO,COD_AGRUPACIONDESCUENTOS,NUM_FACTINTERNO,COD_EMPRESA,
+        IND_ACTUACION,COD_PATRONTASABLE_DESCUENTO,COD_CICLO,COD_PERIODO_FACTURADO,COD_PREPAGO,NUM_MINUTOSLIBRES,COD_CTAFACTURABLE)
+    select COD_ABONADO,COD_SEC,COD_CLIENTE,FEC_INSTALACION,FEC_HASTA,TXT_TERMINAL,COD_PLANTARIFARIO,COD_PAQUETE,COD_AGRUPACIONDESCUENTO,0,COD_EMPRESA, 2,COD_DESCUENTOTARIFARIO,COD_CICLO,null,COD_PREPAGO,NUM_MINUTOSLIBRES,COD_CTAFACTURABLE
+from cc_abonados A
+where (select count(*) from bi_abonados where cod_abonado=A.cod_abonado)=0
+    and A.FEC_INSTALACION is not null
+    and (A.COD_PAQUETE is not null or COD_PLANTARIFARIO is not null);
+
+select bi.*
+from bi_abonados bi
+where bi.cod_abonado in (
+select cod_abonado
+from cc_abonados ab
+where ab.cod_sec = (select MAX (ss.cod_sec) from cc_abonados ss where ss.cod_abonado = ab.cod_abonado)
+  and  ( fec_instalacion is null
+  or (fec_instalacion is not null and cod_paquete is null and cod_plantarifario is null)
+  ))
+;
+
+select count(1)
+from cc_abonado_servicio abs
+where abs.cod_sec = ( select max (sub.cod_sec) from cc_abonado_servicio sub where sub.cod_servicio = abs.cod_servicio and sub.cod_abonado = abs.cod_abonado)
+      and abs.fec_baja is null
+      and abs.cod_abonado IN (
+                            select ab.cod_abonado 
+                            from cc_abonados ab 
+                            where ab.cod_sec = (select MAX(subab.cod_sec) from cc_abonados subab where subab.cod_abonado = ab.cod_abonado )
+                                  and ab.fec_baja is not null )
+      order by cod_abonado, cod_servicio, cod_sec;
+      
+update cc_abonado_servicio abs 
+set
+      abs.fec_baja = ( select ab.fec_baja 
+                            from cc_abonados ab 
+                            where ab.cod_sec = (select MAX(subab.cod_sec) from cc_abonados subab where subab.cod_abonado = ab.cod_abonado )
+                                  and ab.fec_baja is not null
+                                  and abs.cod_abonado = ab.cod_Abonado)
+where abs.cod_sec = ( select max (sub.cod_sec) from cc_abonado_servicio sub where sub.cod_servicio = abs.cod_servicio and sub.cod_abonado = abs.cod_abonado)
+      and abs.fec_baja is null
+      and abs.cod_abonado IN (
+                            select ab.cod_abonado 
+                            from cc_abonados ab 
+                            where ab.cod_sec = (select MAX(subab.cod_sec) from cc_abonados subab where subab.cod_abonado = ab.cod_abonado )
+                                  and ab.fec_baja is not null )                               
+;
+
+-- borrar en mayusculas y dejar el coDatCon
+drop type "CODATCON";
+
+-- recompilar todo los pl despues de ejecutar.
+CREATE OR REPLACE TYPE "coDatCon" AS OBJECT (
+   NUM_FACTINTERNO NUMBER,
+   COD_TIPDOCUM NUMBER,
+   COD_CENTREMI NUMBER,
+   COD_CLIENTE NUMBER,
+   COD_CONCEPTO NUMBER,
+   NUM_FACTURA VARCHAR(200),
+   COD_ABONADO NUMBER,
+   IMP_DEBE NUMBER,
+   IMP_HABER NUMBER,
+   IMP_SALDO NUMBER,
+   FEC_EFECTIVIDAD DATE,
+   FEC_VENCIMIE   DATE,
+   FEC_ANTIGUEDAD DATE,
+   FEC_PAGO       DATE,
+   NUM_EJECUCION  NUMBER,
+   COD_INTRO_CARTERA NUMBER,
+   IND_FORMAPAGO NUMBER,
+   TXT_NUMFORMATOPAGO  VARCHAR2(400),
+   FEC_GENERACION DATE,
+   TXT_TITULAR         VARCHAR2(100),
+   TXT_TITULAR_ALT         VARCHAR2(100),
+   COD_REMESA NUMBER
+);
+
+-- actualizar passwd area de clientes:
+update cc_clientes  c
+set 
+TXT_USUARIO_WEB = cod_cliente,
+TXT_PASSWORD_WEB = dbms_random.string('x', 10) || round(dbms_random.value(10,99))
+where c.cod_sec = (select max (s.cod_sec) from cc_clientes s where s.cod_cliente = c.cod_cliente)
+
+-- Actualizar binarios
+
 --
 drop sequence "GE_SEQ_PAIS";
 drop sequence "GE_SEQ_PROVINCIA";
@@ -2937,91 +3024,6 @@ ALTER TABLE CC_ABONADO_GOLIX_VOIP MODIFY(DIAL_CONTEXT  NOT NULL);
 Insert into PR_SISTEMAS_PROVISION (ID, TXT_NAME, IND_ALTA_COMPATIBLE, IND_VISIBLE_ABONADO, IND_VISILE_ALTA) Values (11, 'GOLIX VOIP', 0, 0, 0);
 
 
--- OOOOOOOOOJJJJJJJJJJOOOOOOOOO Querys de correccion de datos
-Insert into BI_ABONADOS
-        (COD_ABONADO,COD_SEC,COD_CLIENTE,FEC_DESDE,FEC_HASTA,TXT_TERMINAL,COD_PATRONTASABLE,COD_PAQUETESERVICIO,COD_AGRUPACIONDESCUENTOS,NUM_FACTINTERNO,COD_EMPRESA,
-        IND_ACTUACION,COD_PATRONTASABLE_DESCUENTO,COD_CICLO,COD_PERIODO_FACTURADO,COD_PREPAGO,NUM_MINUTOSLIBRES,COD_CTAFACTURABLE)
-    select COD_ABONADO,COD_SEC,COD_CLIENTE,FEC_INSTALACION,FEC_HASTA,TXT_TERMINAL,COD_PLANTARIFARIO,COD_PAQUETE,COD_AGRUPACIONDESCUENTO,0,COD_EMPRESA, 2,COD_DESCUENTOTARIFARIO,COD_CICLO,null,COD_PREPAGO,NUM_MINUTOSLIBRES,COD_CTAFACTURABLE
-from cc_abonados A
-where (select count(*) from bi_abonados where cod_abonado=A.cod_abonado)=0
-    and A.FEC_INSTALACION is not null
-    and (A.COD_PAQUETE is not null or COD_PLANTARIFARIO is not null);
-
-select bi.*
-from bi_abonados bi
-where bi.cod_abonado in (
-select cod_abonado
-from cc_abonados ab
-where ab.cod_sec = (select MAX (ss.cod_sec) from cc_abonados ss where ss.cod_abonado = ab.cod_abonado)
-  and  ( fec_instalacion is null
-  or (fec_instalacion is not null and cod_paquete is null and cod_plantarifario is null)
-  ))
-;
-
-select count(1)
-from cc_abonado_servicio abs
-where abs.cod_sec = ( select max (sub.cod_sec) from cc_abonado_servicio sub where sub.cod_servicio = abs.cod_servicio and sub.cod_abonado = abs.cod_abonado)
-      and abs.fec_baja is null
-      and abs.cod_abonado IN (
-                            select ab.cod_abonado 
-                            from cc_abonados ab 
-                            where ab.cod_sec = (select MAX(subab.cod_sec) from cc_abonados subab where subab.cod_abonado = ab.cod_abonado )
-                                  and ab.fec_baja is not null )
-      order by cod_abonado, cod_servicio, cod_sec;
-      
-update cc_abonado_servicio abs 
-set
-      abs.fec_baja = ( select ab.fec_baja 
-                            from cc_abonados ab 
-                            where ab.cod_sec = (select MAX(subab.cod_sec) from cc_abonados subab where subab.cod_abonado = ab.cod_abonado )
-                                  and ab.fec_baja is not null
-                                  and abs.cod_abonado = ab.cod_Abonado)
-where abs.cod_sec = ( select max (sub.cod_sec) from cc_abonado_servicio sub where sub.cod_servicio = abs.cod_servicio and sub.cod_abonado = abs.cod_abonado)
-      and abs.fec_baja is null
-      and abs.cod_abonado IN (
-                            select ab.cod_abonado 
-                            from cc_abonados ab 
-                            where ab.cod_sec = (select MAX(subab.cod_sec) from cc_abonados subab where subab.cod_abonado = ab.cod_abonado )
-                                  and ab.fec_baja is not null )                               
-;
-
--- borrar en mayusculas y dejar el coDatCon
-drop type "CODATCON";
-
--- recompilar todo los pl despues de ejecutar.
-CREATE OR REPLACE TYPE "coDatCon" AS OBJECT (
-   NUM_FACTINTERNO NUMBER,
-   COD_TIPDOCUM NUMBER,
-   COD_CENTREMI NUMBER,
-   COD_CLIENTE NUMBER,
-   COD_CONCEPTO NUMBER,
-   NUM_FACTURA VARCHAR(200),
-   COD_ABONADO NUMBER,
-   IMP_DEBE NUMBER,
-   IMP_HABER NUMBER,
-   IMP_SALDO NUMBER,
-   FEC_EFECTIVIDAD DATE,
-   FEC_VENCIMIE   DATE,
-   FEC_ANTIGUEDAD DATE,
-   FEC_PAGO       DATE,
-   NUM_EJECUCION  NUMBER,
-   COD_INTRO_CARTERA NUMBER,
-   IND_FORMAPAGO NUMBER,
-   TXT_NUMFORMATOPAGO  VARCHAR2(400),
-   FEC_GENERACION DATE,
-   TXT_TITULAR         VARCHAR2(100),
-   TXT_TITULAR_ALT         VARCHAR2(100),
-   COD_REMESA NUMBER
-);
-
--- actualizar passwd area de clientes:
-update cc_clientes  c
-set 
-TXT_USUARIO_WEB = cod_cliente,
-TXT_PASSWORD_WEB = dbms_random.string('x', 10) || round(dbms_random.value(10,99))
-where c.cod_sec = (select max (s.cod_sec) from cc_clientes s where s.cod_cliente = c.cod_cliente)
-
--- Actualizar binarios
 
 -- CREACIÓN columna en co_remesas
 ALTER TABLE co_remesas ADD (REM_TRATADA NUMBER (1,0) NULL);
