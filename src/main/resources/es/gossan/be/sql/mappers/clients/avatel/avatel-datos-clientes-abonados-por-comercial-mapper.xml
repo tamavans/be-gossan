@@ -51,7 +51,6 @@
             CL.COD_NACIONALIDAD,
             CL.COD_NUM_SERIE,
             CL.FEC_HASTA_NUMFORMATOPAGO,
-            CL.IND_VISIBLE,
             
             (SELECT ATR.TXT_ATRIBUTO FROM CC_ATRIBUTOS ATR WHERE ATR.COD_ATRIBUTO = CA.COD_ATRIBUTO) CA_NOMBRE,
             CA.COD_ATRIBUTO CA_COD_ATRIBUTO,
@@ -263,7 +262,6 @@
         <result column="IND_NUM_INTENTOS_WEB"     		property="indNumIntentosWeb"     				javaType="Integer" />
         <result column="FEC_NACIMIENTO"         		property="fecNacimiento"         				javaType="Date" />
         <result column="IND_GENERO"             		property="indGenero"             				javaType="Integer" />
-        <result column="IND_VISIBLE" 					property="indVisible" 							javaType="Integer" />
         <result column="COD_EMPRESA" 					property="domain" 								javaType="long" />
 
         <association property="nacionalidad" javaType="PaisGEDTO">
