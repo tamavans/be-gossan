@@ -72,6 +72,16 @@
             <if test="codPeriodo != null">
                 AND  l.COD_PERIODO = #{codPeriodo}
             </if>
+            <if test="fecInillamada != null">
+                <![CDATA[
+                AND FEC_INILLAMADA >= #{fecInillamada}
+                ]]>
+            </if>
+            <if test="fecHastallam != null">
+                <![CDATA[
+                    AND FEC_INILLAMADA <= #{fecHastallam}
+                ]]>
+            </if>
         </where>
         ORDER BY l.FEC_INILLAMADA
     </select>
