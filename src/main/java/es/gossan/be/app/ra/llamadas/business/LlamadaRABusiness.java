@@ -326,6 +326,9 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
             if (dto.getFecHastallam() == null) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecHastallam"));
             }
+            if (!dto.getFecHastallam().after(dto.getFecInillamada())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_FECHA_DESDE));
+            }
 
             PeriodosBIDTO rangoPeriodos = new PeriodosBIDTO();
             rangoPeriodos.setFecDesde(dto.getFecInillamada());
