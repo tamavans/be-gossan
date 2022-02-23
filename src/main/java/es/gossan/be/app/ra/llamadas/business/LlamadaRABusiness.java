@@ -312,4 +312,30 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
         }
     }
 
+    @Override
+    protected LlamadaRADTO beforeFind(LlamadaRADTO dto) throws RuleException, BusinessException {
+        dto = super.beforeFind(dto);
+
+        if (dto.getFecInillamada() != null || dto.getFecHastallam() != null) {
+            if (dto.getCodAbonado() == null) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codAbonado"));
+            }
+            if (dto.getFecInillamada() == null) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecInillamada"));
+            }
+            if (dto.getFecHastallam() == null) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecHastallam"));
+            }
+
+            PeriodosBIDTO rangoPeriodos = new PeriodosBIDTO();
+            rangoPeriodos.setFecDesde(dto.getFecInillamada());
+            rangoPeriodos.setFecHasta(dto.getFecHastallam());
+            List<Long> periodos = periodosBIBusiness.obtenerPeriodosRangoFechas(rangoPeriodos);
+            if (periodos != null) {
+                dto.setPeriodosFiltrar(periodos);
+            }
+        }
+
+        return dto;
+    }
 }

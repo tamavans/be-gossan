@@ -74,13 +74,19 @@
             </if>
             <if test="fecInillamada != null">
                 <![CDATA[
-                AND FEC_INILLAMADA >= #{fecInillamada}
+                AND l.FEC_INILLAMADA >= #{fecInillamada}
                 ]]>
             </if>
             <if test="fecHastallam != null">
                 <![CDATA[
-                    AND FEC_INILLAMADA <= #{fecHastallam}
+                    AND l.FEC_INILLAMADA <= #{fecHastallam}
                 ]]>
+            </if>
+            <if test="periodosFiltrar != null and periodosFiltrar.size()>0">
+                    AND l.COD_PERIODO in 
+                    <foreach item="item" collection="periodosFiltrar" open="(" separator="," close=")">
+                         #{item}
+                    </foreach>
             </if>
         </where>
         ORDER BY l.FEC_INILLAMADA
