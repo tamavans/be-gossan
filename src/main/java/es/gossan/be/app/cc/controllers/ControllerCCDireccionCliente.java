@@ -19,10 +19,11 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/direccion-cliente")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_DIRECCIONCLIENTE)
 public class ControllerCCDireccionCliente {
 
     private Logger logger = Logger.getLogger(ControllerCCDireccionCliente.class);

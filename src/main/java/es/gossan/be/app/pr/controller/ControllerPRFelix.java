@@ -10,10 +10,11 @@ import es.gossan.be.app.pr.business.IFelixPRBusiness;
 import es.gossan.be.app.pr.mapper.FelixPRMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.pr.FelixPRDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/pr/felix")
+@RequestMapping(BEURI.PR.CONTROLLER_PR_FELIX)
 public class ControllerPRFelix extends BasicController<FelixPRDTO, FelixPRMapper, IFelixPRBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerPRFelix.class);
