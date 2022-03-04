@@ -261,6 +261,9 @@
             <if test="codCliente != null">
                 AND flip.COD_CLIENTE = #{codCliente}
             </if>
+            <if test="numSerieBIDTO != null and numSerieBIDTO.id != null">
+                AND flip.COD_NUM_SERIE = #{numSerieBIDTO.id}
+            </if>
         </where>
     </select>
 
