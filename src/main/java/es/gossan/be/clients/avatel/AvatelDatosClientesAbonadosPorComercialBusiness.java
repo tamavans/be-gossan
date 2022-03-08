@@ -19,6 +19,7 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCLiteDTO;
 
 @Component("avatelDatosClientesAbonadosPorComercialBusiness")
 @RequestScope
@@ -55,6 +56,22 @@ public class AvatelDatosClientesAbonadosPorComercialBusiness
             }
 
             find = getDao().findPorComercial(dto);
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+        return find;
+    }
+
+    @Override
+    public List<ClienteCCLiteDTO> findPorComercialLite(AvatelDatosClientesAbonadosPorComercialDTO dto) throws BusinessException {
+        List<ClienteCCLiteDTO> find = null;
+        try {
+            GosUserDTO gosUser = contextApp.getUser();
+            if (gosUser.getDominios() != null && !gosUser.getDominios().isEmpty()) {
+                dto.setListadoDominio(gosUser.getDominios());
+            }
+
+            find = getDao().findPorComercialLite(dto);
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

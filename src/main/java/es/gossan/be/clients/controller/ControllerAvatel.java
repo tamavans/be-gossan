@@ -21,6 +21,7 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCLiteDTO;
 import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
@@ -68,6 +69,20 @@ public class ControllerAvatel {
         try {
             validarDatosEntrada(abonadoDTO);
             return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO);
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new BusinessException(ex.getMessage(), ex);
+        } catch (InternalErrorException ex) {
+            throw new InternalErrorException();
+        }
+    }
+
+    @PostMapping(path = "/datos-clientes-abonados-comerciales-lite", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<ClienteCCLiteDTO> avatelDatosClientesAbonadosPorComercialesLite(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO)
+            throws BusinessException {
+        try {
+            validarDatosEntrada(abonadoDTO);
+            return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercialLite(abonadoDTO);
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new BusinessException(ex.getMessage(), ex);

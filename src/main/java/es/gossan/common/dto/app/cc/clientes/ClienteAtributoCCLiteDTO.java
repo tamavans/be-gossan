@@ -1,0 +1,39 @@
+package es.gossan.common.dto.app.cc.clientes;
+
+import es.gossan.common.dto.core.BasicDTO;
+
+public class ClienteAtributoCCLiteDTO extends BasicDTO {
+
+    /**
+     * value
+     */
+    private static final long serialVersionUID = -7950756182918068472L;
+
+    private AtributosDTO atributo;
+
+    public ClienteAtributoCCLiteDTO() {
+        super();
+        atributo = new AtributosDTO();
+    }
+
+    public ClienteAtributoCCLiteDTO(AtributosDTO atributo) {
+        super();
+        this.atributo = atributo;
+    }
+
+    /**
+     * @return the atributo
+     */
+    public AtributosDTO getAtributo() {
+        return atributo;
+    }
+
+    /**
+     * @param atributo
+     *            the atributo to set
+     */
+    public void setAtributo(AtributosDTO atributo) {
+        this.atributo = atributo;
+    }
+
+}
