@@ -64,21 +64,7 @@ public class ControllerAvatel {
     }
 
     @PostMapping(path = "/datos-clientes-abonados-comerciales", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<ClienteCCDTO> avatelDatosClientesAbonadosPorComerciales(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO)
-            throws BusinessException {
-        try {
-            validarDatosEntrada(abonadoDTO);
-            return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new BusinessException(ex.getMessage(), ex);
-        } catch (InternalErrorException ex) {
-            throw new InternalErrorException();
-        }
-    }
-
-    @PostMapping(path = "/datos-clientes-abonados-comerciales-lite", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<ClienteCCLiteDTO> avatelDatosClientesAbonadosPorComercialesLite(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO)
+    public List<ClienteCCLiteDTO> avatelDatosClientesAbonadosPorComerciales(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO)
             throws BusinessException {
         try {
             validarDatosEntrada(abonadoDTO);
@@ -90,6 +76,21 @@ public class ControllerAvatel {
             throw new InternalErrorException();
         }
     }
+    //
+    // @PostMapping(path = "/datos-clientes-abonados-comerciales-lite", consumes = MediaType.APPLICATION_JSON_VALUE, produces =
+    // MediaType.APPLICATION_JSON_VALUE)
+    // public List<ClienteCCLiteDTO> avatelDatosClientesAbonadosPorComercialesLite(@RequestBody AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO)
+    // throws BusinessException {
+    // try {
+    // validarDatosEntrada(abonadoDTO);
+    // return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercialLite(abonadoDTO);
+    // } catch (BusinessException ex) {
+    // logger.error(ex.getMessage(), ex);
+    // throw new BusinessException(ex.getMessage(), ex);
+    // } catch (InternalErrorException ex) {
+    // throw new InternalErrorException();
+    // }
+    // }
 
     private void validarDatosEntrada(AvatelDatosClientesAbonadosPorComercialDTO abonadoDTO) throws BusinessException {
 
