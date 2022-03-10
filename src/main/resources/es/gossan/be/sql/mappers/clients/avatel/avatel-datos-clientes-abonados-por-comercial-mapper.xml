@@ -199,10 +199,12 @@
             CL.TXT_APELLIDO,
             CL.TXT_LAST_APELLIDO,
             CL.TXT_EMAIL,
+            CL.TXT_INDFISCAL,
             
             (SELECT ATR.TXT_ATRIBUTO FROM CC_ATRIBUTOS ATR WHERE ATR.COD_ATRIBUTO = CA.COD_ATRIBUTO) CA_NOMBRE,
             CA.COD_ATRIBUTO CA_COD_ATRIBUTO,
             CA.COD_SEC CA_COD_SEC,
+            CA.TXT_VALOR CA_TXT_VALOR,
             
             A.COD_ABONADO A_COD_ABONADO,
             A.FEC_ALTA A_FEC_ALTA,
@@ -242,7 +244,7 @@
 	        INNER JOIN CC_TIPO_DIRECCION TD ON TD.COD_TIPO_DIRECCION = D.COD_TIPO_DIRECCION
 	        INNER JOIN CC_TIPO_CALLE TCA ON TCA.COD_TIPO_CALLE = DA.COD_TIPO_CALLE
 	        INNER JOIN CC_TIPO_CALLE TC ON TC.COD_TIPO_CALLE = D.COD_TIPO_CALLE
-	        LEFT JOIN CC_CLIENTE_ATRIBUTO CA ON CA.COD_CLIENTE = CL.COD_CLIENTE
+			LEFT JOIN CC_CLIENTE_ATRIBUTO CA ON CA.COD_CLIENTE = CL.COD_CLIENTE AND CA.COD_ATRIBUTO = 8000012
 	        LEFT JOIN CC_ABONADO_ATRIBUTO AA ON AA.COD_ABONADO = A.COD_ABONADO
         <where>
         	    CL.COD_SEC = (SELECT MAX(CL_.COD_SEC) FROM CC_CLIENTES CL_ WHERE CL_.COD_CLIENTE = CL.COD_CLIENTE)
@@ -510,6 +512,7 @@
         <result column="TXT_APELLIDO" 					property="txtApellido" 							javaType="String" />
         <result column="TXT_LAST_APELLIDO" 				property="txtLastApellido" 						javaType="String" />
         <result column="TXT_EMAIL" 						property="txtEmail" 							javaType="String" />
+		<result column="TXT_INDFISCAL" 					property="txtIndfiscal" 						javaType="String" />
         
 		<collection column="COD_CLIENTE" property="abonados" ofType="AbonadosCCLiteDTO" resultMap="AbonadoLiteMap" javaType="ArrayList">
         </collection>
@@ -536,7 +539,7 @@
 	
 	<resultMap type="ClienteAtributoCCLiteDTO" id="clienteAtributoLiteMap">
         <id column="CA_COD_ATRIBUTO"/>
-    
+		<result column="CA_TXT_VALOR"      property="name"         javaType="String" />
         <association property="atributo" javaType="AtributosDTO">
             <result column="CA_COD_ATRIBUTO"	property="id" 		javaType="long" />
             <result column="CA_NOMBRE" 			property="name"	 	javaType="String"/>

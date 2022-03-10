@@ -1,5 +1,7 @@
 package es.gossan.common.dto.app.cc.clientes;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import es.gossan.common.dto.core.BasicDTO;
 
 public class ClienteAtributoCCLiteDTO extends BasicDTO {
@@ -34,6 +36,26 @@ public class ClienteAtributoCCLiteDTO extends BasicDTO {
      */
     public void setAtributo(AtributosDTO atributo) {
         this.atributo = atributo;
+    }
+
+    public String getValue() {
+        return super.getName();
+    }
+
+    public void setValue(String value) {
+        super.setName(value);
+    }
+
+    @Deprecated
+    @JsonIgnore
+    public String getName() {
+        return super.getName();
+    }
+
+    @Deprecated
+    @JsonIgnore
+    public void setName(String name) {
+        super.setName(name);
     }
 
 }
