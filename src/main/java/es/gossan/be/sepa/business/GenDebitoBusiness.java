@@ -608,7 +608,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                     }
 
                     if (!acreedorFIRST.getDrctDbtTxInf().isEmpty()) {
-                        acreedorFIRST.setPmtInfId(String.valueOf(++identificadorBloque));
+                        acreedorFIRST.setPmtInfId(sepa.getCstmrDrctDbtInitn().getGrpHdr().getMsgId() + "-" + String.valueOf(++identificadorBloque));
                         acreedorFIRST.setPmtMtd(PaymentMethod2Code.DD);
                         acreedorFIRST.setBtchBookg(Boolean.TRUE); // TODO: recuperar de la forma de pago
                         acreedorFIRST.setPmtTpInf(objectFactory.createPaymentTypeInformation20());
@@ -660,7 +660,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                     }
 
                     if (!acreedorRECURR.getDrctDbtTxInf().isEmpty()) {
-                        acreedorRECURR.setPmtInfId(String.valueOf(++identificadorBloque));
+                        acreedorRECURR.setPmtInfId(sepa.getCstmrDrctDbtInitn().getGrpHdr().getMsgId() + "-" + String.valueOf(++identificadorBloque));
                         acreedorRECURR.setPmtMtd(PaymentMethod2Code.DD);
                         acreedorRECURR.setBtchBookg(Boolean.TRUE); // TODO: recuperar de la forma de pago
                         acreedorRECURR.setPmtTpInf(objectFactory.createPaymentTypeInformation20());
