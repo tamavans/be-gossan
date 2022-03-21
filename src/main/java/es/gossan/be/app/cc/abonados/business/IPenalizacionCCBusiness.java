@@ -2,6 +2,7 @@ package es.gossan.be.app.cc.abonados.business;
 
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 
 /**
@@ -10,5 +11,7 @@ import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
  * @author jmsanchezmartagon *
  */
 public interface IPenalizacionCCBusiness extends IBasicBusiness<PenalizacionCCDTO, PenalizacionCCMapper> {
+
+    boolean enUso(PenalizacionCCDTO dto) throws BusinessException;
 
 }

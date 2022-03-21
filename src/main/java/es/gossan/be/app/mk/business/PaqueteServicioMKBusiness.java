@@ -321,4 +321,25 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
         }
     }
 
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void borrarPorPaqueteServicio(PaqueteServicioMKDTO dto) throws BusinessException {
+        if (dto == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+        }
+
+        if (dto.getPaquete() == null || dto.getPaquete().getId() == null || dto.getPaquete().getId().intValue() <= 0) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del paquete");
+        }
+
+        if (dto.getServicio() == null || dto.getServicio().getId() == null || dto.getServicio().getId().intValue() <= 0) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del servicio");
+        }
+
+        try {
+            getDao().borrarPorPaqueteServicio(dto);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
 }

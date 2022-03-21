@@ -20,5 +20,7 @@ public interface PaqueteServicioMKMapper extends BaseMapperInterface<PaqueteServ
 
     void borrarPorPaquete(PaqueteServicioMKDTO dto) throws SQLException, GossanMapperException;
 
+    void borrarPorPaqueteServicio(PaqueteServicioMKDTO dto) throws SQLException, GossanMapperException;
+
     List<PaqueteServicioMKDTO> findByAbonadoPackages(PaqueteServicioMKDTO dto) throws SQLException, GossanMapperException;
 }

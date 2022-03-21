@@ -272,6 +272,7 @@
         <!-- CLIENTES -->
         <typeAlias type="es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDTO"		alias="AvatelDatosClientesAbonadosPorComercialDTO" />
         <typeAlias type="es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO"							alias="ParlemPimServiciosPRDTO" />
+        <typeAlias type="es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO"							alias="ParlemCatalogPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.cc.clientes.ClienteCCLiteDTO"	                        alias="ClienteCCLiteDTO" />
         <typeAlias type="es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCLiteDTO"                 alias="ClienteAtributoCCLiteDTO" />
         <typeAlias type="es.gossan.common.dto.app.cc.abonados.AbonadosCCLiteDTO"                        alias="AbonadosCCLiteDTO" />

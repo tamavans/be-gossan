@@ -22,4 +22,6 @@ public interface IPaqueteServicioMKBusiness extends IBasicBusiness<PaqueteServic
     void borrarPorPaquete(PaqueteServicioMKDTO dto) throws BusinessException;
 
     List<PaqueteServicioMKDTO> findByAbonadoPackages(PaqueteServicioMKDTO dto) throws BusinessException;
+
+    void borrarPorPaqueteServicio(PaqueteServicioMKDTO dto) throws BusinessException;
 }

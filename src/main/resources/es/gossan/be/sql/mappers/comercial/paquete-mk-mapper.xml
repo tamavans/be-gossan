@@ -38,7 +38,9 @@
             IND_MOSTRAR = #{indMostrar, javaType=Integer, jdbcType=NUMERIC},
             COD_PRODUCTO = #{producto.id, javaType=Long, jdbcType=NUMERIC},
             IND_TELEFONIA = #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
-            COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC}
+            COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
+            FEC_DESDE = #{fecDesde},
+            FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>

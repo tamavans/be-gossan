@@ -79,6 +79,12 @@
                                  WHERE p.COD_SERVICIO = sub.COD_SERVICIO AND p.COD_PAQUETE = sub.COD_PAQUETE )
     </update>
     
+    <delete id="borrarPorPaqueteServicio" parameterType="PaqueteServicioMKDTO">
+        DELETE
+        FROM MK_PAQUETE_SERVICIO
+        WHERE COD_PAQUETE = #{paquete.id}
+        AND COD_SERVICIO = #{servicio.id}
+    </delete>
     
     <delete id="borrarPorPaquete" parameterType="PaqueteServicioMKDTO">
         DELETE

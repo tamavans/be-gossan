@@ -1,5 +1,7 @@
 package es.gossan.be.app.cc.abonados.business;
 
+import java.sql.SQLException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -13,6 +15,7 @@ import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
@@ -119,6 +122,22 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
         logDTO.setClass(this.getClass());
         logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name() + "_PENALIZACION");
         logCCBusiness.create(logDTO);
+    }
+
+    @Override
+    public boolean enUso(PenalizacionCCDTO dto) throws BusinessException {
+        Long result = null;
+        try {
+            result = getDao().exists(dto);
+            if (result != null && result > 0) {
+                return true;
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+        return false;
     }
 
     public ILogCCBusiness getLogCCBusiness() {

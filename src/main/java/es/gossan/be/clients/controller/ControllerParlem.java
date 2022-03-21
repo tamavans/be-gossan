@@ -3,6 +3,7 @@ package es.gossan.be.clients.controller;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -11,10 +12,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.clients.parlem.business.DWHBusiness;
+import es.gossan.be.clients.parlem.business.IParlemCatalogBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPIMBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
+import es.gossan.be.clients.parlem.dto.controller.CatalogConfigResponseDTO;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -31,12 +34,12 @@ public class ControllerParlem {
 
     @Autowired
     private DWHBusiness dwhBusiness;
-
     @Autowired
     private IParlemPagosBusiness parlemPagosBusiness;
-
     @Autowired
     private IParlemPIMBusiness parlemPIMBusiness;
+    @Autowired
+    private IParlemCatalogBusiness parlemCatalogBusiness;
 
     private static final Logger logger = Logger.getLogger(ControllerParlem.class);
 
@@ -87,6 +90,28 @@ public class ControllerParlem {
     public void aplicarCambiosPim(@RequestBody AplicarCambiosPimDTO aplicarCambiosPim) {
         try {
             parlemPIMBusiness.aplicarCambiosPim(aplicarCambiosPim);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @PostMapping(path = "/catalogo/sincronizar")
+    public void catalogoSincronizar() {
+        try {
+            parlemCatalogBusiness.sincronizar();
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @GetMapping(path = "/catalogo/configuracion/{pimBusinessKey}")
+    public CatalogConfigResponseDTO catalogoConfig(@PathVariable String pimBusinessKey) {
+        try {
+            return parlemCatalogBusiness.configuracion(pimBusinessKey);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
