@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDTO;
+import es.gossan.be.clients.avatel.dto.clientes.ClienteCCLiteDTO;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
@@ -18,8 +19,6 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.security.dto.GosUserDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCLiteDTO;
 
 @Component("avatelDatosClientesAbonadosPorComercialBusiness")
 @RequestScope
@@ -47,23 +46,7 @@ public class AvatelDatosClientesAbonadosPorComercialBusiness
     }
 
     @Override
-    public List<ClienteCCDTO> findPorComercial(AvatelDatosClientesAbonadosPorComercialDTO dto) throws BusinessException {
-        List<ClienteCCDTO> find = null;
-        try {
-            GosUserDTO gosUser = contextApp.getUser();
-            if (gosUser.getDominios() != null && !gosUser.getDominios().isEmpty()) {
-                dto.setListadoDominio(gosUser.getDominios());
-            }
-
-            find = getDao().findPorComercial(dto);
-        } catch (GossanMapperException | SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-        return find;
-    }
-
-    @Override
-    public List<ClienteCCLiteDTO> findPorComercialLite(AvatelDatosClientesAbonadosPorComercialDTO dto) throws BusinessException {
+    public List<ClienteCCLiteDTO> findPorComercial(AvatelDatosClientesAbonadosPorComercialDTO dto) throws BusinessException {
         List<ClienteCCLiteDTO> find = null;
         try {
             GosUserDTO gosUser = contextApp.getUser();
@@ -71,7 +54,7 @@ public class AvatelDatosClientesAbonadosPorComercialBusiness
                 dto.setListadoDominio(gosUser.getDominios());
             }
 
-            find = getDao().findPorComercialLite(dto);
+            find = getDao().findPorComercial(dto);
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

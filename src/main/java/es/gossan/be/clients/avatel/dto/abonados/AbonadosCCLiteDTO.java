@@ -1,4 +1,4 @@
-package es.gossan.common.dto.app.cc.abonados;
+package es.gossan.be.clients.avatel.dto.abonados;
 
 import java.util.Date;
 

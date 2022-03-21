@@ -1,7 +1,8 @@
-package es.gossan.common.dto.app.cc.clientes;
+package es.gossan.be.clients.avatel.dto.clientes;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 import es.gossan.common.dto.core.BasicDTO;
 
 public class ClienteAtributoCCLiteDTO extends BasicDTO {

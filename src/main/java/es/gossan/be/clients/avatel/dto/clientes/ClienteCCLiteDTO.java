@@ -1,9 +1,9 @@
-package es.gossan.common.dto.app.cc.clientes;
+package es.gossan.be.clients.avatel.dto.clientes;
 
 import java.util.Date;
 import java.util.List;
 
-import es.gossan.common.dto.app.cc.abonados.AbonadosCCLiteDTO;
+import es.gossan.be.clients.avatel.dto.abonados.AbonadosCCLiteDTO;
 import es.gossan.common.dto.core.BasicDTO;
 
 public class ClienteCCLiteDTO extends BasicDTO {
@@ -140,5 +140,21 @@ public class ClienteCCLiteDTO extends BasicDTO {
      */
     public void setAbonados(List<AbonadosCCLiteDTO> abonados) {
         this.abonados = abonados;
+    }
+
+    /**
+     * @return the codCliente
+     */
+    public Long getCodCliente() {
+        return super.getId();
+    }
+
+    /**
+     * @param codCliente
+     *            the codCliente to set
+     */
+    public void setCodCliente(Long codCliente) {
+        super.setId(codCliente);
+
     }
 }
