@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.app.co.cajas.ControladorCajasEnum;
 import es.gossan.be.app.co.cajas.mapper.CajasCOMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
@@ -179,5 +180,25 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
             }
         }
         return caja;
+    }
+
+    @Override
+    public boolean bloquearCaja(Long codCaja) {
+        return ControladorCajasEnum.instance.bloquearCaja(getKeyCajaBloqueada(codCaja));
+    }
+
+    @Override
+    public void liberarCaja(Long codCaja) {
+        ControladorCajasEnum.instance.liberarCaja(getKeyCajaBloqueada(codCaja));
+    }
+
+    @Override
+    public boolean estaBloqueada(Long codCaja) {
+        return ControladorCajasEnum.instance.estaBloqueada(getKeyCajaBloqueada(codCaja));
+    }
+
+    private String getKeyCajaBloqueada(Long codCaja) {
+        final String sessionName = contextApp.getProfile().name();
+        return sessionName.concat(String.valueOf(codCaja));
     }
 }

@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cajas.ControladorCajasEnum;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cajas.mapper.CajasCOMapper;
 import es.gossan.be.core.BasicController;
@@ -76,7 +75,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
             if (caja == null) {
                 return false;
             } else {
-                return ControladorCajasEnum.instance.estaBloqueada(caja.getId());
+                return getBusiness().estaBloqueada(caja.getId());
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
@@ -94,7 +93,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
             if (caja == null) {
                 return false;
             } else {
-                return ControladorCajasEnum.instance.bloquearCaja(caja.getId());
+                return getBusiness().bloquearCaja(caja.getId());
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
@@ -110,7 +109,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
             CajasCODTO caja = getBusiness().cajaActiva();
 
             if (caja != null) {
-                ControladorCajasEnum.instance.liberarCaja(caja.getId());
+                getBusiness().liberarCaja(caja.getId());
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());

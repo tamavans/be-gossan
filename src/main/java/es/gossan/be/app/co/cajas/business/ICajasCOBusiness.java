@@ -16,4 +16,10 @@ public interface ICajasCOBusiness extends IBasicBusiness<CajasCODTO, CajasCOMapp
     boolean operacionesEnCurso(CajasCODTO dto) throws BusinessException;
 
     CajasCODTO cajaActiva() throws BusinessException, RuleException;
+
+    boolean bloquearCaja(Long codCaja);
+
+    void liberarCaja(Long codCaja);
+
+    boolean estaBloqueada(Long codCaja);
 }

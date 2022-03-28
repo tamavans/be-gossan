@@ -22,8 +22,8 @@ import es.gossan.be.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
-import es.gossan.be.app.co.cajas.ControladorCajasEnum;
 import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
+import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cajas.business.IOperacionesCajaCOBusiness;
 import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
@@ -118,6 +118,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     private IMessageMQBusiness messageMQBusiness;
     @Autowired
     private IComunicacionesBusiness comunicacionesBusiness;
+    @Autowired
+    private ICajasCOBusiness cajasCOBusiness;
 
     public void init() {
     }
@@ -1497,7 +1499,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         CabecerasCajaCODTO cabeceraCaja = cabecerasCajaCOBusiness.findCabeceraActiva();
 
         if (cabeceraCaja != null) {
-            if (ControladorCajasEnum.instance.estaBloqueada(cabeceraCaja.getCaja().getId())) {
+            if (cajasCOBusiness.estaBloqueada(cabeceraCaja.getCaja().getId())) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_AVISO_BLOQUEO));
             }
             return cabeceraCaja.getId();

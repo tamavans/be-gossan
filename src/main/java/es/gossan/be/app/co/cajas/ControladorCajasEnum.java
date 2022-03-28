@@ -15,32 +15,32 @@ public enum ControladorCajasEnum {
     // tiempo en milisegundos mili - seg - min
     private final long TIME_OUT = 1000 * 60 * 10;
 
-    private Map<Long, Long> cajasBloqueadas;
+    private Map<String, Long> cajasBloqueadas;
 
     private ControladorCajasEnum() {
-        cajasBloqueadas = new Hashtable<Long, Long>();
+        cajasBloqueadas = new Hashtable<>();
     }
 
-    public synchronized boolean bloquearCaja(Long codCaja) {
-        if (codCaja != null) {
-            Long time = cajasBloqueadas.get(codCaja);
+    public synchronized boolean bloquearCaja(String keyCodCaja) {
+        if (keyCodCaja != null) {
+            Long time = cajasBloqueadas.get(keyCodCaja);
             if (time == null || time + TIME_OUT - System.currentTimeMillis() < 0) {
-                cajasBloqueadas.put(codCaja, System.currentTimeMillis());
+                cajasBloqueadas.put(keyCodCaja, System.currentTimeMillis());
                 return true;
             }
         }
         return false;
     }
 
-    public void liberarCaja(Long codCaja) {
-        if (codCaja != null) {
-            cajasBloqueadas.remove(codCaja);
+    public void liberarCaja(String keyCodCaja) {
+        if (keyCodCaja != null) {
+            cajasBloqueadas.remove(keyCodCaja);
         }
     }
 
-    public boolean estaBloqueada(Long codCaja) {
-        if (codCaja != null) {
-            Long time = cajasBloqueadas.get(codCaja);
+    public boolean estaBloqueada(String keyCodCaja) {
+        if (keyCodCaja != null) {
+            Long time = cajasBloqueadas.get(keyCodCaja);
             if (time == null || time + TIME_OUT - System.currentTimeMillis() < 0) {
                 return false;
             }
