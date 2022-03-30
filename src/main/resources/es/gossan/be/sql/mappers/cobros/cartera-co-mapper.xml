@@ -501,7 +501,7 @@
          ORDER BY A.IND_FORMAPAGO,A.COD_CLIENTE,  A.NUM_FACTINTERNO
     </select>
 
-    <select id="remesaPaymill"  parameterType="CarteraCODTO" resultMap="carteraMapper">
+    <select id="remesaStripe"  parameterType="CarteraCODTO" resultMap="carteraMapper">
         SELECT
             A.COD_INTRO_CARTERA,
             A.COD_CLIENTE,

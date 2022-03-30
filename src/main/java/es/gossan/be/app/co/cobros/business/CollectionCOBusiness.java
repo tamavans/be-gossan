@@ -560,8 +560,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TRANSFERENCIA.getId());
                 } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_CHEQUE.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAYMILL.getId()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYMILL.getId());
+                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getId()) {
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.STRIPE.getId());
                 } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getId());
                 } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {

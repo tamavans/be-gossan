@@ -25,7 +25,7 @@ public class ControllerCORemesas {
     @Autowired
     private IGenDebitoBusiness genDebitoBusiness;
     @Autowired
-    private IGenDebitoBusiness genDebitoPaymillBusiness;
+    private IGenDebitoBusiness genDebitoStripeBusiness;
 
     @PostMapping(path = "/generar-sepa")
     public void generarSepa(@RequestBody GenDebitoDTO dto) {
@@ -39,10 +39,10 @@ public class ControllerCORemesas {
         }
     }
 
-    @PostMapping(path = "/generar-paymill")
-    public void generarPaymill(@RequestBody GenDebitoDTO dto) {
+    @PostMapping(path = "/generar-stripe")
+    public void generarStripe(@RequestBody GenDebitoDTO dto) {
         try {
-            genDebitoPaymillBusiness.doRemesa(dto);
+            genDebitoStripeBusiness.doRemesa(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {

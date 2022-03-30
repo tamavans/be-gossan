@@ -351,12 +351,12 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> remesaPaymill(CarteraCODTO dto) throws BusinessException {
+    public List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
         }
         try {
-            return getDao().remesaPaymill(dto);
+            return getDao().remesaStripe(dto);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
