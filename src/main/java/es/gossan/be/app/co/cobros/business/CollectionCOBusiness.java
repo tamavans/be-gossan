@@ -1347,12 +1347,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     intro.setCodCtaCaja(dt.getCodCtaPago());
                     intro.setTxtNumformatopago(cartera.getTxtNumformatopago());
-
-                    if (dto.getCodFormaPago() == null)
-                        intro.setIndFormapago(cartera.getIndFormapago());
-                    else
-                        intro.setIndFormapago(dto.getCodFormaPago());
-
+                    intro.setIndFormapago(cartera.getIndFormapago());
                     intro.setTxtTitular(cartera.getTxtTitular());
                     intro.setCodRemesa(dt.getCodRemesa());
                     intro.setUsuario(dt.getUser());
