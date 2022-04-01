@@ -24,5 +24,7 @@ public interface IQueryGEBusiness extends IBasicBusiness<QueryGEDTO, QueryGEMapp
 
     ResultadosQuery executeQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException;
 
+    byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException;
+
     List<FieldItemDTO> params(Long id) throws BusinessException, RuleException;
 }

@@ -28,6 +28,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
+import es.gossan.be.excel.IExcelFacade;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
@@ -47,6 +48,7 @@ import es.gossan.common.dto.system.ColumnModel;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.excel.exception.ExcelException;
 
 @Component("queryGEBusiness")
 @RequestScope
@@ -69,6 +71,8 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     private IReportingBusiness reportingBusiness;
     @Autowired
     private DataSource dataSource;
+    @Autowired
+    private IExcelFacade excelFacade;
 
     @Override
     @Autowired(required = true)
@@ -214,8 +218,21 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         FieldItemDTO fieldItem = new FieldItemDTO();
         fieldItem.setName(Constantes.App.PARAMETRO_COD_PERIODO);
         fieldItem.setValue(periodo.toString());
+        filtros.add(fieldItem);
 
         return executeQuery(filtros, id);
+    }
+
+    @Override
+    public byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException {
+
+        ResultadosQuery results = executeQuery(filtros, id);
+
+        try {
+            return excelFacade.exportarExcel(results);
+        } catch (ExcelException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
     }
 
     @Override

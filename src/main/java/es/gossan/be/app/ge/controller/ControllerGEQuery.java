@@ -6,6 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -77,6 +78,18 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     public ResultadosQuery executeQuery(@RequestBody List<FieldItemDTO> filtros, @PathVariable Long id) {
         try {
             return getBusiness().executeQuery(filtros, id);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @PostMapping(path = "/excel-execute-with-params/{id}")
+    public byte[] getExcelExecuteQuery(@RequestBody List<FieldItemDTO> filtros, @PathVariable Long id) {
+        try {
+            return Base64Utils.encode(getBusiness().getExcelExecuteQuery(filtros, id));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
