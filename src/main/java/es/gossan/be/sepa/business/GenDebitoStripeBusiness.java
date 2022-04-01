@@ -25,14 +25,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import com.paymill.context.PaymillContext;
-import com.paymill.models.Client;
-import com.paymill.models.Payment;
-import com.paymill.models.Payment.Type;
-import com.paymill.models.PaymillList;
-import com.paymill.models.Transaction;
-import com.paymill.services.ClientService;
-import com.paymill.services.TransactionService;
+import com.stripe.Stripe;
+import com.stripe.model.Charge;
+import com.stripe.model.Customer;
+import com.stripe.model.CustomerCollection;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
@@ -56,12 +52,25 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.utils.IUtilsMessages;
 
-@Component("genDebitoPaymillBusiness")
+@Component("genDebitoStripeBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
-public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
+public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
-    private static final Logger logger = Logger.getLogger(GenDebitoPaymillBusiness.class);
+    private static final String FULL_STOP = ".";
+    private static final String COMMA = ",";
+    private static final String SEMICOLON = ";";
+    private static final String GOSSAN = "GOSSAN";
+    private static final String STRIPE = "STRIPE";
+    private static final String SUCCEEDED_STATUS = "succeeded";
+    private static final String EUR_CUR = "eur";
+    private static final String EMAIL_PARAM = "email";
+    private static final String DESCRIPTION_PARAM = "description";
+    private static final String CUSTOMER_PARAM = "customer";
+    private static final String CURRENCY_PARAM = "currency";
+    private static final String AMOUNT_PARAM = "amount";
+
+    private static final Logger logger = Logger.getLogger(GenDebitoStripeBusiness.class);
 
     @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
@@ -80,7 +89,6 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
     @Autowired
     private ContextApp contextApp;
 
-    private String tokenId;
     private String directorioBase;
     private double cargo;
 
@@ -91,11 +99,11 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
             if (p != null)
                 directorioBase = StringUtils.trim(p.getValor());
 
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_PAYMILL);
+            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_STRIPE);
             if (p != null)
-                tokenId = p.getValor();
+                Stripe.apiKey = p.getValor();
 
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_PAYMILL_CARGO);
+            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_STRIPE_CARGO);
             if (p != null)
                 try {
                     cargo = Double.parseDouble(p.getValor());
@@ -132,7 +140,7 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
         BufferedWriter writer = null;
         try {
 
-            List<CarteraCODTO> listadoCobros = carteraCOBusiness.remesaPaymill(
+            List<CarteraCODTO> listadoCobros = carteraCOBusiness.remesaStripe(
                     new CarteraCODTO().setIndFormapagoObject(dto.getCodFormaPago()).setIndRemesaExtraObject(dto.isRemesaExpress() ? 1 : null));
 
             if (listadoCobros != null && !listadoCobros.isEmpty()) {
@@ -150,10 +158,7 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
                 CollectionsCODTO pago = null;
                 RemesaCODTO remesa = null;
 
-                PaymillContext paymillContext = new PaymillContext(tokenId);
-                ClientService clientService = paymillContext.getClientService();
-                TransactionService ts = paymillContext.getTransactionService();
-                paymillContext = null;
+                Map<String, Object> params = new HashMap<>();
 
                 if (!dto.isSimulacion()) {
                     remesa = new RemesaCODTO();
@@ -168,36 +173,28 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
 
                 // cabecera fichero status
                 writer.write(
-                        "Estado;Codigo Error;Desc. Error;Referencia;NFactura;Fecha Generacion;Importe;Importe Con Recargo;Codigo Cliente;Nombre Cliente;Paymill ID;Paymill Forma Pago;Id Transaccion;Estado Transaccion;");
+                        "Estado;Codigo Error;Desc. Error;Referencia;NFactura;Fecha Generacion;Importe;Importe Con Recargo;Codigo Cliente;Nombre Cliente;Stripe ID;Stripe Forma Pago;Id Transaccion;Estado Transaccion;");
                 writer.newLine();
 
-                Payment card = null;
-                Client c = null;
-                Transaction tx = null;
-                PaymillList<Client> clients = null;
-                List<Client> clist = null;
+                Charge charge = null;
+                Customer c = null;
+                CustomerCollection clients = null;
+                List<Customer> clist = null;
                 String descripcion = "";
                 for (CarteraCODTO cartera : listadoCobros) {
 
                     try {
                         cliente = clienteCCBusiness.obtenerClienteMail(new ClienteCCDTO(cartera.getCodCliente()));
 
-                        clients = clientService.list(Client.createFilter().byEmail(cliente.getTxtEmail()), Client.createOrder().asc());
+                        params.put(EMAIL_PARAM, cliente.getTxtEmail());
+                        clients = Customer.list(params);
+
                         clist = null;
-                        if (clients != null && clients.getDataCount() == 1) {
+                        if (clients != null && clients.getData().size() == 1) {
                             clist = clients.getData();
                             if (clist != null && !clist.isEmpty()) {
                                 c = clist.get(0);
                                 // recuperamos la forma de pago
-
-                                if (c.getPayments() != null && !c.getPayments().isEmpty()) {
-                                    for (Payment p : c.getPayments()) {
-                                        if (p.getType() == Type.CREDITCARD) {
-                                            card = p;
-                                            break;
-                                        }
-                                    }
-                                }
 
                                 if (dto.getCodFormaPago() != null) {
                                     if (!dto.isSimulacion()) {
@@ -207,45 +204,48 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
                                             descripcion = "NF " + cartera.getFactura().getNumFactura() + " - ";
                                         }
                                         descripcion += String.valueOf(cartera.getId());
-                                        tx = ts.createWithPaymentAndClient(card, c, (int) Math.round(cartera.getImpDebe() * cargo * 100), "EUR",
-                                                descripcion);
-                                        // tx = new Transaction();
-                                        // tx.setId("P " + String.valueOf(cartera.getId()));
-                                        // tx.setResponseCode(20000);
-                                        // tx.setStatus(Transaction.Status.CLOSED);
 
-                                        if (!tx.isSuccessful()) {
-                                            codError = tx.getResponseCode();
-                                            desError = tx.getResponseCodeDetail();
+                                        Map<String, Object> paramsCharge = new HashMap<>();
+                                        paramsCharge.put(AMOUNT_PARAM, (int) Math.round(cartera.getImpDebe() * cargo * 100));
+                                        paramsCharge.put(CURRENCY_PARAM, EUR_CUR);
+                                        paramsCharge.put(CUSTOMER_PARAM, c.getId());
+                                        paramsCharge.put(DESCRIPTION_PARAM, descripcion);
+
+                                        charge = Charge.create(paramsCharge);
+                                        charge.setId("P " + String.valueOf(cartera.getId()));
+
+                                        if (!SUCCEEDED_STATUS.equalsIgnoreCase(charge.getStatus())) {
+                                            codError = Integer.valueOf(charge.getFailureCode());
+                                            desError = charge.getFailureMessage();
                                         } else {
-                                            if (tx.getStatus() == Transaction.Status.CLOSED) {
-                                                codError = null;
-                                                desError = "";
-                                                pago = new CollectionsCODTO();
-                                                pago.setCodIntroCartera(cartera.getId());
-                                                pago.setImporte(cartera.getImpDebe());
-                                                pago.setCodRemesa(remesa.getId());
-                                                pago.setCodCliente(cartera.getCodCliente());
-                                                pago.setCodProceso(CodigoProcesoPagoEnum.PAYMILL.getId());
+                                            // if (tx.getStatus() == Transaction.Status.CLOSED) {
+                                            codError = null;
+                                            desError = "";
+                                            pago = new CollectionsCODTO();
+                                            pago.setCodIntroCartera(cartera.getId());
+                                            pago.setImporte(cartera.getImpDebe());
+                                            pago.setCodRemesa(remesa.getId());
+                                            pago.setCodCliente(cartera.getCodCliente());
+                                            pago.setCodProceso(CodigoProcesoPagoEnum.STRIPE.getId());
 
-                                                pago.setCodFormaPago(cartera.getIndFormapago());
-                                                pago.setTxtFormaPago(cartera.getTxtNumformatopago());
-                                                if (cartera.getFactura() != null) {
-                                                    pago.setNumfactinterno(cartera.getFactura().getId());
-                                                    pago.setNumFact(cartera.getFactura().getNumFactura());
-                                                }
-                                                pago.setCodtipdocum(cartera.getTipDocum() != null ? cartera.getTipDocum().intValue() : null);
-                                                pago.setFecCargo(new Date());
-                                                pago.setFecIntro(new Date());
-                                                pago.setRealizaPago(3);
-                                                pago.setTxtObservaciones("PAYMILL " + tx.getId());
-                                                pago.setUser("GOSSAN");
-                                                codIntro = collectionCOBusiness.vfnPagos(pago);
-                                                pago = null;
-                                            } else {
-                                                codError = 1;
-                                                desError = "No se puedo realizar el pago";
+                                            pago.setCodFormaPago(cartera.getIndFormapago());
+                                            pago.setTxtFormaPago(cartera.getTxtNumformatopago());
+                                            if (cartera.getFactura() != null) {
+                                                pago.setNumfactinterno(cartera.getFactura().getId());
+                                                pago.setNumFact(cartera.getFactura().getNumFactura());
                                             }
+                                            pago.setCodtipdocum(cartera.getTipDocum() != null ? cartera.getTipDocum().intValue() : null);
+                                            pago.setFecCargo(new Date());
+                                            pago.setFecIntro(new Date());
+                                            pago.setRealizaPago(3);
+                                            pago.setTxtObservaciones(STRIPE + " " + charge.getId());
+                                            pago.setUser(GOSSAN);
+                                            codIntro = collectionCOBusiness.vfnPagos(pago);
+                                            pago = null;
+                                            // } else {
+                                            // codError = 1;
+                                            // desError = "No se puedo realizar el pago";
+                                            // }
 
                                         }
                                     }
@@ -256,7 +256,7 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
                             }
                         } else {
                             codError = 1;
-                            desError = "El cliente no existe en Paymill";
+                            desError = "El cliente no existe en Stripe";
                         }
 
                     } catch (Exception ex) {
@@ -268,31 +268,33 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
                     // write status line:
                     sbuild = new StringBuilder();
                     // writer.write("Estado;Codigo Error;Desc. Error;Referencia;NFactura;Importe;Codigo Cliente;Nombre Cliente;");
-                    sbuild.append(codError != null ? "Error" : "OK").append(";").append(codError != null ? String.valueOf(codError) : "").append(";")
-                            .append(desError).append(";")
+                    sbuild.append(codError != null ? "Error" : "OK").append(SEMICOLON).append(codError != null ? String.valueOf(codError) : "")
+                            .append(SEMICOLON).append(desError).append(SEMICOLON)
 
-                            .append(codIntro != null ? codIntro : -1).append(";")
+                            .append(codIntro != null ? codIntro : -1).append(SEMICOLON)
 
-                            .append(cartera.getFactura().getNumFactura()).append(";")
+                            .append(cartera.getFactura().getNumFactura()).append(SEMICOLON)
 
-                            .append(formatoFechaEnRemesa.format(cartera.getFecGeneracion())).append(";")
+                            .append(formatoFechaEnRemesa.format(cartera.getFecGeneracion())).append(SEMICOLON)
 
-                            .append(StringUtils.replace(df.format(cartera.getImpDebe()), ",", ".")).append(";")
-                            .append(StringUtils.replace(df.format(cartera.getImpDebe() * cargo), ",", ".")).append(";")
+                            .append(StringUtils.replace(df.format(cartera.getImpDebe()), COMMA, FULL_STOP)).append(SEMICOLON)
+                            .append(StringUtils.replace(df.format(cartera.getImpDebe() * cargo), COMMA, FULL_STOP)).append(SEMICOLON)
 
                             .append(cartera.getCodCliente()).append(";\"").append(cliente.getName()).append("\";")
 
-                            .append(c != null ? c.getId() : "-").append(";").append(card != null ? card.getId() : "-").append(";")
+                            .append(c != null ? c.getId() : "-").append(SEMICOLON)
+                            .append(charge.getSource() != null ? charge.getSource().getId() : "-").append(SEMICOLON)
 
-                            .append(tx != null ? tx.getId() : "").append(";").append(tx != null ? tx.getStatus().name() : "").append(";");
+                            .append(charge != null ? charge.getId() : "").append(SEMICOLON).append(charge != null ? charge.getStatus() : "")
+                            .append(SEMICOLON);
                     c = null;
-                    card = null;
+                    // card = null;
                     codError = null;
                     desError = "";
                     cartera = null;
                     cliente = null;
                     codIntro = null;
-                    tx = null;
+                    // tx = null;
                     writer.write(sbuild.toString());
                     writer.newLine();
                 }
@@ -332,14 +334,14 @@ public class GenDebitoPaymillBusiness implements IGenDebitoBusiness {
         if (!StringUtils.isBlank(dto.getCorreoNotificacion())) {
             Map<String, String> mapMail = new HashMap<String, String>();
             List<String> mails = new ArrayList<>();
-            for (String em : StringUtils.split(StringUtils.replace(dto.getCorreoNotificacion(), ",", ";"), ";")) {
+            for (String em : StringUtils.split(StringUtils.replace(dto.getCorreoNotificacion(), COMMA, SEMICOLON), SEMICOLON)) {
                 mails.add(em);
             }
             mapMail.put("resumen",
                     utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.success") + "<br/> Fichero: " + fileName);
-            mapMail.put("proceso", "GOSBILLING COBROS PAYMILL");
+            mapMail.put("proceso", "GOSBILLING COBROS STRIPE");
             try {
-                mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Paymill Finalizado", mails, mapMail,
+                mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Stripe Finalizado", mails, mapMail,
                         (AttachementDTO[]) null);
             } catch (MailGosException e) {
                 logger.error(e.getMessage(), e);
