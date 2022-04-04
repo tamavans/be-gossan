@@ -1,4 +1,4 @@
-package es.gossan.be.excel;
+package es.gossan.be.excel.estilos;
 
 import static org.apache.poi.ss.usermodel.CellStyle.SOLID_FOREGROUND;
 
@@ -8,8 +8,6 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
-
-import es.gossan.be.excel.estilos.EstilosConstantes;
 
 public class HeaderCellStyle {
 
@@ -25,7 +23,7 @@ public class HeaderCellStyle {
     }
 
     public HSSFCell apply(HSSFCell cell) {
-        styleHeader.setAlignment(CellStyle.ALIGN_CENTER);
+        styleHeader.setAlignment(CellStyle.ALIGN_LEFT);
         styleHeader.setVerticalAlignment(CellStyle.VERTICAL_CENTER);
         styleHeader.setFillPattern(SOLID_FOREGROUND);
 

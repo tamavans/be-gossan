@@ -29,6 +29,8 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.excel.IExcelFacade;
+import es.gossan.be.excel.ParserResultadosQueryToLibroExcelDTOEnum;
+import es.gossan.be.excel.dto.LibroExcelDTO;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
@@ -229,7 +231,8 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         ResultadosQuery results = executeQuery(filtros, id);
 
         try {
-            return excelFacade.exportarExcel(results);
+            LibroExcelDTO librosExcel = ParserResultadosQueryToLibroExcelDTOEnum.INSTANCE.toLibroExcelDTO(results);
+            return excelFacade.exportarExcel(librosExcel);
         } catch (ExcelException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

@@ -1,4 +1,6 @@
-package es.gossan.be.excel;
+package es.gossan.be.excel.estilos;
+
+import java.util.Date;
 
 import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFCellStyle;
@@ -6,11 +8,10 @@ import org.apache.poi.hssf.usermodel.HSSFDataFormat;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Font;
 
-import es.gossan.be.excel.estilos.EstilosConstantes;
-
-public class DateCellStyle {
+public class DateCellStyle implements IStyle {
 
     private static final String DATE_FORMATTER = "dd/mm/yyyy";
 
@@ -35,7 +36,8 @@ public class DateCellStyle {
 
     }
 
-    public void apply(HSSFCell cell) {
+    public void apply(HSSFCell cell, Object value) {
+        cell.setCellValue(DateUtil.getExcelDate((Date) value));
         cell.setCellStyle(styleDate);
         cell.setCellType(HSSFCell.CELL_TYPE_NUMERIC);
     }
