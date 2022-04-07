@@ -57,6 +57,7 @@ import es.gossan.common.utils.IUtilsMessages;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
+    private static final String DQUOTE = "\"";
     private static final String FULL_STOP = ".";
     private static final String COMMA = ",";
     private static final String SEMICOLON = ";";
@@ -267,7 +268,6 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
                     // write status line:
                     sbuild = new StringBuilder();
-                    // writer.write("Estado;Codigo Error;Desc. Error;Referencia;NFactura;Importe;Codigo Cliente;Nombre Cliente;");
                     sbuild.append(codError != null ? "Error" : "OK").append(SEMICOLON).append(codError != null ? String.valueOf(codError) : "")
                             .append(SEMICOLON).append(desError).append(SEMICOLON)
 
@@ -280,21 +280,21 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                             .append(StringUtils.replace(df.format(cartera.getImpDebe()), COMMA, FULL_STOP)).append(SEMICOLON)
                             .append(StringUtils.replace(df.format(cartera.getImpDebe() * cargo), COMMA, FULL_STOP)).append(SEMICOLON)
 
-                            .append(cartera.getCodCliente()).append(";\"").append(cliente.getName()).append("\";")
+                            .append(cartera.getCodCliente()).append(SEMICOLON).append(DQUOTE).append(cliente.getName()).append(DQUOTE)
+                            .append(SEMICOLON)
 
-                            .append(c != null ? c.getId() : "-").append(SEMICOLON)
-                            .append(charge.getSource() != null ? charge.getSource().getId() : "-").append(SEMICOLON)
+                            .append(c != null ? c.getId() : "-").append(SEMICOLON) //
+                            .append(chargeIsNotNull(charge) ? charge.getSource().getId() : "-").append(SEMICOLON) //
 
-                            .append(charge != null ? charge.getId() : "").append(SEMICOLON).append(charge != null ? charge.getStatus() : "")
-                            .append(SEMICOLON);
+                            .append(charge != null ? charge.getId() : "").append(SEMICOLON) //
+                            .append(charge != null ? charge.getStatus() : "").append(SEMICOLON);
                     c = null;
-                    // card = null;
                     codError = null;
                     desError = "";
                     cartera = null;
                     cliente = null;
                     codIntro = null;
-                    // tx = null;
+                    charge = null;
                     writer.write(sbuild.toString());
                     writer.newLine();
                 }
@@ -348,5 +348,9 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
             }
         }
 
+    }
+
+    private boolean chargeIsNotNull(Charge charge) {
+        return charge != null && charge.getSource() != null && charge.getSource().getId() != null;
     }
 }
