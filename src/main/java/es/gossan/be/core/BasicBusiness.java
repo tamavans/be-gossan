@@ -48,24 +48,14 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
             beforeCreate(dto);
             try {
                 create = doCreate(dto);
-            } catch (RuleException e) {
-                throw e;
             } catch (BusinessInternalException e) {
-                if (StringUtils.contains(e.getMessage(), "Cause: java.sql.SQLException: ORA-")) {
-                    String[] error = StringUtils.split(e.getMessage(), ":");
-                    if (error.length > 1) {
-                        throw new RuleException(error[error.length - 1], new BusinessException(e.getMessage(), e));
-                    }
-                }
+                errOracle(e);
+
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
             }
             afterCreate(dto, create);
 
-        } catch (BusinessException e) { // Si se produce una excepción hay que borrar el id asignado.
-            if (dto != null)
-                dto.setId(null);
-            throw e;
-        } catch (RuleException e) {
+        } catch (BusinessException | RuleException e) { // Si se produce una excepción hay que borrar el id asignado.
             if (dto != null)
                 dto.setId(null);
             throw e;
@@ -82,15 +72,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
         beforeDelete(dto);
         try {
             doDelete(dto);
-        } catch (RuleException re) {
-            throw re;
         } catch (BusinessInternalException e) {
-            // if (StringUtils.contains(e.getMessage(), "Cause: java.sql.SQLException: ORA-")) {
-            // String[] error = StringUtils.split(e.getMessage(), ":");
-            // if (error.length > 1) {
-            // throw new RuleException(error[error.length - 1], new BusinessException(e.getMessage(), e));
-            // }
-            // }
+            errOracle(e);
+
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
         afterDelete(dto);
@@ -106,15 +90,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
         beforeModify(dto);
         try {
             modify = doModify(dto);
-        } catch (RuleException re) {
-            throw re;
         } catch (BusinessInternalException e) {
-            if (StringUtils.contains(e.getMessage(), "Cause: java.sql.SQLException: ORA-")) {
-                String[] error = StringUtils.split(e.getMessage(), ":");
-                if (error.length > 1) {
-                    throw new RuleException(error[error.length - 1], new BusinessException(e.getMessage(), e));
-                }
-            }
+            errOracle(e);
+
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
         afterModify(dto);
@@ -510,4 +488,33 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
         this.dao = dao;
     }
 
+    protected void errOracle(BusinessInternalException e) throws RuleException {
+        String messageErrOracle = null;
+        String numberErrOracle = null;
+
+        int indexOfFirstORA = StringUtils.indexOfIgnoreCase(e.getMessage(), "ORA-");
+        if (indexOfFirstORA >= 0) {
+            int indexOfDoublePoint = StringUtils.indexOfIgnoreCase(e.getMessage(), ":", indexOfFirstORA);
+            if (indexOfDoublePoint > 0) {
+
+                numberErrOracle = StringUtils.trim(StringUtils.substring(e.getMessage(), indexOfFirstORA + 4, indexOfDoublePoint));
+
+                int indexOfSecondORA = StringUtils.indexOfIgnoreCase(e.getMessage(), "ORA-", indexOfDoublePoint);
+                if (indexOfSecondORA >= 0) {
+                    messageErrOracle = StringUtils.trim(StringUtils.substring(e.getMessage(), indexOfDoublePoint + 1, indexOfSecondORA));
+                } else {
+                    messageErrOracle = StringUtils.trim(StringUtils.substring(e.getMessage(), indexOfDoublePoint + 1));
+                }
+            } else {
+                messageErrOracle = e.getMessage();
+            }
+        }
+
+        if (messageErrOracle != null //
+                && numberErrOracle != null //
+                && StringUtils.isNumeric(numberErrOracle) //
+                && Integer.parseInt(numberErrOracle) > 20000) {
+            throw new RuleException(messageErrOracle, new BusinessException(e.getMessage(), e));
+        }
+    }
 }

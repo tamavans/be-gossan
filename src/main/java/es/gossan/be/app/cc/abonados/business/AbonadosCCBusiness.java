@@ -824,7 +824,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 try {
                     getDao().refreshToken(dto);
                 } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessInternalException(e.getMessage(), e);
                 }
             }
         } else {
@@ -835,7 +835,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 try {
                     getDao().refreshToken(dto);
                 } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessInternalException(e.getMessage(), e);
                 }
             }
         }
@@ -3228,7 +3228,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             modify = doModify(dto, original);
         } catch (BusinessInternalException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            errOracle(e);
+
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
 
         afterModify(dto, original);
