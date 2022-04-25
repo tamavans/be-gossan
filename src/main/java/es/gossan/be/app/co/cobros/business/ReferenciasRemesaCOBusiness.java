@@ -3,6 +3,7 @@ package es.gossan.be.app.co.cobros.business;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,13 +12,19 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.app.cc.clientes.business.IClienteFacturasCCBusiness;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
 import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.validate.ValidateCCCIBAN;
 
 @Component("referenciasRemesaCOBusiness")
 @RequestScope
@@ -29,6 +36,12 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
      * 
      */
     private static final long serialVersionUID = -190656420929146287L;
+
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
+
+    @Autowired
+    private IClienteFacturasCCBusiness clienteFacturasCCBusiness;
 
     @Override
     @Autowired(required = true)
@@ -45,6 +58,14 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         super.beforeCreate(dto);
         if (StringUtils.isBlank(dto.getRefRemesa())) {
             dto.setRefRemesa(generaRefRemesa(dto));
+        }
+
+        // Busco si ya existe la referencia
+        ReferenciasRemesaCODTO referenciasRemesaFind = new ReferenciasRemesaCODTO();
+        referenciasRemesaFind.setRefRemesa(dto.getRefRemesa());
+
+        if (!find(referenciasRemesaFind).isEmpty()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_YA_EXISTE));
         }
     }
 
@@ -107,4 +128,131 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         }
     }
 
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
+        if (dto == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El parámetro dto es obligatorio");
+        }
+
+        if (dto.getCodCliente() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codCliente"));
+        }
+
+        if (StringUtils.isBlank(dto.getRefRemesa())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "refRemesa"));
+        }
+
+        // Busco si ya existe la referencia
+        ReferenciasRemesaCODTO referenciasRemesaFind = new ReferenciasRemesaCODTO();
+        referenciasRemesaFind.setRefRemesa(dto.getRefRemesa());
+
+        if (!find(referenciasRemesaFind).isEmpty()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_YA_EXISTE));
+        }
+
+        try {
+            getDao().actualizaMandato(dto);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
+
+    /**
+     * Crea o modifica el mandato
+     */
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void establecerMandato(ReferenciasRemesaCODTO dto) throws BusinessException, RuleException {
+        if (dto == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El parámetro dto es obligatorio");
+        }
+
+        if (dto.getCodCliente() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codCliente"));
+        }
+
+        if (StringUtils.isBlank(dto.getTxtCtaAct())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtCtaAct"));
+        }
+
+        if (StringUtils.isBlank(dto.getRefRemesa())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "refRemesa"));
+        }
+
+        if (!ValidateCCCIBAN.instance.validarIBAN(dto.getTxtCtaAct())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_VALIDO, "txtCtaAct"));
+        }
+
+        ClienteCCDTO cliente;
+
+        try {
+            cliente = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodCliente()));
+        } catch (Exception e) {
+            throw new RuleException("Se ha producido un error en la búsqueda del cliente");
+        }
+
+        // Verifico si la cuenta está asociada al cliente
+        if (!StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), cliente.getTxtNumformatopago())) {
+
+            List<ClienteFacturasCCDTO> listClienteFacturas = clienteFacturasCCBusiness.find(new ClienteFacturasCCDTO(dto.getCodCliente()));
+            boolean txtNumFormaPagoEncontrada = false;
+
+            if (listClienteFacturas != null) {
+                for (ClienteFacturasCCDTO clienteFacturasLoop : listClienteFacturas) {
+                    if (StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), clienteFacturasLoop.getTxtNumformatopago())) {
+                        txtNumFormaPagoEncontrada = true;
+                    }
+                }
+            }
+
+            if (!txtNumFormaPagoEncontrada) {
+                throw new RuleException("El valor de txtCtaAct no está asociado al cliente");
+            }
+        }
+
+        // Estas propiedades no se pueden utilizar
+        dto.setFecMandato(null);
+        dto.setCodRemesa(null);
+        dto.setTxtCtaAnt(null);
+
+        ReferenciasRemesaCODTO referenciasRemesa = null;
+
+        List<ReferenciasRemesaCODTO> listReferenciasRemesas = find(new ReferenciasRemesaCODTO(dto.getCodCliente()));
+
+        // El cliente tiene configurada multifactura
+        if (tipoCliente(dto) > 0) {
+
+            for (ReferenciasRemesaCODTO referenciasRemesaLoop : listReferenciasRemesas) {
+                if (StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), referenciasRemesaLoop.getTxtCtaAct())) {
+                    referenciasRemesa = referenciasRemesaLoop;
+                    break;
+                }
+            }
+        } else {
+
+            if (listReferenciasRemesas.size() > 1) {
+                for (ReferenciasRemesaCODTO referenciasRemesaLoop : listReferenciasRemesas) {
+                    if (StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), referenciasRemesaLoop.getTxtCtaAct())) {
+                        referenciasRemesa = referenciasRemesaLoop;
+                    } else {
+                        eliminarMandato(referenciasRemesaLoop);
+                    }
+                }
+            } else {
+                referenciasRemesa = listReferenciasRemesas.get(0);
+            }
+        }
+
+        if (referenciasRemesa != null) {
+            if (!StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), referenciasRemesa.getTxtCtaAct())) {
+                actualizarCuenta(dto);
+            }
+
+            if (!StringUtils.equalsIgnoreCase(dto.getRefRemesa(), referenciasRemesa.getRefRemesa())) {
+                referenciasRemesa.setRefRemesa(dto.getRefRemesa());
+                actualizaMandato(dto);
+            }
+        } else {
+            create(dto);
+        }
+    }
 }

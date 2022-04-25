@@ -85,6 +85,9 @@
             <if test="codCliente != null">
                 COD_CLIENTE = #{codCliente}
             </if>
+            <if test="refRemesa != null">
+                AND REF_REMESA = #{refRemesa}
+            </if>
         </where>
     </select>
     
@@ -98,6 +101,19 @@
             </if>
         </where>
     </select>
+    
+    <update id="actualizaMandato" parameterType="ReferenciasRemesaCODTO" >
+        UPDATE CO_REFERENCIAS_REMESA
+        <set>
+            REF_REMESA=#{refRemesa}
+        </set>
+        <where>
+        	COD_CLIENTE = #{codCliente}
+        	<if test="txtCtaAct != null">
+                AND TXT_CTA_ACT = #{txtCtaAct}
+        	</if>
+        </where>
+    </update>
     
     <resultMap id="mapper" type="ReferenciasRemesaCODTO">
          <id column="COD_CLIENTE"/>

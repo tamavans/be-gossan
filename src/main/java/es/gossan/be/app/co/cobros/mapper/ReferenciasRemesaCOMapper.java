@@ -17,4 +17,6 @@ public interface ReferenciasRemesaCOMapper extends BaseMapperInterface<Referenci
     int tipoCliente(ReferenciasRemesaCODTO dto) throws SQLException, GossanMapperException;
 
     void eliminarMandato(ReferenciasRemesaCODTO dto) throws SQLException, GossanMapperException;
+
+    int actualizaMandato(ReferenciasRemesaCODTO dto) throws SQLException, GossanMapperException;
 }

@@ -20,4 +20,8 @@ public interface IReferenciasRemesaCOBusiness extends IBasicBusiness<Referencias
     int tipoCliente(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
 
     void eliminarMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
+
+    void establecerMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
+
+    void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
 }
