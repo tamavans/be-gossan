@@ -21,7 +21,8 @@
                     COD_INCIDENCIA,
                     IND_ESTADO,
                     COD_ABONADO,
-                    EXTERNAL_ID
+                    EXTERNAL_ID,
+                    TXT_USUARIO
                 )
             VALUES
                 (
@@ -34,7 +35,8 @@
                     #{codIncidencia, javaType=long, jdbcType=NUMERIC},
                     #{indEstado, javaType=int, jdbcType=NUMERIC},
                     #{codAbonado, javaType=long, jdbcType=NUMERIC},
-                    #{externalId, javaType=String,jdbcType=VARCHAR}
+                    #{externalId, javaType=String,jdbcType=VARCHAR},
+                    #{usuario, javaType=String,jdbcType=VARCHAR}
                 )
     </insert>
 
@@ -84,7 +86,8 @@
             COD_CLIENTE,
             TXT_TIPO,
             IND_ESTADO,
-            EXTERNAL_ID
+            EXTERNAL_ID,
+            TXT_USUARIO
         FROM CC_GESTIONDOCUMENTAL
         WHERE ID = #{id}
     </select>
@@ -99,7 +102,8 @@
             COD_CLIENTE,
             TXT_TIPO,
             IND_ESTADO,
-            EXTERNAL_ID 
+            EXTERNAL_ID,
+            TXT_USUARIO
         FROM CC_GESTIONDOCUMENTAL
         where  (IND_ESTADO is null or IND_ESTADO = 0)
         ORDER BY TXT_NOMBRE
@@ -114,7 +118,8 @@
             COD_CLIENTE,
             TXT_TIPO,
             IND_ESTADO,
-            EXTERNAL_ID 
+            EXTERNAL_ID,
+            TXT_USUARIO
         FROM CC_GESTIONDOCUMENTAL
         <where>
             
@@ -153,6 +158,9 @@
             </if>
             <if test="externalId != null">
             	AND EXTERNAL_ID like #{externalId}
+            </if>
+            <if test="usuario != null">
+              AND TXT_USUARIO = #{usuario}
             </if>
         </where>
         ORDER BY TXT_NOMBRE
@@ -207,6 +215,7 @@
         <result column="TXT_TIPO"           property="tipo"             javaType="String" />
         <result column="IND_ESTADO"         property="indEstado"        javaType="Integer" />
         <result column="EXTERNAL_ID"        property="externalId"       javaType="String" />
+        <result column="TXT_USUARIO"        property="usuario"          javaType="String" />
     </resultMap>
             
 </mapper>

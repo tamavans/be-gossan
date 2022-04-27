@@ -19,6 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
+import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
@@ -26,6 +27,7 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
@@ -73,6 +75,9 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
 
+    @Autowired
+    private ContextApp contextApp;
+
     @Override
     @Autowired(required = true)
     public void setDao(GestionDocumentalCCMapper gestionDocumentalCCDAO) {
@@ -93,6 +98,12 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     protected void beforeCreate(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
         validar(dto);
+
+        GosUserDTO user = contextApp.getUser();
+        if (user != null) {
+            dto.setUsuario(user.getUsername());
+        }
+
         if (dto.getIndEstado() == null) {
             dto.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
         }
