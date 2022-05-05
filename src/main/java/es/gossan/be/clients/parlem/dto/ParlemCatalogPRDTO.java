@@ -30,6 +30,8 @@ public class ParlemCatalogPRDTO extends BasicDTO {
     private Long codConceptoPenalizacion;
     private Long codConceptoDevolucionPenalizacion;
     private Integer offerPriceDurationDaysPromotionalPrize;
+    private Date offerPricePromotionalPrizeEndDate;
+    private String offerPricePromotionalDurationCalculationMethod;
 
     @Override
     public boolean equals(Object obj) {
@@ -57,7 +59,9 @@ public class ParlemCatalogPRDTO extends BasicDTO {
                 && Objects.equals(this.codPenalizacion, parlemCatalog.codPenalizacion)
                 && Objects.equals(this.codConceptoPenalizacion, parlemCatalog.codConceptoPenalizacion)
                 && Objects.equals(this.codConceptoDevolucionPenalizacion, parlemCatalog.codConceptoDevolucionPenalizacion)
-                && Objects.equals(this.offerPriceDurationDaysPromotionalPrize, parlemCatalog.offerPriceDurationDaysPromotionalPrize);
+                && Objects.equals(this.offerPriceDurationDaysPromotionalPrize, parlemCatalog.offerPriceDurationDaysPromotionalPrize)
+                && Objects.equals(this.offerPricePromotionalPrizeEndDate, parlemCatalog.offerPricePromotionalPrizeEndDate)
+                && Objects.equals(this.offerPricePromotionalDurationCalculationMethod, parlemCatalog.offerPricePromotionalDurationCalculationMethod);
     }
 
     @Override
@@ -83,6 +87,9 @@ public class ParlemCatalogPRDTO extends BasicDTO {
         sb.append("    codPenalizacionConcepto: ").append(toIndentedString(codConceptoPenalizacion)).append("\n");
         sb.append("    codPenalizacionConceptoDevolucion: ").append(toIndentedString(codConceptoDevolucionPenalizacion)).append("\n");
         sb.append("    offerPriceDurationDaysPromotionalPrize: ").append(toIndentedString(offerPriceDurationDaysPromotionalPrize)).append("\n");
+        sb.append("    offerPricePromotionalPrizeEndDate: ").append(toIndentedString(offerPricePromotionalPrizeEndDate)).append("\n");
+        sb.append("    offerPricePromotionalDurationCalculationMethod: ").append(toIndentedString(offerPricePromotionalDurationCalculationMethod))
+                .append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -247,6 +254,22 @@ public class ParlemCatalogPRDTO extends BasicDTO {
 
     public void setOfferPriceDurationDaysPromotionalPrize(Integer offerPriceDurationDaysPromotionalPrize) {
         this.offerPriceDurationDaysPromotionalPrize = offerPriceDurationDaysPromotionalPrize;
+    }
+
+    public Date getOfferPricePromotionalPrizeEndDate() {
+        return offerPricePromotionalPrizeEndDate;
+    }
+
+    public void setOfferPricePromotionalPrizeEndDate(Date offerPricePromotionalPrizeEndDate) {
+        this.offerPricePromotionalPrizeEndDate = offerPricePromotionalPrizeEndDate;
+    }
+
+    public String getOfferPricePromotionalDurationCalculationMethod() {
+        return offerPricePromotionalDurationCalculationMethod;
+    }
+
+    public void setOfferPricePromotionalDurationCalculationMethod(String offerPricePromotionalDurationCalculationMethod) {
+        this.offerPricePromotionalDurationCalculationMethod = offerPricePromotionalDurationCalculationMethod;
     }
 
 }

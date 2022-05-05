@@ -337,17 +337,8 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
     private void sincronizeServicioPromocionCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
         if (parlemCatalog.getOfferPriceDurationDaysPromotionalPrize() != null && parlemCatalog.getOfferPriceDurationDaysPromotionalPrize() > 0) {
 
-            double impPrecio = parlemCatalog.getFinalPricePriceWithoutVatFinal();
-
-            if (parlemCatalog.getDiscountsPercentaje() != null)
-                impPrecio = parlemCatalog.getFinalPricePriceWithoutVatFinal()
-                        - (parlemCatalog.getFinalPricePriceWithoutVatFinal() * parlemCatalog.getDiscountsPercentaje() / 100);
-
-            if (parlemCatalog.getDiscountsNumber() != null)
-                impPrecio = parlemCatalog.getFinalPricePriceWithoutVatFinal() - parlemCatalog.getDiscountsNumber();
-
             parlemCatalog.setCodServicioPromocion(sincronizeServicio("Promoció " + parlemCatalog.getDisplayName(),
-                    parlemCatalog.getTimeWindowStartDate(), parlemCatalog.getTimeWindowEndDate(), impPrecio, TipoConcepto.DESCUENTO,
+                    parlemCatalog.getTimeWindowStartDate(), parlemCatalog.getTimeWindowEndDate(), 0, TipoConcepto.DESCUENTO,
                     parlemCatalog.getCodPaquete(), parlemCatalog.getCodServicioPromocion(), 1));
 
         } else if (parlemCatalog.getCodServicioPromocion() != null) {

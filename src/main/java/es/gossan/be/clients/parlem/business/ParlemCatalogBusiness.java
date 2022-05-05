@@ -124,6 +124,10 @@ public class ParlemCatalogBusiness implements IParlemCatalogBusiness {
                 parlemCatalog.setTimeWindowEndDate(UtilsEnum.instance.limpiarFecha(catalogLoop.getTimeWindow().getEndDate()));
                 parlemCatalog.setTimeWindowStartDate(UtilsEnum.instance.limpiarFecha(catalogLoop.getTimeWindow().getStartDate()));
                 parlemCatalog.setOfferPriceDurationDaysPromotionalPrize(catalogLoop.getOfferPrice().getDurationDaysPromotionalPrize());
+                parlemCatalog
+                        .setOfferPricePromotionalDurationCalculationMethod(catalogLoop.getOfferPrice().getPromotionalDurationCalculationMethod());
+                parlemCatalog.setOfferPricePromotionalPrizeEndDate(
+                        UtilsEnum.instance.limpiarFecha(catalogLoop.getOfferPrice().getPromotionalPrizeEndDate()));
 
                 list.add(parlemCatalog);
             }
