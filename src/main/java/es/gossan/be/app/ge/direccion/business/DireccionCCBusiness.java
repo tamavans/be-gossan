@@ -19,7 +19,6 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ge.direccion.CodigoPostalGEDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
-import es.gossan.common.dto.app.ge.direccion.LocalidadGEDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 
@@ -67,18 +66,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     protected void beforeCreate(DireccionCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
 
-        if (!StringUtils.isBlank(dto.getCodPostal())) {
-            dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
-            for (int i = dto.getCodPostal().length(); i < 5; i++) {
-                dto.setCodPostal("0" + dto.getCodPostal());
-            }
-        }
-
-        LocalidadGEDTO localidad = localidadGEBusiness.findById(dto.getLocalidad());
-        if (localidad == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NOT_EXISTS));
-        }
-        dto.setLocalidad(localidad);
+        validar(dto);
 
         formatearDir(dto);
     }
@@ -87,18 +75,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     protected void beforeModify(DireccionCCDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
 
-        if (!StringUtils.isBlank(dto.getCodPostal())) {
-            dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
-            for (int i = dto.getCodPostal().length(); i < 5; i++) {
-                dto.setCodPostal("0" + dto.getCodPostal());
-            }
-        }
-
-        LocalidadGEDTO localidad = localidadGEBusiness.findById(dto.getLocalidad());
-        if (localidad == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NOT_EXISTS));
-        }
-        dto.setLocalidad(localidad);
+        validar(dto);
 
         formatearDir(dto);
     }
@@ -192,4 +169,41 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
         createCodigoPostal(dto);
     }
 
+    private void validar(DireccionCCDTO dto) throws RuleException, BusinessException {
+        if (dto.getTipoDireccion() == null || dto.getTipoDireccion().getId() == null) {
+            throw new RuleException(
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoDireccion"));
+        }
+
+        if (dto.getTipoCalle() == null || dto.getTipoCalle().getId() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoCalle"));
+        }
+
+        if (StringUtils.isBlank(dto.getTxtCalle())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.txtCalle"));
+        }
+
+        if (dto.getLocalidad() == null || dto.getLocalidad().getId() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.localidad"));
+        }
+
+        if (StringUtils.isBlank(dto.getCodPostal())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.codPostal"));
+        }
+
+        dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
+        for (int i = dto.getCodPostal().length(); i < 5; i++) {
+            dto.setCodPostal("0" + dto.getCodPostal());
+        }
+
+        try {
+            dto.setLocalidad(localidadGEBusiness.findById(dto.getLocalidad()));
+        } catch (RuleException e) {
+            if (e.getMessage().equals(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO))) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NOT_EXISTS));
+            } else {
+                throw e;
+            }
+        }
+    }
 }
