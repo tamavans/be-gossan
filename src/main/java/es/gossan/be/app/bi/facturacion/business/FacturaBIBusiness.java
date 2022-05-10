@@ -763,7 +763,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
                 dto.getCodClienteP() != null ? String.valueOf(dto.getCodClienteP()) : "0", null /* sCodPeriodo */, null /* sCodCiclo */,
                 null /* sFechaDesde */, null /* sFechaHasta */, null /* sIndAlta */, null /* sIndActuacion */,
-                dto.getFormapago() != null && dto.getFormapago().getId() != null ? String.valueOf(dto.getFormapago().getId()) : null,
+                factura.getIndFormapago() != null ? String.valueOf(factura.getIndFormapago())
+                        : (dto.getFormapago() != null && dto.getFormapago().getId() != null ? String.valueOf(dto.getFormapago().getId()) : null),
                 dto.getTxtNumformatopago(), dto.getTxtIndfiscal(), dto.getTxtNombre(), dto.getTxtApellido(), dto.getTxtLastApellido(),
                 dto.getTxtCalle(), dto.getCodPostal(),
                 dto.getLocalidad() != null && dto.getLocalidad().getProvinciaGEDTO() != null && dto.getLocalidad().getProvinciaGEDTO().getId() != null
