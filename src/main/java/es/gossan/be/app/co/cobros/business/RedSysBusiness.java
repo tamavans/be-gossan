@@ -28,11 +28,10 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.redsys.RedSysData;
 import es.gossan.be.app.co.cobros.redsys.RedSysResponseData;
-import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -76,15 +75,9 @@ public class RedSysBusiness implements IRedSysBusiness {
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     @Autowired
     private RestTemplate restTemplate;
-    @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
-    @Autowired
-    private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    @Autowired
-    private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
 
-    private final String TYPE_TRANSACTION_DELETE_REFERENCE = "44";
-    private final String ERROR_REFERENCIA_ESTA_DE_BAJA = "SIS0467";
+    private static final String TYPE_TRANSACTION_DELETE_REFERENCE = "44";
+    private static final String ERROR_REFERENCIA_ESTA_DE_BAJA = "SIS0467";
 
     private void deleteReference(Long codCliente) throws RuleException, BusinessException {
         ClienteCCDTO cliente = null;
@@ -138,7 +131,7 @@ public class RedSysBusiness implements IRedSysBusiness {
             restResponse = this.rest(restRequest, pay.getAction());
 
             if (StringUtils.isNotBlank(restResponse.errorCode)) {
-                if (restResponse.errorCode.equalsIgnoreCase(this.ERROR_REFERENCIA_ESTA_DE_BAJA)) {
+                if (restResponse.errorCode.equalsIgnoreCase(ERROR_REFERENCIA_ESTA_DE_BAJA)) {
                     this.processDeleteReference(cliente.getId());
                 } else {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_REDSYS_ERROR_PETICION, restResponse.errorCode,
@@ -209,7 +202,7 @@ public class RedSysBusiness implements IRedSysBusiness {
 
                 .setTerminal(terminal)
 
-                .setTransactionType("44");
+                .setTransactionType(TYPE_TRANSACTION_DELETE_REFERENCE);
 
         String jsonBase64 = rsData.get();
         payDTO.setParams(new ArrayList<>(3));
@@ -683,7 +676,7 @@ public class RedSysBusiness implements IRedSysBusiness {
                 if (paylog.getCodCartera() != null) {
                     cartera = this.payDebt(paylog.getCodCartera(), data.getComercio(), data.getTerminal());
                 } else {
-                    if (data.getTransactionType().equals(this.TYPE_TRANSACTION_DELETE_REFERENCE)) {
+                    if (data.getTransactionType().equals(TYPE_TRANSACTION_DELETE_REFERENCE)) {
                         this.processDeleteReference(paylog.getCodCliente());
                     } else {
                         try {
@@ -713,7 +706,7 @@ public class RedSysBusiness implements IRedSysBusiness {
                 payLogCOBusiness.modify(paylog);
             }
         } else {
-            logger.error("La firma no coincide: " + String.valueOf(data.getOrder()) + " KeyHash: " + keyHash);
+            logger.error("La firma no coincide: " + data.getOrder() + " KeyHash: " + keyHash);
             logger.error(dto.getParams());
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_REDSYS_FIRMA_NO_COINCIDE));
         }
@@ -753,13 +746,14 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         @SuppressWarnings("unused")
         public RestResponseDTO() {
-
+            // No hacemos nada
         }
     }
 
-    private RestResponseDTO rest(RestRequestDTO redSysRequest, String action) throws BusinessException, RuleException {
+    private RestResponseDTO rest(RestRequestDTO redSysRequest, String action) throws BusinessException {
+        RestResponseDTO redSysResponse = null;
+
         try {
-            RestResponseDTO redSysResponse = null;
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
@@ -770,10 +764,14 @@ public class RedSysBusiness implements IRedSysBusiness {
             if (responseEntity.getBody() != null) {
                 redSysResponse = responseEntity.getBody();
             }
-
-            return redSysResponse;
         } catch (Exception e) {
             throw new BusinessException(e.getMessage(), e);
         }
+
+        if (redSysResponse == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Respuesta de RedSYS no recibida");
+        }
+
+        return redSysResponse;
     }
 }
