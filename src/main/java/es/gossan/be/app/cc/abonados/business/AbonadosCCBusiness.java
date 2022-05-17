@@ -716,9 +716,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
 
         dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
-        dto.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));
         dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
         dto.setFechaOperacion(UtilsEnum.instance.limpiarFecha(dto.getFechaOperacion()));
+
+        dto.setFecBaja(original.getFecBaja());
+        dto.setFecHasta(original.getFecHasta());
 
         Date fecDesde = dto.getFecDesde();
         if (dto.getFecInstalacion() != null && UtilsEnum.instance.compararFechas(dto.getFecInstalacion(), dto.getFecDesde()) < 0) {
