@@ -23,7 +23,8 @@
             COD_ARTICULOS,
             NUM_UNIDADES,
             IND_TIPO_DESCUENTO,
-            NUM_DESCUENTO
+            NUM_DESCUENTO,
+            EXTRA_DATA
         ) 
         VALUES (
             #{id},
@@ -41,7 +42,8 @@
             #{articulos, javaType=String,jdbcType=VARCHAR},
             #{numUnidades, javaType=Double, jdbcType=NUMERIC},
             #{indTipoDescuento, javaType=int, jdbcType=NUMERIC},
-            #{numDescuento, javaType=Double, jdbcType=NUMERIC}
+            #{numDescuento, javaType=Double, jdbcType=NUMERIC},
+            #{extraData, javaType=String,jdbcType=VARCHAR}
         )
     </insert>
     
@@ -194,6 +196,7 @@
             abs.COD_ARTICULOS,
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
+            abs.EXTRA_DATA,
             serv.COD_SERVICIO,
             serv.TXT_SERVICIO,
             serv.COD_PRODUCTO,
@@ -257,6 +260,7 @@
             abs.COD_ARTICULOS,
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
+            abs.EXTRA_DATA,
             serv.COD_SERVICIO,
             serv.TXT_SERVICIO,
             serv.COD_PRODUCTO,
@@ -295,6 +299,7 @@
             abs.COD_ARTICULOS,
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
+            abs.EXTRA_DATA,
             serv.COD_SERVICIO,
             serv.TXT_SERVICIO,
             serv.COD_PRODUCTO,
@@ -672,6 +677,7 @@
         
         <result column="IND_TIPO_DESCUENTO"   property="indTipoDescuento"   javaType="int" />
         <result column="NUM_DESCUENTO"        property="numDescuento"       javaType="double" />
+        <result column="EXTRA_DATA"           property="extraData"          javaType="String" />
         
         <association property="abonado" javaType="AbonadosCCDTO">
             <id property="id" column="COD_ABONADO" />
