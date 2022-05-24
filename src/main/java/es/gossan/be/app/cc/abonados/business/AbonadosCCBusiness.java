@@ -590,7 +590,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         abiserv.setCodAbonado(dto.getId());
                         abiserv.setCodServicio(item.getServicio().getId());
                         abiserv.setImpServicio(item.getImpPrecio());
-                        abiserv.setIndProrrate(1); // item.getIndProrrateo()
+                        abiserv.setIndProrrate(item.getIndProrrateo());
                         abiserv.setNumCiclosAplicarServicio(item.getNumCiclosAplicar());
                         abiserv.setNumContadorDesc(item.getNumCiclosFact());
                         abiserv.setNumContadorOrig(item.getNumCiclosFact());
@@ -1067,7 +1067,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         asbi.setCodAbonado(dto.getId());
                         asbi.setCodServicio(item.getServicio().getId());
                         asbi.setImpServicio(item.getImpPrecio());
-                        asbi.setIndProrrate(1); // item.getIndProrrateo()
+                        asbi.setIndProrrate(item.getIndProrrateo());
                         asbi.setNumCiclosAplicarServicio(item.getNumCiclosAplicar());
                         asbi.setNumContadorDesc(item.getNumCiclosFact());
                         asbi.setNumContadorOrig(item.getNumCiclosFact());
@@ -1231,7 +1231,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                             abiserv.setCodAbonado(dto.getId());
                             abiserv.setCodServicio(item.getServicio().getId());
                             abiserv.setImpServicio(item.getImpPrecio());
-                            abiserv.setIndProrrate(1); // item.getIndProrrateo()
+                            abiserv.setIndProrrate(item.getIndProrrateo());
                             abiserv.setNumCiclosAplicarServicio(item.getNumCiclosAplicar());
                             abiserv.setNumContadorDesc(item.getNumCiclosFact());
                             abiserv.setNumContadorOrig(item.getNumCiclosFact());

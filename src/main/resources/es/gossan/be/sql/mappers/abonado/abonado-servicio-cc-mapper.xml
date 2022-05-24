@@ -494,6 +494,7 @@
             abs.COD_ARTICULOS,
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
+            abs.EXTRA_DATA,
             serv.COD_SERVICIO,
             serv.TXT_SERVICIO,
             serv.COD_PRODUCTO,

@@ -117,7 +117,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         if (dto.getFecDesde() == null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "FecDesde"));
 
-        dto.setIndProrrateo(1); // Opción por defecto en alta
+        if (dto.getIndProrrateo() == null) {
+            dto.setIndProrrateo(1);
+        }
 
         if (dto.getNumCiclosFact() == null) {
             dto.setNumCiclosFact(1l);
@@ -127,21 +129,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             dto.setIndFacturable(1);
         }
 
-        PaqueteServicioMKDTO idPaqueteServicio = new PaqueteServicioMKDTO();
-        idPaqueteServicio.setServicio(new ServiciosMKDTO(dto.getServicio().getId()));
-        idPaqueteServicio.setPaquete(new PaquetesMKDTO(dto.getAbonado().getPaquete().getId()));
+        configuracionServicioFacturacionIncial(dto);
 
-        PaqueteServicioMKDTO paqueteServicio = paqueteServicioMKBusiness.findById(idPaqueteServicio);
-
-        configuracionServicioFacturacionIncial(dto, paqueteServicio);
-
-        if (StringUtils.isBlank(dto.getTxtConcepto())) {
-            dto.setTxtConcepto(paqueteServicio.getServicio().getName());
-        }
-
-        if (dto.getImpPrecio() == null) {
-            dto.setImpPrecio(paqueteServicio.getImpPrecio());
-        }
+        configurarValoresDefectoServicioPaquete(dto);
 
         if (dto.getFecDesde() != null) {
             dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
@@ -186,15 +176,34 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         return dto.getFecHasta();
     }
 
-    private void configuracionServicioFacturacionIncial(AbonadoServicioCCDTO dto, PaqueteServicioMKDTO paqueteServicio) {
-        if (paqueteServicio.getServicio().getIndFacturacion() != null
-                && paqueteServicio.getServicio().getIndFacturacion().intValue() == PaqueteServicioTipoFacturacion.INICIAL.value()) {
-            // Alta
+    private void configuracionServicioFacturacionIncial(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+        ServiciosMKDTO servicio = serviciosMKBusiness.findById(dto.getServicio());
+
+        if (servicio != null && servicio.getIndFacturacion() != null
+                && servicio.getIndFacturacion().intValue() == PaqueteServicioTipoFacturacion.INICIAL.value()) {
             if (dto.getNumCiclosAplicar() == null) {
                 dto.setNumCiclosAplicar(1l);
             }
         } else {
             dto.setNumCiclosAplicar(null);
+        }
+    }
+
+    private void configurarValoresDefectoServicioPaquete(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+        if (StringUtils.isBlank(dto.getTxtConcepto()) || dto.getImpPrecio() == null) {
+            PaqueteServicioMKDTO idPaqueteServicio = new PaqueteServicioMKDTO();
+            idPaqueteServicio.setServicio(new ServiciosMKDTO(dto.getServicio().getId()));
+            idPaqueteServicio.setPaquete(new PaquetesMKDTO(dto.getAbonado().getPaquete().getId()));
+
+            PaqueteServicioMKDTO paqueteServicio = paqueteServicioMKBusiness.findById(idPaqueteServicio);
+
+            if (StringUtils.isBlank(dto.getTxtConcepto())) {
+                dto.setTxtConcepto(paqueteServicio.getServicio().getName());
+            }
+
+            if (dto.getImpPrecio() == null) {
+                dto.setImpPrecio(paqueteServicio.getImpPrecio());
+            }
         }
     }
 
@@ -248,16 +257,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         if (dto.getNumCiclosFact() == null) {
             dto.setNumCiclosFact(1l);
         }
-        // / este codigo debe ser igual en cc
-        ServiciosMKDTO servicio = serviciosMKBusiness.findById(dto.getServicio());
-        if (servicio != null && servicio.getIndFacturacion() != null && servicio.getIndFacturacion().intValue() == 0) {
-            // Alta
-            if (dto.getNumCiclosAplicar() == null) {
-                dto.setNumCiclosAplicar(1l);
-            }
-        } else {
-            dto.setNumCiclosAplicar(null);
-        }
+
+        configuracionServicioFacturacionIncial(dto);
 
         if (dto.getFecDesde() != null) {
             dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));

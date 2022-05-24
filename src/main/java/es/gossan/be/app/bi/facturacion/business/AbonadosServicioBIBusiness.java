@@ -89,7 +89,9 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
             dto.setNumCiclosAplicarServicio(null);
         }
 
-        dto.setIndProrrate(1); // valor por defecto.
+        if (dto.getIndProrrate() == null) {
+            dto.setIndProrrate(1);
+        }
 
         if (dto.getFecDesde() != null) {
             dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
