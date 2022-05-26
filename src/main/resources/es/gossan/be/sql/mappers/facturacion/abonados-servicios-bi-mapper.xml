@@ -19,7 +19,9 @@
               IND_PRORRATEO,
               NUM_UNIDADES,
               IND_TIPO_DESCUENTO,
-              NUM_DESCUENTO)
+              NUM_DESCUENTO,
+              TXT_CONCEPTO,
+              TXT_DESCUENTO)
          VALUES (
             #{codAbonado},
             (SELECT NVL(MAX (COD_SEC),0)+1 FROM BI_ABONADOSERVICIO WHERE COD_ABONADO = #{codAbonado} AND COD_SERVICIO=#{codServicio}), 
@@ -33,7 +35,9 @@
             #{indProrrate,                    javaType=int,       jdbcType=NUMERIC},
             #{numUnidades,                    javaType=double,    jdbcType=NUMERIC},
             #{indTipoDescuento,               javaType=int,       jdbcType=NUMERIC},
-            #{numDescuento,                   javaType=double,    jdbcType=NUMERIC}
+            #{numDescuento,                   javaType=double,    jdbcType=NUMERIC},
+            #{txtConcepto,                    javaType=String,    jdbcType=VARCHAR},
+            #{txtDescuento,                   javaType=String,    jdbcType=VARCHAR}
             )
     </insert>
     
@@ -50,7 +54,9 @@
             IND_PRORRATEO =                 #{indProrrate,                    javaType=int,       jdbcType=NUMERIC},
             NUM_UNIDADES =                  #{numUnidades,                    javaType=double,    jdbcType=NUMERIC},
             IND_TIPO_DESCUENTO =            #{indTipoDescuento,               javaType=int,       jdbcType=NUMERIC},
-            NUM_DESCUENTO =                 #{numDescuento,                   javaType=double,    jdbcType=NUMERIC}
+            NUM_DESCUENTO =                 #{numDescuento,                   javaType=double,    jdbcType=NUMERIC},
+            TXT_CONCEPTO =                  #{txtConcepto,                    javaType=String,    jdbcType=VARCHAR},
+            TXT_DESCUENTO =                 #{txtDescuento,                   javaType=String,    jdbcType=VARCHAR}
         </set>
         WHERE  COD_ABONADO = #{codAbonado} 
                 AND COD_SEC =  #{id}
@@ -144,7 +150,9 @@
           NUM_CICLOS_APLICAR_SERVICIO, 
           IND_PRORRATEO,
           IND_TIPO_DESCUENTO,
-          NUM_DESCUENTO
+          NUM_DESCUENTO,
+          TXT_CONCEPTO,
+          TXT_DESCUENTO
         FROM BI_ABONADOSERVICIO
         <where>
             <choose>
@@ -277,7 +285,9 @@
           NUM_CICLOS_APLICAR_SERVICIO,
           IND_PRORRATEO,
           IND_TIPO_DESCUENTO,
-          NUM_DESCUENTO
+          NUM_DESCUENTO,
+          TXT_CONCEPTO,
+          TXT_DESCUENTO
         FROM BI_ABONADOSERVICIO
         <where>
             COD_ABONADO= #{codAbonado} 
@@ -338,6 +348,8 @@
         <result column="IND_PRORRATEO"                  property="indProrrate"                  javaType="Integer" />
         <result column="IND_TIPO_DESCUENTO"             property="indTipoDescuento"             javaType="Integer" />
         <result column="NUM_DESCUENTO"                  property="numDescuento"                 javaType="Double" />
+        <result column="TXT_CONCEPTO"                   property="txtConcepto"                  javaType="String" />
+        <result column="TXT_DESCUENTO"                  property="txtDescuento"                 javaType="String" />
     </resultMap>
 
     
