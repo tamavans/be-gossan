@@ -852,6 +852,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             try {
                 getDao().avanzarIncidencia(dto);
 
+                dto = this.getDao().getById(dto);
+
                 incidenciasAsignacionesSPBusiness.actualizarIncidenciasAsignaciones(new IncidenciasAsignacionesSPDTO(dto, null));
             } catch (GossanMapperException e) {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
