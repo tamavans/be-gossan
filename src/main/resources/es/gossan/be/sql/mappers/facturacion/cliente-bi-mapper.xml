@@ -301,7 +301,7 @@
         ORDER BY TXT_NOMBRE, TXT_APELLIDO, TXT_LAST_APELLIDO
     </select>
 
-    <select id="find" parameterType="ClientesBIDTO" resultMap="basicCliente">
+    <select id="find" parameterType="ClientesBIDTO" resultMap="basicCliente" useCache="true">
          SELECT
             cli.FEC_DESDE
             ,cli.FEC_HASTA
@@ -426,12 +426,11 @@
 
     <resultMap type="ClientesBIDTO" id="basicCliente">
         <id column="COD_CLIENTE" property="id" javaType="long"/>
-        <result column="COD_CLIENTE" property="id" javaType="long" />
-        
+        <id column="COD_PERIODO" property="codPeriodo" javaType="Long" />
+     	
         <result column="FEC_DESDE" property="fecDesde" javaType="Date" />
         <result column="FEC_HASTA" property="fecHasta" javaType="Date" />
-        <result column="NUM_DIASVENC" property="numDiasvenc" javaType="Long" />
-        <result column="COD_PERIODO" property="codPeriodo" javaType="Long" />
+        <result column="NUM_DIASVENC" property="numDiasvenc" javaType="Long" />        
         <result column="COD_CLIENTE_P" property="codClienteP" javaType="Long" />
         <result column="NUM_CONTADOR_DESC" property="numContadorDesc" javaType="Long" />
         <result column="NUM_CONTADOR_ORIG" property="numContadorOrig" javaType="Long" />
