@@ -597,6 +597,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         abiserv.setNumUnidades(item.getNumUnidades());
                         abiserv.setIndTipoDescuento(item.getIndTipoDescuento());
                         abiserv.setNumDescuento(item.getNumDescuento());
+                        abiserv.setTxtConcepto(item.getTxtConcepto());
+                        abiserv.setTxtDescuento(item.getTxtDescuento());
 
                         if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
                             abiserv.setFecDesde(dto.getFecInstalacion());
@@ -1074,6 +1076,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         asbi.setNumUnidades(item.getNumUnidades());
                         asbi.setIndTipoDescuento(item.getIndTipoDescuento());
                         asbi.setNumDescuento(item.getNumDescuento());
+                        asbi.setTxtConcepto(item.getTxtConcepto());
+                        asbi.setTxtDescuento(item.getTxtDescuento());
 
                         if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
                             asbi.setFecDesde(dto.getFecInstalacion());
