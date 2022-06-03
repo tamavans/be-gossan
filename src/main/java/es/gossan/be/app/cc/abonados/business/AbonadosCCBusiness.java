@@ -1078,6 +1078,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         asbi.setNumDescuento(item.getNumDescuento());
                         asbi.setTxtConcepto(item.getTxtConcepto());
                         asbi.setTxtDescuento(item.getTxtDescuento());
+                        asbi.setId(item.getId());
 
                         if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
                             asbi.setFecDesde(dto.getFecInstalacion());
@@ -1123,7 +1124,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                             // si no se ha cambiado mantenmos el contador
                                             asbi.setNumContadorDesc(orig.getNumContadorDesc());
                                         }
-                                        asbi.setCodSec(orig.getCodSec());
+                                        // asbi.setCodSec(orig.getCodSec());
                                         abonadosServicioBIBusiness.modify(asbi);
                                     }
                                 }

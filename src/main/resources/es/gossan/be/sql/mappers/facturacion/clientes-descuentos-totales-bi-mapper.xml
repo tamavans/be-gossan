@@ -17,7 +17,9 @@
             ,IND_TIPO
             ,NUM_CANTIDAD
             ,FEC_DESDE
-            ,FEC_HASTA)
+            ,FEC_HASTA
+            ,COD_ABONADO
+            ,INCLUIR_TRAFICO)
         VALUES (
           #{id},
           #{codCliente,                     javaType=long,   jdbcType=NUMERIC},
@@ -26,7 +28,9 @@
           #{indTipo,                        javaType=int,    jdbcType=NUMERIC},
           #{numCantidad,                    javaType=double, jdbcType=NUMERIC},
           #{fecDesde,                       javaType=Date,   jdbcType=TIMESTAMP},
-          #{fecHasta,                       javaType=Date,   jdbcType=TIMESTAMP}
+          #{fecHasta,                       javaType=Date,   jdbcType=TIMESTAMP},
+          #{codAbonado,                     javaType=long,   jdbcType=NUMERIC},
+          #{incluirTrafico,                 javaType=int,    jdbcType=NUMERIC}
           )
     </insert>
 
@@ -38,7 +42,9 @@
             IND_TIPO        =             #{indTipo,                        javaType=int,    jdbcType=NUMERIC},
             NUM_CANTIDAD    =             #{numCantidad,                    javaType=double, jdbcType=NUMERIC},
             FEC_DESDE       =             #{fecDesde,                       javaType=Date,   jdbcType=TIMESTAMP},
-            FEC_HASTA       =             #{fecHasta,                       javaType=Date,   jdbcType=TIMESTAMP}
+            FEC_HASTA       =             #{fecHasta,                       javaType=Date,   jdbcType=TIMESTAMP},
+            COD_ABONADO     =             #{codAbonado,                     javaType=long,   jdbcType=NUMERIC},
+            INCLUIR_TRAFICO =             #{incluirTrafico,                 javaType=int,    jdbcType=NUMERIC}
         WHERE ID = #{id} 
     </update>
     
@@ -58,6 +64,8 @@
             ,D.NUM_CANTIDAD
             ,D.FEC_DESDE
             ,D.FEC_HASTA
+            ,D.COD_ABONADO
+            ,D.INCLUIR_TRAFICO
         FROM BI_CLIENTES_DESCUENTOS_TOTAL D 
             INNER JOIN BI_CONCEPTOS C ON (C.cod_Concepto = d.cod_concepto)
          WHERE 
@@ -76,6 +84,8 @@
             ,D.NUM_CANTIDAD
             ,D.FEC_DESDE
             ,D.FEC_HASTA
+            ,D.COD_ABONADO
+            ,D.INCLUIR_TRAFICO
         FROM BI_CLIENTES_DESCUENTOS_TOTAL D 
             INNER JOIN BI_CONCEPTOS C ON (C.cod_Concepto = d.cod_concepto)
         ORDER BY COD_CLIENTE, FEC_DESDE
@@ -92,11 +102,19 @@
             ,D.NUM_CANTIDAD
             ,D.FEC_DESDE
             ,D.FEC_HASTA
+            ,D.COD_ABONADO
+            ,D.INCLUIR_TRAFICO
         FROM BI_CLIENTES_DESCUENTOS_TOTAL D 
             INNER JOIN BI_CONCEPTOS C ON (C.cod_Concepto = d.cod_concepto)
         <where>
             <if test="codCliente != null">
                 COD_CLIENTE = #{codCliente}
+            </if>
+            <if test="codAbonado != null">
+                AND COD_ABONADO = #{codAbonado}
+            </if>
+            <if test="codAbonado == null">
+            	AND COD_ABONADO IS NULL
             </if>
         </where>
         ORDER BY COD_CLIENTE, FEC_DESDE
@@ -113,6 +131,8 @@
         <result column="NUM_CANTIDAD"           property="numCantidad"          javaType="Double" />
         <result column="FEC_DESDE"              property="fecDesde"             javaType="Date" />
         <result column="FEC_HASTA"              property="fecHasta"             javaType="Date" />
+        <result column="COD_ABONADO"            property="codAbonado"           javaType="Long" />
+        <result column="INCLUIR_TRAFICO"        property="incluirTrafico"       javaType="Integer" />
     </resultMap>
     
 </mapper>

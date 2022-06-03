@@ -15,6 +15,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ClienteDescuentoTotalBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.TipoClienteDescuentoTotalEnum;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 
 @Component("clienteDescuentoTotalBIBusiness")
@@ -43,17 +44,13 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
     @Override
     protected void beforeCreate(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
-        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
-            dto.setTxtConcepto(null);
-        }
+        validaciones(dto);
     }
 
     @Override
     protected void beforeModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
-        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
-            dto.setTxtConcepto(null);
-        }
+        validaciones(dto);
     }
 
     @Override
@@ -89,4 +86,17 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
         logCCBusiness.create(log);
     }
 
+    private void validaciones(ClienteDescuentoTotalBIDTO dto) {
+        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
+            dto.setTxtConcepto(null);
+        }
+
+        if (dto.getIndTipo() == TipoClienteDescuentoTotalEnum.PORCENTAJE.getValue()) {
+            if (dto.getIncluirTrafico() == null) {
+                dto.setIncluirTraficoB(false);
+            }
+        } else {
+            dto.setIncluirTraficoB(false);
+        }
+    }
 }
