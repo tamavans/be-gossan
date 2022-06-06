@@ -93,7 +93,7 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
 
         if (dto.getIndTipo() == TipoClienteDescuentoTotalEnum.PORCENTAJE.getValue()) {
             if (dto.getIncluirTrafico() == null) {
-                dto.setIncluirTraficoB(false);
+                dto.setIncluirTraficoB(true);
             }
         } else {
             dto.setIncluirTraficoB(false);
