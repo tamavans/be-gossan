@@ -710,13 +710,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
         dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
 
-        dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
         dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
         dto.setFechaOperacion(UtilsEnum.instance.limpiarFecha(dto.getFechaOperacion()));
 
         dto.setFecBaja(original.getFecBaja());
         dto.setFecHasta(original.getFecHasta());
         dto.setFecAlta(original.getFecAlta());
+        dto.setFecDesde(original.getFecDesde());
 
         if (original.getFecInstalacion() != null)
             dto.setFecInstalacion(original.getFecInstalacion());
