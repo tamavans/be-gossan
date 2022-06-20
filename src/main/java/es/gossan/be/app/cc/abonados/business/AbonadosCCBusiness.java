@@ -344,19 +344,14 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         try {
-            // logger.info("Obteniendo id...");
             dto.setId(getDao().nextId());
-            // logger.info("############# id: " + String.valueOf(dto.getId()) + " ###################");
-            dto.setCodSec(1l);
-
-            dto.setFecAlta(new Date());
-            dto.setFecDesde(new Date());
-
         } catch (GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         } catch (SQLException sql) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
         }
+
+        dto.setCodSec(1l);
 
         if (dto.getIndSnmp() == null) {
             dto.setIndSnmp(0);
@@ -387,9 +382,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (dto.getFecInstalacion() != null) {
             dto.setFecDesde(dto.getFecInstalacion());
         } else {
-            if (dto.getFecDesde() == null) {
-                dto.setFecDesde(new Date());
-            }
+            dto.setFecDesde(new Date());
         }
 
         dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
@@ -723,13 +716,17 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         dto.setFecBaja(original.getFecBaja());
         dto.setFecHasta(original.getFecHasta());
+        dto.setFecAlta(original.getFecAlta());
 
-        Date fecDesde = dto.getFecDesde();
-        if (dto.getFecInstalacion() != null && UtilsEnum.instance.compararFechas(dto.getFecInstalacion(), dto.getFecDesde()) < 0) {
-            fecDesde = dto.getFecInstalacion();
-        }
+        if (original.getFecInstalacion() != null)
+            dto.setFecInstalacion(original.getFecInstalacion());
 
         if (Boolean.TRUE.equals(dto.getHistorico())) {
+            Date fecDesde = dto.getFecDesde();
+            if (dto.getFecInstalacion() != null && UtilsEnum.instance.compararFechas(dto.getFecInstalacion(), dto.getFecDesde()) < 0) {
+                fecDesde = dto.getFecInstalacion();
+            }
+
             if (original.getFecBaja() != null) {
                 dto.setHistorico(false);
                 dto.setFechaOperacion(null);
@@ -1078,6 +1075,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         asbi.setNumDescuento(item.getNumDescuento());
                         asbi.setTxtConcepto(item.getTxtConcepto());
                         asbi.setTxtDescuento(item.getTxtDescuento());
+                        asbi.setId(item.getId());
 
                         if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
                             asbi.setFecDesde(dto.getFecInstalacion());
@@ -1123,7 +1121,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                             // si no se ha cambiado mantenmos el contador
                                             asbi.setNumContadorDesc(orig.getNumContadorDesc());
                                         }
-                                        asbi.setCodSec(orig.getCodSec());
+                                        // asbi.setCodSec(orig.getCodSec());
                                         abonadosServicioBIBusiness.modify(asbi);
                                     }
                                 }
