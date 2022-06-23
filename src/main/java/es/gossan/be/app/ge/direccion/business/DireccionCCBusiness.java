@@ -66,7 +66,9 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     protected void beforeCreate(DireccionCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
 
-        validar(dto);
+        validarObligatorios(dto);
+
+        validarOtros(dto);
 
         formatearDir(dto);
     }
@@ -75,7 +77,9 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     protected void beforeModify(DireccionCCDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
 
-        validar(dto);
+        validarObligatorios(dto);
+
+        validarOtros(dto);
 
         formatearDir(dto);
     }
@@ -169,28 +173,45 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
         createCodigoPostal(dto);
     }
 
-    private void validar(DireccionCCDTO dto) throws RuleException, BusinessException {
-        if (dto.getTipoDireccion() == null || dto.getTipoDireccion().getId() == null) {
+    private void validarObligatorios(DireccionCCDTO dto) throws RuleException, BusinessException {
+        if (dto.getTipoDireccion() == null) {
             throw new RuleException(
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoDireccion"));
         }
 
-        if (dto.getTipoCalle() == null || dto.getTipoCalle().getId() == null) {
+        if (dto.getTipoDireccion().getId() == null) {
+            throw new RuleException(
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoDireccion.id"));
+        }
+
+        if (dto.getTipoCalle() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoCalle"));
+        }
+
+        if (dto.getTipoCalle().getId() == null) {
+            throw new RuleException(
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoCalle.id"));
         }
 
         if (StringUtils.isBlank(dto.getTxtCalle())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.txtCalle"));
         }
 
-        if (dto.getLocalidad() == null || dto.getLocalidad().getId() == null) {
+        if (dto.getLocalidad() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.localidad"));
+        }
+
+        if (dto.getLocalidad().getId() == null) {
+            throw new RuleException(
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.localidad.id"));
         }
 
         if (StringUtils.isBlank(dto.getCodPostal())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.codPostal"));
         }
+    }
 
+    private void validarOtros(DireccionCCDTO dto) throws RuleException, BusinessException {
         dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
         for (int i = dto.getCodPostal().length(); i < 5; i++) {
             dto.setCodPostal("0" + dto.getCodPostal());
