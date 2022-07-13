@@ -70,93 +70,15 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
     @Override
     protected void beforeCreate(LocalidadGEDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
-        List<LocalidadGEDTO> list = null;
 
-        if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NAME));
-        } else {
-            dto.setName(StringUtils.trim(dto.getName()));
-        }
-
-        if (StringUtils.isBlank(dto.getPostalCode())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_CPOSTAL));
-        } else {
-            dto.setPostalCode(StringUtils.trim(dto.getPostalCode()));
-        }
-
-        if (dto.getProvinciaGEDTO() != null && dto.getProvinciaGEDTO().getId() != null && dto.getProvinciaGEDTO().getId().intValue() <= 0) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_PROV));
-        }
-
-        if (dto.getPaisGEDTO() != null && dto.getPaisGEDTO().getId() != null && dto.getPaisGEDTO().getId().intValue() <= 0) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_COUNTRY));
-        }
-
-        try {
-            list = getDao().exists(dto);
-            if (list != null && !list.isEmpty()) {
-                for (LocalidadGEDTO item : list) {
-                    if (item.getPaisGEDTO().getId().equals(dto.getPaisGEDTO().getId())
-                            && item.getProvinciaGEDTO().getId().equals(dto.getProvinciaGEDTO().getId())) {
-                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROV_VAL_EXISTS));
-                    }
-                }
-            }
-
-            // if (getDao().existsPostalCode(dto) > 0) {
-            // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROV_VAL_CP_EXISTS));
-            // }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
+        validaciones(dto);
     }
 
     @Override
     protected void beforeModify(LocalidadGEDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
-        List<LocalidadGEDTO> list = null;
 
-        if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NAME));
-        } else {
-            dto.setName(StringUtils.trim(dto.getName()));
-        }
-
-        if (StringUtils.isBlank(dto.getPostalCode())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_CPOSTAL));
-        } else {
-            dto.setPostalCode(StringUtils.trim(dto.getPostalCode()));
-        }
-
-        if (dto.getProvinciaGEDTO() != null && dto.getProvinciaGEDTO().getId() != null && dto.getProvinciaGEDTO().getId().intValue() <= 0) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_PROV));
-        }
-
-        if (dto.getPaisGEDTO() != null && dto.getPaisGEDTO().getId() != null && dto.getPaisGEDTO().getId().intValue() <= 0) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_COUNTRY));
-        }
-
-        try {
-            list = getDao().exists(dto);
-            if (list != null && !list.isEmpty()) {
-                for (LocalidadGEDTO item : list) {
-                    if (!item.getId().equals(dto.getId()) && item.getPaisGEDTO().getId().equals(dto.getPaisGEDTO().getId())
-                            && item.getProvinciaGEDTO().getId().equals(dto.getProvinciaGEDTO().getId())) {
-                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROV_VAL_EXISTS));
-                    }
-                }
-            }
-
-            if (getDao().existsPostalCode(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROV_VAL_CP_EXISTS));
-            }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
+        validaciones(dto);
     }
 
     @Override
@@ -217,4 +139,51 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
         }
     }
 
+    private void validaciones(LocalidadGEDTO dto) throws RuleException, BusinessException {
+        List<LocalidadGEDTO> list = null;
+
+        if (StringUtils.isBlank(dto.getName())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NAME));
+        } else {
+            dto.setName(StringUtils.trim(dto.getName()));
+        }
+
+        if (StringUtils.isBlank(dto.getPostalCode())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_CPOSTAL));
+        } else {
+            dto.setPostalCode(StringUtils.trim(dto.getPostalCode()));
+        }
+
+        if (dto.getProvinciaGEDTO() != null && dto.getProvinciaGEDTO().getId() != null && dto.getProvinciaGEDTO().getId().intValue() <= 0) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_PROV));
+        }
+
+        if (dto.getPaisGEDTO() != null && dto.getPaisGEDTO().getId() != null && dto.getPaisGEDTO().getId().intValue() <= 0) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_COUNTRY));
+        }
+
+        try {
+            list = getDao().exists(dto);
+            if (list != null && !list.isEmpty()) {
+                for (LocalidadGEDTO item : list) {
+                    if (item.getId() == null) {
+                        if (item.getPaisGEDTO().getId().equals(dto.getPaisGEDTO().getId())
+                                && item.getProvinciaGEDTO().getId().equals(dto.getProvinciaGEDTO().getId())) {
+                            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_EXISTS));
+                        }
+                    } else {
+                        if (!item.getId().equals(dto.getId()) //
+                                && item.getPaisGEDTO().getId().equals(dto.getPaisGEDTO().getId()) //
+                                && item.getProvinciaGEDTO().getId().equals(dto.getProvinciaGEDTO().getId())) {
+                            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_EXISTS));
+                        }
+                    }
+                }
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+    }
 }

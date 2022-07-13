@@ -125,7 +125,7 @@
             l.cod_pais as "cod_pais",
             l.cod_provincia as "cod_provincia"
         FROM GE_LOCALIDAD l
-        WHERE l.txt_localidad = #{name}
+        WHERE UPPER(l.txt_localidad) = UPPER(#{name})
     </select>
     
     <select id="existsPostalCode" parameterType="LocalidadGEDTO" resultType="int">
