@@ -1,19 +1,23 @@
 package es.gossan.be.system.communication.sms.business;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.Consts;
 import org.apache.http.entity.ContentType;
+import org.apache.log4j.Logger;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXException;
 
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
@@ -25,10 +29,11 @@ import es.gossan.common.utils.UtilsMessagesEnum;
 
 public class LleidanetSMS implements IProveedorSMS {
 
+    private static final Logger logger = Logger.getLogger(LleidanetSMS.class);
+
     private String urlEnvio;
     private String user;
     private String pass;
-
     private String cmail;
     private String ctipo;
     private String clang;
@@ -57,89 +62,67 @@ public class LleidanetSMS implements IProveedorSMS {
 
     @Override
     public List<String> consultaCreditos() throws BusinessException {
-        List<String> result = new ArrayList<>();
-        // BufferedReader rd = null;
-        // OutputStreamWriter wr = null;
         try {
-
+            List<String> result = new ArrayList<>();
             String data = urlEnvio;
 
             StringBuilder sbuild = new StringBuilder();
-            sbuild.append("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>");
+            sbuild.append("<?xml version=\"1.0\" encoding=\"" + ContentType.TEXT_XML.getCharset() + "\"?>");
             sbuild.append("<!DOCTYPE sms SYSTEM \"sms.dtd\">");
             sbuild.append("<userinfo>");
             sbuild.append("<user>").append(user).append("</user>");
             sbuild.append("<password>").append(pass).append("</password>");
             sbuild.append("</userinfo>");
-            data += "?xml=" + URLEncoder.encode(sbuild.toString(), "ISO-8859-1");
+            data += "?xml=" + URLEncoder.encode(sbuild.toString(), ContentType.TEXT_XML.getCharset().name());
 
-            String response = RestUtils.instance.doRequest(HTTP_METHOD.GET, null, data, null, null, "text/xml; charset=ISO-8859-1",
-                    "text/xml; charset=ISO-8859-1", ContentType.TEXT_XML);
-            // HttpClient httpclient = new DefaultHttpClient();
-            // // Prepare a request object
-            // HttpGet httpget = new HttpGet(data);
-            //
-            // // Execute the request
-            // HttpResponse response = httpclient.execute(httpget);
-            //
-            // // Get hold of the response entity
-            // HttpEntity entity = response.getEntity();
+            String response = RestUtils.instance.doRequest(HTTP_METHOD.POST, null, data, null, null, ContentType.TEXT_XML.toString(),
+                    ContentType.TEXT_XML.toString(), ContentType.TEXT_XML);
 
             // If the response does not enclose an entity, there is no need
             // to worry about connection release
             if (!StringUtils.isBlank(response)) {
-                // rd = new BufferedReader(new InputStreamReader(entity.getContent()));
-                // StringBuilder xml = new StringBuilder();
-                // String line = "";
-                // while ((line = rd.readLine()) != null) {
-                // xml.append(line);
-                // }
-                // line = null;
-
-                DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-                DocumentBuilder db = dbf.newDocumentBuilder();
-                // Document doc = db.parse(new ByteArrayInputStream(xml.toString().getBytes(StandardCharsets.ISO_8859_1)));
-                Document doc = db.parse(new ByteArrayInputStream(response.getBytes(StandardCharsets.ISO_8859_1)));
-                doc.normalize();
+                Document doc = responseToDocument(response);
                 XPath xPath = XPathFactory.newInstance().newXPath();
                 if (!"100".equalsIgnoreCase(xPath.compile("//result/status").evaluate(doc))) {
-                    result.add("ERROR: " + String.valueOf(xPath.compile("//result/msg").evaluate(doc)));
+                    result.add("ERROR: " + xPath.compile("//result/msg").evaluate(doc));
                 } else {
                     result.add(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_EXITO_CREDITO) + ": "
-                            + String.valueOf(xPath.compile("//result/userinfo/credit").evaluate(doc)));
+                            + xPath.compile("//result/userinfo/credit").evaluate(doc));
                     result.add(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_EXITO_ESTADO) + ": "
-                            + String.valueOf(xPath.compile("//result/userinfo/status").evaluate(doc)));
+                            + xPath.compile("//result/userinfo/status").evaluate(doc));
                 }
             }
+
+            return result;
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } finally {
-            // if (rd != null) {
-            // try {
-            // rd.close();
-            // } catch (IOException e) {
-            // logger.warn(e.getMessage(), e);
-            // }
-            // }
-            // if (wr != null) {
-            // try {
-            // wr.close();
-            // } catch (Exception ex) {
-            // logger.warn(ex.getMessage(), ex);
-            // }
-            // }
         }
-        return result;
+    }
+
+    private Document responseToDocument(String response) throws SAXException, IOException, ParserConfigurationException {
+        Document doc;
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        DocumentBuilder db = dbf.newDocumentBuilder();
+
+        try {
+            doc = db.parse(new ByteArrayInputStream(response.getBytes(ContentType.TEXT_XML.getCharset())));
+        } catch (SAXException | IOException e) {
+            // Aunque solicitamos en ISO devuelve en UTF-8
+            doc = db.parse(new ByteArrayInputStream(response.getBytes(Consts.UTF_8)));
+        }
+
+        doc.normalize();
+
+        return doc;
     }
 
     @Override
     public void enviarSMS(String destinatario, String mensaje, boolean certificado) throws BusinessException {
         try {
-
             String data = urlEnvio;
 
             StringBuilder sbuild = new StringBuilder();
-            sbuild.append("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>");
+            sbuild.append("<?xml version=\"1.0\" encoding=\"" + ContentType.TEXT_XML.getCharset() + "\"?>");
             sbuild.append("<!DOCTYPE sms SYSTEM \"sms.dtd\">");
             sbuild.append("<sms>");
             sbuild.append("<user>").append(user).append("</user>");
@@ -147,10 +130,29 @@ public class LleidanetSMS implements IProveedorSMS {
             sbuild.append("<dst>");
             sbuild.append("<num>").append(destinatario).append("</num>");
             sbuild.append("</dst>");
+
             if (!StringUtils.isBlank(src)) {
                 sbuild.append("<src>").append(src).append("</src>");
             }
-            sbuild.append("<txt>").append(mensaje).append("</txt>");
+
+            mensaje = mensaje.replace("á", "a");
+            mensaje = mensaje.replace("é", "e");
+            mensaje = mensaje.replace("í", "i");
+            mensaje = mensaje.replace("ó", "o");
+            mensaje = mensaje.replace("ú", "u");
+
+            mensaje = mensaje.replace("Á", "A");
+            mensaje = mensaje.replace("É", "E");
+            mensaje = mensaje.replace("Í", "I");
+            mensaje = mensaje.replace("Ó", "O");
+            mensaje = mensaje.replace("Ú", "U");
+
+            mensaje = mensaje.replace("€", "E");
+
+            mensaje = mensaje.replace("ç", "Ç");
+
+            sbuild.append("<txt><![CDATA[").append(mensaje).append("]]></txt>");
+
             if (certificado) {
                 if (StringUtils.isBlank(cmail)) {
                     sbuild.append("<delivery_receipt ");
@@ -180,38 +182,18 @@ public class LleidanetSMS implements IProveedorSMS {
             }
 
             sbuild.append("</sms>");
-            data += "?xml=" + URLEncoder.encode(sbuild.toString(), "ISO-8859-1");
+            data += "?xml=" + URLEncoder.encode(sbuild.toString(), ContentType.TEXT_XML.getCharset().name());
 
-            String response = RestUtils.instance.doRequest(HTTP_METHOD.GET, null, data, null, null, "text/xml; charset=ISO-8859-1",
-                    "text/xml; charset=ISO-8859-1", ContentType.TEXT_XML);
-            //
-            // HttpClient httpclient = new DefaultHttpClient();
-            // // Prepare a request object
-            // HttpGet httpget = new HttpGet(data);
-            //
-            // // Execute the request
-            // HttpResponse response = httpclient.execute(httpget);
-            //
-            // // Get hold of the response entity
-            // HttpEntity entity = response.getEntity();
+            String response = RestUtils.instance.doRequest(HTTP_METHOD.POST, null, data, null, null, ContentType.TEXT_XML.toString(),
+                    ContentType.TEXT_XML.toString(), ContentType.TEXT_XML);
+
+            logger.info("##### Envio (" + destinatario + "): >> Request: " + sbuild.toString().replace(user, "*****").replace(pass, "*****")
+                    + " >> Response: " + response);
 
             // If the response does not enclose an entity, there is no need
             // to worry about connection release
             if (!StringUtils.isBlank(response)) {
-                // rd = new BufferedReader(new InputStreamReader(entity.getContent()));
-                // StringBuilder xml = new StringBuilder();
-                // String line = "";
-                // logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> ");
-                // while ((line = rd.readLine()) != null) {
-                // xml.append(line);
-                // }
-                // line = null;
-
-                DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-                DocumentBuilder db = dbf.newDocumentBuilder();
-                // Document doc = db.parse(new ByteArrayInputStream(xml.toString().getBytes(StandardCharsets.ISO_8859_1)));
-                Document doc = db.parse(new ByteArrayInputStream(response.getBytes(StandardCharsets.ISO_8859_1)));
-                doc.normalize();
+                Document doc = responseToDocument(response);
                 XPath xPath = XPathFactory.newInstance().newXPath();
                 if (!"100".equalsIgnoreCase(xPath.compile("//result/status").evaluate(doc))) {
                     String emsg = xPath.compile("//result/msg").evaluate(doc);
@@ -220,21 +202,6 @@ public class LleidanetSMS implements IProveedorSMS {
             }
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } finally {
-            // if (rd != null) {
-            // try {
-            // rd.close();
-            // } catch (IOException e) {
-            // logger.warn(e.getMessage(), e);
-            // }
-            // }
-            // if (wr != null) {
-            // try {
-            // wr.close();
-            // } catch (Exception ex) {
-            // logger.warn(ex.getMessage(), ex);
-            // }
-            // }
         }
     }
 
