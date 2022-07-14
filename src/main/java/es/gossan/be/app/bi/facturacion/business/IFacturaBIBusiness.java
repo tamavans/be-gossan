@@ -128,4 +128,6 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException;
 
+    byte[] imprimeElectronica(FacturaBIDTO factura) throws BusinessException, RuleException;
+
 }

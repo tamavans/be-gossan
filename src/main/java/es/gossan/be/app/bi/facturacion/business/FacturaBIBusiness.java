@@ -2869,6 +2869,39 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         return facturaPDF;
     }
 
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public byte[] imprimeElectronica(FacturaBIDTO factura) throws BusinessException, RuleException {
+
+        byte[] facturaElectronica = null;
+
+        StringBuilder urlFile = new StringBuilder();
+
+        if (!validarDescargaFactura(factura)) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        }
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
+        if (param != null) {
+            urlFile.append(param.getValor());
+            if (StringUtils.isBlank(urlFile)) {
+                urlFile = new StringBuilder("/gossresources/FacadeServlet?GetConn=jdbc.1");
+            }
+        }
+
+        urlFile.append("&GetEFactura=").append(factura.getId());
+
+        if (!StringUtils.isBlank(urlFile)) {
+            try {
+                facturaElectronica = IOUtils.toByteArray(new URL(urlFile.toString()).openStream());
+            } catch (Exception ex) {
+                logger.debug(ex.getMessage(), ex);
+            }
+        }
+
+        return facturaElectronica;
+    }
+
     public boolean isActiveProcFacturacion() {
         synchronized (lockProcesosFacturacionActivos) {
             return PROCESO_FACTURACION_ON;

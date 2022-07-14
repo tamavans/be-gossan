@@ -6,6 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -390,7 +391,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura/{id}", method = RequestMethod.POST)
+    @RequestMapping(path = "/imprime-factura/{id}", method = RequestMethod.POST, produces = MediaType.APPLICATION_PDF_VALUE)
     public byte[] imprimeDefault(@PathVariable Long id) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), OrigenPeticionEnum.SERVICIO_REST.getValor());
@@ -402,10 +403,22 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura/{id}/{modoImpresion}", method = RequestMethod.POST)
+    @RequestMapping(path = "/imprime-factura/{id}/{modoImpresion}", method = RequestMethod.POST, produces = MediaType.APPLICATION_PDF_VALUE)
     public byte[] imprime(@PathVariable Long id, @PathVariable Integer modoImpresion) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), (modoImpresion == null) ? OrigenPeticionEnum.SERVICIO_REST.getValor() : modoImpresion);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @RequestMapping(path = "/imprime-factura-electronica/{id}", method = RequestMethod.POST, produces = MediaType.APPLICATION_XML_VALUE)
+    public byte[] imprimeFacturaElectronica(@PathVariable Long id) {
+        try {
+            return getBusiness().imprimeElectronica(new FacturaBIDTO(id));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
