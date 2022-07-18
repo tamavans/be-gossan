@@ -309,13 +309,19 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
                     queryParser.setAllowLeadingWildcard(true);
 
+                    int limit = MAX_HITS;
+
+                    if (queryDTO.getQueryLimit() != null) {
+                        limit = queryDTO.getQueryLimit();
+                    }
+
                     // FuzzyQuery
 
                     // queryParser.setPhraseSlop(0);
                     // queryParser.setLowercaseExpandedTerms(true);
                     Query query = queryParser.parse(queryDTO.getQueryString());
 
-                    TopDocs topDocs = searcher.search(query, MAX_HITS);
+                    TopDocs topDocs = searcher.search(query, limit);
 
                     ScoreDoc[] hits = topDocs.scoreDocs;
 
@@ -329,11 +335,16 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                                 if (isFuzzyToken(item))
                                     queryString += " " + item + TOKEN_FUZZY;
                             }
-                            query = queryParser.parse(queryString);
 
-                            topDocs = searcher.search(query, MAX_HITS);
-                            hits = topDocs.scoreDocs;
-                            logger.debug(hits.length + " Record(s) Found");
+                            if (!StringUtils.isBlank(queryString)) {
+                                query = queryParser.parse(queryString);
+
+                                topDocs = searcher.search(query, limit);
+                                hits = topDocs.scoreDocs;
+                                logger.debug(hits.length + " Record(s) Found");
+                            } else {
+                                logger.debug("queryString is blank");
+                            }
                         }
                     }
 
