@@ -114,8 +114,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     protected void beforeCreate(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
 
-        if (dto.getFecDesde() == null)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "FecDesde"));
+        validar(dto);
 
         if (dto.getIndProrrateo() == null) {
             dto.setIndProrrateo(1);
@@ -248,11 +247,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
     @Override
     protected void beforeModify(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
-        // TODO Auto-generated method stub
         super.beforeModify(dto);
 
-        if (dto.getFecDesde() == null)
-            throw new RuleException("La fecha desde no puede ser estar vacía");
+        validar(dto);
 
         if (dto.getNumCiclosFact() == null) {
             dto.setNumCiclosFact(1l);
@@ -975,5 +972,16 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         } catch (GossanMapperException sql) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
         }
+    }
+
+    private void validar(AbonadoServicioCCDTO dto) throws RuleException {
+        if (dto.getFecDesde() == null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
+
+        if (dto.getServicio() == null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "servicio"));
+
+        if (dto.getServicio().getId() == null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "servicio.id"));
     }
 }

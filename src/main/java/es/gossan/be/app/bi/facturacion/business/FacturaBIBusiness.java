@@ -670,6 +670,10 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecEmision"));
         }
 
+        if (!existe(dto)) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_EXISTE, "id"));
+        }
+
         validarAbonoImporte(dto);
     }
 
@@ -2914,4 +2918,12 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
+    private boolean existe(FacturaBIDTO dto) throws BusinessException {
+        try {
+            Long existe = getDao().existe(dto);
+            return existe != null && existe > 0;
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
 }

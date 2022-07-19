@@ -186,4 +186,5 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     List<AbonadosCCDTO> findByListId4OMV(List<Long> list) throws SQLException, GossanMapperException;
 
+    Long existe(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 }

@@ -291,7 +291,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private void validar(AbonadosCCDTO dto) throws RuleException, BusinessException {
 
+        if (dto.getId() != null && !existe(dto)) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_EXISTE, "id"));
+        }
+
         dto.setTxtTerminal(StringUtils.trim(dto.getTxtTerminal()));
+
         if (existeTxtTerminal(dto)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL));
         }
@@ -3220,7 +3225,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         try {
             original = getDao().getById(new AbonadosCCDTO(dto.getId()));
-            original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
+
+            if (original != null)
+                original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
@@ -3309,5 +3316,14 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. TXT Terminal");
 
         return abonado.getTxtTerminal();
+    }
+
+    private boolean existe(AbonadosCCDTO dto) throws BusinessException {
+        try {
+            Long existe = getDao().existe(dto);
+            return existe != null && existe > 0;
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
     }
 }

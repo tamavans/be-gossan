@@ -1665,6 +1665,11 @@
                         and chab.fec_baja is null)
     </select>
     
+    <select id="existe" parameterType="AbonadosCCDTO" resultType="Long">
+        SELECT COUNT (*)
+          FROM CC_ABONADOS
+         WHERE COD_ABONADO = #{id}
+    </select>
     
      <resultMap type="AbonadosCCDTO" id="costetotalAbonPaq">
         <id column="TOTAL" />
