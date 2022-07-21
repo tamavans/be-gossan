@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.clientes.mapper.ClienteAtributoCCMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -45,7 +46,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     }
 
     @Override
-    protected void beforeCreate(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ClienteAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setFecSistema(new Date());
 
@@ -56,7 +57,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     }
 
     @Override
-    protected void beforeModify(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ClienteAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         dto.setFecSistema(new Date());
         GosUserDTO user = contextApp.getUser();
@@ -67,9 +68,11 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
 
     /**
      * {@inheritDoc}
+     * 
+     * @throws ApiException
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException {
+    public ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getAtributo() != null) {
             // comprobar si existe
             // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)

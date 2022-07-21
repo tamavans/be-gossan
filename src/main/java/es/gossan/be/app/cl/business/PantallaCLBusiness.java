@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cl.mapper.PantallaCLMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -44,7 +45,7 @@ public class PantallaCLBusiness extends AdapterBasicBusiness<PantallaCLDTO, Pant
     }
 
     @Override
-    protected void beforeCreate(PantallaCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PantallaCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getTxtNombre())) {
@@ -63,7 +64,7 @@ public class PantallaCLBusiness extends AdapterBasicBusiness<PantallaCLDTO, Pant
     }
 
     @Override
-    protected void afterCreate(PantallaCLDTO dto, PantallaCLDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PantallaCLDTO dto, PantallaCLDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         if (dto.getAcciones() != null) {
             for (AccionCLDTO accion : dto.getAcciones()) {
@@ -79,7 +80,7 @@ public class PantallaCLBusiness extends AdapterBasicBusiness<PantallaCLDTO, Pant
     }
 
     @Override
-    protected void beforeModify(PantallaCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PantallaCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (StringUtils.isBlank(dto.getTxtNombre())) {
@@ -126,7 +127,7 @@ public class PantallaCLBusiness extends AdapterBasicBusiness<PantallaCLDTO, Pant
     }
 
     @Override
-    protected void beforeDelete(PantallaCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PantallaCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             // actualizar a null pantallas que llame a esta pantalla
@@ -148,7 +149,7 @@ public class PantallaCLBusiness extends AdapterBasicBusiness<PantallaCLDTO, Pant
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void deleteAll(Long codAsistente) throws RuleException, BusinessException {
+    public void deleteAll(Long codAsistente) throws RuleException, BusinessException, ApiException {
 
         List<PantallaCLDTO> pantallas;
 

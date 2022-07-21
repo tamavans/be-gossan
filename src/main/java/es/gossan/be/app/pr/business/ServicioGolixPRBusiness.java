@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.ServicioGolixPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -52,14 +53,14 @@ public class ServicioGolixPRBusiness extends AdapterBasicBusiness<ServicioGolixP
     }
 
     @Override
-    protected void beforeCreate(ServicioGolixPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ServicioGolixPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(ServicioGolixPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ServicioGolixPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validar(dto);
@@ -67,7 +68,7 @@ public class ServicioGolixPRBusiness extends AdapterBasicBusiness<ServicioGolixP
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modifyAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException {
+    public void modifyAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException, ApiException {
         if (dto != null && !dto.isEmpty()) {
             for (ServicioGolixPRDTO item : dto) {
                 modify(item);
@@ -77,7 +78,7 @@ public class ServicioGolixPRBusiness extends AdapterBasicBusiness<ServicioGolixP
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void createAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException {
+    public void createAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException, ApiException {
         if (dto != null && !dto.isEmpty()) {
             for (ServicioGolixPRDTO item : dto) {
                 create(item);
@@ -87,7 +88,7 @@ public class ServicioGolixPRBusiness extends AdapterBasicBusiness<ServicioGolixP
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void deleteAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException {
+    public void deleteAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException, ApiException {
         if (dto != null && !dto.isEmpty()) {
             for (ServicioGolixPRDTO item : dto) {
                 delete(item);

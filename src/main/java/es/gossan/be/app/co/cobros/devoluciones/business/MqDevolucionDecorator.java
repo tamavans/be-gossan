@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.mq.business.IMessageMQBusiness;
@@ -31,7 +32,7 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
     private ObjectMapper objectMapper;
 
     @Override
-    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
+    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         try {
             MessageDevolucionDTO messageDevolucion = new MessageDevolucionDTO();
             messageDevolucion.setCodEjecucion(0);

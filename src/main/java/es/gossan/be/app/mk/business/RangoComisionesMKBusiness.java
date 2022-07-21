@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.RangoComisionesMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -37,13 +38,13 @@ public class RangoComisionesMKBusiness extends AdapterBasicBusiness<RangoComisio
     }
 
     @Override
-    protected void beforeCreate(RangoComisionesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(RangoComisionesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(RangoComisionesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(RangoComisionesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
     }

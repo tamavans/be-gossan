@@ -10,6 +10,7 @@ import es.gossan.be.app.mk.business.IPaqueteIncidenciaMKBusiness;
 import es.gossan.be.app.sp.data.business.IAsignacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.app.st.personalizacion.acciones.AccionGenericaAbonado;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -34,7 +35,7 @@ public abstract class BasicAccionBajaAbonado extends AccionGenericaAbonado {
     @Autowired
     private IAsignacionesSPBusiness asignacionesSPBusiness;
 
-    public void realizarAccionGenerica(AbonadosCCDTO dto, STTipoAccionEnum tac) throws RuleException, BusinessException {
+    public void realizarAccionGenerica(AbonadosCCDTO dto, STTipoAccionEnum tac) throws RuleException, BusinessException, ApiException {
 
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null) {
             List<PaqueteIncidenciaMKDTO> list = paqueteIncidenciaMKBusiness

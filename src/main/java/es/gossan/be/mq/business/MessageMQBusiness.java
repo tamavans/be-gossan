@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -47,7 +48,7 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
     }
 
     @Override
-    protected void beforeCreate(MessageMQDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(MessageMQDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto == null)
@@ -67,7 +68,7 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
     }
 
     @Override
-    public MessageMQDTO create(MessageMQDTO dto) throws BusinessException, RuleException {
+    public MessageMQDTO create(MessageMQDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (isMQActive()) {
             List<QueueMQDTO> listQueue = queueMQBusiness.find(dto.getQueue());

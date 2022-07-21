@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -62,7 +63,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected void beforeCreate(PaquetesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (dto.getIndMostrar() == null) {
             dto.setIndMostrar(1);
@@ -75,7 +76,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected void afterCreate(PaquetesMKDTO dto, PaquetesMKDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PaquetesMKDTO dto, PaquetesMKDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
@@ -106,7 +107,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected void beforeModify(PaquetesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         if (dto.getIndMostrar() == null) {
             dto.setIndMostrar(0);
@@ -115,7 +116,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected void afterModify(PaquetesMKDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         paqueteGRPImpresionMKBusiness.deleteByPackage(new PaqueteGRPImpresionMKDTO().setCodPaquete(dto.getId()));
         if (dto.getImpresiones() != null) {
@@ -127,7 +128,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected void beforeDelete(PaquetesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null || dto.getId().longValue() < 0) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -59,6 +60,8 @@ public class ControllerBICargos extends BasicController<CargosBIDTO, CargosBIMap
             } catch (BusinessException e) {
                 getLogger().error(e.getMessage(), e);
                 throw new InternalErrorException();
+            } catch (ApiException ae) {
+                throw new UnprocessableEntity(ae.getMessage(), ae);
             }
         }
     }
@@ -73,6 +76,8 @@ public class ControllerBICargos extends BasicController<CargosBIDTO, CargosBIMap
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

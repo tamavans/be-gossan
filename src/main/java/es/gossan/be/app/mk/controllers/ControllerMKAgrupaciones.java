@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.be.app.mk.mapper.AgrupacionesMKMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -97,6 +98,8 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

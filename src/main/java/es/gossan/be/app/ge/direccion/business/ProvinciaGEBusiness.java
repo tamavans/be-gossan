@@ -17,6 +17,7 @@ import es.gossan.be.app.bi.facturacion.business.IZonaImpositivaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IZonaImpositivaProvinciaBIBusiness;
 import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -57,7 +58,7 @@ public class ProvinciaGEBusiness extends AdapterBasicBusiness<ProvinciaGEDTO, Pr
     }
 
     @Override
-    protected void beforeCreate(ProvinciaGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ProvinciaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         List<ProvinciaGEDTO> list = null;
 
@@ -92,7 +93,7 @@ public class ProvinciaGEBusiness extends AdapterBasicBusiness<ProvinciaGEDTO, Pr
     }
 
     @Override
-    protected void beforeModify(ProvinciaGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ProvinciaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         List<ProvinciaGEDTO> list = null;
 
@@ -127,7 +128,7 @@ public class ProvinciaGEBusiness extends AdapterBasicBusiness<ProvinciaGEDTO, Pr
     }
 
     @Override
-    protected void beforeDelete(ProvinciaGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ProvinciaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {
@@ -143,7 +144,7 @@ public class ProvinciaGEBusiness extends AdapterBasicBusiness<ProvinciaGEDTO, Pr
     }
 
     @Override
-    protected void afterCreate(ProvinciaGEDTO dto, ProvinciaGEDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(ProvinciaGEDTO dto, ProvinciaGEDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         ZonaImpositivaProvinciaBIDTO zonaImpositivaProvincia;
@@ -176,7 +177,7 @@ public class ProvinciaGEBusiness extends AdapterBasicBusiness<ProvinciaGEDTO, Pr
     }
 
     @Override
-    protected void afterModify(ProvinciaGEDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(ProvinciaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         ZonaImpositivaProvinciaBIDTO zonaImpositivaProvinciaOld;
@@ -222,7 +223,7 @@ public class ProvinciaGEBusiness extends AdapterBasicBusiness<ProvinciaGEDTO, Pr
     }
 
     @Override
-    protected void afterDelete(ProvinciaGEDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ProvinciaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         ZonaImpositivaProvinciaBIDTO zonaImpositivaProvincia;

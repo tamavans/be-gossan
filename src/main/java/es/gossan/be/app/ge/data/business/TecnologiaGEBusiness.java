@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.data.mapper.TecnologiaGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -38,7 +39,7 @@ public class TecnologiaGEBusiness extends AdapterBasicBusiness<TecnologiaGEDTO, 
     }
 
     @Override
-    protected void afterCreate(TecnologiaGEDTO dto, TecnologiaGEDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(TecnologiaGEDTO dto, TecnologiaGEDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
@@ -49,14 +50,14 @@ public class TecnologiaGEBusiness extends AdapterBasicBusiness<TecnologiaGEDTO, 
     }
 
     @Override
-    protected void beforeDelete(TecnologiaGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(TecnologiaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         tecnologiaAtributoGEBusiness.delete(new TecnologiaAtributoGEDTO().setCodTecnologiaObject(dto.getId()));
 
     }
 
     @Override
-    protected void afterModify(TecnologiaGEDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(TecnologiaGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         tecnologiaAtributoGEBusiness.delete(new TecnologiaAtributoGEDTO().setCodTecnologiaObject(dto.getId()));
 

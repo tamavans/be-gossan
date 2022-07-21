@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVCTOAbonadoCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -51,7 +52,7 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
     }
 
     @Override
-    protected void beforeCreate(IVCTOAbonadoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVCTOAbonadoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validarCTOAbonado(dto);
         dto.setFecIntro(new Date());
@@ -95,7 +96,7 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void baja(IVCTOAbonadoCCDTO dto) throws BusinessException {
+    public void baja(IVCTOAbonadoCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         try {
@@ -132,7 +133,7 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void saveAll(List<IVCTOAbonadoCCDTO> list) throws RuleException, BusinessException {
+    public void saveAll(List<IVCTOAbonadoCCDTO> list) throws RuleException, BusinessException, ApiException {
         if (list != null) {
             for (IVCTOAbonadoCCDTO item : list) {
                 required2Save(item);

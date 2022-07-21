@@ -12,6 +12,7 @@ import es.gossan.be.clients.avatel.atenea.business.AvatelAteneaMigrationBusiness
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -47,6 +48,8 @@ public class ControllerAvatelMigraAtenea {
             writeUserInLog();
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

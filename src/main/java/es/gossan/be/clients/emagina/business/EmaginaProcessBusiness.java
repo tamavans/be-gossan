@@ -24,6 +24,7 @@ import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -88,7 +89,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
     @Autowired
     private ITVPlusBusiness tvplusBusiness;
 
-    public void confirmarContrato(RecepcionConfirmacionContrato dto) throws RuleException, BusinessException {
+    public void confirmarContrato(RecepcionConfirmacionContrato dto) throws RuleException, BusinessException, ApiException {
 
         GestionDocumentalCCDTO documento = gestionDocumentalCCBusiness.findById(new GestionDocumentalCCDTO(dto.getIdDocumento()));
         if (documento != null) {
@@ -167,7 +168,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
     }
 
-    public void instalacionTVUP(Long codCliente) throws RuleException, BusinessException {
+    public void instalacionTVUP(Long codCliente) throws RuleException, BusinessException, ApiException {
 
         ClienteCCDTO basic = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
 

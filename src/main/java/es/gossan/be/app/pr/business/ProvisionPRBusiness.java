@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.ProvisionPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -36,7 +37,7 @@ public class ProvisionPRBusiness extends AdapterBasicBusiness<ProvisionPRDTO, Pr
     }
 
     @Override
-    protected void beforeCreate(ProvisionPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ProvisionPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setBoolProvision(0);
         dto.setFecProvision(new Date());

@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVStocksCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -61,7 +62,7 @@ public class IVStocksCCBusiness extends AdapterBasicBusiness<IVStocksCCDTO, IVSt
     }
 
     @Override
-    protected void afterCreate(IVStocksCCDTO dto, IVStocksCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(IVStocksCCDTO dto, IVStocksCCDTO created) throws RuleException, BusinessException, ApiException {
         IVArticulosCCDTO articulo;
         int seq = 0;
         super.afterCreate(dto, created);

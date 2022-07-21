@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -57,7 +58,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     // Operaciones CRUD
 
     @Override
-    protected void beforeCreate(E dto) throws RuleException, BusinessException {
+    protected void beforeCreate(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                     "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
@@ -65,11 +66,11 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     }
 
     @Override
-    protected void afterCreate(E dto, E created) throws RuleException, BusinessException {
+    protected void afterCreate(E dto, E created) throws RuleException, BusinessException, ApiException {
     }
 
     @Override
-    protected void beforeDelete(E dto) throws RuleException, BusinessException {
+    protected void beforeDelete(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                     "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
@@ -77,11 +78,11 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     }
 
     @Override
-    protected void afterDelete(E dto) throws RuleException, BusinessException {
+    protected void afterDelete(E dto) throws RuleException, BusinessException, ApiException {
     }
 
     @Override
-    protected void beforeModify(E dto) throws RuleException, BusinessException {
+    protected void beforeModify(E dto) throws RuleException, BusinessException, ApiException {
         // if (dto == null || dto.getId() == null || dto.getId().intValue() <= 0) {
         if (dto == null || dto.getId() == null) {
             String explain = "";
@@ -97,7 +98,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     }
 
     @Override
-    protected void afterModify(E dto) throws RuleException, BusinessException {
+    protected void afterModify(E dto) throws RuleException, BusinessException, ApiException {
     }
 
     @Override

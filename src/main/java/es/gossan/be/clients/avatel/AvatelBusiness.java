@@ -21,6 +21,7 @@ import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -104,7 +105,7 @@ public class AvatelBusiness implements IAvatelBusiness {
         }
     }
 
-    private void generarIncidencia(IntroCarteraCODTO introCartera) throws BusinessException, RuleException {
+    private void generarIncidencia(IntroCarteraCODTO introCartera) throws BusinessException, RuleException, ApiException {
         ParamGSDTO param = null;
         Long estado = null;
         String descripcion = null;

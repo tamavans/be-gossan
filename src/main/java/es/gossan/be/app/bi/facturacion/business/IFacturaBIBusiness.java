@@ -7,6 +7,7 @@ import java.util.List;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -36,7 +37,7 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void actualizarPorDatosActuales(FacturaBIDTO dto) throws BusinessException;
 
-    void modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException;
+    void modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * modifica los datos de la factura pero no conceptos.
@@ -44,12 +45,13 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    void modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException;
+    void modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     Long obtenerTipoDocumento(FacturaBIDTO dto) throws BusinessException;
 
-    void deleteAbono(FacturaBIDTO dto) throws BusinessException, RuleException;
+    void deleteAbono(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     FacturaBIDTO findHeader(FacturaBIDTO dto) throws BusinessException;
 
@@ -65,7 +67,7 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void pagar(FacturaBIDTO dto, CodigoProcesoPagoEnum modoPago, String descripcion) throws BusinessException, RuleException;
 
-    void pasoACobros(FacturaBIDTO dto) throws BusinessException, RuleException;
+    void pasoACobros(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     FacturaBIDTO obtenerFacturaDelAbono(FacturaBIDTO dto) throws BusinessException;
 
@@ -77,7 +79,7 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     Long facturasCanceladas(FacturaBIDTO dto) throws BusinessException;
 
-    void cambioCliente(FacturaBIDTO factura, ClienteCCDTO cliente) throws BusinessException, RuleException;
+    void cambioCliente(FacturaBIDTO factura, ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException;
 
     List<FacturaBIDTO> facturasFormatoM340(FacturaBIDTO dto) throws BusinessException;
 
@@ -95,18 +97,18 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     // recupera el cliente, crear la factura y llama crearFActuras
     Long crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, ILogCCBusiness.OPERACION operacion)
-            throws BusinessException, RuleException;
+            throws BusinessException, RuleException, ApiException;
 
     Long crearFactura(ClientesBIDTO dto, FacturaBIDTO factura, List<FacturaConceptoBIDTO> fconceptos, ILogCCBusiness.OPERACION operacion)
-            throws BusinessException, RuleException;
+            throws BusinessException, RuleException, ApiException;
 
-    Long crearAbono(FacturaBIDTO factura) throws BusinessException, RuleException;
+    Long crearAbono(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException;
 
-    Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException;
+    Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException;
 
-    void pasoACobrosAbono(FacturaBIDTO dto) throws BusinessException;
+    void pasoACobrosAbono(FacturaBIDTO dto) throws BusinessException, ApiException;
 
-    boolean facturacionCiclica(FacturaBIDTO factura, boolean simulacion) throws BusinessException;
+    boolean facturacionCiclica(FacturaBIDTO factura, boolean simulacion) throws BusinessException, ApiException;
 
     boolean isActiveProcFacturacion();
 
@@ -118,15 +120,15 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void actualizarFechaEnvio(FacturaBIDTO dto) throws RuleException, BusinessException;
 
-    void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException;
+    void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     byte[] imprime(FacturaBIDTO factura, int origenPeticion) throws BusinessException, RuleException;
 
-    void deshacerPasoACobro(FacturaBIDTO dto, boolean saltarBloqueoCliente) throws BusinessException, RuleException;
+    void deshacerPasoACobro(FacturaBIDTO dto, boolean saltarBloqueoCliente) throws BusinessException, RuleException, ApiException;
 
-    void pasoACobros(FacturaBIDTO dto, Date fechaGeneracion) throws BusinessException, RuleException;
+    void pasoACobros(FacturaBIDTO dto, Date fechaGeneracion) throws BusinessException, RuleException, ApiException;
 
-    boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException;
+    boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException, ApiException;
 
     byte[] imprimeElectronica(FacturaBIDTO factura) throws BusinessException, RuleException;
 

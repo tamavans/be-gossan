@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVAlmacenCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -64,13 +65,13 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     }
 
     @Override
-    protected void beforeCreate(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVAlmacenCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateCC(dto);
     }
 
     @Override
-    protected void beforeModify(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVAlmacenCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateCC(dto);
     }
@@ -103,7 +104,7 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     }
 
     @Override
-    protected void beforeDelete(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(IVAlmacenCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().enUso(dto) > 0) {

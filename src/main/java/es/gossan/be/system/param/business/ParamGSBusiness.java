@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -44,7 +45,7 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
     }
 
     @Override
-    protected void beforeCreate(ParamGSDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ParamGSDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         try {
             if (getDao().exist(dto) > 0) {

@@ -15,6 +15,7 @@ import es.gossan.be.app.bi.facturacion.exportar.business.AEATSIIBusiness;
 import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -54,7 +55,7 @@ public class SIILogManualPRBusiness extends AdapterBasicBusiness<SIILogManualPRD
     }
 
     @Override
-    protected void beforeCreate(SIILogManualPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(SIILogManualPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         GosUserDTO user = contextApp.getUser();
         if (user != null)

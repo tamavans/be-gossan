@@ -22,6 +22,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.ge.direccion.business.IPaisGEBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.pr.business.IServiciosAteneaPRBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -85,7 +86,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
     @Autowired
     private IUtilsMessages utilsMessages;
 
-    public String send(Long codCliente, Long codAbonado) throws RuleException, BusinessException {
+    public String send(Long codCliente, Long codAbonado) throws RuleException, BusinessException, ApiException {
 
         ClienteCCDTO customer = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
         AbonadosCCDTO subscriber = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(codAbonado));

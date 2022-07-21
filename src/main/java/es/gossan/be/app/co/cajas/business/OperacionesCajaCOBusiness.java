@@ -16,6 +16,7 @@ import es.gossan.be.app.co.cajas.mapper.OperacionesCajaCOMapper;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -64,7 +65,7 @@ public class OperacionesCajaCOBusiness extends AdapterBasicBusiness<OperacionesC
     }
 
     @Override
-    protected void beforeCreate(OperacionesCajaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(OperacionesCajaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getConcepto() == null || (dto.getConcepto().getId() == null && StringUtils.isBlank(dto.getConcepto().getName()))) {

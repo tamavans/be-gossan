@@ -16,6 +16,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteFacturasCCBusiness;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -54,7 +55,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
     }
 
     @Override
-    protected void beforeCreate(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (StringUtils.isBlank(dto.getRefRemesa())) {
             dto.setRefRemesa(generaRefRemesa(dto));
@@ -159,9 +160,11 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
 
     /**
      * Crea o modifica el mandato
+     * 
+     * @throws ApiException
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void establecerMandato(ReferenciasRemesaCODTO dto) throws BusinessException, RuleException {
+    public void establecerMandato(ReferenciasRemesaCODTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El parámetro dto es obligatorio");
         }

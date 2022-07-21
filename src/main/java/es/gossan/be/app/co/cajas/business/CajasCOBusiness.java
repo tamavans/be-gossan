@@ -15,6 +15,7 @@ import es.gossan.be.app.co.cajas.ControladorCajasEnum;
 import es.gossan.be.app.co.cajas.mapper.CajasCOMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -55,7 +56,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     }
 
     @Override
-    protected void beforeCreate(CajasCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CajasCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (StringUtils.isBlank(dto.getName())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CAJA_CO_VALIDA_NOMBRE_OBL));
@@ -71,7 +72,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     }
 
     @Override
-    protected void afterCreate(CajasCODTO dto, CajasCODTO created) throws RuleException, BusinessException {
+    protected void afterCreate(CajasCODTO dto, CajasCODTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
         cabecera.setCaja(dto);
@@ -81,7 +82,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     }
 
     @Override
-    protected void beforeModify(CajasCODTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(CajasCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         if (StringUtils.isBlank(dto.getName())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CAJA_CO_VALIDA_NOMBRE_OBL));
@@ -95,7 +96,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
      * @see es.gossan.core.business.AdapterBasicBusiness#beforeDelete(es.gossan.core.dto.BasicDTO)
      */
     @Override
-    protected void beforeDelete(CajasCODTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(CajasCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         List<CajasUsuariosCODTO> clist = null;

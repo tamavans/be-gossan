@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.data.mapper.PrioridadesSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,13 +41,13 @@ public class PrioridadesSPBusiness extends AdapterBasicBusiness<PrioridadesSPDTO
     }
 
     @Override
-    protected void beforeCreate(PrioridadesSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PrioridadesSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validatePrioridadesSP(dto);
     }
 
     @Override
-    protected void beforeModify(PrioridadesSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PrioridadesSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validatePrioridadesSP(dto);
     }
@@ -72,7 +73,7 @@ public class PrioridadesSPBusiness extends AdapterBasicBusiness<PrioridadesSPDTO
     }
 
     @Override
-    protected void beforeDelete(PrioridadesSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PrioridadesSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {

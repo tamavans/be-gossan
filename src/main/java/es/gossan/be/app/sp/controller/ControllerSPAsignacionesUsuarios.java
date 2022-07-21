@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -72,6 +73,8 @@ public class ControllerSPAsignacionesUsuarios
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

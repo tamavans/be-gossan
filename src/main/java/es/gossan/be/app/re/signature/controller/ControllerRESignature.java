@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.it.lleidaNet.business.LleidaNetBusiness;
 import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -54,6 +55,8 @@ public class ControllerRESignature {
             throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -67,6 +70,8 @@ public class ControllerRESignature {
             throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -79,6 +84,8 @@ public class ControllerRESignature {
             throw new InternalErrorException();
         } catch (RuleException e) {
             throw new UnprocessableEntity(e.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

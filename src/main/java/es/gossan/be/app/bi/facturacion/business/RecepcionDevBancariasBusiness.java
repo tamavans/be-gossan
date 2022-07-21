@@ -36,6 +36,7 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasAsignacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -371,9 +372,11 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
 
     /**
      * lee lineas del fichero de tipo N19
+     * 
+     * @throws ApiException
      */
     private void leerLineaDeudorN19(GenCSBSEPADTO dto, String sLinea, List<ErroresRecepcionCSBDTO> lista, Date fecha)
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
 
         ErroresRecepcionCSBDTO error = null;
 
@@ -419,9 +422,11 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
 
     /**
      * lee deudor lineas del fichero de tipo N19
+     * 
+     * @throws ApiException
      */
     private void leerLineaDeudorSEPARechazos(GenCSBSEPADTO dto, final String sLinea, List<ErroresRecepcionCSBDTO> lista, Date fecha)
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
         ErroresRecepcionCSBDTO error = null;
 
         String idLinea = StringUtils.substring(sLinea, 0, 2);
@@ -468,9 +473,11 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
 
     /**
      * lee deudor lineas del fichero de tipo N19
+     * 
+     * @throws ApiException
      */
     private void leerLineaDeudorSEPADev(GenCSBSEPADTO dto, final String sLinea, List<ErroresRecepcionCSBDTO> lista, Date fecha)
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
         ErroresRecepcionCSBDTO error = null;
 
         String idLinea = StringUtils.substring(sLinea, 0, 2);
@@ -541,7 +548,7 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
     }
 
     private ErroresRecepcionCSBDTO realizarAccion(TIPO_FICHERO tipoFichero, String nombre, String refInterna, String numFactura, String motivo,
-            String sFile, Date fecha) throws RuleException, BusinessException {
+            String sFile, Date fecha) throws RuleException, BusinessException, ApiException {
 
         ErroresRecepcionCSBDTO error = null;
         boolean gestionDeuda = false;

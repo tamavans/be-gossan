@@ -15,6 +15,7 @@ import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -58,7 +59,7 @@ public class ChangeSimAteneaBusinessImpl implements ChangeSimAteneaBusiness {
     private IUtilsMessages utilsMessages;
 
     @Override
-    public void changeSIM(Long subscriberId, String newIccid, boolean charge) throws RuleException, BusinessException {
+    public void changeSIM(Long subscriberId, String newIccid, boolean charge) throws RuleException, BusinessException, ApiException {
 
         AbonadosCCDTO subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriberId));
 
@@ -87,7 +88,7 @@ public class ChangeSimAteneaBusinessImpl implements ChangeSimAteneaBusiness {
         }
     }
 
-    private void addCharges(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    private void addCharges(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
 
         CargosBIDTO cargo = new CargosBIDTO();
         cargo.setCodAbonado(subscriber.getId());

@@ -36,6 +36,7 @@ import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -155,7 +156,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public void init() {
     }
 
-    private void createMessage(ClienteCCDTO dto, Long queue) throws BusinessException, RuleException {
+    private void createMessage(ClienteCCDTO dto, Long queue) throws BusinessException, RuleException, ApiException {
 
         if (dto.getDomain() != null) {
             messageMQBusiness.create(new MessageMQDTO(String.format("{\"%s\": %d, \"%s\": %d}", ConstantesMQ.AttributesJSON.COD_CLIENTE, dto.getId(),
@@ -202,7 +203,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void beforeCreate(ClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validarClienteCCBusiness.checkForNew(dto);
@@ -212,7 +213,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void afterCreate(ClienteCCDTO dto, ClienteCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(ClienteCCDTO dto, ClienteCCDTO created) throws RuleException, BusinessException, ApiException {
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
@@ -390,7 +391,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     /// ----
 
     @Override
-    public ClienteCCDTO modify(ClienteCCDTO dto) throws BusinessException, RuleException {
+    public ClienteCCDTO modify(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
         ClienteCCDTO modify = null;
         ClienteCCDTO clienteOriginal = null;
 
@@ -409,7 +410,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         return modify;
     }
 
-    private void beforeModify(ClienteCCDTO dto, ClienteCCDTO original) throws RuleException, BusinessException {
+    private void beforeModify(ClienteCCDTO dto, ClienteCCDTO original) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validarClienteCCBusiness.checkForUpdate(dto, original);
@@ -417,7 +418,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         configureClienteCCBusiness.setUpForUpdate(dto, original);
     }
 
-    private ClienteCCDTO doModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException {
+    private ClienteCCDTO doModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException, ApiException {
 
         dto.setUpdated(Boolean.FALSE);
 
@@ -459,7 +460,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         return dto;
     }
 
-    private void afterModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException {
+    private void afterModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
@@ -719,7 +720,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void afterDelete(ClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
@@ -826,7 +827,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void beforeDelete(ClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null || dto.getId().intValue() < 0) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -1221,7 +1222,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException {
+    public void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
         List<ClienteAtributoCCDTO> vClienteAtributos;
 
         ParamGSDTO param = null;

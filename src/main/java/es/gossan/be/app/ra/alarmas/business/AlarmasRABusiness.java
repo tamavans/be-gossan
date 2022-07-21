@@ -14,6 +14,7 @@ import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.ra.alarmas.mapper.AlarmasRAMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -51,7 +52,7 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
     }
 
     @Override
-    protected void beforeCreate(AlarmasRADTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AlarmasRADTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validateCreateAlarm(dto);
@@ -122,7 +123,7 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
     }
 
     @Override
-    protected void beforeModify(AlarmasRADTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AlarmasRADTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validateModifyAlarm(dto);

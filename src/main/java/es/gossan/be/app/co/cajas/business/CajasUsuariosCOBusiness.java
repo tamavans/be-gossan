@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cajas.mapper.CajasUsuariosCOMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -37,7 +38,7 @@ public class CajasUsuariosCOBusiness extends AdapterBasicBusiness<CajasUsuariosC
     }
 
     @Override
-    protected void beforeCreate(CajasUsuariosCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CajasUsuariosCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         List<CajasUsuariosCODTO> list = null;

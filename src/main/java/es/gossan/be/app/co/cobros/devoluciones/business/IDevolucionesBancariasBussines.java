@@ -1,5 +1,6 @@
 package es.gossan.be.app.co.cobros.devoluciones.business;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -9,5 +10,5 @@ public interface IDevolucionesBancariasBussines {
 
     void comprobarRequisitos(DevolucionDTO dto) throws RuleException;
 
-    ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException;
+    ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException, ApiException;
 }

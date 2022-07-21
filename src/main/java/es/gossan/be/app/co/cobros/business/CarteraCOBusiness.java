@@ -18,6 +18,7 @@ import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -64,7 +65,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    protected void beforeCreate(CarteraCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CarteraCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getCodAbonado() == null) {
@@ -73,7 +74,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    protected void beforeModify(CarteraCODTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(CarteraCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         Long codN19;
@@ -103,7 +104,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    protected void beforeDelete(CarteraCODTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(CarteraCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         if (dto.getFactura() == null && dto.getFactura().getId() != null) {
@@ -113,7 +114,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void update(List<CarteraCODTO> dto) throws RuleException, BusinessException {
+    public void update(List<CarteraCODTO> dto) throws RuleException, BusinessException, ApiException {
         if (dto != null && !dto.isEmpty()) {
             for (CarteraCODTO cartera : dto) {
                 modify(cartera);
@@ -422,7 +423,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambiarSistemaPago(CarteraCODTO dto) throws BusinessException, RuleException {
+    public void cambiarSistemaPago(CarteraCODTO dto) throws BusinessException, RuleException, ApiException {
 
         FormaPagoCODTO formapago = formaPagoCOBusiness.findById(new FormaPagoCODTO(dto.getIndFormapago()));
         if (formapago == null) {

@@ -27,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -111,7 +112,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
     private IConfigMailBusiness configMailBusiness;
 
     @Override
-    public StreamDTO imprimeContrato(ContratoREDTO dto) throws RuleException, BusinessException {
+    public StreamDTO imprimeContrato(ContratoREDTO dto) throws RuleException, BusinessException, ApiException {
         try {
             StreamDTO stream = null;
             ObjectMapper omapper = new ObjectMapper();

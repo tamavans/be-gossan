@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.cc.almacen.mapper.IVCTOAbonadoCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
@@ -15,7 +16,7 @@ import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
  */
 public interface IIVCTOAbonadoCCBusiness extends IBasicBusiness<IVCTOAbonadoCCDTO, IVCTOAbonadoCCMapper> {
 
-    void baja(IVCTOAbonadoCCDTO dto) throws BusinessException;
+    void baja(IVCTOAbonadoCCDTO dto) throws BusinessException, ApiException;
 
-    void saveAll(List<IVCTOAbonadoCCDTO> list) throws RuleException, BusinessException;
+    void saveAll(List<IVCTOAbonadoCCDTO> list) throws RuleException, BusinessException, ApiException;
 }

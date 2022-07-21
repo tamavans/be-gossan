@@ -10,6 +10,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
     /**
      * {@inheritDoc}
      */
-    public E create(E dto) throws BusinessException, RuleException {
+    public E create(E dto) throws BusinessException, RuleException, ApiException {
         E create = null;
 
         try {
@@ -66,8 +67,10 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
 
     /**
      * {@inheritDoc}
+     * 
+     * @throws ApiException
      */
-    public void delete(E dto) throws BusinessException, RuleException {
+    public void delete(E dto) throws BusinessException, RuleException, ApiException {
         securityDelete(dto);
         beforeDelete(dto);
         try {
@@ -83,7 +86,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
     /**
      * {@inheritDoc}
      */
-    public E modify(E dto) throws BusinessException, RuleException {
+    public E modify(E dto) throws BusinessException, RuleException, ApiException {
         E modify = null;
 
         securityModify(dto);
@@ -361,7 +364,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      * @throws RuleException
      * @throws BusinessException
      */
-    protected abstract void beforeCreate(E dto) throws RuleException, BusinessException;
+    protected abstract void beforeCreate(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer despues de persistir.
@@ -370,8 +373,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void afterCreate(E dto, E created) throws RuleException, BusinessException;
+    protected abstract void afterCreate(E dto, E created) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer antes de eliminar.
@@ -380,8 +384,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void beforeDelete(E dto) throws RuleException, BusinessException;
+    protected abstract void beforeDelete(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer despues de eliminar.
@@ -390,8 +395,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void afterDelete(E dto) throws RuleException, BusinessException;
+    protected abstract void afterDelete(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer antes de modificar.
@@ -401,7 +407,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      * @throws RuleException
      * @throws BusinessException
      */
-    protected abstract void beforeModify(E dto) throws RuleException, BusinessException;
+    protected abstract void beforeModify(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer despues de modificar.
@@ -410,8 +416,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void afterModify(E dto) throws RuleException, BusinessException;
+    protected abstract void afterModify(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer antes de buscar por id.

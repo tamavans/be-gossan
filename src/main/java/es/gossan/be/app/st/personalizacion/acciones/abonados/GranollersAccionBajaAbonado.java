@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -21,7 +22,7 @@ public class GranollersAccionBajaAbonado extends BasicAccionBajaAbonado {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.realizarAccion(dto);
         super.realizarAccionGenerica(dto, STTipoAccionEnum.BAJA);
     }

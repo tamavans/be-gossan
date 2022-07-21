@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.app.mk.mapper.GRPServicioConceptoMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -23,7 +24,8 @@ import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
 @RestController
 @Scope("prototype")
 @RequestMapping("/app/mk/grp-servicio-concepto")
-public class ControllerMKGRPServicioConcepto extends BasicController<GRPServicioConceptoDTO, GRPServicioConceptoMapper, IGRPServicioConceptoBusiness> {
+public class ControllerMKGRPServicioConcepto
+        extends BasicController<GRPServicioConceptoDTO, GRPServicioConceptoMapper, IGRPServicioConceptoBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerMKGRPServicioConcepto.class);
 
@@ -80,6 +82,8 @@ public class ControllerMKGRPServicioConcepto extends BasicController<GRPServicio
             throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

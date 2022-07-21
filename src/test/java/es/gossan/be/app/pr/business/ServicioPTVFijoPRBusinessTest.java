@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.pr.mapper.ServicioPTVFijoPRMapper;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -31,13 +32,13 @@ public class ServicioPTVFijoPRBusinessTest {
     private IUtilsMessages UtilsMessagesEnum;
 
     @Test(expected = BusinessException.class)
-    public void shouldNotBeMissingParameter() throws BusinessException, RuleException {
+    public void shouldNotBeMissingParameter() throws BusinessException, RuleException, ApiException {
         // when
         servicioPTVFijoPRBusiness.create(null);
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeNullCodService() throws BusinessException, RuleException {
+    public void shouldNotBeNullCodService() throws BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFijoPRDTO servicioPTVFijo = new ServicioPTVFijoPRDTO(null);
         // when
@@ -45,7 +46,7 @@ public class ServicioPTVFijoPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeZeroCodService() throws BusinessException, RuleException {
+    public void shouldNotBeZeroCodService() throws BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFijoPRDTO servicioPTVFijo = new ServicioPTVFijoPRDTO(0l);
         // when
@@ -53,7 +54,7 @@ public class ServicioPTVFijoPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException {
+    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFijoPRDTO servicioPTVFijo = new ServicioPTVFijoPRDTO(1l);
         ServicioPTVFijoPRDTO servicioPTVFijoReturn = new ServicioPTVFijoPRDTO(1l);

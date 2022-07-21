@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenListaCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -48,7 +49,7 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     }
 
     @Override
-    protected void beforeCreate(IVOrdenListaCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVOrdenListaCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getArticulo() == null || dto.getArticulo().getId() == null) {
@@ -83,7 +84,7 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     }
 
     @Override
-    protected void beforeModify(IVOrdenListaCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVOrdenListaCCDTO dto) throws RuleException, BusinessException, ApiException {
         IVOrdenListaCCDTO old = null;
         if (dto == null || dto.getCodSeq() == null || dto.getCodSeq().intValue() <= 0) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
@@ -109,8 +110,9 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
 
     /**
      * @param dto
+     * @throws ApiException
      */
-    private void insertarStock(IVOrdenListaCCDTO dto) throws BusinessException, RuleException {
+    private void insertarStock(IVOrdenListaCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getOrden().getIndOrden() != null && dto.getOrden().getIndOrden().intValue() == TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue()) {
             IVStocksCCDTO stock = new IVStocksCCDTO();
             stock.setArticulo(dto.getArticulo());

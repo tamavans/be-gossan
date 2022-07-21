@@ -2,6 +2,7 @@ package es.gossan.be.app.cc.abonados.business;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoGolixVoipCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoGolixVoipCCDTO;
@@ -9,11 +10,11 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 
 public interface IAbonadoGolixVoipCCBusiness extends IBasicBusiness<AbonadoGolixVoipCCDTO, AbonadoGolixVoipCCMapper> {
 
-    void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
-    void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException;
+    void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException, ApiException;
 
-    void abonadosCCBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void abonadosCCBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     void abonadosCCBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException;
 

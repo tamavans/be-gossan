@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.ComercialMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -35,7 +36,7 @@ public class ComercialMKBusiness extends AdapterBasicBusiness<ComercialMKDTO, Co
     }
 
     @Override
-    protected void beforeCreate(ComercialMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ComercialMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName()))
@@ -46,7 +47,7 @@ public class ComercialMKBusiness extends AdapterBasicBusiness<ComercialMKDTO, Co
     }
 
     @Override
-    protected void beforeModify(ComercialMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ComercialMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (StringUtils.isBlank(dto.getName()))

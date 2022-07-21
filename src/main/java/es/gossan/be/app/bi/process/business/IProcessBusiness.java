@@ -1,6 +1,7 @@
 package es.gossan.be.app.bi.process.business;
 
 import es.gossan.be.app.bi.process.dto.ProcessDTO;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 
 public interface IProcessBusiness {
@@ -16,6 +17,7 @@ public interface IProcessBusiness {
      * @param processDTO
      * @return Devuelve -1 en caso de error.
      * @throws BusinessException
+     * @throws ApiException
      */
-    long enviarFacturas(ProcessDTO processDTO) throws BusinessException;
+    long enviarFacturas(ProcessDTO processDTO) throws BusinessException, ApiException;
 }

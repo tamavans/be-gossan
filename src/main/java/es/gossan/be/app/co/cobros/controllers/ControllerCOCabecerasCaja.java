@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
 import es.gossan.be.app.co.cajas.mapper.CabecerasCajaCOMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -50,6 +51,8 @@ public class ControllerCOCabecerasCaja extends BasicController<CabecerasCajaCODT
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

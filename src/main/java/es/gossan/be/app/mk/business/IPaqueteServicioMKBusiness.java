@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
@@ -15,9 +16,9 @@ import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
  */
 public interface IPaqueteServicioMKBusiness extends IBasicBusiness<PaqueteServicioMKDTO, PaqueteServicioMKMapper> {
 
-    void modifyAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException;
+    void modifyAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException;
 
-    void createAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException;
+    void createAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException;
 
     void borrarPorPaquete(PaqueteServicioMKDTO dto) throws BusinessException;
 

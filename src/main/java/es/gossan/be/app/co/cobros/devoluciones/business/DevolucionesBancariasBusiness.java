@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -27,7 +28,7 @@ public class DevolucionesBancariasBusiness implements IDevolucionesBancariasBuss
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = BusinessInternalException.class)
-    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException {
+    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         return componenteDevoluciones.aplicarDevolucion(dto);
     }
 

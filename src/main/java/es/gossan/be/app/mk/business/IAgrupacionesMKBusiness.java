@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.mk.mapper.AgrupacionesMKMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.mk.comercial.AgrupacionesDescuentosMKDTO;
@@ -43,6 +44,8 @@ public interface IAgrupacionesMKBusiness extends IBasicBusiness<AgrupacionesMKDT
      * @param eliminar
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    void aplicarModificaciones(AgrupacionesMKDTO dto, List<AgrupacionesDescuentosMKDTO> eliminar) throws BusinessException, RuleException;
+    void aplicarModificaciones(AgrupacionesMKDTO dto, List<AgrupacionesDescuentosMKDTO> eliminar)
+            throws BusinessException, RuleException, ApiException;
 }

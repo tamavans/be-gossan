@@ -30,6 +30,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.pr.business.ISIILogManualPRBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -136,7 +137,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         return list;
     }
 
-    public AEATSIIResponse send(SIILogManualPRDTO file, String passwdCert) throws BusinessException, RuleException {
+    public AEATSIIResponse send(SIILogManualPRDTO file, String passwdCert) throws BusinessException, RuleException, ApiException {
 
         List<String> facturasEstados = Collections.emptyList();
         SIILogManualPRDTO fileResponse = null;
@@ -179,7 +180,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         }
     }
 
-    private void markAsSended(SIILogManualPRDTO file) throws BusinessException, RuleException {
+    private void markAsSended(SIILogManualPRDTO file) throws BusinessException, RuleException, ApiException {
         SIILogManualPRDTO markDto = new SIILogManualPRDTO(file.getId());
         markDto.setStatus(SIILogStatus.SENDED.value());
         siiLogManualPRBusiness.modify(markDto);
@@ -188,7 +189,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<SIILogManualPRDTO> generarXMLSii(Integer ejercicio, String periodo, String numFactura, Long numSerie, String fileName)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
 
         synchronized (AEATSIIBusiness.class) {
 
@@ -329,7 +330,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<String> procesarRespuestaXMLSii(String nombreFichero, byte[] responseByte) throws BusinessException {
+    public List<String> procesarRespuestaXMLSii(String nombreFichero, byte[] responseByte) throws BusinessException, ApiException {
 
         saveFileLog(null, nombreFichero, responseByte);
 
@@ -344,7 +345,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         return facturasEstados;
     }
 
-    private SIILogManualPRDTO saveFileLog(Long codFileRequest, String nombreFichero, byte[] responseByte) throws BusinessException {
+    private SIILogManualPRDTO saveFileLog(Long codFileRequest, String nombreFichero, byte[] responseByte) throws BusinessException, ApiException {
 
         SIILogManualPRDTO dto = new SIILogManualPRDTO();
         dto.setFecIntro(new Date());

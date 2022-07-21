@@ -16,6 +16,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -40,7 +41,7 @@ public class AvatelAteneaMigrationBusinessImpl implements AvatelAteneaMigrationB
     @Autowired
     private IUtilsMessages utilsMessages;
 
-    public void packageChange(MigrationSubscriber migrationData) throws RuleException, BusinessException {
+    public void packageChange(MigrationSubscriber migrationData) throws RuleException, BusinessException, ApiException {
 
         validateDataMigration(migrationData);
 

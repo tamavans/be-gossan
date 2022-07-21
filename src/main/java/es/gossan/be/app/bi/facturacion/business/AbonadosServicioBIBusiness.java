@@ -19,6 +19,7 @@ import es.gossan.be.app.cc.abonados.business.AbonadoServicioCalcularFecha;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -67,7 +68,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    protected void beforeCreate(AbonadosServicioBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadosServicioBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getNumContadorDesc() == null) {
@@ -182,7 +183,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    protected void beforeDelete(AbonadosServicioBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AbonadosServicioBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getCodAbonado() == null || dto.getCodSec() == null || dto.getCodServicio() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.clientes.mapper.DireccionClienteCCMapper;
 import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -43,7 +44,7 @@ public class DireccionClienteCCBusiness extends AdapterBasicBusiness<DireccionCl
     }
 
     @Override
-    protected void beforeCreate(DireccionClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(DireccionClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         Long tipoDireccion = null;
@@ -70,7 +71,7 @@ public class DireccionClienteCCBusiness extends AdapterBasicBusiness<DireccionCl
     }
 
     @Override
-    protected void beforeModify(DireccionClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(DireccionClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null || dto.getDireccion() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                     "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
@@ -80,7 +81,7 @@ public class DireccionClienteCCBusiness extends AdapterBasicBusiness<DireccionCl
     }
 
     @Override
-    protected void beforeDelete(DireccionClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(DireccionClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         direccionCCBusiness.delete(dto.getDireccion());
     }

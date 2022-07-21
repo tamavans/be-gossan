@@ -7,8 +7,11 @@ public class UnprocessableEntity extends RuntimeException {
      */
     private static final long serialVersionUID = 1927017506657344809L;
 
-    public UnprocessableEntity(String reason) {
-        super(reason);
+    public UnprocessableEntity(String message) {
+        super(message);
     }
 
+    public UnprocessableEntity(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

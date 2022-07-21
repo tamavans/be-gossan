@@ -28,6 +28,7 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.redsys.RedSysData;
 import es.gossan.be.app.co.cobros.redsys.RedSysResponseData;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -79,7 +80,7 @@ public class RedSysBusiness implements IRedSysBusiness {
     private static final String TYPE_TRANSACTION_DELETE_REFERENCE = "44";
     private static final String ERROR_REFERENCIA_ESTA_DE_BAJA = "SIS0467";
 
-    private void deleteReference(Long codCliente) throws RuleException, BusinessException {
+    private void deleteReference(Long codCliente) throws RuleException, BusinessException, ApiException {
         ClienteCCDTO cliente = null;
 
         cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
@@ -88,7 +89,7 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     @Override
-    public void sendCharge(CarteraCODTO cartera) throws RuleException, BusinessException {
+    public void sendCharge(CarteraCODTO cartera) throws RuleException, BusinessException, ApiException {
         if (cartera == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
         }
@@ -117,7 +118,7 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     @Override
-    public void deleteReference(ClienteCCDTO cliente) throws RuleException, BusinessException {
+    public void deleteReference(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException {
         PayDTO pay = null;
         RestRequestDTO restRequest = null;
         RestResponseDTO restResponse = null;
@@ -148,7 +149,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         }
     }
 
-    private ClienteCCDTO processDeleteReference(Long codCliente) throws RuleException, BusinessException {
+    private ClienteCCDTO processDeleteReference(Long codCliente) throws RuleException, BusinessException, ApiException {
         ClienteCCDTO cliente = null;
 
         cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
@@ -159,7 +160,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         return clienteCCBusiness.modify(cliente);
     }
 
-    private PayDTO genDeleteReferenceWithSign(ClienteCCDTO cliente, String action) throws RuleException, BusinessException {
+    private PayDTO genDeleteReferenceWithSign(ClienteCCDTO cliente, String action) throws RuleException, BusinessException, ApiException {
 
         if (cliente == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
@@ -235,7 +236,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_REDSYS_ERROR_TARJETA_NO_ENCONTRADA));
     }
 
-    private PayDTO genPayReferenceWithSign(CarteraCODTO cartera, String action) throws RuleException, BusinessException {
+    private PayDTO genPayReferenceWithSign(CarteraCODTO cartera, String action) throws RuleException, BusinessException, ApiException {
 
         if (cartera == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
@@ -298,7 +299,7 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     @Override
-    public PayDTO genCreateReferenceWithSign(ClienteCCDTO cliente) throws RuleException, BusinessException {
+    public PayDTO genCreateReferenceWithSign(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException {
 
         if (cliente == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
@@ -366,12 +367,12 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     @Override
-    public PayDTO genPayWithSign(FacturaBIDTO f) throws RuleException, BusinessException {
+    public PayDTO genPayWithSign(FacturaBIDTO f) throws RuleException, BusinessException, ApiException {
         return this.genPayWithSign(f, false);
     }
 
     @Override
-    public PayDTO genPayWithSign(FacturaBIDTO f, boolean forBizum) throws RuleException, BusinessException {
+    public PayDTO genPayWithSign(FacturaBIDTO f, boolean forBizum) throws RuleException, BusinessException, ApiException {
 
         if (f == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
@@ -440,7 +441,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         return payDTO;
     }
 
-    private PayDTO genPayEmailSmsSign(CarteraCODTO cartera, String action) throws RuleException, BusinessException {
+    private PayDTO genPayEmailSmsSign(CarteraCODTO cartera, String action) throws RuleException, BusinessException, ApiException {
 
         if (cartera == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
@@ -529,7 +530,7 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     @Override
-    public void sendPayEmailSms(CarteraCODTO cartera) throws RuleException, BusinessException {
+    public void sendPayEmailSms(CarteraCODTO cartera) throws RuleException, BusinessException, ApiException {
         PayDTO pay = null;
         RestRequestDTO restRequest = null;
         RestResponseDTO restResponse = null;
@@ -545,7 +546,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         }
     }
 
-    private void processAssignReference(Long codCliente, String referencia, String caducidad) throws BusinessException, RuleException {
+    private void processAssignReference(Long codCliente, String referencia, String caducidad) throws BusinessException, RuleException, ApiException {
         GregorianCalendar gc = null;
         ClienteCCDTO cliente = null;
 
@@ -561,7 +562,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         clienteCCBusiness.modify(cliente);
     }
 
-    private CarteraCODTO payDebt(Long codCartera, String comercio, String terminal) throws RuleException, BusinessException {
+    private CarteraCODTO payDebt(Long codCartera, String comercio, String terminal) throws RuleException, BusinessException, ApiException {
         CarteraCODTO cartera = null;
 
         // 2 buscamos la deuda en cartera
@@ -651,7 +652,7 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     @Override
-    public CarteraCODTO processPaySign(RedSysResponseDTO dto) throws RuleException, BusinessException {
+    public CarteraCODTO processPaySign(RedSysResponseDTO dto) throws RuleException, BusinessException, ApiException {
         CarteraCODTO cartera = null;
         RedSysResponseData data = null;
         String keyHash = null;

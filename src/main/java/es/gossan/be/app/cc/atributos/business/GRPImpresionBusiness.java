@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.atributos.mapper.GRPImpresionMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,13 +41,13 @@ public class GRPImpresionBusiness extends AdapterBasicBusiness<GRPImpresionDTO, 
     }
 
     @Override
-    protected void beforeCreate(GRPImpresionDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(GRPImpresionDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateGRPImpresion(dto);
     }
 
     @Override
-    protected void beforeModify(GRPImpresionDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(GRPImpresionDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateGRPImpresion(dto);
     }

@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.data.mapper.EstadosSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,19 +41,19 @@ public class EstadosSPBusiness extends AdapterBasicBusiness<EstadosSPDTO, Estado
     }
 
     @Override
-    protected void beforeCreate(EstadosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(EstadosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateEstadosSP(dto);
     }
 
     @Override
-    protected void beforeModify(EstadosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(EstadosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateEstadosSP(dto);
     }
 
     @Override
-    protected void beforeDelete(EstadosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(EstadosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {

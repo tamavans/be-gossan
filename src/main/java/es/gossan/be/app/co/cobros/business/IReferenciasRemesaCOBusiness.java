@@ -2,6 +2,7 @@ package es.gossan.be.app.co.cobros.business;
 
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
@@ -21,7 +22,7 @@ public interface IReferenciasRemesaCOBusiness extends IBasicBusiness<Referencias
 
     void eliminarMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
 
-    void establecerMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
+    void establecerMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException, ApiException;
 
     void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
 }

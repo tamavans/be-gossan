@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.mk.business.IPaqueteGRPImpresionMKBusiness;
 import es.gossan.be.app.mk.mapper.PaqueteGRPImpresionMKMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -75,6 +76,8 @@ public class ControllerMKPaqueteGRPImpresion
             throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

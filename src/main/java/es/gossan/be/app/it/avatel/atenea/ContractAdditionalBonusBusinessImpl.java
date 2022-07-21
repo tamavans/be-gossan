@@ -19,6 +19,7 @@ import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.pr.business.IConceptosAteneaPRBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -65,7 +66,7 @@ public class ContractAdditionalBonusBusinessImpl implements ContractAdditionalBo
     private IUtilsMessages utilsMessages;
 
     @Override
-    public void crontract(Long customerId, Long subscriberId, Long[] selectedBonus) throws RuleException, BusinessException {
+    public void crontract(Long customerId, Long subscriberId, Long[] selectedBonus) throws RuleException, BusinessException, ApiException {
 
         Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(customerId));
         AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriberId));

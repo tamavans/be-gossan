@@ -24,6 +24,7 @@ import es.gossan.be.clients.emagina.business.IEmaginaNadal21Business;
 import es.gossan.be.clients.emagina.business.IEmaginaProcessBusiness;
 import es.gossan.be.clients.emagina.dto.ConfirmacionContratoDTO;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -118,6 +119,8 @@ public class ControllerEmagina {
             } catch (BusinessException ex) {
                 logger.error(ex.getMessage(), ex);
                 throw new InternalErrorException();
+            } catch (ApiException ae) {
+                throw new UnprocessableEntity(ae.getMessage(), ae);
             }
         }
 
@@ -133,6 +136,8 @@ public class ControllerEmagina {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -161,6 +166,8 @@ public class ControllerEmagina {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -174,7 +181,7 @@ public class ControllerEmagina {
                 factura = cartera.getFactura().getNumFactura();
                 sageBusiness.pagarFactura(factura);
             }
-        } catch (BusinessException | RuleException e) {
+        } catch (BusinessException | RuleException | ApiException e) {
             logger.error("PARAMS: " + String.valueOf(dto.getParams()) + " SIGN: " + String.valueOf(dto.getSignature()));
             logger.error(e.getMessage(), e);
 
@@ -236,6 +243,8 @@ public class ControllerEmagina {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -248,6 +257,8 @@ public class ControllerEmagina {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -272,6 +283,8 @@ public class ControllerEmagina {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

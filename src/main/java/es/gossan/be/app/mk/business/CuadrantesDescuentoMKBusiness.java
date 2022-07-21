@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.CuadrantesDescuentoMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -43,7 +44,7 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    protected void beforeCreate(CuadrantesDescuentoMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CuadrantesDescuentoMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getIndNatural() == null) {
@@ -82,7 +83,7 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    protected void afterCreate(CuadrantesDescuentoMKDTO dto, CuadrantesDescuentoMKDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(CuadrantesDescuentoMKDTO dto, CuadrantesDescuentoMKDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         try {
             if (dto.getRegCuadrantes() != null && !dto.getRegCuadrantes().isEmpty()) {
@@ -101,7 +102,7 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    protected void beforeModify(CuadrantesDescuentoMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(CuadrantesDescuentoMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (dto.getIndNatural() == null) {
@@ -139,7 +140,7 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    protected void afterModify(CuadrantesDescuentoMKDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(CuadrantesDescuentoMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         try {
             if (dto.getRegCuadrantes() != null && !dto.getRegCuadrantes().isEmpty()) {
@@ -151,7 +152,7 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
         } catch (BusinessException be) {
             dto.setId(null);
             throw be;
-        } catch (RuleException re) {
+        } catch (RuleException | ApiException re) {
             dto.setId(null);
             throw re;
         }

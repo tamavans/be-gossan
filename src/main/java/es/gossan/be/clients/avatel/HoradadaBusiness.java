@@ -29,6 +29,7 @@ import es.gossan.be.app.it.krill.business.IRESTKrillBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.be.app.pr.business.IIPDLogPRBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -100,7 +101,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
     private IUtilsMessages utilsMessages;
 
     @Transactional(propagation = Propagation.NEVER)
-    public void contratarInternetPorDia(ContratarInternetPorDiaDTO dto) throws RuleException, BusinessException {
+    public void contratarInternetPorDia(ContratarInternetPorDiaDTO dto) throws RuleException, BusinessException, ApiException {
         ClienteCCDTO cliente = null;
         ParamGSDTO param = null;
         final Integer diasMin; // día minimo que se puede contratar.
@@ -330,7 +331,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
     }
 
     private Long crearFactura(ContratarInternetPorDiaDTO dto, ClienteCCDTO cliente, IncidenciasPasosSPDTO tipoIncidencia)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
 
         Long idFactura = null;
         FacturaBIDTO fd = new FacturaBIDTO();
@@ -386,7 +387,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
     }
 
     private IncidenciasPasosSPDTO crearIncidencia(ClienteCCDTO cliente, IncidenciasPasosSPDTO incidenciaTipo, ContratarInternetPorDiaDTO ipd,
-            String error) throws RuleException, BusinessException {
+            String error) throws RuleException, BusinessException, ApiException {
         SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
         IncidenciasPasosSPDTO dto = new IncidenciasPasosSPDTO();
         dto.setIncidencia(new IncidenciasSPDTO());

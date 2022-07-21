@@ -6,6 +6,7 @@ import java.util.List;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -36,9 +37,9 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
      * @throws BusinessException
      *             si no se informa el código de abonado o se produce un error interno.
      */
-    void altaSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+    void altaSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException;
 
-    void altaSuspension(List<AbonadoServicioCCDTO> list) throws RuleException, BusinessException;
+    void altaSuspension(List<AbonadoServicioCCDTO> list) throws RuleException, BusinessException, ApiException;
 
     void eliminarSuspensionesVigenteYFuturas(AbonadoServicioCCDTO dto) throws BusinessException;
 
@@ -51,7 +52,7 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
      * @throws RuleException
      * @throws BusinessException
      */
-    void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+    void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * devuelve la lista de suspensiones dado un codigo de abonado
@@ -70,7 +71,7 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
      * @throws RuleException
      * @throws BusinessException
      */
-    void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+    void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * aplica la baja lógica a un servicio dado su codigo e identificador del abonado.

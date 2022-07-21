@@ -15,6 +15,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -59,7 +60,7 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    protected void beforeCreate(ConceptosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ConceptosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validarYLimpiarDatos(dto);
@@ -77,7 +78,7 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    protected void afterCreate(ConceptosBIDTO dto, ConceptosBIDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(ConceptosBIDTO dto, ConceptosBIDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         if (dto.getGrpservicios() != null && !dto.getGrpservicios().isEmpty()) {
             for (GRPServicioConceptoDTO item : dto.getGrpservicios()) {
@@ -144,7 +145,7 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    protected void beforeModify(ConceptosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ConceptosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validarYLimpiarDatos(dto);
 
@@ -198,7 +199,7 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    protected void beforeDelete(ConceptosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ConceptosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         Integer result;
         try {

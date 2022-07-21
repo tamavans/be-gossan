@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.pr.mapper.ServicioMasMovilPRMapper;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -31,13 +32,13 @@ public class ServicioMasMovilPRBusinessTest {
     private IUtilsMessages UtilsMessagesEnum;
 
     @Test(expected = BusinessException.class)
-    public void shouldNotBeMissingParameter() throws BusinessException, RuleException {
+    public void shouldNotBeMissingParameter() throws BusinessException, RuleException, ApiException {
         // when
         servicioMasMovilPRBusiness.create(null);
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeNullCodService() throws BusinessException, RuleException {
+    public void shouldNotBeNullCodService() throws BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(null, "T1", 1);
         // when
@@ -45,7 +46,7 @@ public class ServicioMasMovilPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeZeroCodService() throws BusinessException, RuleException {
+    public void shouldNotBeZeroCodService() throws BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(0l, "T1", 1);
         // when
@@ -53,7 +54,7 @@ public class ServicioMasMovilPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeNullRefMasMovil() throws BusinessException, RuleException {
+    public void shouldNotBeNullRefMasMovil() throws BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(1L, null, 1);
         // when
@@ -61,7 +62,7 @@ public class ServicioMasMovilPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeEmptyRefMasMovil() throws BusinessException, RuleException {
+    public void shouldNotBeEmptyRefMasMovil() throws BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(1L, "", 1);
         // when
@@ -69,7 +70,7 @@ public class ServicioMasMovilPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeNullIndTarifa() throws BusinessException, RuleException {
+    public void shouldNotBeNullIndTarifa() throws BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(1L, "T1", null);
         // when
@@ -77,7 +78,7 @@ public class ServicioMasMovilPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldBeValidIndTarifa() throws BusinessException, RuleException {
+    public void shouldBeValidIndTarifa() throws BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(1L, "T1", 3);
         // when
@@ -85,7 +86,7 @@ public class ServicioMasMovilPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException {
+    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException, ApiException {
         // given
         ServicioMasMovilPRDTO servicioMasMovil = new ServicioMasMovilPRDTO(1l, "T1", 1);
         ServicioMasMovilPRDTO servicioMasMovilReturn = new ServicioMasMovilPRDTO(1l, "T1", 1);

@@ -14,6 +14,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.mapper.ClientesBIMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -63,7 +64,7 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    protected void beforeModify(ClientesBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ClientesBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validarObligatoriosCreateModify(dto);
@@ -148,10 +149,11 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
      * @param dto
      *            obligatorio informar codcliente, fec_desde, codciclo,
      * @throws BusinessException
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void generarPeriodosClienteAltaAbonado(ClientesBIDTO cliente) throws BusinessException {
+    public void generarPeriodosClienteAltaAbonado(ClientesBIDTO cliente) throws BusinessException, ApiException {
         try {
             generaPeriodoClienteSync.execute(getId(cliente), cliente, (dto) -> {
                 // duplicar cliente para el periodo de instalación
@@ -327,7 +329,7 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    protected void beforeCreate(ClientesBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ClientesBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validarObligatoriosCreate(dto);
@@ -335,147 +337,76 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
         validarObligatoriosCreateModify(dto);
     }
 
-    private void validarObligatoriosCreateModify(ClientesBIDTO dto) throws RuleException, BusinessException {
-        if (dto.getCodCliente() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.codCliente"));
-        }
+    private void validarObligatoriosCreateModify(ClientesBIDTO dto) throws ApiException {
+        if (dto.getCodCliente() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codCliente"));
 
-        if (dto.getCatCliente() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.catCliente"));
-        }
+        if (dto.getCatCliente() == null || dto.getCatCliente().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "catCliente.id"));
 
-        if (dto.getCatCliente().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.catCliente.id"));
-        }
+        if (dto.getCatImpositiva() == null || dto.getCatImpositiva().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "catImpositiva.id"));
 
-        if (dto.getCatImpositiva() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.catImpositiva"));
-        }
+        if (dto.getGrpImpresion() == null || dto.getGrpImpresion().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "grpImpresion.id"));
 
-        if (dto.getCatImpositiva().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.catImpositiva.id"));
-        }
+        if (dto.getLocalidad() == null || dto.getLocalidad().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "localidad.id"));
 
-        if (dto.getGrpImpresion() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.grpImpresion"));
-        }
+        if (dto.getLocalidad().getPaisGEDTO() == null || dto.getLocalidad().getPaisGEDTO().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "localidad.paisGEDTO.id"));
 
-        if (dto.getGrpImpresion().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.grpImpresion.id"));
-        }
+        if (StringUtils.isBlank(dto.getCodPostal()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codPostal"));
 
-        if (dto.getLocalidad() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.localidad"));
-        }
+        if (dto.getLocalidad().getProvinciaGEDTO() == null || dto.getLocalidad().getProvinciaGEDTO().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "localidad.provinciaGEDTO.id"));
 
-        if (dto.getLocalidad().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.localidad.id"));
-        }
+        if (dto.getCodTipcliente() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codTipcliente"));
 
-        if (dto.getLocalidad().getPaisGEDTO() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.localidad.paisGEDTO"));
-        }
+        if (dto.getIndActuacion() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "indActuacion"));
 
-        if (dto.getLocalidad().getPaisGEDTO().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.localidad.paisGEDTO.id"));
-        }
+        if (dto.getIndAlta() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "indAlta"));
 
-        if (StringUtils.isBlank(dto.getCodPostal())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.codPostal"));
-        }
+        if (dto.getIndFacturable() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "indFacturable"));
 
-        if (dto.getLocalidad().getProvinciaGEDTO() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.localidad.provinciaGEDTO"));
-        }
+        if (dto.getFormapago() == null || dto.getFormapago().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "formapago.id"));
 
-        if (dto.getLocalidad().getProvinciaGEDTO().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.localidad.provinciaGEDTO.id"));
-        }
+        if (dto.getTipoImpresion() == null || dto.getTipoImpresion().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "tipoImpresion.id"));
 
-        if (dto.getCodTipcliente() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.codTipcliente"));
-        }
+        if (dto.getNumDiasvenc() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "numDiasvenc"));
 
-        if (dto.getIndActuacion() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.indActuacion"));
-        }
+        if (StringUtils.isBlank(dto.getTxtCalle()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtCalle"));
 
-        if (dto.getIndAlta() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.indAlta"));
-        }
+        if (StringUtils.isBlank(dto.getTxtIndfiscal()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtIndfiscal"));
 
-        if (dto.getIndFacturable() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.indFacturable"));
-        }
-
-        if (dto.getFormapago() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.formapago"));
-        }
-
-        if (dto.getFormapago().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.formapago.id"));
-        }
-
-        if (dto.getTipoImpresion() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.tipoImpresion"));
-        }
-
-        if (dto.getTipoImpresion().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.tipoImpresion.id"));
-        }
-
-        if (dto.getNumDiasvenc() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.numDiasvenc"));
-        }
-
-        if (StringUtils.isBlank(dto.getTxtCalle())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.txtCalle"));
-        }
-
-        if (StringUtils.isBlank(dto.getTxtIndfiscal())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.txtIndfiscal"));
-        }
-
-        if (StringUtils.isBlank(dto.getTxtNombre())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.txtNombre"));
-        }
+        if (StringUtils.isBlank(dto.getTxtNombre()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtNombre"));
     }
 
-    private void validarObligatoriosCreate(ClientesBIDTO dto) throws RuleException, BusinessException {
-        if (dto.getCiclo() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.ciclo"));
-        }
+    private void validarObligatoriosCreate(ClientesBIDTO dto) throws ApiException {
+        if (dto.getCiclo() == null || dto.getCiclo().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ciclo.id"));
 
-        if (dto.getCiclo().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.ciclo.id"));
-        }
+        if (dto.getCodPeriodo() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codPeriodo"));
 
-        if (dto.getCodPeriodo() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.codPeriodo"));
-        }
+        if (dto.getFecDesde() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
 
-        if (dto.getFecDesde() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.fecDesde"));
-        }
+        if (dto.getFecHasta() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecHasta"));
 
-        if (dto.getFecHasta() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.fecHasta"));
-        }
-
-        if (dto.getIndFacturado() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ClientesBIDTO.indFacturado"));
-        }
+        if (dto.getIndFacturado() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "indFacturado"));
     }
 }

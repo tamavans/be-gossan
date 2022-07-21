@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -71,7 +72,7 @@ public class ServicioOpencablePRBusiness extends AdapterBasicBusiness<ServicioOp
     }
 
     @Override
-    protected void beforeCreate(ServicioOpencablePRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ServicioOpencablePRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validate(dto);

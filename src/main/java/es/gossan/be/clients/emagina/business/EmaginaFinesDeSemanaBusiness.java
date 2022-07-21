@@ -38,6 +38,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IServicioProvisionMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -195,7 +196,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                         logger.error(ex.getMessage(), ex);
                         try {
                             accionesProgramadasPRBusiness.modify(item);
-                        } catch (BusinessException | RuleException e) {
+                        } catch (BusinessException | RuleException | ApiException e) {
                             logger.error(e.getMessage(), e);
                             errores.add(item.getTxtRequest() + " Error: Problema al actualizar acción programada.");
                         }
@@ -284,7 +285,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                         logger.error(ex.getMessage(), ex);
                         try {
                             accionesProgramadasPRBusiness.modify(item);
-                        } catch (BusinessException | RuleException e) {
+                        } catch (BusinessException | RuleException | ApiException e) {
                             logger.error(e.getMessage(), e);
                             errores.add(item.getTxtRequest() + " Error: No se puede actualizar acción programada.");
                         }
@@ -320,7 +321,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
     }
 
-    private void aplicarCargo(CargosBIDTO cargo) throws BusinessException, RuleException {
+    private void aplicarCargo(CargosBIDTO cargo) throws BusinessException, RuleException, ApiException {
         CargosBIDTO item = new CargosBIDTO();
         item.setPeriodo(cargo.getPeriodo());
         item.setCodCliente(cargo.getCodCliente());
@@ -391,7 +392,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         return null;
     }
 
-    public void contratacionServicioDiario(InfoContratacion info) throws RuleException, BusinessException {
+    public void contratacionServicioDiario(InfoContratacion info) throws RuleException, BusinessException, ApiException {
         SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
 
         if (info.getDias() != null && !info.getDias().isEmpty()) {
@@ -548,7 +549,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         }
     }
 
-    public void anularDiasContratados(InfoContratacion info) throws RuleException, BusinessException {
+    public void anularDiasContratados(InfoContratacion info) throws RuleException, BusinessException, ApiException {
         // comprobar para los dias contratos si el
         if (info.getDias() == null || info.getDias().isEmpty())
             return;

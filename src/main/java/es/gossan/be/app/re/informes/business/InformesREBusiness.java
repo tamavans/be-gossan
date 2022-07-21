@@ -16,6 +16,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.re.informes.mapper.InformesREMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -54,7 +55,7 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
     }
 
     @Override
-    protected void beforeCreate(InformesREDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(InformesREDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (dto.getIndDescatalogado() == null) {
             dto.setIndDescatalogado(0);
@@ -115,7 +116,7 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
     }
 
     @Override
-    protected void beforeDelete(InformesREDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(InformesREDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {
@@ -131,7 +132,7 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
     }
 
     @Override
-    protected void afterDelete(InformesREDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(InformesREDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         BKInformesREDTO bkInfo = new BKInformesREDTO();
         try {

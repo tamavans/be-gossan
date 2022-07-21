@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
 import es.gossan.be.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -84,7 +85,7 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    protected void beforeModify(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         dto.setIndSnmpCiclico(0);
         dto.setNumReintentosSnmp(0l);
@@ -103,7 +104,7 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    protected void afterModify(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException, ApiException {
         // TODO Auto-generated method stub
         super.afterModify(dto);
 
@@ -120,7 +121,7 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    protected void beforeCreate(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setIndSnmpCiclico(0);
         dto.setNumReintentosSnmp(0l);
@@ -130,7 +131,7 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    protected void afterDelete(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         if (dto.getEquipo() != null && dto.getEquipo().getTxtAtributo() != null && dto.getEquipo().getStock() != null

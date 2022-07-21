@@ -7,6 +7,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.data.mapper.RelTipoResultadoSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -44,7 +45,7 @@ public class RelTipoResultadoSPBusiness extends AdapterBasicBusiness<RelTipoResu
     }
 
     @Override
-    protected void beforeDelete(RelTipoResultadoSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(RelTipoResultadoSPDTO dto) throws RuleException, BusinessException, ApiException {
         // TODO Auto-generated method stub
         super.beforeDelete(dto);
     }

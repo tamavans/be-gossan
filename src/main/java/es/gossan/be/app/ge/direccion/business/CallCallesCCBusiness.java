@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.CallCallesCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -39,7 +40,7 @@ public class CallCallesCCBusiness extends AdapterBasicBusiness<CallCallesCCDTO, 
     }
 
     @Override
-    protected void beforeCreate(CallCallesCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CallCallesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {

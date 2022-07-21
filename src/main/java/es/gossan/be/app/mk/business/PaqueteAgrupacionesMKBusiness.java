@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.PaqueteAgrupacionesMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -38,7 +39,7 @@ public class PaqueteAgrupacionesMKBusiness extends AdapterBasicBusiness<PaqueteA
     }
 
     @Override
-    protected void beforeCreate(PaqueteAgrupacionesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PaqueteAgrupacionesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getPaquete() == null || dto.getPaquete().getId() == null) {

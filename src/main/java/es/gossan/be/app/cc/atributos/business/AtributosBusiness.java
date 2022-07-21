@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.atributos.mapper.AtributosMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -44,7 +45,7 @@ public class AtributosBusiness extends AdapterBasicBusiness<AtributosDTO, Atribu
     }
 
     @Override
-    protected void beforeCreate(AtributosDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AtributosDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateAtributeCC(dto);
         if (dto.getIndVisible() == null) {
@@ -64,7 +65,7 @@ public class AtributosBusiness extends AdapterBasicBusiness<AtributosDTO, Atribu
     }
 
     @Override
-    protected void beforeModify(AtributosDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AtributosDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateAtributeCC(dto);
         if (dto.getIndVisible() == null) {
@@ -78,7 +79,7 @@ public class AtributosBusiness extends AdapterBasicBusiness<AtributosDTO, Atribu
     }
 
     @Override
-    protected void beforeDelete(AtributosDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AtributosDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         Integer referencias = null;
         try {

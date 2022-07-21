@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -113,7 +114,7 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
     }
 
     @Override
-    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
+    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto.getCartera() != null && dto.getCartera().getId() != null) {
             IncidenciasPasosSPDTO incidencia = new IncidenciasPasosSPDTO();

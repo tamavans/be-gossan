@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.co.cobros.mapper.RemesaCOMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -42,7 +43,7 @@ public class RemesaCOBusiness extends AdapterBasicBusiness<RemesaCODTO, RemesaCO
     }
 
     @Override
-    protected void beforeCreate(RemesaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(RemesaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setFecRemesa(new Date());
         dto.setFecSistema(new Date());

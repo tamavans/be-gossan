@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.mapper.CatImpositivaBIMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -35,19 +36,19 @@ public class CatImpositivaBIBusiness extends AdapterBasicBusiness<CatImpositivaB
     }
 
     @Override
-    protected void beforeCreate(CatImpositivaBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CatImpositivaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha implementado esta operación");
     }
 
     @Override
-    protected void beforeDelete(CatImpositivaBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(CatImpositivaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha implementado esta operación");
     }
 
     @Override
-    protected void beforeModify(CatImpositivaBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(CatImpositivaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha implementado esta operación");
     }

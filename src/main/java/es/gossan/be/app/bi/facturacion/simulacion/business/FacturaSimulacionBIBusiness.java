@@ -14,6 +14,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -60,7 +61,7 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    protected void beforeDelete(FacturaSimulacionBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(FacturaSimulacionBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
@@ -69,7 +70,7 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    protected void afterDelete(FacturaSimulacionBIDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(FacturaSimulacionBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         facturaSimulacionAbonadoBIBusiness.delete(new FacturaSimulacionAbonadoBIDTO(dto.getId()));
         facturaSimulacionConceptoBIBusiness.delete(new FacturaSimulacionConceptoBIDTO(dto.getId()));

@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -36,19 +37,19 @@ public class TipoIdentificadorCCBusiness extends AdapterBasicBusiness<TipoIdenti
     }
 
     @Override
-    protected void beforeCreate(TipoIdentificadorCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(TipoIdentificadorCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se a implementado esta funcionalidad");
     }
 
     @Override
-    protected void beforeDelete(TipoIdentificadorCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(TipoIdentificadorCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se a implementado esta funcionalidad");
     }
 
     @Override
-    protected void beforeModify(TipoIdentificadorCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(TipoIdentificadorCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se a implementado esta funcionalidad");
     }

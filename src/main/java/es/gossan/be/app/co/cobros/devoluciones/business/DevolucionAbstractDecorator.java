@@ -1,5 +1,6 @@
 package es.gossan.be.app.co.cobros.devoluciones.business;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -12,7 +13,7 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
     protected void comprobarRequisitosDecorador(DevolucionDTO dto) throws RuleException {
     };
 
-    protected abstract ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException;
+    protected abstract ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException, ApiException;
 
     @Override
     public void comprobarRequisitos(DevolucionDTO dto) throws RuleException {
@@ -21,7 +22,7 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
     }
 
     @Override
-    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException {
+    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         ErroresRecepcionCSBDTO error = componenteDevolucion.aplicarDevolucion(dto);
         if (error == null) {
             error = aplicarDevolucionDecorador(dto);

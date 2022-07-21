@@ -20,6 +20,7 @@ import es.gossan.be.app.ra.llamadas.business.IAcumuladoRABusiness;
 import es.gossan.be.app.ra.llamadas.business.ILlamadaRABusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasSPBusiness;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -80,7 +81,7 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     private transient IUtilsMessages utilsMessages;
 
     @Override
-    public void cambiarAbonoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void cambiarAbonoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         validarDatosObligatorios(dto);
 
@@ -121,7 +122,7 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     }
 
     private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
 
         if (AbonadoCCUtils.debePasarBI(original)) {
             AbonadosBIDTO ab = new AbonadosBIDTO();
@@ -190,15 +191,15 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
         changeChilds(original, codClienteOrigen, codClienteDestino, codCiclo);
     }
 
-    private void validarDatosObligatorios(AbonadosCCDTO dto) throws RuleException {
+    private void validarDatosObligatorios(AbonadosCCDTO dto) throws RuleException, ApiException {
         if (dto == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS));
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS));
         }
         if (dto.getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonado.id"));
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
         }
         if (dto.getCliente() == null || dto.getCliente().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "cliente.id"));
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "cliente.id"));
         }
     }
 
@@ -219,7 +220,7 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     }
 
     private void changeChilds(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
         try {
             List<AbonadosCCDTO> childs = dao.getChilds(new AbonadosCCDTO(original.getId()));
             if (childs != null && !childs.isEmpty()) {
@@ -233,7 +234,7 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     }
 
     @Override
-    public void cambiarAbonadoCliente(List<AbonadosCCDTO> listaCambios) throws BusinessException, RuleException {
+    public void cambiarAbonadoCliente(List<AbonadosCCDTO> listaCambios) throws BusinessException, RuleException, ApiException {
 
         // volvemos a comprobar
         if (listaCambios != null && !listaCambios.isEmpty()) {

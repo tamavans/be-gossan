@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.CodigoPostalGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -42,14 +43,14 @@ public class CodigoPostalGEBusiness extends AdapterBasicBusiness<CodigoPostalGED
     }
 
     @Override
-    protected void beforeCreate(CodigoPostalGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CodigoPostalGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validate(dto);
     }
 
     @Override
-    protected void beforeModify(CodigoPostalGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(CodigoPostalGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validate(dto);

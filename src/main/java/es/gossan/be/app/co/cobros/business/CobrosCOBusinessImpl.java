@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -94,7 +95,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
         avisarPorMail(cobro.getEmailNotificacion(), listErrorChargeCreditCard);
     }
 
-    private void payDebt(CarteraCODTO cartera) throws BusinessException, RuleException {
+    private void payDebt(CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         CollectionsCODTO collections = null;
         Integer codIntroCartera = null;
 

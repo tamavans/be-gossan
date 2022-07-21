@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.data.mapper.BancosGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -37,7 +38,7 @@ public class BancosGEBusiness extends AdapterBasicBusiness<BancosGEDTO, BancosGE
     }
 
     @Override
-    protected void beforeCreate(BancosGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(BancosGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validarDatosBanco(dto);
     }

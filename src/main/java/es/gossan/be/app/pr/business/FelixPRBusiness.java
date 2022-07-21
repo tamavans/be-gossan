@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.FelixPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -37,14 +38,14 @@ public class FelixPRBusiness extends AdapterBasicBusiness<FelixPRDTO, FelixPRMap
     }
 
     @Override
-    protected void beforeCreate(FelixPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(FelixPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validate(dto);
     }
 
     @Override
-    protected void beforeModify(FelixPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(FelixPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validate(dto);

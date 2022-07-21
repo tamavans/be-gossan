@@ -17,6 +17,7 @@ import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -76,7 +77,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    protected void beforeCreate(ServiciosMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         DatosGeneralesBIDTO datosGenerales = null;
@@ -170,7 +171,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    protected void beforeModify(ServiciosMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validarYLimpiarDatosObl(dto);
         if (dto.getIndVisibleFactura() == null) {
@@ -179,7 +180,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    protected void afterModify(ServiciosMKDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         // dto.getIndFacturacion()
 
@@ -478,7 +479,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modifyAll(List<ServiciosMKDTO> servicios) throws RuleException, BusinessException {
+    public void modifyAll(List<ServiciosMKDTO> servicios) throws RuleException, BusinessException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
             for (ServiciosMKDTO item : servicios) {
                 modify(item);
@@ -533,7 +534,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    protected void afterDelete(ServiciosMKDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         CuadrantesDescuentoMKDTO c = new CuadrantesDescuentoMKDTO();

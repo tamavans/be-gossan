@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -38,7 +39,7 @@ public class GeoPositionPDASPBusiness extends AdapterBasicBusiness<GeoPositionPD
     }
 
     @Override
-    protected void beforeCreate(GeoPositionPDASPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(GeoPositionPDASPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setFecFecha(new Date());
     }

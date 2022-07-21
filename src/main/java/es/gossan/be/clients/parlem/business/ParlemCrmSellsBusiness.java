@@ -25,6 +25,7 @@ import es.gossan.be.clients.parlem.dto.crm.Contract;
 import es.gossan.be.clients.parlem.dto.crm.ContractProduct;
 import es.gossan.be.clients.parlem.dto.crm.ContractRate;
 import es.gossan.be.clients.parlem.dto.crm.Customer;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -94,7 +95,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
 
     @Override
-    public void create(Customer customer) throws RuleException, BusinessException {
+    public void create(Customer customer) throws RuleException, BusinessException, ApiException {
         try {
             logger.info("Inicio petición alta");
             logger.info(customer);
@@ -115,7 +116,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
     }
 
     @Override
-    public void delete(String customerId) throws RuleException, BusinessException {
+    public void delete(String customerId) throws RuleException, BusinessException, ApiException {
         try {
             logger.info("Inicio petición baja");
             logger.info(customerId);
@@ -143,8 +144,10 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
 
     /**
      * Sólo se tiene en cuenta un nivel de descendencia
+     * 
+     * @throws ApiException
      */
-    private void bajaAbonados(ClienteCCDTO cliente) throws BusinessException, RuleException {
+    private void bajaAbonados(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
         AbonadosCCDTO abonado = new AbonadosCCDTO();
         abonado.setCliente(cliente);
         List<AbonadosCCDTO> listAbonados = abonadosCCBusiness.findBasic(abonado);
@@ -173,7 +176,8 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         }
     }
 
-    private List<AbonadosCCDTO> createAbonados(ClienteCCDTO cliente, ContractRate contractRate) throws BusinessException, RuleException {
+    private List<AbonadosCCDTO> createAbonados(ClienteCCDTO cliente, ContractRate contractRate)
+            throws BusinessException, RuleException, ApiException {
         List<AbonadosCCDTO> listAbonados = new ArrayList<>();
 
         ParlemCatalogPRDTO parlemCatalog = new ParlemCatalogPRDTO();
@@ -214,7 +218,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
     }
 
     private AbonadosCCDTO createAbonado(ClienteCCDTO cliente, AbonadosCCDTO abonadoPadre, ContractProduct contractProduct, ContractRate contractRate,
-            ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
+            ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         AbonadosCCDTO abonado = new AbonadosCCDTO();
 
         // Obligatorios
@@ -303,7 +307,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         return abonadoServicio;
     }
 
-    private ClienteCCDTO createCliente(Customer customer) throws BusinessException, RuleException {
+    private ClienteCCDTO createCliente(Customer customer) throws BusinessException, RuleException, ApiException {
         ClienteCCDTO cliente = new ClienteCCDTO();
 
         // Oblitatorios
@@ -360,7 +364,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         return tipoIdentificador;
     }
 
-    private List<DireccionClienteCCDTO> createDireccionesCliente(Customer customer) throws BusinessException, RuleException {
+    private List<DireccionClienteCCDTO> createDireccionesCliente(Customer customer) throws BusinessException, RuleException, ApiException {
         List<DireccionClienteCCDTO> direccionesCliente = new ArrayList<>();
 
         direccionesCliente.add(new DireccionClienteCCDTO(null, createDireccion(customer.getBillingAddress(), TipoDireccionEnum.FACTURACION)));
@@ -369,7 +373,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         return direccionesCliente;
     }
 
-    private DireccionCCDTO createDireccion(Address address, TipoDireccionEnum tipoDireccion) throws BusinessException, RuleException {
+    private DireccionCCDTO createDireccion(Address address, TipoDireccionEnum tipoDireccion) throws BusinessException, RuleException, ApiException {
         DireccionCCDTO direccion = new DireccionCCDTO();
 
         if (address != null) {
@@ -383,7 +387,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         return direccion;
     }
 
-    private LocalidadGEDTO createLocalidad(Address address) throws BusinessException, RuleException {
+    private LocalidadGEDTO createLocalidad(Address address) throws BusinessException, RuleException, ApiException {
         LocalidadGEDTO localidad = new LocalidadGEDTO();
 
         if (address != null) {
@@ -405,7 +409,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         return localidad;
     }
 
-    private ProvinciaGEDTO createProvincia(Address address) throws BusinessException, RuleException {
+    private ProvinciaGEDTO createProvincia(Address address) throws BusinessException, RuleException, ApiException {
         ProvinciaGEDTO provincia = new ProvinciaGEDTO();
 
         provincia.setName(address.getState());
@@ -425,7 +429,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
         return provincia;
     }
 
-    private PaisGEDTO createPais(Address address) throws BusinessException, RuleException {
+    private PaisGEDTO createPais(Address address) throws BusinessException, RuleException, ApiException {
         PaisGEDTO pais = new PaisGEDTO();
 
         if (address != null) {

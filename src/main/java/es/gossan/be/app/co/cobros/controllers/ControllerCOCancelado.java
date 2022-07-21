@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.co.cobros.business.ICanceladoCOBusiness;
 import es.gossan.be.app.co.cobros.mapper.CanceladoCOMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -71,6 +72,8 @@ public class ControllerCOCancelado extends BasicController<CanceladoCODTO, Cance
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

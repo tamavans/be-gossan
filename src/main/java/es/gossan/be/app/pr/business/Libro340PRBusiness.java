@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.Libro340PRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -35,12 +36,12 @@ public class Libro340PRBusiness extends AdapterBasicBusiness<Libro340PRDTO, Libr
     }
 
     @Override
-    protected void beforeCreate(Libro340PRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(Libro340PRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
     }
 
     @Override
-    protected void beforeModify(Libro340PRDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(Libro340PRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
     }
 

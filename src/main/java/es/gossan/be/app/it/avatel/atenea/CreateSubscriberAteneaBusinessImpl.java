@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -54,7 +55,7 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
     private IUtilsMessages utilsMessages;
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void create(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException {
+    public void create(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException, ApiException {
 
         Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(subscriber.getCliente().getId()));
 
@@ -79,7 +80,7 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void fixSubscriber(AbonadosCCDTO subscriber, String orderId) throws RuleException, BusinessException {
+    public void fixSubscriber(AbonadosCCDTO subscriber, String orderId) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO createSubscriber = prepareMigrateSubscriber(subscriber);
         abonadosCCBusiness.updateMigraManual(createSubscriber);
         abonadoAtributoCCBusiness
@@ -88,7 +89,8 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         persistirAtributosMigracion(subscriber, createSubscriber);
     }
 
-    private void persistirAtributosMigracion(AbonadosCCDTO subscriber, AbonadosCCDTO createSubscriber) throws BusinessException, RuleException {
+    private void persistirAtributosMigracion(AbonadosCCDTO subscriber, AbonadosCCDTO createSubscriber)
+            throws BusinessException, RuleException, ApiException {
         abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(createSubscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID,
                 subscriber.getPaquete().getId().toString()));
 
@@ -137,7 +139,8 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         return transaction;
     }
 
-    private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
+    private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction)
+            throws BusinessException, RuleException, ApiException {
 
         String transactionId = transaction.getTransactionId();
 

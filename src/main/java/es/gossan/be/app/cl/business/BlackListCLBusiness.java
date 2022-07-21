@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cl.mapper.BlackListCLMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -61,14 +62,14 @@ public class BlackListCLBusiness extends AdapterBasicBusiness<BlackListCLDTO, Bl
         }
     }
 
-    protected void beforeCreate(BlackListCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(BlackListCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validatedBefore(dto);
     };
 
     @Override
-    protected void beforeModify(BlackListCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(BlackListCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validatedBefore(dto);

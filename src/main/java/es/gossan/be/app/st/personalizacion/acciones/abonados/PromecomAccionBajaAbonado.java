@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -27,7 +28,7 @@ public class PromecomAccionBajaAbonado extends BasicAccionBajaAbonado {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.realizarAccion(dto);
         Double d = carteraCOBusiness.deudaTotalCliente(new CarteraCODTO().setCodClienteObject(dto.getCliente().getId()));
         super.realizarAccionGenerica(dto, d != null && d.doubleValue() > 0 ? STTipoAccionEnum.BAJA_CON_DEUDA : STTipoAccionEnum.BAJA_SIN_DEUDA);

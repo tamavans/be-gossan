@@ -17,6 +17,7 @@ import es.gossan.be.app.sp.pda.business.IGeoPositionPDASPBusiness;
 import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -68,6 +69,8 @@ public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASP
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

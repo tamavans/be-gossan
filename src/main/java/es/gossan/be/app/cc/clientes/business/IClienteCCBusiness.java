@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -103,7 +104,7 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
 
     List<ClienteCCDTO> existeDireccionClientePotencial(ClienteCCDTO dto) throws BusinessException;
 
-    void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException;
+    void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     List<ClienteCCDTO> threadFind(ClienteCCDTO dto) throws BusinessException;
 

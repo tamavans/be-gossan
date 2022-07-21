@@ -13,6 +13,7 @@ import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -48,7 +49,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    protected void beforeCreate(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getCodTipoBloqueo() == null || dto.getCodTipoBloqueo() < 0) {
@@ -70,7 +71,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    protected void afterCreate(ClienteBloqueoCCDTO dto, ClienteBloqueoCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(ClienteBloqueoCCDTO dto, ClienteBloqueoCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         LogCCDTO log = new LogCCDTO();
         log.setCodAbonado(null);
@@ -82,7 +83,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    protected void afterDelete(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         LogCCDTO log = new LogCCDTO();
         log.setCodAbonado(null);
@@ -95,7 +96,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    protected void beforeModify(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (dto.getCodTipoBloqueo() == null || dto.getCodTipoBloqueo() < 0) {
@@ -117,7 +118,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    protected void beforeDelete(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ClienteBloqueoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         long value = 0;
         try {

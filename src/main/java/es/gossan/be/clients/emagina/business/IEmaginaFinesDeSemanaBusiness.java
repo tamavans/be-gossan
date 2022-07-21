@@ -2,6 +2,7 @@ package es.gossan.be.clients.emagina.business;
 
 import java.util.List;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -11,9 +12,9 @@ public interface IEmaginaFinesDeSemanaBusiness {
 
     void actualizarContratacionDiaria() throws RuleException, BusinessException;
 
-    void contratacionServicioDiario(InfoContratacion info) throws RuleException, BusinessException;
+    void contratacionServicioDiario(InfoContratacion info) throws RuleException, BusinessException, ApiException;
 
-    void anularDiasContratados(InfoContratacion info) throws RuleException, BusinessException;
+    void anularDiasContratados(InfoContratacion info) throws RuleException, BusinessException, ApiException;
 
     List<InfoContratacion> recuperarInformacionPaquete(ClienteCCDTO cliente) throws RuleException, BusinessException;
 }

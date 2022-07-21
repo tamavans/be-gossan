@@ -10,6 +10,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -41,7 +42,7 @@ public class RedSysBusinessTest {
     private ICollectionCOBusiness collectionCOBusiness;
 
     @Test
-    public void processPaySignValidRedSysResponse() throws BusinessException, RuleException {
+    public void processPaySignValidRedSysResponse() throws BusinessException, RuleException, ApiException {
         RedSysResponseDTO redSysResponse = new RedSysResponseDTO();
         redSysResponse.setParams(
                 "eyJEc19EYXRlIjoiMjlcLzEwXC8yMDIwIiwiRHNfSG91ciI6IjAwOjI5IiwiRHNfU2VjdXJlUGF5bWVudCI6IjEiLCJEc19DYXJkX0NvdW50cnkiOiI3MjQiLCJEc19BbW91bnQiOiIxNDUyIiwiRHNfQ3VycmVuY3kiOiI5NzgiLCJEc19PcmRlciI6IjAwMDAwMDAxMjIyMyIsIkRzX01lcmNoYW50Q29kZSI6IjM1MDU5NTg0OSIsIkRzX1Rlcm1pbmFsIjoiMDAxIiwiRHNfUmVzcG9uc2UiOiIwMDAwIiwiRHNfTWVyY2hhbnREYXRhIjoiIiwiRHNfVHJhbnNhY3Rpb25UeXBlIjoiMzgiLCJEc19Db25zdW1lckxhbmd1YWdlIjoiMSIsIkRzX0F1dGhvcmlzYXRpb25Db2RlIjoiMTAyMzI5IiwiRHNfQ2FyZF9CcmFuZCI6IjEifQ==");

@@ -20,6 +20,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -94,6 +95,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -106,6 +109,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -118,6 +123,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -140,6 +147,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -152,6 +161,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -164,6 +175,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -176,6 +189,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -191,6 +206,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             } catch (BusinessException ex) {
                 logger.error(ex.getMessage(), ex);
                 throw new InternalErrorException();
+            } catch (ApiException ae) {
+                throw new UnprocessableEntity(ae.getMessage(), ae);
             }
 
         }
@@ -446,6 +463,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (RuleException | BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

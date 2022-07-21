@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -35,7 +36,7 @@ public class IPDLogPRBusiness extends AdapterBasicBusiness<IPDLogPRDTO, IPDLogPR
     }
 
     @Override
-    protected void beforeCreate(IPDLogPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IPDLogPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
         dto.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));

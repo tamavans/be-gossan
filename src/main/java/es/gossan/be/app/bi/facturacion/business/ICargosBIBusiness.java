@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
@@ -15,7 +16,7 @@ import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
  */
 public interface ICargosBIBusiness extends IBasicBusiness<CargosBIDTO, CargosBIMapper> {
 
-    void createAll(List<CargosBIDTO> newCargos) throws BusinessException, RuleException;
+    void createAll(List<CargosBIDTO> newCargos) throws BusinessException, RuleException, ApiException;
 
     /**
      * Elimina los cargos causado por la baja del abonado.

@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ra.tarificacion.mapper.PTarifDTarifServiciosRAMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -64,7 +65,7 @@ public class PTarifDTarifServiciosRABusiness extends AdapterBasicBusiness<PTarif
     }
 
     @Override
-    protected void beforeCreate(PTarifDTarifServiciosRADTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PTarifDTarifServiciosRADTO dto) throws RuleException, BusinessException, ApiException {
         // TODO Auto-generated method stub
         super.beforeCreate(dto);
 
@@ -72,7 +73,7 @@ public class PTarifDTarifServiciosRABusiness extends AdapterBasicBusiness<PTarif
     }
 
     @Override
-    protected void beforeModify(PTarifDTarifServiciosRADTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PTarifDTarifServiciosRADTO dto) throws RuleException, BusinessException, ApiException {
         // TODO Auto-generated method stub
         super.beforeModify(dto);
 

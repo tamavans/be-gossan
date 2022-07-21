@@ -22,6 +22,7 @@ import es.gossan.be.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO;
 import es.gossan.be.clients.parlem.dto.PimClient;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -82,7 +83,7 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
     private ILocalidadGEBusiness localidadGEBusiness;
 
     @Override
-    public void aplicarCambiosPim(AplicarCambiosPimDTO aplicarCambiosPim) throws BusinessException, RuleException {
+    public void aplicarCambiosPim(AplicarCambiosPimDTO aplicarCambiosPim) throws BusinessException, RuleException, ApiException {
         AbonadosCCDTO abonadoPadre = null;
         long codPaquete;
         long codMotivoOperacionBaja;
@@ -263,8 +264,10 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
      * Constantes.Atributos.SalesForce.CUSTOMER_ID
      * </pre>
      * <p>
+     * 
+     * @throws ApiException
      */
-    public ClienteCCDTO sincroniceCliente(PimClient pimCliente) throws BusinessException, RuleException {
+    public ClienteCCDTO sincroniceCliente(PimClient pimCliente) throws BusinessException, RuleException, ApiException {
         ClienteCCDTO cliente;
         List<ClienteAtributoCCDTO> listClienteAtributo = clienteAtributoCCBusiness
                 .find(new ClienteAtributoCCDTO(new AtributosDTO(Constantes.Atributos.SalesForce.CUSTOMER_ID), pimCliente.getId()));
@@ -289,8 +292,11 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
      * <p>
      * Toma la dirección Gossan y le asginar los valores de la dirección PIM
      * <p>
+     * 
+     * @throws ApiException
      */
-    private void pimAddressToGossanDireccion(PimClient.Address pimAddress, DireccionCCDTO gossanDireccion) throws BusinessException, RuleException {
+    private void pimAddressToGossanDireccion(PimClient.Address pimAddress, DireccionCCDTO gossanDireccion)
+            throws BusinessException, RuleException, ApiException {
         PaisGEDTO pais = new PaisGEDTO();
         pais.setName(pimAddress.getCountry());
         List<PaisGEDTO> listPais = paisGEBusiness.findAll(pais);
@@ -353,8 +359,10 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
      * <p>
      * Toma el cliente Gossan y le asginar los valores del cliente PIM
      * <p>
+     * 
+     * @throws ApiException
      */
-    private void pimClienteToGossanCliente(PimClient pimCliente, ClienteCCDTO gossanCliente) throws BusinessException, RuleException {
+    private void pimClienteToGossanCliente(PimClient pimCliente, ClienteCCDTO gossanCliente) throws BusinessException, RuleException, ApiException {
         gossanCliente.setTxtNumtelf1(pimCliente.getPhone());
         gossanCliente.setTxtLastApellido(pimCliente.getLastName());
         gossanCliente.setTxtApellido(pimCliente.getFirstName());

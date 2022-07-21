@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVCTOModeloCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -35,13 +36,13 @@ public class IVCTOModeloCCBusiness extends AdapterBasicBusiness<IVCTOModeloCCDTO
     }
 
     @Override
-    protected void beforeCreate(IVCTOModeloCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVCTOModeloCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(IVCTOModeloCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVCTOModeloCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
     }

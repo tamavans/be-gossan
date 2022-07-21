@@ -17,6 +17,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -59,7 +60,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    protected void beforeCreate(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getCodAbonado() == null || dto.getFecDesde() == null || dto.getIndTipo() == null || dto.getPenalizacion() == null
@@ -82,7 +83,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    protected void afterCreate(PenalizacionAbonadoCCDTO dto, PenalizacionAbonadoCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PenalizacionAbonadoCCDTO dto, PenalizacionAbonadoCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         LogCCDTO logDTO = new LogCCDTO();
@@ -100,7 +101,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    protected void afterModify(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         LogCCDTO logDTO = new LogCCDTO();
@@ -113,7 +114,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    protected void afterDelete(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         LogCCDTO logDTO = new LogCCDTO();
         logDTO.setCodAbonado(null);

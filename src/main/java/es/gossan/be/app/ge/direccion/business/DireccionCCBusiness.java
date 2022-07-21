@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.DireccionCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -49,7 +50,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     }
 
     // Si el código postal no exixte lo damos de alta para tenerlo disponible en un futuro
-    private void createCodigoPostal(DireccionCCDTO dto) throws BusinessException, RuleException {
+    private void createCodigoPostal(DireccionCCDTO dto) throws BusinessException, RuleException, ApiException {
         CodigoPostalGEDTO codigoPostal = new CodigoPostalGEDTO();
 
         codigoPostal.setCodPostal(dto.getCodPostal());
@@ -63,7 +64,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     }
 
     @Override
-    protected void beforeCreate(DireccionCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(DireccionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validarObligatorios(dto);
@@ -74,7 +75,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     }
 
     @Override
-    protected void beforeModify(DireccionCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(DireccionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validarObligatorios(dto);
@@ -160,55 +161,34 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     }
 
     @Override
-    protected void afterCreate(DireccionCCDTO dto, DireccionCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(DireccionCCDTO dto, DireccionCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         createCodigoPostal(dto);
     }
 
     @Override
-    protected void afterModify(DireccionCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(DireccionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         createCodigoPostal(dto);
     }
 
-    private void validarObligatorios(DireccionCCDTO dto) throws RuleException, BusinessException {
-        if (dto.getTipoDireccion() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoDireccion"));
-        }
+    private void validarObligatorios(DireccionCCDTO dto) throws ApiException {
+        if (dto.getTipoDireccion() == null || dto.getTipoDireccion().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "tipoDireccion.id"));
 
-        if (dto.getTipoDireccion().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoDireccion.id"));
-        }
+        if (dto.getTipoCalle() == null || dto.getTipoCalle().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "tipoCalle.id"));
 
-        if (dto.getTipoCalle() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoCalle"));
-        }
+        if (StringUtils.isBlank(dto.getTxtCalle()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtCalle"));
 
-        if (dto.getTipoCalle().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.tipoCalle.id"));
-        }
+        if (dto.getLocalidad() == null || dto.getLocalidad().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.localidad.id"));
 
-        if (StringUtils.isBlank(dto.getTxtCalle())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.txtCalle"));
-        }
-
-        if (dto.getLocalidad() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.localidad"));
-        }
-
-        if (dto.getLocalidad().getId() == null) {
-            throw new RuleException(
-                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.localidad.id"));
-        }
-
-        if (StringUtils.isBlank(dto.getCodPostal())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.codPostal"));
-        }
+        if (StringUtils.isBlank(dto.getCodPostal()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.codPostal"));
     }
 
     private void validarOtros(DireccionCCDTO dto) throws RuleException, BusinessException {

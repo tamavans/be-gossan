@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.almacen.mapper.IVCTOCCMapper;
 import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -53,7 +54,7 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
     }
 
     @Override
-    protected void beforeCreate(IVCTOCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVCTOCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
 
@@ -61,7 +62,7 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
     }
 
     @Override
-    protected void afterCreate(IVCTOCCDTO dto, IVCTOCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(IVCTOCCDTO dto, IVCTOCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         IVCTOModeloCCDTO modelo = ivCTOModeloCCBusiness.findById(dto.getModelo());
@@ -80,14 +81,14 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
     }
 
     @Override
-    protected void beforeModify(IVCTOCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVCTOCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
         direccionCCBusiness.modify(dto.getDireccion());
     }
 
     @Override
-    protected void beforeDelete(IVCTOCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(IVCTOCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().enUso(dto) > 0)

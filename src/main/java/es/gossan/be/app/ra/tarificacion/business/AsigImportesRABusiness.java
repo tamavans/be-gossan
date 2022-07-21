@@ -13,6 +13,7 @@ import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.ra.tarificacion.mapper.AsigImportesRAMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -58,7 +59,7 @@ public class AsigImportesRABusiness extends AdapterBasicBusiness<AsigImportesRAD
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modifyAll(List<AsigImportesRADTO> dtoList) throws BusinessException, RuleException {
+    public void modifyAll(List<AsigImportesRADTO> dtoList) throws BusinessException, RuleException, ApiException {
         if (dtoList != null && !dtoList.isEmpty()) {
             for (AsigImportesRADTO imp : dtoList) {
                 try {

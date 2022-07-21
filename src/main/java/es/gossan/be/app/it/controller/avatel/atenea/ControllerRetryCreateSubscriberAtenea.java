@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.it.avatel.atenea.RetryCreateLineAteneaBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -27,12 +28,14 @@ public class ControllerRetryCreateSubscriberAtenea {
     @PostMapping("/{customerId}/{subscriberId}")
     public void retry(@PathVariable long customerId, @PathVariable long subscriberId) {
         try {
-            retryCreateLineAteneaBusiness.send(customerId,subscriberId);
+            retryCreateLineAteneaBusiness.send(customerId, subscriberId);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

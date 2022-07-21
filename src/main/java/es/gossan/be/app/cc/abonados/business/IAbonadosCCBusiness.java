@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
@@ -38,8 +39,9 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      *            será obligatorio el codigo del abonado, la fecha de baja y abonado observacioesn
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    void bajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void bajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * Consulta si el abonado esta activo en la fecha baja indicada. Pueno no existir, estar ya de baja, etc... Si se da el caso dev null en otro caso
@@ -59,8 +61,9 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      * @param dto
      *            id y codsec será obligatorios
      * @throws BusinessException
+     * @throws ApiException
      */
-    void anularBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void anularBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * permite rehabilitar un abonado.
@@ -69,8 +72,9 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      * @throws BusinessException
      * @throws RuleException
      *             en caso de no cumplir con los permisos.
+     * @throws ApiException
      */
-    void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * DEvuelve el historico de abonados cod_abonado, sec, fec desde y hasta.
@@ -93,7 +97,7 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Long obtenerCodPassToken(AbonadosCCDTO dto) throws BusinessException;
 
-    void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     List<AbonadosCCDTO> obtenerAbonadosPlantarifario(AbonadosCCDTO dto) throws BusinessException;
 
@@ -101,7 +105,7 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     void actualizarAboandoIPTV(AbonadosCCDTO dto) throws BusinessException;
 
-    void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException;
+    void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException, ApiException;
 
     List<AbonadosCCDTO> threadFindGranular(AbonadosCCDTO criteria) throws BusinessException;
 
@@ -123,11 +127,11 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     List<AbonadosCCDTO> getChilds(AbonadosCCDTO dto) throws BusinessException;
 
-    void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException;
+    void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
 
     AbonadosCCDTO findByIdWithServices(AbonadosCCDTO abonado) throws RuleException, BusinessException;
 
-    void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     void unLockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException;
 

@@ -1,5 +1,6 @@
 package es.gossan.be.app.ge.comunicaciones.business;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
@@ -12,7 +13,7 @@ import es.gossan.common.dto.app.ge.comunicaciones.EnviarSmsConsultaDTO;
 
 public interface IComunicacionesBusiness {
 
-    long generarComunicacionesDevoluciones() throws BusinessException, RuleException;
+    long generarComunicacionesDevoluciones() throws BusinessException, RuleException, ApiException;
 
     long avanzarIncidenciasEnBloque(ComunicacionesDTO dto) throws BusinessException;
 

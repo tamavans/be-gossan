@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -28,7 +29,7 @@ public class GestionDocumentalFactoryImpl implements IGestionDocumentalFactory {
     private ContextApp contextApp;
 
     @Override
-    public IGestionDocumentalStrategy getStrategy() throws RuleException, BusinessException {
+    public IGestionDocumentalStrategy getStrategy() throws RuleException, BusinessException, ApiException {
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDOCUMENTAL_STORE);
         if (param != null) {
@@ -39,7 +40,7 @@ public class GestionDocumentalFactoryImpl implements IGestionDocumentalFactory {
     }
 
     @Override
-    public IGestionDocumentalStrategy getStrategy(String strategy) throws RuleException, BusinessException {
+    public IGestionDocumentalStrategy getStrategy(String strategy) throws RuleException, BusinessException, ApiException {
         if (!StringUtils.isBlank(strategy) && Constantes.GestionDocumental.GOOGLE_DRIVE_STRATEGY.equals(strategy)) {
             return getGoogleDriveStrategy();
         } else {
@@ -47,7 +48,7 @@ public class GestionDocumentalFactoryImpl implements IGestionDocumentalFactory {
         }
     }
 
-    private IGestionDocumentalStrategy getGoogleDriveStrategy() throws RuleException, BusinessException {
+    private IGestionDocumentalStrategy getGoogleDriveStrategy() throws RuleException, BusinessException, ApiException {
         IGestionDocumentalStrategy googleDriveStrategy = null;
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GDRIVE_KEY_FILE);
         String pkFile = param.getValor();

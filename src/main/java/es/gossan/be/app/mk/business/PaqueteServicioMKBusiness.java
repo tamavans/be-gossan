@@ -14,6 +14,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -47,7 +48,7 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
     }
 
     @Override
-    protected void beforeCreate(PaqueteServicioMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PaqueteServicioMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getIndOpcional() == null) {
@@ -234,7 +235,7 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
     }
 
     @Override
-    protected void beforeDelete(PaqueteServicioMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PaqueteServicioMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         if (dto.getServicio() == null || dto.getServicio().getId() == null) {
@@ -277,7 +278,7 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modifyAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException {
+    public void modifyAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
             for (PaqueteServicioMKDTO item : servicios) {
                 modify(item);
@@ -286,7 +287,7 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void createAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException {
+    public void createAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
             for (PaqueteServicioMKDTO item : servicios) {
                 create(item);

@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.pr.mapper.ServicioPTVFtthPRMapper;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -31,13 +32,13 @@ public class ServicioPTVFtthPRBusinessTest {
     private IUtilsMessages UtilsMessagesEnum;
 
     @Test(expected = BusinessException.class)
-    public void shouldNotBeMissingParameter() throws BusinessException, RuleException {
+    public void shouldNotBeMissingParameter() throws BusinessException, RuleException, ApiException {
         // when
         servicioPTVFtthPRBusiness.create(null);
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeNullCodService() throws BusinessException, RuleException {
+    public void shouldNotBeNullCodService() throws BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFtthPRDTO servicioPTVFtth = new ServicioPTVFtthPRDTO(null, "1");
         // when
@@ -45,7 +46,7 @@ public class ServicioPTVFtthPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeZeroCodService() throws BusinessException, RuleException {
+    public void shouldNotBeZeroCodService() throws BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFtthPRDTO servicioPTVFtth = new ServicioPTVFtthPRDTO(0l, "1");
         // when
@@ -53,7 +54,7 @@ public class ServicioPTVFtthPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeNullIdPTV() throws BusinessException, RuleException {
+    public void shouldNotBeNullIdPTV() throws BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFtthPRDTO servicioPTVFtth = new ServicioPTVFtthPRDTO(1l, null);
         // when
@@ -61,7 +62,7 @@ public class ServicioPTVFtthPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotBeZeroIdPTV() throws BusinessException, RuleException {
+    public void shouldNotBeZeroIdPTV() throws BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFtthPRDTO servicioPTVFtth = new ServicioPTVFtthPRDTO(1l, "");
         // when
@@ -69,7 +70,7 @@ public class ServicioPTVFtthPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException {
+    public void shouldNotCreateDuplicateInput() throws GossanMapperException, SQLException, BusinessException, RuleException, ApiException {
         // given
         ServicioPTVFtthPRDTO servicioPTVFtth = new ServicioPTVFtthPRDTO(1l, "1");
         ServicioPTVFtthPRDTO servicioPTVFtthReturn = new ServicioPTVFtthPRDTO(1l, "1");

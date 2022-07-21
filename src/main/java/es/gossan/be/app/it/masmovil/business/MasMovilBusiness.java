@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -56,7 +57,7 @@ public class MasMovilBusiness implements IMasMovilBusiness, Serializable {
     private MasMovilClientServer masMovilClient;
 
     @Transactional(propagation = Propagation.NEVER)
-    public void recuperarAltaNuevas() throws BusinessException, RuleException {
+    public void recuperarAltaNuevas() throws BusinessException, RuleException, ApiException {
         AccionesProgramadasPRDTO taskFilter = new AccionesProgramadasPRDTO();
         taskFilter.setCodProvision(ProvisionEnum.MASMOVIL.getValue());
         taskFilter.setIndAccion(TipoAccionProgramada.POST_ALTA.getId());
@@ -99,9 +100,11 @@ public class MasMovilBusiness implements IMasMovilBusiness, Serializable {
 
     /**
      * Recupera los atributos contrato portabilidad más movil de las portabilidades pendientes (atributo portabilidad pdte).
+     * 
+     * @throws ApiException
      */
     @Override
-    public void procesarPortabilidades() throws BusinessException, RuleException {
+    public void procesarPortabilidades() throws BusinessException, RuleException, ApiException {
         logger.info("Recuperadon contratos portabilidades pdtes");
         List<AbonadoAtributoCCDTO> list = abonadoAtributoCCBusiness.obtenerContratosPortabilidadesMasMovil();
         if (list != null && !list.isEmpty()) {

@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.AccionesProgramadasPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -37,7 +38,7 @@ public class AccionesProgramadasPRBusiness extends AdapterBasicBusiness<Acciones
     }
 
     @Override
-    protected void beforeCreate(AccionesProgramadasPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AccionesProgramadasPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (dto.getFecIntro() == null) {
             dto.setFecIntro(new Date());

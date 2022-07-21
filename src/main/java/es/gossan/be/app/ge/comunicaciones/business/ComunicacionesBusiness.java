@@ -32,6 +32,7 @@ import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.app.sp.data.business.IMensajesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -124,10 +125,11 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
      * @return Devuelve el numero de avisos generados
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public long generarComunicacionesDevoluciones() throws BusinessException, RuleException {
+    public long generarComunicacionesDevoluciones() throws BusinessException, RuleException, ApiException {
 
         long numAvisos = 0;
         ParamGSDTO param = null;

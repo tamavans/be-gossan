@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.sp.data.business.IRelTipoResultadoSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -51,13 +52,13 @@ public class ResultadoFinalSPBusiness extends AdapterBasicBusiness<ResultadoFina
     }
 
     @Override
-    protected void beforeCreate(ResultadoFinalSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ResultadoFinalSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validarDTO(dto);
     }
 
     @Override
-    protected void beforeModify(ResultadoFinalSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ResultadoFinalSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validarDTO(dto);
     }
@@ -91,7 +92,7 @@ public class ResultadoFinalSPBusiness extends AdapterBasicBusiness<ResultadoFina
     }
 
     @Override
-    protected void afterCreate(ResultadoFinalSPDTO dto, ResultadoFinalSPDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(ResultadoFinalSPDTO dto, ResultadoFinalSPDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         if (dto.getTipos() != null) {
             for (TiposSPDTO tipo : dto.getTipos())
@@ -100,7 +101,7 @@ public class ResultadoFinalSPBusiness extends AdapterBasicBusiness<ResultadoFina
     }
 
     @Override
-    protected void afterModify(ResultadoFinalSPDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(ResultadoFinalSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         relTipoResultadoSPBusiness.delete(new RelTipoResultadoSPDTO(null, dto));
         if (dto.getTipos() != null) {
@@ -110,7 +111,7 @@ public class ResultadoFinalSPBusiness extends AdapterBasicBusiness<ResultadoFina
     }
 
     @Override
-    protected void beforeDelete(ResultadoFinalSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ResultadoFinalSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {
@@ -126,7 +127,7 @@ public class ResultadoFinalSPBusiness extends AdapterBasicBusiness<ResultadoFina
     }
 
     @Override
-    protected void afterDelete(ResultadoFinalSPDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ResultadoFinalSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         relTipoResultadoSPBusiness.delete(new RelTipoResultadoSPDTO(null, dto));
     }

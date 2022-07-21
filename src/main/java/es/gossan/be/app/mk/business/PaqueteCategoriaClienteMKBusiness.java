@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.PaqueteCategoriaClienteMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public class PaqueteCategoriaClienteMKBusiness extends AdapterBasicBusiness<Paqu
     }
 
     @Override
-    protected void beforeCreate(PaqueteCategoriaClienteMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PaqueteCategoriaClienteMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validate(dto);
         try {
@@ -54,7 +55,7 @@ public class PaqueteCategoriaClienteMKBusiness extends AdapterBasicBusiness<Paqu
     }
 
     @Override
-    protected void beforeModify(PaqueteCategoriaClienteMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PaqueteCategoriaClienteMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validate(dto);
     }

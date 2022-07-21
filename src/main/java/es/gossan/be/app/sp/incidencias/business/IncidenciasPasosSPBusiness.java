@@ -36,6 +36,7 @@ import es.gossan.be.app.sp.data.business.ITrabajosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -226,7 +227,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void beforeCreate(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validaIncidencia(dto);
@@ -239,7 +240,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void afterCreate(IncidenciasPasosSPDTO dto, IncidenciasPasosSPDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(IncidenciasPasosSPDTO dto, IncidenciasPasosSPDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
@@ -719,7 +720,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void afterModify(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         if (Boolean.TRUE.equals(dto.getModificado())) {
@@ -1031,7 +1032,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void beforeDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros. Codigo incidencia.");
@@ -1040,7 +1041,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    protected void afterDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         incidenciasSPBusiness.delete(dto.getIncidencia());
         incidenciasAsignacionesSPBusiness.deleteIncidencia(dto.getIncidencia().getId());

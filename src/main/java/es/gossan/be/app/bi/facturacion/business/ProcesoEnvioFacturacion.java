@@ -28,6 +28,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogNotificacionCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -88,7 +89,7 @@ public class ProcesoEnvioFacturacion {
     private String esquema = "";
 
     public void enviar(Map<String, String> configMail, Properties javaMailProperties, String mailNotificacion, String nombreFactura,
-            List<FacturaBIDTO> list, boolean envioMasivo, GosUserDTO gosUserDTO) throws BusinessException, RuleException {
+            List<FacturaBIDTO> list, boolean envioMasivo, GosUserDTO gosUserDTO) throws BusinessException, RuleException, ApiException {
 
         Map<String, Object> map = new HashMap<>();
         JavaMailSender mailSender = null;

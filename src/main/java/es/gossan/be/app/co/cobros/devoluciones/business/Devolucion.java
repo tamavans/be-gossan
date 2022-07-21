@@ -12,6 +12,7 @@ import es.gossan.be.app.bi.facturacion.business.CodigosDesaplicado;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -58,7 +59,7 @@ public class Devolucion implements IDevolucionesBancarias {
     }
 
     @Override
-    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException {
+    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         IntroCarteraCODTO intro = null;
         ErroresRecepcionCSBDTO error = null;
 
@@ -141,7 +142,8 @@ public class Devolucion implements IDevolucionesBancarias {
         return error;
     }
 
-    private ErroresRecepcionCSBDTO desaplicarMovimiento(DevolucionDTO dto, IntroCarteraCODTO intro) throws BusinessException, RuleException {
+    private ErroresRecepcionCSBDTO desaplicarMovimiento(DevolucionDTO dto, IntroCarteraCODTO intro)
+            throws BusinessException, RuleException, ApiException {
         ErroresRecepcionCSBDTO error = null;
         if (intro.getIndDesaplicado() == null || intro.getIndDesaplicado() <= 0) {
             intro.setIndDesaplicado(obtenerCodigoMotivo(dto));

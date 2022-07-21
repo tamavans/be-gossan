@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cl.mapper.AccionCLMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public class AccionCLBusiness extends AdapterBasicBusiness<AccionCLDTO, AccionCL
     }
 
     @Override
-    protected void beforeDelete(AccionCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AccionCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         try {
@@ -58,7 +59,7 @@ public class AccionCLBusiness extends AdapterBasicBusiness<AccionCLDTO, AccionCL
         }
     }
 
-    private void tratarAsignaciones(AccionCLDTO dto) throws BusinessException, RuleException {
+    private void tratarAsignaciones(AccionCLDTO dto) throws BusinessException, RuleException, ApiException {
         List<AccionAsignacionesCLDTO> listAccionAsignacionesCLDTO;
 
         // Busco las asignaciones del asistente
@@ -81,14 +82,14 @@ public class AccionCLBusiness extends AdapterBasicBusiness<AccionCLDTO, AccionCL
     }
 
     @Override
-    protected void afterCreate(AccionCLDTO dto, AccionCLDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(AccionCLDTO dto, AccionCLDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         this.tratarAsignaciones(dto);
     }
 
     @Override
-    protected void afterModify(AccionCLDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(AccionCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         this.tratarAsignaciones(dto);

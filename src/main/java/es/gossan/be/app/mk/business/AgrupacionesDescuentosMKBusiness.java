@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.AgrupacionesDescuentosMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public class AgrupacionesDescuentosMKBusiness extends AdapterBasicBusiness<Agrup
     }
 
     @Override
-    protected void beforeCreate(AgrupacionesDescuentosMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AgrupacionesDescuentosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getAgrupacion() == null || dto.getAgrupacion().getId() == null || dto.getCuadrante() == null) {
@@ -70,7 +71,7 @@ public class AgrupacionesDescuentosMKBusiness extends AdapterBasicBusiness<Agrup
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void persistirRelacion(AgrupacionesDescuentosMKDTO dto) throws BusinessException, RuleException {
+    public void persistirRelacion(AgrupacionesDescuentosMKDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null || dto.getCuadrante() == null || dto.getAgrupacion() == null || dto.getAgrupacion().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }

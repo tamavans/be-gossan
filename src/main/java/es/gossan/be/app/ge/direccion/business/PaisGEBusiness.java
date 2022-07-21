@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.PaisGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -47,7 +48,7 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
     }
 
     @Override
-    protected void beforeCreate(PaisGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PaisGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         List<PaisGEDTO> list = null;
 
@@ -74,7 +75,7 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
     }
 
     @Override
-    protected void beforeModify(PaisGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PaisGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         List<PaisGEDTO> list = null;
         if (StringUtils.isBlank(dto.getName())) {
@@ -105,7 +106,7 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
     }
 
     @Override
-    protected void beforeDelete(PaisGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PaisGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {
@@ -121,7 +122,7 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
     }
 
     @Override
-    protected void afterCreate(PaisGEDTO dto, PaisGEDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PaisGEDTO dto, PaisGEDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         try {
             sshBusiness.pararProcesoFactuacionBackground();

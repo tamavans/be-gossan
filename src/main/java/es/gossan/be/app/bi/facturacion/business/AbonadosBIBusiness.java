@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.mapper.AbonadosBIMapper;
 import es.gossan.be.app.cc.abonados.business.IAbonadosDescTarifCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -58,7 +59,7 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    protected void beforeCreate(AbonadosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if ((dto.getCodPaqueteservicio() == null || dto.getCodPaqueteservicio() <= 0) && StringUtils.isBlank(dto.getCodPatrontasable())) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Ni paquete ni plantarifario, no se pasa a bi");
@@ -73,7 +74,7 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    protected void afterCreate(AbonadosBIDTO dto, AbonadosBIDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(AbonadosBIDTO dto, AbonadosBIDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         ClientesBIDTO cliente = new ClientesBIDTO();
@@ -93,7 +94,7 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    protected void beforeModify(AbonadosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AbonadosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         dto.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
         dto.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));

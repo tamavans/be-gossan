@@ -8,6 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ra.tarificacion.mapper.PatDescuLlamMKRAMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -37,7 +38,7 @@ public class PatDescuLlamMKRABusiness extends AdapterBasicBusiness<PatDescuLlamM
     }
 
     @Override
-    protected void beforeCreate(PatDescuLlamMKRADTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PatDescuLlamMKRADTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (dto.getImpPrecio() == null || dto.getImpPrecio().doubleValue() < 0) {
             dto.setImpPrecio(0d);
@@ -48,7 +49,7 @@ public class PatDescuLlamMKRABusiness extends AdapterBasicBusiness<PatDescuLlamM
     }
 
     @Override
-    protected void afterCreate(PatDescuLlamMKRADTO dto, PatDescuLlamMKRADTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PatDescuLlamMKRADTO dto, PatDescuLlamMKRADTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         if (dto.getDescuentos() != null && !dto.getDescuentos().isEmpty()) {
             for (DescuLlamadaMKRADTO item : dto.getDescuentos()) {
@@ -60,7 +61,7 @@ public class PatDescuLlamMKRABusiness extends AdapterBasicBusiness<PatDescuLlamM
     }
 
     @Override
-    protected void beforeModify(PatDescuLlamMKRADTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PatDescuLlamMKRADTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         DescuLlamadaMKRADTO ele = new DescuLlamadaMKRADTO();

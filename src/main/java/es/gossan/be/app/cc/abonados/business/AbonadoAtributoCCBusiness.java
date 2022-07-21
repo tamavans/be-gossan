@@ -15,6 +15,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -55,9 +56,11 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
 
     /**
      * {@inheritDoc}
+     * 
+     * @throws ApiException
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public AbonadoAtributoCCDTO persistir(AbonadoAtributoCCDTO dto) throws BusinessException, RuleException {
+    public AbonadoAtributoCCDTO persistir(AbonadoAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getAtributo() != null) {
             // comprobar si existe
             // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)
@@ -99,7 +102,7 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
     }
 
     @Override
-    protected void beforeCreate(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         GosUserDTO user = contextApp.getUser();
         if (user != null)
@@ -117,7 +120,7 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
     }
 
     @Override
-    protected void beforeModify(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         GosUserDTO user = contextApp.getUser();
         if (user != null)
@@ -175,7 +178,7 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
     }
 
     @Override
-    protected void beforeDelete(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         if (dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getAbonado().getId() <= 0 || dto.getAtributo() == null

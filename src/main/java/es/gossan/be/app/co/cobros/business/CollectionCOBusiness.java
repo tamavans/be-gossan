@@ -29,6 +29,7 @@ import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -126,10 +127,12 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     /**
      * return 1 en caso de exito y 0 en otro caso.
+     * 
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Integer bfnDesAplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException {
+    public Integer bfnDesAplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
         dto.setCheckBloqueaoCliente(Boolean.TRUE);
         Long res = desaplicarPago(dto);
         return res > 0l ? 1 : res.intValue();
@@ -137,14 +140,14 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException {
+    public Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException, ApiException {
         dto.setCheckBloqueaoCliente(validarBloqueoCliente);
         return desaplicarPago(dto);
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Integer desaplicarFacturaAbono(CollectionsCODTO dto) throws BusinessException, RuleException {
+    public Integer desaplicarFacturaAbono(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto != null && dto.getNumfactinterno() != null) {
             IntroCarteraCODTO filtro = new IntroCarteraCODTO(dto.getNumfactinterno());
@@ -167,7 +170,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException {
+    public void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
         if (dto != null && dto.getNumfactinterno() != null) {
             IntroCarteraCODTO filtro = new IntroCarteraCODTO(dto.getNumfactinterno());
             filtro.setMovimientosPago(Boolean.TRUE);
@@ -243,8 +246,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * @return
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private Long desaplicarPago(final CollectionsCODTO codto) throws BusinessException, RuleException {
+    private Long desaplicarPago(final CollectionsCODTO codto) throws BusinessException, RuleException, ApiException {
 
         Long rst = 0l;
 
@@ -633,7 +637,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 cartera.getFactura().setNumFactura(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_ERROR_AMORTIZAR_OP));
                 carteraCOBusiness.create(cartera);
                 codIntroCartera = cartera.getId();
-            } catch (RuleException re) {
+            } catch (RuleException | ApiException re) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
             }
 
@@ -1197,9 +1201,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     /**
      * 1- PAso Cobros 2 - Ajustes Interno 3 - Pagos manuales 4 - pago bancario 5 - pago por tarjeta
+     * 
+     * @throws ApiException
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Integer vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException {
+    public Integer vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
         // REVISAR LA DESAPLICACIÓN CUANDO AMORTICEMOS CON LA FUNCION DEL PAGO!!!!!
         // IMPORTANTE, AL DESPLICAR TENEMSO QUE TENER ENE CUENTA LOS CASOS EN
@@ -1503,7 +1509,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
-    private void createMessagePago(CollectionsCODTO collections, CarteraCODTO cartera) throws BusinessException, RuleException {
+    private void createMessagePago(CollectionsCODTO collections, CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         try {
             boolean create;
             ParamGSDTO param;

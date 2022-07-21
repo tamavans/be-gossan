@@ -19,6 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -68,7 +69,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     @Autowired
     private IParamGSBusiness paramGSBusiness;
 
-    public void changeCustomer(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    public void changeCustomer(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FUNC_ACTIVE_ATENEA_CHANGE);
         if (param != null && !StringUtils.isBlank(param.getValor())) {

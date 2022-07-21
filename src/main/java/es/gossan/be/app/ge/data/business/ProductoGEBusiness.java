@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.data.mapper.ProductoGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -38,7 +39,7 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    protected void beforeCreate(ProductoGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ProductoGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -51,7 +52,7 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    protected void beforeModify(ProductoGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ProductoGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -64,7 +65,7 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    protected void beforeDelete(ProductoGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ProductoGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         Long existeconceptos = existenProductosConcepto(dto);

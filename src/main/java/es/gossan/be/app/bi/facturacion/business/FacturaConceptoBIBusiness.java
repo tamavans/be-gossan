@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.mapper.FacturaConceptoBIMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -39,7 +40,7 @@ public class FacturaConceptoBIBusiness extends AdapterBasicBusiness<FacturaConce
     }
 
     @Override
-    protected void beforeCreate(FacturaConceptoBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(FacturaConceptoBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (dto.getFecEfectividad() == null) {
             dto.setFecEfectividad(new Date());
@@ -86,7 +87,7 @@ public class FacturaConceptoBIBusiness extends AdapterBasicBusiness<FacturaConce
     }
 
     @Override
-    protected void beforeDelete(FacturaConceptoBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(FacturaConceptoBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         if (dto.getFactura() == null && dto.getFactura().getId() != null) {

@@ -35,6 +35,7 @@ import es.gossan.be.app.it.lleidaNet.dto.ResponseStarSignatureDTO;
 import es.gossan.be.app.it.lleidaNet.dto.SignatoryDTO;
 import es.gossan.be.app.it.lleidaNet.dto.SignatureDTO;
 import es.gossan.be.app.it.lleidaNet.dto.SignaturePositionDTO;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -108,7 +109,8 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         return null;
     }
 
-    private void iniDocument(String signatureId, String fileName, Long codCliente, Long codAbonado) throws BusinessException, RuleException {
+    private void iniDocument(String signatureId, String fileName, Long codCliente, Long codAbonado)
+            throws BusinessException, RuleException, ApiException {
         GestionDocumentalCCDTO gestionDocumental = new GestionDocumentalCCDTO();
         String[] splitName;
         StringBuilder builder = new StringBuilder();
@@ -268,7 +270,7 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         return signature;
     }
 
-    private void createMessageNotificationSignatureNotSigned(String reference) throws BusinessException, RuleException {
+    private void createMessageNotificationSignatureNotSigned(String reference) throws BusinessException, RuleException, ApiException {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_NOTIFICACION_FIRMA_NO_FIRMADA_MAILS);
         if (param != null && StringUtils.isNoneBlank(param.getValor())) {
             messageMQBusiness.create(new MessageMQDTO(
@@ -279,7 +281,8 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
     }
 
     @Override
-    public void sign(Integer configId, StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException {
+    public void sign(Integer configId, StreamDTO streamContrato, Long codCliente, Long codAbonado)
+            throws BusinessException, RuleException, ApiException {
         try {
             RequestStarSignatureDTO request = new RequestStarSignatureDTO();
             StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
@@ -344,7 +347,7 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         return null;
     }
 
-    private void updateDocument(String signatureId) throws BusinessException, RuleException {
+    private void updateDocument(String signatureId) throws BusinessException, RuleException, ApiException {
         DocumentDTO documentStamp = null;
         DocumentDTO documentEvidence = null;
         GestionDocumentalCCDTO gestionDocumental = new GestionDocumentalCCDTO();
@@ -390,7 +393,7 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
     }
 
     @Override
-    public void notification(NotificationDTO dto) throws BusinessException, RuleException {
+    public void notification(NotificationDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getStatus().equalsIgnoreCase(Constantes.Signature.Status.EVIDENCE_GENERATED)) {
             this.updateDocument(dto.getSignatureId());
         }

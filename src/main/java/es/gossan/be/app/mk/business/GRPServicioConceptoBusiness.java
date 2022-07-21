@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.GRPServicioConceptoMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public class GRPServicioConceptoBusiness extends AdapterBasicBusiness<GRPServici
     }
 
     @Override
-    protected void beforeCreate(GRPServicioConceptoDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(GRPServicioConceptoDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         GRPServicioConceptoDTO filtro = obtenerIntervalo(dto);
@@ -74,19 +75,19 @@ public class GRPServicioConceptoBusiness extends AdapterBasicBusiness<GRPServici
     }
 
     @Override
-    protected void beforeModify(GRPServicioConceptoDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(GRPServicioConceptoDTO dto) throws RuleException, BusinessException, ApiException {
         dto.setId(0l);
         super.beforeModify(dto);
     }
 
     @Override
-    protected void beforeDelete(GRPServicioConceptoDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(GRPServicioConceptoDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void delete(GRPServicioConceptoDTO dto) throws BusinessException, RuleException {
+    public void delete(GRPServicioConceptoDTO dto) throws BusinessException, RuleException, ApiException {
         super.delete(dto);
         if ((dto.getConcepto() == null || dto.getConcepto().getId() == null)
                 && (dto.getGrupoServicio() == null || dto.getGrupoServicio().getId() == null)) {

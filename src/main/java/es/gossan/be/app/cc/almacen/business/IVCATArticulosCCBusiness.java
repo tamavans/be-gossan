@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVCATArticulosCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -37,13 +38,13 @@ public class IVCATArticulosCCBusiness extends AdapterBasicBusiness<IVCATArticulo
     }
 
     @Override
-    protected void beforeCreate(IVCATArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVCATArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(IVCATArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVCATArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
     }
@@ -66,7 +67,7 @@ public class IVCATArticulosCCBusiness extends AdapterBasicBusiness<IVCATArticulo
     }
 
     @Override
-    protected void beforeDelete(IVCATArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(IVCATArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         Long count = null;

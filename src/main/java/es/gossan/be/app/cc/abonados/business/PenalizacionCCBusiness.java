@@ -12,6 +12,7 @@ import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -46,7 +47,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
     }
 
     @Override
-    protected void beforeCreate(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PenalizacionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validarDTO(dto);
     }
@@ -67,13 +68,13 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
     }
 
     @Override
-    protected void beforeModify(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PenalizacionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validarDTO(dto);
     }
 
     @Override
-    protected void afterCreate(PenalizacionCCDTO dto, PenalizacionCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PenalizacionCCDTO dto, PenalizacionCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         LogCCDTO logDTO = new LogCCDTO();
@@ -86,7 +87,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
     }
 
     @Override
-    protected void afterModify(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(PenalizacionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         LogCCDTO logDTO = new LogCCDTO();
@@ -99,7 +100,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
     }
 
     @Override
-    protected void beforeDelete(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PenalizacionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         Long total = null;
         try {
@@ -113,7 +114,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
     }
 
     @Override
-    protected void afterDelete(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(PenalizacionCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         LogCCDTO logDTO = new LogCCDTO();
         logDTO.setCodAbonado(null);

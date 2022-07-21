@@ -26,6 +26,7 @@ import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -111,7 +112,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     }
 
     @Override
-    protected void beforeCreate(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validar(dto);
@@ -233,7 +234,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     }
 
     @Override
-    protected void afterCreate(AbonadoServicioCCDTO dto, AbonadoServicioCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(AbonadoServicioCCDTO dto, AbonadoServicioCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
@@ -246,7 +247,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     }
 
     @Override
-    protected void beforeModify(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validar(dto);
@@ -270,7 +271,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     }
 
     @Override
-    protected void afterModify(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
@@ -303,7 +304,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     }
 
     @Override
-    protected void afterDelete(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
@@ -335,7 +336,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void altaSuspension(List<AbonadoServicioCCDTO> list) throws RuleException, BusinessException {
+    public void altaSuspension(List<AbonadoServicioCCDTO> list) throws RuleException, BusinessException, ApiException {
         if (list != null && !list.isEmpty()) {
             for (AbonadoServicioCCDTO dto : list) {
                 altaSuspension(dto);
@@ -365,7 +366,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void altaSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    public void altaSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         validarSuspension(dto);
 
@@ -444,7 +445,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
      * {@inheritDoc}
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    public void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         validarSuspension(dto);
 
@@ -517,13 +518,13 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    private void actualizarAcciones(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+    private void actualizarAcciones(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
         eliminarAccion(dto);
         altaAccionGenerica(dto);
 
     }
 
-    private void eliminarAccion(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+    private void eliminarAccion(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
         AccionesProgramadasPRDTO filtro = new AccionesProgramadasPRDTO();
         filtro.setTxtRequest("%\"cliente\":\"" + dto.getAbonado().getCliente().getId() + "\",\"abonado\":\"" + dto.getAbonado().getId()
                 + "\",\"idserv\":\"" + dto.getId() + "\"%");
@@ -558,12 +559,13 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
                 + dto.getAbonado().getCliente().getId() + "\",\"abonado\":\"" + dto.getAbonado().getId() + "\",\"idserv\":\"" + dto.getId() + "\"}";
     }
 
-    private void crearAccion(AbonadoServicioCCDTO dto, Date fecEjecucion, TipoAccionProgramada tp) throws BusinessException, RuleException {
+    private void crearAccion(AbonadoServicioCCDTO dto, Date fecEjecucion, TipoAccionProgramada tp)
+            throws BusinessException, RuleException, ApiException {
         this.crearAccion(dto, fecEjecucion, tp, false);
     }
 
     private void crearAccion(AbonadoServicioCCDTO dto, Date fecEjecucion, TipoAccionProgramada tp, boolean ajuste)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
         AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
         accion.setFecEjecucion(fecEjecucion);
         accion.setFecIntro(new Date());
@@ -581,7 +583,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         accionesProgramadasPRBusiness.create(accion);
     }
 
-    private void altaAccionGenerica(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+    private void altaAccionGenerica(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
         crearAccion(dto, dto.getFecDesde(), TipoAccionProgramada.DESACTIVAR);
         if (dto.getFecHasta() != null) {
             crearAccion(dto, dto.getFecHasta(), TipoAccionProgramada.ACTIVAR);
@@ -592,7 +594,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
      * {@inheritDoc}
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
+    public void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
@@ -974,14 +976,17 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    private void validar(AbonadoServicioCCDTO dto) throws RuleException {
+    private void validar(AbonadoServicioCCDTO dto) throws ApiException {
         if (dto.getFecDesde() == null)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
 
-        if (dto.getServicio() == null)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "servicio"));
+        if (dto.getServicio() == null || dto.getServicio().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "servicio.id"));
 
-        if (dto.getServicio().getId() == null)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "servicio.id"));
+        // Valores requeridos función configurarValoresDefectoServicioPaquete
+        if (StringUtils.isBlank(dto.getTxtConcepto()) || dto.getImpPrecio() == null) {
+            if (dto.getAbonado() == null || dto.getAbonado().getPaquete() == null || dto.getAbonado().getPaquete().getId() == null)
+                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonado.paquete.id"));
+        }
     }
 }

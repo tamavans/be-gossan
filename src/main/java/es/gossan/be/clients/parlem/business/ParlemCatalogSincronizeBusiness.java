@@ -18,6 +18,7 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IPaquetesMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -110,7 +111,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         }
     }
 
-    private void sincronizePaqueteCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
+    private void sincronizePaqueteCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         PaquetesMKDTO paquete;
 
         if (parlemCatalog.getCodPaquete() != null) {
@@ -134,13 +135,13 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         }
     }
 
-    private void sincronizeServicioCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
+    private void sincronizeServicioCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         parlemCatalog.setCodServicio(sincronizeServicio(parlemCatalog.getDisplayName(), parlemCatalog.getTimeWindowStartDate(),
                 parlemCatalog.getTimeWindowEndDate(), parlemCatalog.getFinalPricePriceWithoutVatFinal(), TipoConcepto.CARGOS,
                 parlemCatalog.getCodPaquete(), parlemCatalog.getCodServicio(), 0));
     }
 
-    private void sincronizeServicioDescuentoCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
+    private void sincronizeServicioDescuentoCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         if (parlemCatalog.getDiscountsPercentaje() != null || parlemCatalog.getDiscountsNumber() != null) {
 
             double impPrecio = 0;
@@ -166,7 +167,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
     }
 
     private long sincronizeServicio(String name, Date fecDesde, Date fecHasta, double impPrecio, TipoConcepto tipConcepto, long codPaquete,
-            Long codServicioOld, Integer indOpcional) throws BusinessException, RuleException {
+            Long codServicioOld, Integer indOpcional) throws BusinessException, RuleException, ApiException {
         ServiciosMKDTO servicio;
 
         if (codServicioOld != null) {
@@ -218,7 +219,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         return servicio.getId();
     }
 
-    private void sincronizePenalizacionCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
+    private void sincronizePenalizacionCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         if (parlemCatalog.getSpecificationsPermanence().equals(Boolean.TRUE)) {
             PenalizacionCCDTO penalizacion;
             ConceptosBIDTO conceptoCargo;
@@ -334,7 +335,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         return codCtacontable;
     }
 
-    private void sincronizeServicioPromocionCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException {
+    private void sincronizeServicioPromocionCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         if (parlemCatalog.getOfferPriceDurationDaysPromotionalPrize() != null && parlemCatalog.getOfferPriceDurationDaysPromotionalPrize() > 0) {
 
             parlemCatalog.setCodServicioPromocion(sincronizeServicio("Promoció " + parlemCatalog.getDisplayName(),

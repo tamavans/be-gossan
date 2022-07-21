@@ -22,6 +22,7 @@ import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -80,7 +81,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    protected void beforeCreate(CargosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CargosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateCargo(dto);
         preparedCargo(dto);
@@ -119,7 +120,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    protected void afterCreate(CargosBIDTO dto, CargosBIDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(CargosBIDTO dto, CargosBIDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(dto.getCodAbonado() != null ? String.valueOf(dto.getCodAbonado()) : null);
@@ -166,7 +167,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    protected void beforeModify(CargosBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(CargosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateCargo(dto);
         preparedCargo(dto);
@@ -174,7 +175,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    protected void afterModify(CargosBIDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(CargosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(dto.getCodAbonado() != null ? String.valueOf(dto.getCodAbonado()) : null);
@@ -192,7 +193,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    protected void afterDelete(CargosBIDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(CargosBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(dto.getCodAbonado() != null ? String.valueOf(dto.getCodAbonado()) : null);
@@ -262,7 +263,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void createAll(List<CargosBIDTO> newCargos) throws BusinessException, RuleException {
+    public void createAll(List<CargosBIDTO> newCargos) throws BusinessException, RuleException, ApiException {
 
         if (newCargos != null)
             for (CargosBIDTO cargo : newCargos) {
@@ -351,7 +352,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         }
     }
 
-    private void log4CreateAll(List<CargosBIDTO> listado) throws RuleException, BusinessException {
+    private void log4CreateAll(List<CargosBIDTO> listado) throws RuleException, BusinessException, ApiException {
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(null);
         item.setCodCliente(null);
@@ -362,7 +363,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
     }
 
-    private void createMessage(CargosBIDTO dto, Long queue) throws BusinessException, RuleException {
+    private void createMessage(CargosBIDTO dto, Long queue) throws BusinessException, RuleException, ApiException {
         try {
             messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
         } catch (JsonProcessingException e) {

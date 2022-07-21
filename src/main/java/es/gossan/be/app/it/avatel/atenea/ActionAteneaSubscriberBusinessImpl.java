@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -54,7 +55,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     private IUtilsMessages utilsMessages;
 
     @Override
-    public void cancelNewLine(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    public void cancelNewLine(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadoAtributoCCDTO orderId = getOrder(subscriber);
@@ -115,7 +116,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
                 new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
     }
 
-    private void dismissSubscriber(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    private void dismissSubscriber(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
 
         AbonadosCCDTO abn = new AbonadosCCDTO();
         abn.setId(subscriber.getId());
@@ -142,7 +143,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     }
 
     @Override
-    public void cancelPortability(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    public void cancelPortability(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadoAtributoCCDTO orderId = getOrder(subscriber);
@@ -173,7 +174,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     }
 
     @Override
-    public void lockNonPayment(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    public void lockNonPayment(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadosCCDTO updateSubscriber = new AbonadosCCDTO(subscriber.getId());
@@ -189,7 +190,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     }
 
     @Override
-    public void lockLost(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    public void lockLost(AbonadosCCDTO subscriber) throws RuleException, BusinessException, ApiException {
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadosCCDTO updateSubscriber = new AbonadosCCDTO(subscriber.getId());

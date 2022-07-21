@@ -58,6 +58,7 @@ import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -289,10 +290,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void validar(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    private void validar(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (dto.getId() != null && !existe(dto)) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_EXISTE, "id"));
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_EXISTE, "id"));
         }
 
         dto.setTxtTerminal(StringUtils.trim(dto.getTxtTerminal()));
@@ -302,17 +303,21 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         if (dto.getCiclo() == null || dto.getCiclo().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ciclo.id"));
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ciclo.id"));
         }
 
         if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.ABONADO_COMERCIAL_OBLIGATORIO) != null
                 && (dto.getCodComercial() == null || dto.getCodComercial() <= 0)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_COMERCIAL));
         }
+
+        if (dto.getServicios() != null && !dto.getServicios().isEmpty())
+            if (dto.getPaquete() == null || dto.getPaquete().getId() == null)
+                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "paquete.id"));
     }
 
     @Override
-    protected void beforeCreate(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validar(dto);
@@ -442,7 +447,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return fechaLimite;
     }
 
-    public void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException {
+    public void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException, ApiException {
 
         if (pAbonado.getArticulos() != null && !pAbonado.getArticulos().isEmpty()) {
 
@@ -541,7 +546,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    protected void afterCreate(AbonadosCCDTO dto, AbonadosCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(AbonadosCCDTO dto, AbonadosCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
@@ -705,7 +710,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return bi;
     }
 
-    private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
+    private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validar(dto);
@@ -848,7 +853,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return dto;
     }
 
-    private void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
+    private void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         // se mueve al método afterModify
@@ -973,13 +978,14 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void createMessage(AbonadosCCDTO dto, AbonadosCCDTO original, Long queue) throws BusinessException, RuleException {
+    private void createMessage(AbonadosCCDTO dto, AbonadosCCDTO original, Long queue) throws BusinessException, RuleException, ApiException {
         if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
             messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto, original), new QueueMQDTO(queue)));
         }
     }
 
-    private void createMessageAt(AbonadosCCDTO dto, AbonadosCCDTO original, Long queue, Date dateEx) throws BusinessException, RuleException {
+    private void createMessageAt(AbonadosCCDTO dto, AbonadosCCDTO original, Long queue, Date dateEx)
+            throws BusinessException, RuleException, ApiException {
         if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
             if (UtilsEnum.instance.compararFechas(dateEx, new Date()) <= 0) {
                 createMessage(dto, original, queue);
@@ -1037,8 +1043,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean recienInstalado) throws BusinessException, RuleException {
+    private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean recienInstalado) throws BusinessException, RuleException, ApiException {
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
@@ -1201,8 +1208,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws BusinessException
      * @throws RuleException
      * @return devuelve instalado a true si acaba de instalar el abonado, si ya estaba devuelve false
+     * @throws ApiException
      */
-    private boolean instalarYmodificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private boolean instalarYmodificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         // aplicamos los cambios en bi
         boolean instalado = false;
         if (AbonadoCCUtils.debePasarBI(dto)) {
@@ -1337,8 +1345,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private void actualizarConsumosMinimos(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private void actualizarConsumosMinimos(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getConsumosMinimos() != null && !dto.getConsumosMinimos().isEmpty()) {
             for (AbonadoConsumoMinimoCCDTO item : dto.getConsumosMinimos()) {
                 if (item.getCodAbonado() == null || item.getCodSec() == null || item.getCodCliente() == null) {
@@ -1361,8 +1370,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private void actualizarAtributos(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private void actualizarAtributos(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         AbonadoAtributoCCDTO filtro = new AbonadoAtributoCCDTO();
         filtro.setAbonado(dto);
         AbonadoAtributoCCDTO aux = null;
@@ -1405,8 +1415,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private void actualizarDescuentosTarifarios(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private void actualizarDescuentosTarifarios(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         List<AbonadosDescTarifCCDTO> toCreate = null;
         List<AbonadosDescTarifCCDTO> toDelete = null;
@@ -1467,7 +1478,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    protected void beforeDelete(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros dto o id null");
         }
@@ -1552,7 +1563,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    protected void afterDelete(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         gestionarPenalizaciones(dto, new Date());
@@ -1606,8 +1617,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    public void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         Map<Long, IVOrdenesCCDTO> almacenCliente = new HashMap<>();
         Map<Long, IVOrdenesCCDTO> clienteAlmacen = new HashMap<>();
 
@@ -2067,10 +2079,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * Descrip: Cuando se realiza una baja del abonado, si este tiene histórico se eliminan todas las versiones posteriores a la fecha de baja. Lo
      * mismo ocurre con los abonados servicios es decir, borra todos los q tengan fdesde superior o igual a la fbaja y modifica la fhasta de aquellos
      * que tengan fhasta superior o igual a la fbaja.
+     * 
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void bajaAbonado(AbonadosCCDTO subcriptor) throws BusinessException, RuleException {
+    public void bajaAbonado(AbonadosCCDTO subcriptor) throws BusinessException, RuleException, ApiException {
 
         validateBajaAbonado(subcriptor);
 
@@ -2251,7 +2265,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return subscriptonDown;
     }
 
-    private void gestionarPenalizaciones(AbonadosCCDTO dto, Date fechaAplicacion) throws BusinessException, RuleException {
+    private void gestionarPenalizaciones(AbonadosCCDTO dto, Date fechaAplicacion) throws BusinessException, RuleException, ApiException {
         List<PenalizacionAbonadoCCDTO> plist = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
         if (plist != null && !plist.isEmpty()) {
             PenalizacionAbonadoCCDTO p = plist.get(0);// sólo una por abonado;
@@ -2324,7 +2338,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void bajaHijosAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private void bajaHijosAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         List<AbonadosCCDTO> listChilds = getChilds(dto);
 
@@ -2340,7 +2354,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void provisionParaBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private void provisionParaBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (activeAleaOnOff && !StringUtils.isBlank(dto.getIdProvision()) && dto.getCodProvision() != null) {
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
             accion.setFecEjecucion(dto.getFecBaja());
@@ -2454,7 +2468,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void anularBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void anularBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto == null || dto.getId() == null || dto.getCodSec() == null || dto.getFecBaja() == null || dto.getCliente() == null
                 || dto.getCliente().getId() == null) {
@@ -2549,7 +2563,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         // validaciones de entrada:
         if (dto == null || dto.getAbonadoObs() == null || dto.getAbonadoObs().getFecOperacion() == null) {
@@ -2973,7 +2987,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException {
+    public void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException {
 
         AbonadosCCDTO filtroPorId = new AbonadosCCDTO(abonado.getId());
 
@@ -3079,7 +3093,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getId() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
         }
@@ -3216,7 +3230,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         AbonadosCCDTO modify;
         AbonadosCCDTO original;
 
@@ -3305,7 +3319,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public AbonadosCCDTO create(AbonadosCCDTO abonado) throws BusinessException, RuleException {
+    public AbonadosCCDTO create(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
         return createSync.execute(getTxtTerminal(abonado), abonado, (dto) -> {
             return super.create(dto);
         });

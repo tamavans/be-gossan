@@ -5,7 +5,6 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.Socket;
-import java.net.UnknownHostException;
 
 import javax.annotation.PostConstruct;
 
@@ -20,6 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.process.dto.DatoSocket;
 import es.gossan.be.app.bi.process.dto.ProcessDTO;
 import es.gossan.be.app.bi.process.dto.STRegCargos;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -81,9 +81,10 @@ public class ProcessBusiness implements IProcessBusiness {
      * @param processDTO
      * @return Devuelve -1 en caso de error.
      * @throws BusinessException
+     * @throws ApiException
      * 
      */
-    public long enviarFacturas(ProcessDTO processDTO) throws BusinessException {
+    public long enviarFacturas(ProcessDTO processDTO) throws BusinessException, ApiException {
         long value = -1l;
 
         if (validarEnvioDatosProcessDTO(processDTO)) {
@@ -91,7 +92,7 @@ public class ProcessBusiness implements IProcessBusiness {
             DataOutputStream bufferSalida = null;
             DataInputStream bufferEntrada = null;
             try {
-                logger.info("Preparando conexion [" + server + "," + String.valueOf(puerto) + "]");
+                logger.info("Preparando conexion [" + server + "," + puerto + "]");
 
                 socket = new Socket(server, puerto);
                 /*
@@ -153,10 +154,9 @@ public class ProcessBusiness implements IProcessBusiness {
                     logger.error("PROC cachem - Input nulo!");
                     value = -1;
                 }
-            } catch (UnknownHostException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
             } catch (IOException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                logger.error(e.getMessage(), e);
+                throw new ApiException("Error en la ejecución del proceso de facturacion, pruebe a reiniciarlo");
             } finally {
                 if (bufferEntrada != null) {
                     try {
@@ -182,11 +182,11 @@ public class ProcessBusiness implements IProcessBusiness {
             }
 
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de validación de parametros de entrada en el sistema");
+            throw new ApiException("Error de validación de parametros de entrada del proceso de facturacion");
         }
 
         if (value <= 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error en la ejecución del proceso");
+            throw new ApiException("Error en la ejecución del proceso de facturacion, pruebe a reiniciarlo");
         }
         return value;
     }

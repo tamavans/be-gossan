@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.RegCuadranteDescuentoMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -37,7 +38,8 @@ public class RegCuadranteDescuentoMKBusiness extends AdapterBasicBusiness<RegCua
     }
 
     @Override
-    protected void afterCreate(RegCuadranteDescuentoMKDTO dto, RegCuadranteDescuentoMKDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(RegCuadranteDescuentoMKDTO dto, RegCuadranteDescuentoMKDTO created)
+            throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         if (dto.getCodLinea() == null) {

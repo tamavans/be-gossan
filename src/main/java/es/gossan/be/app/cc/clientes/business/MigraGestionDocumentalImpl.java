@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -29,7 +30,7 @@ public class MigraGestionDocumentalImpl implements IMigraGestionDocumental {
     private IGestionDocumentalFactory gestionDocumentalFactory;
 
     @Override
-    public void migra(MigraGestionDocumentalCCDTO filtroMigracion) throws RuleException, BusinessException {
+    public void migra(MigraGestionDocumentalCCDTO filtroMigracion) throws RuleException, BusinessException, ApiException {
         IGestionDocumentalStrategy googleDriveStrategy = gestionDocumentalFactory.getStrategy(Constantes.GestionDocumental.GOOGLE_DRIVE_STRATEGY);
         IGestionDocumentalStrategy diskStrategy = gestionDocumentalFactory.getStrategy(Constantes.GestionDocumental.DISK_STRATEGY);
         logger.info(String.format("Migrando de disco a GoogleDrive. Filtros [ %s , %s ]", String.valueOf(filtroMigracion.getIdMin()),

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -51,7 +52,7 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
     private IClienteCCBusiness clienteCCBusiness;
 
     @Override
-    public void envioFacturaDesdeFichero(FacturaEnvioDTO data, GosUserDTO gosUserDTO) throws BusinessException, RuleException {
+    public void envioFacturaDesdeFichero(FacturaEnvioDTO data, GosUserDTO gosUserDTO) throws BusinessException, RuleException, ApiException {
 
         List<FacturaBIDTO> list = null;
 
@@ -95,7 +96,8 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
     }
 
     @Override
-    public void enviarFactura(FacturaBIDTO dto, String mailNotificacion, GosUserDTO gosUserDTO) throws BusinessException, RuleException {
+    public void enviarFactura(FacturaBIDTO dto, String mailNotificacion, GosUserDTO gosUserDTO)
+            throws BusinessException, RuleException, ApiException {
         if (dto == null || dto.getId() == null || StringUtils.isBlank(dto.getMail()) || dto.getCodCliente() == null || dto.getFecEmision() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
         }

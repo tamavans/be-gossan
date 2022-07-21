@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -20,7 +21,6 @@ import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
-import es.gossan.common.utils.UtilsMessagesEnum;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.ResponseTransaction;
@@ -47,7 +47,7 @@ public class DoAteneaRetryRequest implements Serializable {
     @Autowired
     private IUtilsMessages utilsMessages;
 
-    public String retry(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException {
+    public String retry(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException, ApiException {
 
         Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(subscriber.getCliente().getId()));
 
@@ -65,12 +65,12 @@ public class DoAteneaRetryRequest implements Serializable {
                 transaction = service.get().createCreateLineService().createAdditionalLine((CreateAdditionalLine) ateneaLine);
             }
 
-            abonadoAtributoCCBusiness
-                    .persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+            abonadoAtributoCCBusiness.persistir(
+                    new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
             if (subscriber.getSubscribersChild() != null) {
                 for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
-                    abonadoAtributoCCBusiness
-                            .persistir(new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
+                    abonadoAtributoCCBusiness.persistir(
+                            new AbonadoAtributoCCDTO(child.getId(), Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID, transaction.getTransactionId()));
                 }
             }
 
@@ -79,6 +79,5 @@ public class DoAteneaRetryRequest implements Serializable {
             throw new RuleException(e.getMessage(), e);
         }
     }
-
 
 }

@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -39,7 +40,7 @@ public class PlantillaIncidenciaSPBusiness extends AdapterBasicBusiness<Plantill
     public void init() {
     }
 
-    private void deletePlanIncAsignacion(Long codPlantillaIncidencia) throws RuleException, BusinessException {
+    private void deletePlanIncAsignacion(Long codPlantillaIncidencia) throws RuleException, BusinessException, ApiException {
         List<PlanIncAsignacionesSPDTO> plantillasIncidenciasAsignaciones;
 
         plantillasIncidenciasAsignaciones = planIncAsignacionesSPBusiness
@@ -50,7 +51,7 @@ public class PlantillaIncidenciaSPBusiness extends AdapterBasicBusiness<Plantill
         }
     }
 
-    private void createPlanIncAsignacion(PlantillaIncidenciaSPDTO dto) throws RuleException, BusinessException {
+    private void createPlanIncAsignacion(PlantillaIncidenciaSPDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
             for (PlanIncAsignacionesSPDTO asignacion : dto.getAsignaciones()) {
 
@@ -62,21 +63,21 @@ public class PlantillaIncidenciaSPBusiness extends AdapterBasicBusiness<Plantill
     }
 
     @Override
-    protected void beforeDelete(PlantillaIncidenciaSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PlantillaIncidenciaSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         deletePlanIncAsignacion(dto.getId());
     }
 
     @Override
-    protected void afterCreate(PlantillaIncidenciaSPDTO dto, PlantillaIncidenciaSPDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PlantillaIncidenciaSPDTO dto, PlantillaIncidenciaSPDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         createPlanIncAsignacion(dto);
     }
 
     @Override
-    protected void afterModify(PlantillaIncidenciaSPDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(PlantillaIncidenciaSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         deletePlanIncAsignacion(dto.getId());

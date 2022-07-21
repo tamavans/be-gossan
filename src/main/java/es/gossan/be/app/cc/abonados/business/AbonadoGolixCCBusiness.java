@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoGolixCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -44,7 +45,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     }
 
     @Override
-    protected void beforeDelete(AbonadoGolixCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AbonadoGolixCCDTO dto) throws RuleException, BusinessException, ApiException {
         validarAbonado(dto);
 
         dto.setId(dto.getAbonado().getId());
@@ -53,7 +54,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     }
 
     @Override
-    protected void beforeCreate(AbonadoGolixCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AbonadoGolixCCDTO dto) throws RuleException, BusinessException, ApiException {
         validarAbonado(dto);
 
         super.beforeCreate(dto);
@@ -62,7 +63,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     }
 
     @Override
-    protected void beforeModify(AbonadoGolixCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AbonadoGolixCCDTO dto) throws RuleException, BusinessException, ApiException {
         validarAbonado(dto);
 
         dto.setId(dto.getAbonado().getId());
@@ -98,7 +99,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     }
 
     @Override
-    public void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
             if (dto.getAbonadoGolix() == null) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha informado el abonadoGolix");
@@ -111,7 +112,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     }
 
     @Override
-    public void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException {
+    public void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException, ApiException {
         if (dtoOld.getCodProvision() != null && dtoOld.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
             abonadosCCBusinessBeforeDelete(dtoOld);
         }
@@ -129,7 +130,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     }
 
     @Override
-    public void abonadosCCBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void abonadosCCBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
         abonadoGolix.setAbonado(new AbonadosCCDTO(dto.getId()));
         delete(abonadoGolix);

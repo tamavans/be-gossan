@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cobros.mapper.FormaPagoCOMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public class FormaPagoCOBusiness extends AdapterBasicBusiness<FormaPagoCODTO, Fo
     }
 
     @Override
-    protected void beforeCreate(FormaPagoCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(FormaPagoCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getIndTipo() != FormaPagoEnum.DOMICILIACION.getId() && dto.getIndTipo() != FormaPagoEnum.DEFECTO.getId()) {
@@ -80,7 +81,7 @@ public class FormaPagoCOBusiness extends AdapterBasicBusiness<FormaPagoCODTO, Fo
     }
 
     @Override
-    protected void beforeDelete(FormaPagoCODTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(FormaPagoCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         try {
@@ -97,7 +98,7 @@ public class FormaPagoCOBusiness extends AdapterBasicBusiness<FormaPagoCODTO, Fo
     }
 
     @Override
-    protected void beforeModify(FormaPagoCODTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(FormaPagoCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (dto.getIndTipo() == null) {

@@ -23,6 +23,7 @@ import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -87,13 +88,13 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     }
 
     @Override
-    protected void beforeCreate(QueryGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(QueryGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(QueryGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(QueryGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
     }

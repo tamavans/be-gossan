@@ -19,6 +19,7 @@ import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IDatosGeneralesBIBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -91,7 +92,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     }
 
     @Override
-    protected void beforeCreate(IVArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         dto.setFecActualizacion(new Date());
         validateCC(dto);
@@ -302,7 +303,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     }
 
     @Override
-    protected void beforeModify(IVArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         dto.setFecActualizacion(new Date());
         validateCC(dto);
@@ -312,7 +313,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     }
 
     @Override
-    protected void beforeDelete(IVArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().enUso(dto) > 0) {

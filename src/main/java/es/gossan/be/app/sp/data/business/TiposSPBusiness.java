@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.data.mapper.TiposSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,19 +41,19 @@ public class TiposSPBusiness extends AdapterBasicBusiness<TiposSPDTO, TiposSPMap
     }
 
     @Override
-    protected void beforeCreate(TiposSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(TiposSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateTiposSP(dto);
     }
 
     @Override
-    protected void beforeModify(TiposSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(TiposSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateTiposSP(dto);
     }
 
     @Override
-    protected void beforeDelete(TiposSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(TiposSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {

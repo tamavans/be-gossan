@@ -6,6 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.be.app.pr.mapper.FelixTemplatePRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -24,13 +25,13 @@ public class FelixTemplatePRBusiness extends AdapterBasicBusiness<FelixTemplateP
     }
 
     @Override
-    protected void beforeCreate(FelixTemplatePRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(FelixTemplatePRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(FelixTemplatePRDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(FelixTemplatePRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
     }

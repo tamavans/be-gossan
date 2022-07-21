@@ -9,6 +9,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -36,7 +37,7 @@ public class ConceptosCajaCOBusiness extends AdapterBasicBusiness<ConceptosCajaC
     }
 
     @Override
-    protected void beforeCreate(ConceptosCajaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ConceptosCajaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         if (StringUtils.isBlank(dto.getName())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CONCEPTOS_CAJA_CO_VALIDA_NOMBRE));
@@ -44,7 +45,7 @@ public class ConceptosCajaCOBusiness extends AdapterBasicBusiness<ConceptosCajaC
     }
 
     @Override
-    protected void beforeModify(ConceptosCajaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ConceptosCajaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         if (StringUtils.isBlank(dto.getName())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CONCEPTOS_CAJA_CO_VALIDA_NOMBRE));
@@ -52,7 +53,7 @@ public class ConceptosCajaCOBusiness extends AdapterBasicBusiness<ConceptosCajaC
     }
 
     @Override
-    protected void beforeDelete(ConceptosCajaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ConceptosCajaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         Long uso = null;

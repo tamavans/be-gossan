@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -68,7 +69,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     }
 
     @Override
-    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
+    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (importe == null) {
             ErroresRecepcionCSBDTO error = new ErroresRecepcionCSBDTO();

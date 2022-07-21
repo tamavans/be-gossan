@@ -16,6 +16,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -138,7 +139,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     }
 
     @Override
-    protected void beforeCreate(IVOrdenesCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -223,7 +224,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     }
 
     @Override
-    protected void afterCreate(IVOrdenesCCDTO dto, IVOrdenesCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(IVOrdenesCCDTO dto, IVOrdenesCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         // boolean guardarArticulo = false;
 
@@ -247,7 +248,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     }
 
     @Override
-    protected void beforeModify(IVOrdenesCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -270,8 +271,9 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private void eliminarArticulosNoRef(IVOrdenesCCDTO dto) throws BusinessException, RuleException {
+    private void eliminarArticulosNoRef(IVOrdenesCCDTO dto) throws BusinessException, RuleException, ApiException {
         IVOrdenesCCDTO old = findById(dto);
         HashMap<Long, IVOrdenListaCCDTO> mapaItem = new HashMap<Long, IVOrdenListaCCDTO>();
 
@@ -289,7 +291,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     }
 
     @Override
-    protected void afterModify(IVOrdenesCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         if (dto.getArticulos() != null) {

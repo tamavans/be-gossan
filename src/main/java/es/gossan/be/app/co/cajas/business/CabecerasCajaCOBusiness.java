@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.co.cajas.mapper.CabecerasCajaCOMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -54,7 +55,7 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     }
 
     @Override
-    protected void beforeCreate(CabecerasCajaCODTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(CabecerasCajaCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getCaja() == null || dto.getCaja().getId() == null) {
@@ -68,7 +69,7 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cerrarCaja(CabecerasCajaCODTO dto) throws BusinessException, RuleException {
+    public void cerrarCaja(CabecerasCajaCODTO dto) throws BusinessException, RuleException, ApiException {
         GosUserDTO user = null;
 
         if (dto == null || dto.getImpTotal() == null || dto.getImpTotal().doubleValue() < 0) {

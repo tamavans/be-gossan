@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.AgrupacionesMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -52,7 +53,7 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
     }
 
     @Override
-    protected void beforeCreate(AgrupacionesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AgrupacionesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -98,7 +99,7 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
     }
 
     @Override
-    protected void afterCreate(AgrupacionesMKDTO dto, AgrupacionesMKDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(AgrupacionesMKDTO dto, AgrupacionesMKDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         try {
@@ -124,10 +125,12 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
      * 
      * @param dto
      * @param eliminar
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void aplicarModificaciones(AgrupacionesMKDTO dto, List<AgrupacionesDescuentosMKDTO> eliminar) throws BusinessException, RuleException {
+    public void aplicarModificaciones(AgrupacionesMKDTO dto, List<AgrupacionesDescuentosMKDTO> eliminar)
+            throws BusinessException, RuleException, ApiException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }

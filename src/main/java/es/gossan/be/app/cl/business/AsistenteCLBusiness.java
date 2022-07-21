@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cl.mapper.AsistenteCLMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -44,7 +45,7 @@ public class AsistenteCLBusiness extends AdapterBasicBusiness<AsistenteCLDTO, As
     }
 
     @Override
-    protected void beforeDelete(AsistenteCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(AsistenteCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         try {
@@ -63,13 +64,13 @@ public class AsistenteCLBusiness extends AdapterBasicBusiness<AsistenteCLDTO, As
     }
 
     @Override
-    protected void afterDelete(AsistenteCLDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(AsistenteCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         pantallaCLBusiness.deleteAll(dto.getId());
     }
 
-    private void tratarAsignaciones(AsistenteCLDTO dto) throws BusinessException, RuleException {
+    private void tratarAsignaciones(AsistenteCLDTO dto) throws BusinessException, RuleException, ApiException {
         List<AsistenteAsignacionesCLDTO> listAsistenteAsignacionesCLDTO;
 
         // Busco las asignaciones del asistente
@@ -112,28 +113,28 @@ public class AsistenteCLBusiness extends AdapterBasicBusiness<AsistenteCLDTO, As
     }
 
     @Override
-    protected void beforeCreate(AsistenteCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AsistenteCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validatedBefore(dto);
     };
 
     @Override
-    protected void beforeModify(AsistenteCLDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AsistenteCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validatedBefore(dto);
     }
 
     @Override
-    protected void afterCreate(AsistenteCLDTO dto, AsistenteCLDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(AsistenteCLDTO dto, AsistenteCLDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         this.tratarAsignaciones(dto);
     }
 
     @Override
-    protected void afterModify(AsistenteCLDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(AsistenteCLDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         this.tratarAsignaciones(dto);

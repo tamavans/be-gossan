@@ -21,6 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -40,7 +41,7 @@ public class ServicioPTVZapiPRBusinessTest {
     private IUtilsMessages UtilsMessagesEnum;
 
     @Test(expected = RuleException.class)
-    public void shouldRuleExceptionWhenNoService() throws RuleException, BusinessException {
+    public void shouldRuleExceptionWhenNoService() throws RuleException, BusinessException, ApiException {
         // given
         final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(null, "TV VX");
         // when
@@ -49,7 +50,7 @@ public class ServicioPTVZapiPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldRuleExceptionWhenNoTempalte() throws RuleException, BusinessException {
+    public void shouldRuleExceptionWhenNoTempalte() throws RuleException, BusinessException, ApiException {
         // given
         final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, null);
         // when
@@ -58,7 +59,7 @@ public class ServicioPTVZapiPRBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void shouldRuleExceptionWhenExists() throws RuleException, BusinessException, GossanMapperException, SQLException {
+    public void shouldRuleExceptionWhenExists() throws RuleException, BusinessException, GossanMapperException, SQLException, ApiException {
         // given
         final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");
         given(servicioPTVZapiPRMapper.find(servicioZapi)).willReturn(Collections.singletonList(servicioZapi));
@@ -67,7 +68,7 @@ public class ServicioPTVZapiPRBusinessTest {
     }
 
     @Test
-    public void shouldSaveWhenZapiService() throws RuleException, BusinessException, GossanMapperException, SQLException {
+    public void shouldSaveWhenZapiService() throws RuleException, BusinessException, GossanMapperException, SQLException, ApiException {
 
         // given
         final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");

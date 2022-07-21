@@ -25,6 +25,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -88,7 +89,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRES_NEW)
-    public void contratarEmaginaTvNadal21(Long codCliente) throws RuleException, BusinessException {
+    public void contratarEmaginaTvNadal21(Long codCliente) throws RuleException, BusinessException, ApiException {
         ClienteCCDTO cliente = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
 
         if (cliente == null || cliente.getId() == null)
@@ -201,7 +202,8 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
         return abonadoServicio;
     }
 
-    private void controlEmaginaTvNadal21ChangeEmagineTvPremiumPromoToEmaginaTvFree(long codAbonado) throws BusinessException, RuleException {
+    private void controlEmaginaTvNadal21ChangeEmagineTvPremiumPromoToEmaginaTvFree(long codAbonado)
+            throws BusinessException, RuleException, ApiException {
         AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
 
         if (abonado.getPaquete() == null //

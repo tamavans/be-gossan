@@ -28,6 +28,7 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
 import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -96,7 +97,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
 
-    public void subscriberConfirm(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException {
+    public void subscriberConfirm(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
 
         filtroTxtTerminalCliente.setCliente(new ClienteCCDTO(phoneTransaction.getCustomerId()));
@@ -143,7 +144,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
     }
 
-    private void install(AbonadosCCDTO abonado, Date install) throws RuleException, BusinessException {
+    private void install(AbonadosCCDTO abonado, Date install) throws RuleException, BusinessException, ApiException {
 
         if (abonado.getFecInstalacion() != null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_INSTALADO));
@@ -164,7 +165,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         addCharges(abonado);
     }
 
-    private void addCharges(AbonadosCCDTO abonado) throws BusinessException, RuleException {
+    private void addCharges(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
         AbonadoAtributoCCDTO atributoNumeracion = abonadoAtributoCCBusiness.findById(
                 new AbonadoAtributoCCDTO(new AbonadosCCDTO(abonado.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_TIPO_NUMERACION)));
         if (atributoNumeracion != null) {
@@ -196,7 +197,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return cargo;
     }
 
-    private void migration(AbonadosCCDTO subscriber, Date migrationDate) throws RuleException, BusinessException {
+    private void migration(AbonadosCCDTO subscriber, Date migrationDate) throws RuleException, BusinessException, ApiException {
 
         MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
         migrationSubscriber.setCustomerId(subscriber.getCliente().getId());
@@ -309,7 +310,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return Optional.empty();
     }
 
-    public void subscriberDismiss(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException {
+    public void subscriberDismiss(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
         filtroTxtTerminalCliente.setCliente(new ClienteCCDTO(phoneTransaction.getCustomerId()));
         filtroTxtTerminalCliente.setTxtTerminal(phoneTransaction.getMsisdn());

@@ -5,6 +5,7 @@ import java.util.List;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteAtributoCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -23,8 +24,9 @@ public interface IClienteAtributoCCBusiness extends IBasicBusiness<ClienteAtribu
      *             Error de sistema.
      * @throws RuleException
      *             Error de validación.
+     * @throws ApiException
      */
-    ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException;
+    ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * Obtiene el listado de atributos de un usuario.

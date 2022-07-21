@@ -45,6 +45,7 @@ import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -160,7 +161,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Override
-    protected void beforeDelete(FacturaBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(FacturaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
@@ -194,7 +195,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Override
-    protected void afterDelete(FacturaBIDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(FacturaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         facturaAbonadoBIBusiness.delete(new FacturaAbonadoBIDTO(dto.getId()));
         facturaConceptoBIBusiness.delete(new FacturaConceptoBIDTO(dto.getId()));
@@ -303,7 +304,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException {
+    public Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException {
 
         if (factura.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -362,7 +363,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, LogCCBusiness.OPERACION operacion)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_FACTURA_INMEDIATA))
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
@@ -377,7 +378,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long crearFactura(ClientesBIDTO dto, FacturaBIDTO factura, List<FacturaConceptoBIDTO> fconceptos, LogCCBusiness.OPERACION operacion)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
 
         checkCreateInvoice(factura);
 
@@ -444,7 +445,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long crearAbono(FacturaBIDTO dto) throws BusinessException, RuleException {
+    public Long crearAbono(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.GENERAR_ABONO))
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
@@ -1000,10 +1001,12 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     /**
      * TODO: El algoritmo no tiene en cuenta los conceptos de descuentos
+     * 
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException {
+    public void modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         long linea = 0; // contador de líneas de las facturas
         List<FacturaConceptoBIDTO> corig = null;
 
@@ -1620,7 +1623,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException {
+    public void modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         try {
             getDao().actualizarDatosFactura(dto);
         } catch (Exception e) {
@@ -1673,7 +1676,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void deleteAbono(FacturaBIDTO dto) throws BusinessException, RuleException {
+    public void deleteAbono(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null || dto.getId() == null || dto.getTipDocum() == null || dto.getTotFactura() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
                     "Faltan datos: revisar numfactinterno, tipdocum, total factura");
@@ -1928,10 +1931,11 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * @param cliente
      *            cliente destino
      * @throws BusinessException
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambioCliente(FacturaBIDTO factura, ClienteCCDTO cliente) throws BusinessException, RuleException {
+    public void cambioCliente(FacturaBIDTO factura, ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
 
         List<CanceladoCODTO> cancelado = canceladoCOBusiness.find(new CanceladoCODTO().setNumFacInternoObject(factura.getId()));
         if (cancelado == null || cancelado.isEmpty()) {
@@ -2133,10 +2137,12 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * Pasa un abono a cobro al crearse. Se implementa para mantener la compatibilidad con la funcionalidad del binario. Si tiene activo
      * PASO_COBRO_AL_FACTURAR pasa a cobro automáticamente, en otro caso, si existe la factura origen en cartera y su importe es igual o mayor al del
      * abono se pasá a cobro y se amortiza.
+     * 
+     * @throws ApiException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void pasoACobrosAbono(FacturaBIDTO dto) throws BusinessException {
+    public void pasoACobrosAbono(FacturaBIDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
         }
@@ -2192,13 +2198,13 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void pasoACobros(FacturaBIDTO dto) throws BusinessException, RuleException {
+    public void pasoACobros(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         this.pasoACobros(dto, new Date());
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void pasoACobros(FacturaBIDTO dto, Date fechaGeneracion) throws BusinessException, RuleException {
+    public void pasoACobros(FacturaBIDTO dto, Date fechaGeneracion) throws BusinessException, RuleException, ApiException {
         logger.info(String.format("Paso a cobro [ %s ] Inicio", String.valueOf(Thread.currentThread().getId())));
 
         if (dto == null) {
@@ -2241,13 +2247,13 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException {
+    public void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         deshacerPasoACobro(dto, true);
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void deshacerPasoACobro(FacturaBIDTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException {
+    public void deshacerPasoACobro(FacturaBIDTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException, ApiException {
 
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
@@ -2281,9 +2287,10 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * @throws GossanMapperException
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
-    private void pasoACobrosCiclo(FacturaBIDTO dto) throws SQLException, GossanMapperException, BusinessException, RuleException {
+    private void pasoACobrosCiclo(FacturaBIDTO dto) throws SQLException, GossanMapperException, BusinessException, RuleException, ApiException {
         FacturaBIDTO filter = new FacturaBIDTO();
         filter.setIndPacobros(0);
         filter.setCodPeriodo(dto.getCodPeriodo());
@@ -2312,8 +2319,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * @param factura
      * @return
      * @throws BusinessException
+     * @throws ApiException
      */
-    private CarteraCODTO moverFacturaACobros(FacturaBIDTO factura, Date fechaGeneracion) throws BusinessException {
+    private CarteraCODTO moverFacturaACobros(FacturaBIDTO factura, Date fechaGeneracion) throws BusinessException, ApiException {
         CarteraCODTO cartera = null;
         TipoDocumentoEnum tdoc = TipoDocumentoEnum.inverse(factura.getTipDocum());
         if (tdoc.equals(TipoDocumentoEnum.INSTANTANEA) || tdoc.equals(TipoDocumentoEnum.CICLICA)
@@ -2473,8 +2481,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * 
      * @param factura
      * @throws BusinessException
+     * @throws ApiException
      */
-    private void pasarFacturaACobros(FacturaBIDTO factura, Date fechaGeneracion) throws BusinessException {
+    private void pasarFacturaACobros(FacturaBIDTO factura, Date fechaGeneracion) throws BusinessException, ApiException {
         TipoDocumentoEnum tdoc = TipoDocumentoEnum.inverse(factura.getTipDocum());
 
         if ((factura.getIndPacobros() == null || factura.getIndPacobros().intValue() < 1)
@@ -2563,7 +2572,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     private void pasarFacturaACobrosPago(Long codCartera, Long codCliente, Long indFormaPago, String txtNumformatopago, Long codTipDocum,
-            Double importe, FacturaBIDTO factura, CodigoProcesoPagoEnum codigoProcesoPago) throws BusinessException, RuleException {
+            Double importe, FacturaBIDTO factura, CodigoProcesoPagoEnum codigoProcesoPago) throws BusinessException, RuleException, ApiException {
         CollectionsCODTO c = new CollectionsCODTO();
         c.setCodCliente(codCliente);
         c.setCodFormaPago(indFormaPago);
@@ -2656,7 +2665,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public boolean facturacionCiclica(FacturaBIDTO factura, boolean simulacion) throws BusinessException {
+    public boolean facturacionCiclica(FacturaBIDTO factura, boolean simulacion) throws BusinessException, ApiException {
         synchronized (FacturaBIBusiness.class) {
             if (!isActiveProcFacturacion() && !isActiveProcCobro())
                 return facturacionCiclicaMultiProceso(factura, simulacion);
@@ -2667,7 +2676,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException {
+    public boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException, ApiException {
         int error = -1;
         String params = "";
 
@@ -2754,7 +2763,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         return list;
     }
 
-    private void logFacturacion(String nomUsuarora, boolean simulacion, String params) throws BusinessException, RuleException {
+    private void logFacturacion(String nomUsuarora, boolean simulacion, String params) throws BusinessException, RuleException, ApiException {
         LogCCDTO logcc = new LogCCDTO();
         logcc.setCodCliente(null);
         logcc.setCodAbonado(null);
@@ -2806,7 +2815,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
-    private void createMessagePasoACobros(FacturaBIDTO factura) throws BusinessException, RuleException {
+    private void createMessagePasoACobros(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException {
         try {
             TipoDocumentoEnum tdoc = TipoDocumentoEnum.inverse(factura.getTipDocum());
             boolean create;

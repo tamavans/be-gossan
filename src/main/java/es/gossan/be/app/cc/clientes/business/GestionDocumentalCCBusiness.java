@@ -21,6 +21,7 @@ import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -95,7 +96,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    protected void beforeCreate(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(GestionDocumentalCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validar(dto);
 
@@ -110,7 +111,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    protected void afterCreate(GestionDocumentalCCDTO dto, GestionDocumentalCCDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(GestionDocumentalCCDTO dto, GestionDocumentalCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         if (dto.getBinFichero() != null) {
             strategy.persistFile(dto);
@@ -118,7 +119,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    protected void afterModify(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(GestionDocumentalCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         if (dto.getBinFichero() != null) {
             if (strategy.exists(dto)) {
@@ -131,7 +132,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    protected void afterDelete(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(GestionDocumentalCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
         strategy.deleteFile(dto);
@@ -146,7 +147,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modificarEstado(GestionDocumentalCCDTO dto) throws BusinessException {
+    public void modificarEstado(GestionDocumentalCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getId() == null || dto.getIndEstado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }
@@ -171,7 +172,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    protected void beforeModify(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(GestionDocumentalCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validar(dto);
     }

@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -43,19 +44,19 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
     }
 
     @Override
-    protected void beforeCreate(AsignacionesSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(AsignacionesSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateSP(dto);
     }
 
     @Override
-    protected void beforeModify(AsignacionesSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AsignacionesSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateSP(dto);
     }
 
     @Override
-    protected void afterDelete(AsignacionesSPDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(AsignacionesSPDTO dto) throws RuleException, BusinessException, ApiException {
 
         super.afterDelete(dto);
         List<AsignacionesSPDTO> elist = null;

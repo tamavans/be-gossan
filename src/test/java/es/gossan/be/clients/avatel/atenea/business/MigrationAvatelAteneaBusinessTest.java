@@ -23,6 +23,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
@@ -50,7 +51,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
     @Test
     public void shouldMigrateSubscriberWhenSubscriber_NoOptional_NoFather_NoDefaultService_NoDismissOldServices()
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
 
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
@@ -84,7 +85,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
     @Test
     public void shouldMigrateSubscriberNoLockWhenSubscriber_NoOptional_NoFather_NoDefaultService_NoDismissOldServices()
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
 
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
@@ -120,7 +121,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
     @Test
     public void shouldMigrateSubscriberWhenSubscriber_NoOptional_NoFather_NoDefault_ServiceDismissOldServices()
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
 
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
@@ -156,7 +157,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
     @Test
     public void shouldMigrateSubscriberWhenSubscriber_Optional_NoFather_NoDefaultService_NoDismissOldServices_CustomAmmount_CustomName()
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
 
         // given
         final long idOptionalService = 1l;
@@ -215,7 +216,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
     @Test
     public void shouldMigrateSubscriberWhenSubscriber_Optional_NoFather_NoDefaultService_NoDismissOldServices_NoName_NoAmount()
-            throws RuleException, BusinessException {
+            throws RuleException, BusinessException, ApiException {
 
         // given
         final long idOptionalService = 1l;

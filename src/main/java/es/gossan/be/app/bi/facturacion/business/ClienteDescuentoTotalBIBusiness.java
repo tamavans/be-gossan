@@ -11,6 +11,7 @@ import es.gossan.be.app.bi.facturacion.mapper.ClienteDescuentoTotalBIMapper;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -42,19 +43,20 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
     }
 
     @Override
-    protected void beforeCreate(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validaciones(dto);
     }
 
     @Override
-    protected void beforeModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validaciones(dto);
     }
 
     @Override
-    protected void afterCreate(ClienteDescuentoTotalBIDTO dto, ClienteDescuentoTotalBIDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(ClienteDescuentoTotalBIDTO dto, ClienteDescuentoTotalBIDTO created)
+            throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         LogCCDTO log = new LogCCDTO();
         log.setClass(ClienteDescuentoTotalBIBusiness.class);
@@ -65,7 +67,7 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
     }
 
     @Override
-    protected void afterModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         LogCCDTO log = new LogCCDTO();
         log.setClass(ClienteDescuentoTotalBIBusiness.class);
@@ -76,7 +78,7 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
     }
 
     @Override
-    protected void afterDelete(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         LogCCDTO log = new LogCCDTO();
         log.setClass(ClienteDescuentoTotalBIBusiness.class);

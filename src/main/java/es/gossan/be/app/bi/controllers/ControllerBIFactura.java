@@ -22,6 +22,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -101,6 +102,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -113,6 +116,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -125,6 +130,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -152,6 +159,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -166,6 +175,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -192,6 +203,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ax) {
+            throw new UnprocessableEntity(ax.getMessage(), ax);
         }
     }
 
@@ -312,7 +325,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @RequestMapping(path = "/crear-abono", method = RequestMethod.POST)
-    public Long crearAbono(@RequestBody FacturaBIDTO dto) throws BusinessException, RuleException {
+    public Long crearAbono(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().crearAbono(dto);
         } catch (RuleException re) {
@@ -320,6 +333,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -345,6 +360,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -361,6 +378,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ax) {
+            throw new UnprocessableEntity(ax.getMessage(), ax);
         }
         return numf;
     }
@@ -375,6 +394,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -388,6 +409,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -454,6 +477,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -464,6 +489,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -474,6 +501,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -484,6 +513,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -496,6 +527,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

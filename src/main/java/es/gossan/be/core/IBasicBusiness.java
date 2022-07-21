@@ -3,6 +3,7 @@ package es.gossan.be.core;
 import java.io.Serializable;
 import java.util.List;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.core.BasicDTO;
@@ -18,11 +19,11 @@ public interface IBasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterf
 
     void init();
 
-    E create(E entity) throws BusinessException, RuleException;
+    E create(E entity) throws BusinessException, RuleException, ApiException;
 
-    void delete(E entity) throws BusinessException, RuleException;
+    void delete(E entity) throws BusinessException, RuleException, ApiException;
 
-    E modify(E entity) throws BusinessException, RuleException;
+    E modify(E entity) throws BusinessException, RuleException, ApiException;
 
     E findById(E dto) throws BusinessException, RuleException;
 

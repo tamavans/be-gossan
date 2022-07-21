@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.data.mapper.TrabajosSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -45,19 +46,19 @@ public class TrabajosSPBusiness extends AdapterBasicBusiness<TrabajosSPDTO, Trab
     }
 
     @Override
-    protected void beforeCreate(TrabajosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(TrabajosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
         validateTrabajos(dto);
     }
 
     @Override
-    protected void beforeModify(TrabajosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(TrabajosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
         validateTrabajos(dto);
     }
 
     @Override
-    protected void afterCreate(TrabajosSPDTO dto, TrabajosSPDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(TrabajosSPDTO dto, TrabajosSPDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         if (dto.getTipos() != null) {
             for (TiposSPDTO tipo : dto.getTipos())
@@ -66,7 +67,7 @@ public class TrabajosSPBusiness extends AdapterBasicBusiness<TrabajosSPDTO, Trab
     }
 
     @Override
-    protected void afterModify(TrabajosSPDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(TrabajosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         relTipoTrabajoSPBusiness.delete(new RelTipoTrabajoSPDTO(null, dto));
         if (dto.getTipos() != null) {
@@ -76,13 +77,13 @@ public class TrabajosSPBusiness extends AdapterBasicBusiness<TrabajosSPDTO, Trab
     }
 
     @Override
-    protected void afterDelete(TrabajosSPDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(TrabajosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         relTipoTrabajoSPBusiness.delete(new RelTipoTrabajoSPDTO(null, dto));
     }
 
     @Override
-    protected void beforeDelete(TrabajosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(TrabajosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {

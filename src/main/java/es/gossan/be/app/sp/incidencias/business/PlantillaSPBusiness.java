@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -41,7 +42,7 @@ public class PlantillaSPBusiness extends AdapterBasicBusiness<PlantillaSPDTO, Pl
     }
 
     @Override
-    protected void beforeDelete(PlantillaSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(PlantillaSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         List<PlantillaIncidenciaSPDTO> plantillasIncidencias;
@@ -54,7 +55,7 @@ public class PlantillaSPBusiness extends AdapterBasicBusiness<PlantillaSPDTO, Pl
     }
 
     @Override
-    protected void afterCreate(PlantillaSPDTO dto, PlantillaSPDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(PlantillaSPDTO dto, PlantillaSPDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
         //
         // Guardo las incidencias
@@ -70,7 +71,7 @@ public class PlantillaSPBusiness extends AdapterBasicBusiness<PlantillaSPDTO, Pl
     }
 
     @Override
-    protected void afterModify(PlantillaSPDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(PlantillaSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
         //
         // Actualizo las incidencia
@@ -90,7 +91,7 @@ public class PlantillaSPBusiness extends AdapterBasicBusiness<PlantillaSPDTO, Pl
     }
 
     @Override
-    protected void beforeCreate(PlantillaSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(PlantillaSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -99,7 +100,7 @@ public class PlantillaSPBusiness extends AdapterBasicBusiness<PlantillaSPDTO, Pl
     }
 
     @Override
-    protected void beforeModify(PlantillaSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(PlantillaSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {

@@ -22,6 +22,7 @@ import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -92,8 +93,10 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
 
     /**
      * id podrá ser el numFactInterno de una factura o el codIntroCartera de una deuda
+     * 
+     * @throws ApiException
      */
-    public void pagarDeudaFactura(Long id, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException {
+    public void pagarDeudaFactura(Long id, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException, ApiException {
         FacturaBIDTO factura = null;
         CarteraCODTO cartera = null;
 
@@ -119,7 +122,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
 
     }
 
-    private void pagarDeuda(CarteraCODTO cartera, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException {
+    private void pagarDeuda(CarteraCODTO cartera, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException, ApiException {
         CollectionsCODTO collections = null;
 
         collections = new CollectionsCODTO();
@@ -146,7 +149,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
     }
 
     @Override
-    public void aplicarDevolucionFactura(DevolucionFacturaDTO devolucionFactura) throws BusinessException, RuleException {
+    public void aplicarDevolucionFactura(DevolucionFacturaDTO devolucionFactura) throws BusinessException, RuleException, ApiException {
         FacturaBIDTO factura = null;
 
         if (devolucionFactura.getIdGossan() == null) {
@@ -227,7 +230,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
         }
     }
 
-    private void crearMensajeDevolucion(DevolucionDTO devolucion) throws BusinessException, RuleException {
+    private void crearMensajeDevolucion(DevolucionDTO devolucion) throws BusinessException, RuleException, ApiException {
         try {
             ObjectMapper mapper;
             mapper = new ObjectMapper();
@@ -243,7 +246,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
         }
     }
 
-    private void crearIncidenciaDevolucion(DevolucionDTO devolucion) throws BusinessException, RuleException {
+    private void crearIncidenciaDevolucion(DevolucionDTO devolucion) throws BusinessException, RuleException, ApiException {
         ParamGSDTO param = null;
         Long estado = null;
         String descripcion = null;

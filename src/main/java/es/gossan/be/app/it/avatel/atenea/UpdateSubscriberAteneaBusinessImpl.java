@@ -14,6 +14,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -49,7 +50,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
     private IUtilsMessages utilsMessages;
 
     @Override
-    public void update(AbonadosCCDTO subscriber, UpdateLine updatePackageAtenea) throws RuleException, BusinessException {
+    public void update(AbonadosCCDTO subscriber, UpdateLine updatePackageAtenea) throws RuleException, BusinessException, ApiException {
 
         Optional<DomainDTO> domain = abonadosCCBusiness.obtenerDominio(new AbonadosCCDTO(subscriber.getId()));
 
@@ -93,7 +94,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
         }
     }
 
-    private void updateAtributosChilds(AbonadosCCDTO child) throws BusinessException, RuleException {
+    private void updateAtributosChilds(AbonadosCCDTO child) throws BusinessException, RuleException, ApiException {
         List<AbonadoAtributoCCDTO> attr = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(child.getId())));
 
         if (attr != null) {
@@ -113,8 +114,9 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
      * @param dto
      * @throws BusinessException
      * @throws RuleException
+     * @throws ApiException
      */
-    private void actualizarAtributos(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private void actualizarAtributos(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         AbonadoAtributoCCDTO filtro = new AbonadoAtributoCCDTO();
         filtro.setAbonado(dto);
         AbonadoAtributoCCDTO aux = null;

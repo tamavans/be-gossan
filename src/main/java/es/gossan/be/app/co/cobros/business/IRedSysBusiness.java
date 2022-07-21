@@ -1,5 +1,6 @@
 package es.gossan.be.app.co.cobros.business;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -10,18 +11,18 @@ import es.gossan.common.dto.app.co.cobros.RedSysResponseDTO;
 
 public interface IRedSysBusiness {
 
-    PayDTO genPayWithSign(FacturaBIDTO factura) throws RuleException, BusinessException;
+    PayDTO genPayWithSign(FacturaBIDTO factura) throws RuleException, BusinessException, ApiException;
 
-    void sendPayEmailSms(CarteraCODTO cartera) throws RuleException, BusinessException;
+    void sendPayEmailSms(CarteraCODTO cartera) throws RuleException, BusinessException, ApiException;
 
-    CarteraCODTO processPaySign(RedSysResponseDTO dto) throws RuleException, BusinessException;
+    CarteraCODTO processPaySign(RedSysResponseDTO dto) throws RuleException, BusinessException, ApiException;
 
-    PayDTO genCreateReferenceWithSign(ClienteCCDTO cliente) throws RuleException, BusinessException;
+    PayDTO genCreateReferenceWithSign(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException;
 
-    void deleteReference(ClienteCCDTO cliente) throws RuleException, BusinessException;
+    void deleteReference(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException;
 
-    void sendCharge(CarteraCODTO cartera) throws RuleException, BusinessException;
+    void sendCharge(CarteraCODTO cartera) throws RuleException, BusinessException, ApiException;
 
-    PayDTO genPayWithSign(FacturaBIDTO f, boolean forBizum) throws RuleException, BusinessException;
+    PayDTO genPayWithSign(FacturaBIDTO f, boolean forBizum) throws RuleException, BusinessException, ApiException;
 
 }

@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
@@ -62,7 +63,7 @@ public class ServicioFinetworkPRBusiness extends AdapterBasicBusiness<ServicioFi
     }
 
     @Override
-    protected void beforeCreate(ServicioFinetworkPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ServicioFinetworkPRDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validate(dto);

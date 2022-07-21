@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.bi.facturacion.mapper.ClientesBIMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 
@@ -28,7 +29,7 @@ public interface IClientesBIBusiness extends IBasicBusiness<ClientesBIDTO, Clien
 
     void duplicarCliente(ClientesBIDTO dto) throws BusinessException;
 
-    void generarPeriodosClienteAltaAbonado(ClientesBIDTO dto) throws BusinessException;
+    void generarPeriodosClienteAltaAbonado(ClientesBIDTO dto) throws BusinessException, ApiException;
 
     void generarPeriodosClienteCambioAbonado(ClientesBIDTO dto) throws BusinessException;
 

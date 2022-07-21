@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.LocalidadGEMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -52,7 +53,7 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
     }
 
     // Si el código postal no exixte lo damos de alta para tenerlo disponible en un futuro
-    private void createCodigoPostal(LocalidadGEDTO dto) throws BusinessException, RuleException {
+    private void createCodigoPostal(LocalidadGEDTO dto) throws BusinessException, RuleException, ApiException {
         CodigoPostalGEDTO codigoPostal = new CodigoPostalGEDTO();
 
         codigoPostal.setCodPostal(dto.getPostalCode());
@@ -68,14 +69,14 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
     }
 
     @Override
-    protected void beforeCreate(LocalidadGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(LocalidadGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         validaciones(dto);
     }
 
     @Override
-    protected void beforeModify(LocalidadGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(LocalidadGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
         validaciones(dto);
@@ -95,7 +96,7 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
     }
 
     @Override
-    protected void afterCreate(LocalidadGEDTO dto, LocalidadGEDTO created) throws RuleException, BusinessException {
+    protected void afterCreate(LocalidadGEDTO dto, LocalidadGEDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
         createCodigoPostal(dto);
@@ -108,14 +109,14 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
     }
 
     @Override
-    protected void afterModify(LocalidadGEDTO dto) throws RuleException, BusinessException {
+    protected void afterModify(LocalidadGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
         createCodigoPostal(dto);
     }
 
     @Override
-    protected void beforeDelete(LocalidadGEDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(LocalidadGEDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         try {
             if (getDao().erasable(dto).intValue() != 0) {

@@ -14,6 +14,7 @@ import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -56,7 +57,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
     }
 
     @Override
-    protected void beforeCreate(ClienteFacturasCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ClienteFacturasCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
         if (dto.getCliente() == null || dto.getCliente().getId() == null) {
@@ -126,7 +127,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
     }
 
     @Override
-    protected void beforeDelete(ClienteFacturasCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeDelete(ClienteFacturasCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
         if (dto.getContador() != null && dto.getContador().intValue() == 1) {
@@ -148,7 +149,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
     }
 
     @Override
-    protected void afterDelete(ClienteFacturasCCDTO dto) throws RuleException, BusinessException {
+    protected void afterDelete(ClienteFacturasCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
         try {
             if (!StringUtils.isBlank(dto.getTxtNumformatopago()) && !seUsaEnOtrasFormasDePago(dto) && getDao().validarExisteCliente(dto) == 0

@@ -25,6 +25,7 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
 import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
@@ -69,7 +70,7 @@ public class AvatelAteneaBusinessImplConfirmTest {
     private IUtilsMessages utilsMessages;
 
     @Test
-    public void shouldGetMigrateSubscriberWhenSubscriberConfirm() throws RuleException, BusinessException {
+    public void shouldGetMigrateSubscriberWhenSubscriberConfirm() throws RuleException, BusinessException, ApiException {
 
         // given
         final PhoneTransactionInfo phoneInfo = new PhoneTransactionInfo();
