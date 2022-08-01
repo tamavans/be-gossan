@@ -324,6 +324,15 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
+    @RequestMapping(path = "/pararProceso", method = RequestMethod.GET)
+    public void pararProcesoFactuacion() {
+        try {
+            getBusiness().pararProceso();
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        }
+    }
+
     @RequestMapping(path = "/crear-abono", method = RequestMethod.POST)
     public Long crearAbono(@RequestBody FacturaBIDTO dto) {
         try {
@@ -414,7 +423,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura/{id}", method = RequestMethod.POST, produces = MediaType.APPLICATION_PDF_VALUE)
+    @RequestMapping(path = "/imprime-factura/{id}", method = RequestMethod.POST)
     public byte[] imprimeDefault(@PathVariable Long id) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), OrigenPeticionEnum.SERVICIO_REST.getValor());
@@ -426,7 +435,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura/{id}/{modoImpresion}", method = RequestMethod.POST, produces = MediaType.APPLICATION_PDF_VALUE)
+    @RequestMapping(path = "/imprime-factura/{id}/{modoImpresion}", method = RequestMethod.POST)
     public byte[] imprime(@PathVariable Long id, @PathVariable Integer modoImpresion) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), (modoImpresion == null) ? OrigenPeticionEnum.SERVICIO_REST.getValor() : modoImpresion);

@@ -362,6 +362,16 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
+    public void pararProceso() throws RuleException {
+        try {
+            sshBusiness.pararProcesoFactuacion();
+        } catch (BusinessException e) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_PROCESO_ESTADO_ERROR));
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, LogCCBusiness.OPERACION operacion)
             throws BusinessException, RuleException, ApiException {
 

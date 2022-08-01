@@ -132,4 +132,6 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     byte[] imprimeElectronica(FacturaBIDTO factura) throws BusinessException, RuleException;
 
+    void pararProceso() throws RuleException;
+
 }

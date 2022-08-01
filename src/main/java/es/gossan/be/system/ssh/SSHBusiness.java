@@ -145,7 +145,7 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
                 }
             }
 
-            error = ejecutarComandoInterno(param.getValor());
+            error = ejecutarComandoInterno(comandoSb.toString());
 
             log(comandoSb.toString());
         }
