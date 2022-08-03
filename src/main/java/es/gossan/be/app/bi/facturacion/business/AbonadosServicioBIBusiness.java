@@ -135,7 +135,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    protected void beforeModify(AbonadosServicioBIDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(AbonadosServicioBIDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -498,11 +498,11 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
         return null;
     }
 
-    private void validarSolapeDeFechas(AbonadosServicioBIDTO dto) throws BusinessException, RuleException {
+    private void validarSolapeDeFechas(AbonadosServicioBIDTO dto) throws BusinessException, ApiException {
         try {
             if (this.getDao().solapeDeFechasGenerico(dto) > 0)
-                throw new RuleException(
-                        utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA, dto.getCodServicio().toString()));
+                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA,
+                        "(" + dto.getFecDesde().toString() + " - " + dto.getFecHasta().toString() + ")", dto.getCodServicio().toString()));
         } catch (SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         } catch (GossanMapperException sql) {
