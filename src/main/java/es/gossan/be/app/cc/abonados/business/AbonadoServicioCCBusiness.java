@@ -983,10 +983,15 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         if (dto.getServicio() == null || dto.getServicio().getId() == null)
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "servicio.id"));
 
-        // Valores requeridos función configurarValoresDefectoServicioPaquete
-        if (StringUtils.isBlank(dto.getTxtConcepto()) || dto.getImpPrecio() == null) {
-            if (dto.getAbonado() == null || dto.getAbonado().getPaquete() == null || dto.getAbonado().getPaquete().getId() == null)
-                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonado.paquete.id"));
+        if (dto.getId() == null) { // Creación abonado servicio
+
+            // Valores requeridos función configurarValoresDefectoServicioPaquete
+            if (StringUtils.isBlank(dto.getTxtConcepto()) || dto.getImpPrecio() == null) {
+                if (dto.getAbonado() == null || dto.getAbonado().getPaquete() == null || dto.getAbonado().getPaquete().getId() == null)
+                    throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonado.paquete.id"));
+            }
+        } else { // Modificación abonado servicio
+
         }
     }
 }
