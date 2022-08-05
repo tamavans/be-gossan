@@ -258,18 +258,6 @@
                     AND A.COD_SERVICIO   = E.COD_SERVICIO
                     AND E.IND_FACTURACION= #{tipoFacturacion}
     </select>
-    
-    <select id="existeServicioYNoBaja" parameterType="AbonadosServicioBIDTO" resultType="int">
-        select count(1)
-        from bi_abonadoservicio bs
-        where cod_abonado = #{codAbonado}
-          and cod_servicio = #{codServicio}
-          and bs.cod_sec = ( select MAX (subb.cod_sec) 
-                            from bi_abonadoservicio subb 
-                            where subb.cod_servicio = bs.cod_Servicio 
-                                  and subb.cod_abonado= bs.cod_abonado)
-          and bs.fec_hasta is null
-    </select>
 
     <select id="findCCMatch" parameterType="AbonadosServicioBIDTO" resultMap="basiAbonadoServicio">
         SELECT 

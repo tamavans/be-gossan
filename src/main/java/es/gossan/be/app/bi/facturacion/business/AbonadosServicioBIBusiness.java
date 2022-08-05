@@ -199,21 +199,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Boolean existeServicioYNoBaja(AbonadosServicioBIDTO dto) throws BusinessException {
-        if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    new Exception("Faltan parametros" + UtilsEnum.instance.toStringObject(dto)));
-        }
-        try {
-            return getDao().existeServicioYNoBaja(dto) > 0;
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto)));
-        }
-
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void anularBajaServicio(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodSec() == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

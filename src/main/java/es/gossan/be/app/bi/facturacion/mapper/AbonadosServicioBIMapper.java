@@ -54,16 +54,6 @@ public interface AbonadosServicioBIMapper extends BaseMapperInterface<AbonadosSe
      */
     List<AbonadosServicioBIDTO> serviciosParaRehabilitar(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 
-    /**
-     * Comprueba que el servicio exista y no esté en baja
-     * 
-     * @param dto
-     * @return devuelve un valor mayor que cero si existe y está activo (fec_hasta null ) en otro caso 0
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    int existeServicioYNoBaja(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
-
     void eliminarPorAbonado(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 
     void updateRehabilitacionProrrateo(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;

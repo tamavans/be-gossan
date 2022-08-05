@@ -26,8 +26,6 @@ public interface IAbonadosServicioBIBusiness extends IBasicBusiness<AbonadosServ
 
     void eliminarSuspension(AbonadosServicioBIDTO dto) throws BusinessException;
 
-    Boolean existeServicioYNoBaja(AbonadosServicioBIDTO dto) throws BusinessException;
-
     void eliminarPorAbonado(AbonadosServicioBIDTO dto) throws BusinessException;
 
     void rehaiblitarProrrateo(AbonadosServicioBIDTO dto) throws BusinessException;
