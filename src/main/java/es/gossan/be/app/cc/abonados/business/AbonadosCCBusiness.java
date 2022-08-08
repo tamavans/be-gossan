@@ -1055,6 +1055,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
                 // !! vamos actualizando el valor de numCiclosAplicar
                 for (AbonadoServicioCCDTO ascc : dto.getServicios()) {
+                    ascc.setAbonado(dto);
 
                     /*
                      * Pongo esto aquí porque se ha detectado abonadosServicios facturables que no estaban en BI, expongo la siguación:
@@ -1099,9 +1100,23 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         if (ascc.getId() == null || ascc.getId().longValue() == 0l) {
                             abonadosServicioBIBusiness.create(asbi);
                         } else {
-                            ascc.setAbonado(dto);
                             AbonadoServicioCCDTO asccOriginal = abonadoServicioCCBusiness.findById(ascc);
-                            AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbi);
+
+                            AbonadosServicioBIDTO asbiFindCCMatch = new AbonadosServicioBIDTO();
+
+                            asbiFindCCMatch.setCodAbonado(asccOriginal.getAbonado().getId());
+                            asbiFindCCMatch.setCodServicio(asccOriginal.getServicio().getId());
+                            asbiFindCCMatch.setFecDesde(asccOriginal.getFecDesde());
+                            asbiFindCCMatch.setFecHasta(asccOriginal.getFecHasta());
+
+                            AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+
+                            if (asbiOriginal == null) {
+                                logger.info("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString()
+                                        + ". Se realiza la búsqueda por fecha de instalación del abonado.");
+                                asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
+                                asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+                            }
 
                             // si no es facturable lo creamos
                             if (!asccOriginal.isbIndFacturable() && asbiOriginal == null) {
@@ -1109,6 +1124,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                     asbi.setFecDesde(ascc.getFecOperacion());
                                 abonadosServicioBIBusiness.create(asbi);
                             } else {
+                                if (asbiOriginal == null)
+                                    throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
+                                            BusinessErrorCode.ERROR_INTERNO.getCode());
+
                                 // comparamso con cc, si ha cambios en cc los aplicamos en bi, en otro caso pasamos...
                                 if (!asccOriginal.equals(ascc)) {
 
@@ -1148,19 +1167,27 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
                         if (ascc.getId() != null && ascc.getId().longValue() != 0l) {
 
-                            asbi = new AbonadosServicioBIDTO();
-                            asbi.setCodAbonado(dto.getId());
-                            asbi.setCodServicio(ascc.getServicio().getId());
+                            AbonadoServicioCCDTO asccOriginal = abonadoServicioCCBusiness.findById(ascc);
 
-                            if (UtilsEnum.instance.compararFechas(ascc.getFecDesde(), dto.getFecInstalacion()) <= 0) {
-                                asbi.setFecDesde(dto.getFecInstalacion());
-                            } else {
-                                asbi.setFecDesde(ascc.getFecDesde());
+                            AbonadosServicioBIDTO asbiFindCCMatch = new AbonadosServicioBIDTO();
+
+                            asbiFindCCMatch.setCodAbonado(asccOriginal.getAbonado().getId());
+                            asbiFindCCMatch.setCodServicio(asccOriginal.getServicio().getId());
+                            asbiFindCCMatch.setFecDesde(asccOriginal.getFecDesde());
+                            asbiFindCCMatch.setFecHasta(asccOriginal.getFecHasta());
+
+                            AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+
+                            if (asbiOriginal == null) {
+                                logger.info("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString()
+                                        + ". Se realiza la búsqueda por fecha de instalación del abonado.");
+                                asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
+                                asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
                             }
 
-                            asbi.setFecHasta(ascc.getFecHasta());
-
-                            AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbi);
+                            if (asccOriginal.isbIndFacturable() && asbiOriginal == null)
+                                throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
+                                        BusinessErrorCode.ERROR_INTERNO.getCode());
 
                             if (asbiOriginal != null) {
                                 if (Boolean.TRUE.equals(dto.getHistorico())) {
