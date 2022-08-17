@@ -232,16 +232,18 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
             }
         } else {
 
-            if (listReferenciasRemesas.size() > 1) {
-                for (ReferenciasRemesaCODTO referenciasRemesaLoop : listReferenciasRemesas) {
-                    if (StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), referenciasRemesaLoop.getTxtCtaAct())) {
-                        referenciasRemesa = referenciasRemesaLoop;
-                    } else {
-                        eliminarMandato(referenciasRemesaLoop);
+            if (!listReferenciasRemesas.isEmpty()) {
+                if (listReferenciasRemesas.size() > 1) {
+                    for (ReferenciasRemesaCODTO referenciasRemesaLoop : listReferenciasRemesas) {
+                        if (StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), referenciasRemesaLoop.getTxtCtaAct())) {
+                            referenciasRemesa = referenciasRemesaLoop;
+                        } else {
+                            eliminarMandato(referenciasRemesaLoop);
+                        }
                     }
+                } else {
+                    referenciasRemesa = listReferenciasRemesas.get(0);
                 }
-            } else {
-                referenciasRemesa = listReferenciasRemesas.get(0);
             }
         }
 
