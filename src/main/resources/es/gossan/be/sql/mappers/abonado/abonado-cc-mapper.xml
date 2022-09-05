@@ -203,7 +203,7 @@
         UPDATE CC_ABONADOS c
         SET     COD_PASS_TOKEN = #{codPassTokenSave,  javaType=long,jdbcType=NUMERIC}
         WHERE COD_ABONADO = #{id}
-                AND c.cod_sec = (SELECT MIN(s.cod_sec) FROM CC_ABONADOS s WHERE s.cod_abonado = c.cod_abonado)
+                AND c.cod_sec = (SELECT MAX(s.cod_sec) FROM CC_ABONADOS s WHERE s.cod_abonado = c.cod_abonado)
     </update>
     
     <update id="desinstalarAbonado" parameterType="AbonadosCCDTO">
