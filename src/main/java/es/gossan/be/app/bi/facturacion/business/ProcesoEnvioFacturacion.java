@@ -117,9 +117,14 @@ public class ProcesoEnvioFacturacion {
             urlBase += "&GetBill=";
         }
 
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
-        if (param != null) {
-            empresa = param.getValor();
+        if (configMail.containsKey(FinalParamGSEnum.NOMBRE_EMPRESA.getKey())) {
+            empresa = configMail.get(FinalParamGSEnum.NOMBRE_EMPRESA.getKey());
+        }
+        if (empresa == null) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
+            if (param != null) {
+                empresa = param.getValor();
+            }
         }
 
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ADOBE_LOGO);
