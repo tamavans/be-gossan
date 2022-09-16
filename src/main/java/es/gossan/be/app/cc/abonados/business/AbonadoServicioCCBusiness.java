@@ -966,9 +966,14 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
     private void validarSolapeDeFechas(AbonadoServicioCCDTO dto) throws BusinessException, ApiException {
         try {
-            if (this.getDao().solapeDeFechasGenerico(dto) > 0)
+            if (this.getDao().solapeDeFechasGenerico(dto) > 0) {
+                String fecDesde = dto.getFecDesde() == null ? "null" : dto.getFecDesde().toString();
+                String fecHasta = dto.getFecHasta() == null ? "null" : dto.getFecHasta().toString();
+                String id = dto.getServicio() == null || dto.getServicio().getId() == null ? "null" : dto.getServicio().getId().toString();
+
                 throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA,
-                        "(" + dto.getFecDesde().toString() + " - " + dto.getFecHasta().toString() + ")", dto.getServicio().getId().toString()));
+                        "(" + fecDesde + " - " + fecHasta + ")", id));
+            }
         } catch (SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         } catch (GossanMapperException sql) {
