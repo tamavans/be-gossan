@@ -727,6 +727,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setFecHasta(original.getFecHasta());
         dto.setFecAlta(original.getFecAlta());
         dto.setFecDesde(original.getFecDesde());
+        dto.setCodSec(original.getCodSec());
 
         if (original.getFecInstalacion() != null)
             dto.setFecInstalacion(original.getFecInstalacion());
