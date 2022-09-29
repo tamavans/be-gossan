@@ -105,6 +105,13 @@ public class SpringSwaggerConfig {
                 .securityContexts(Arrays.asList(securityContext())).groupName("General");
     }
 
+    @Bean
+    public Docket apiSistemasProvision() {
+        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.pr.controller"))
+                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Sistemas provision")).securitySchemes(Arrays.asList(apiKey()))
+                .securityContexts(Arrays.asList(securityContext())).groupName("Sistemas provision");
+    }
+
     private ApiInfo apiInfo(String nameAPI) {
         return new ApiInfo(nameAPI, "----", "© Gossan Information Technologies SL", "Terms of service",
                 new Contact("Gossan ", "http://gossan.com/", "jmguti@gossan.es"), "License of API", "http://gossan.com/api/license",
