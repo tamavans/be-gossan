@@ -20,6 +20,7 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaFinesDeSemanaBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaImpagadoBusiness;
+import es.gossan.be.clients.emagina.business.IEmaginaMigracionGDBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaNadal21Business;
 import es.gossan.be.clients.emagina.business.IEmaginaProcessBusiness;
 import es.gossan.be.clients.emagina.dto.ConfirmacionContratoDTO;
@@ -76,6 +77,8 @@ public class ControllerEmagina {
     private IParamGSBusiness paramGSBusiness;
     @Autowired
     private IEmaginaNadal21Business emaginaNadal21Business;
+    @Autowired
+    private IEmaginaMigracionGDBusiness emaginaMigracionGDBusiness;
 
     @RequestMapping(path = "/confirmacion-contrato", method = RequestMethod.POST)
     public ConfirmacionContratoDTO procesoInstalacion(@RequestBody RecepcionConfirmacionContrato dto) {
@@ -300,4 +303,15 @@ public class ControllerEmagina {
         }
     }
 
+    @RequestMapping(path = "/gestion-documental/migracion", method = RequestMethod.GET, produces = "text/plain")
+    public String controlMigracionGestionDocumental() {
+        try {
+            return emaginaMigracionGDBusiness.controlMigracionGestionDocumental();
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
 }
