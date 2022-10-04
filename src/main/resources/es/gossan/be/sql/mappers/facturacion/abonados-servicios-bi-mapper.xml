@@ -281,7 +281,7 @@
             COD_ABONADO= #{codAbonado} 
             AND COD_SERVICIO= #{codServicio}
             AND FEC_DESDE = #{fecDesde}
-            <if test="fecHasta = null">
+            <if test="fecHasta == null">
           		AND FEC_HASTA is null
             </if>
             <if test="fecHasta != null">
