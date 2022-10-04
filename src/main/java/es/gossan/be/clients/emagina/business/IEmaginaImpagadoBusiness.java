@@ -6,4 +6,6 @@ import es.gossan.be.core.exceptions.RuleException;
 public interface IEmaginaImpagadoBusiness {
 
     void gestionarImpagados() throws RuleException, BusinessException;
+
+    void gestionarImpagadosNoSage() throws RuleException, BusinessException;
 }

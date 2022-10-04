@@ -1,6 +1,7 @@
 package es.gossan.be.it.sage;
 
 import java.util.List;
+import java.util.Set;
 
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.sage.dto.ConsultaNIFDTO;
@@ -27,6 +28,8 @@ public interface ISageBusiness {
     ConsultaNIFDTO consultarClienteNIF(ConsultaNIFDTO dto) throws BusinessException;
 
     List<ImpagoDTO> obtenerImpagos() throws BusinessException;
+
+    Set<String> obtenerImpagosNew() throws BusinessException;
 
     void actualizarImpagos(ImpagoDTO dto) throws BusinessException;
 

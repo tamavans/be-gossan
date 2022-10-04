@@ -1,6 +1,7 @@
 package es.gossan.be.it.sage;
 
 import java.util.List;
+import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
@@ -22,6 +23,8 @@ import es.gossan.sage.dto.ConsultaNIFDTO;
 import es.gossan.sage.dto.ImpagoDTO;
 import es.gossan.sage.dto.SClienteDTO;
 import es.gossan.sage.dto.SFacturaDTO;
+import es.gossan.sage.impago.ConsultaImpagoAPI;
+import es.gossan.sage.impago.ConsultaImpagoAPIImpl;
 
 @Component("sageBusiness")
 @RequestScope
@@ -34,6 +37,8 @@ public class SageBusiness implements ISageBusiness {
 
     private GSContext sage;
 
+    private ConsultaImpagoAPI sageImpago;
+
     @PostConstruct
     public void init() {
         try {
@@ -44,6 +49,10 @@ public class SageBusiness implements ISageBusiness {
 
             sage = new GSContextImpl(paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_URL_SERVICE),
                     paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_KEY), societat);
+
+            sageImpago = new ConsultaImpagoAPIImpl(paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_IMPAGO_URL_SERVICE),
+                    paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_IMPAGO_USERNAME),
+                    paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_IMPAGO_PASSWORD));
 
         } catch (BusinessException be) {
             logger.error("Sage Init Failed", be);
@@ -99,6 +108,15 @@ public class SageBusiness implements ISageBusiness {
     public List<ImpagoDTO> obtenerImpagos() throws BusinessException {
         try {
             return sage.obtenerImpagos();
+        } catch (GSException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+        }
+    }
+
+    @Override
+    public Set<String> obtenerImpagosNew() throws BusinessException {
+        try {
+            return sageImpago.obtenerImpagosNew();
         } catch (GSException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
         }

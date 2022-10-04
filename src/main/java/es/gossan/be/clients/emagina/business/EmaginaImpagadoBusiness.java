@@ -6,8 +6,10 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -123,6 +125,66 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         avanzarIncidencia(Constantes.TrabajosImpagos.AVISO_CORTE, Constantes.TrabajosImpagos.CORTE, Constantes.TiposImpagos.IMPAGO_RECUERRENTE, 30,
                 false, formasPago, errores);
 
+        logger.info("[GESTION INCIDENCIAS]: fin");
+        if (!errores.isEmpty()) {
+            notificarCorreoError(errores);
+        }
+    }
+
+    public void gestionarImpagadosNoSage() {
+
+        ParamGSDTO param = null;
+        List<Long> formasPago = null;
+        List<String> errores = new ArrayList<>();
+        Set<String> impagosNumRefList = new HashSet<>();
+
+        try {
+            impagosNumRefList = sageBusiness.obtenerImpagosNew();
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_MAIL_NOTIF_ERROR);
+            notificacionError = (param != null && !StringUtils.isBlank(param.getValor())) ? param.getValor() : null;
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_FILTRAR_FORMA_PAGO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                formasPago = new ArrayList<>();
+                for (String s : StringUtils.split(param.getValor(), ",")) {
+                    try {
+                        formasPago.add(Long.parseLong(StringUtils.trim(s)));
+                    } catch (Exception ex) {
+                        logger.error("no es un id forma pago" + s);
+                    }
+                }
+            }
+            param = null;
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            notificacionError = null;
+        }
+
+        logger.info("[GESTION DESHACER COBROS]: inicio");
+
+        try {
+            List<FacturaBIDTO> facturas = facturaBIBusiness.find(new FacturaBIDTO());
+
+            for (FacturaBIDTO factura : facturas) {
+                if (!impagosNumRefList.contains(factura.getId().toString())) {
+                    facturaBIBusiness.deshacerPasoACobro(factura, false);
+                }
+            }
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            logger.error("#### [IMPAGADOS]: Se han producido errores");
+            if (e.getCause() instanceof GSException) {
+                GSException g = (GSException) e.getCause();
+                if (g.getErrores() != null && !g.getErrores().isEmpty()) {
+                    for (String msg : g.getErrores())
+                        logger.error(msg);
+                }
+
+            }
+
+        }
+
+        logger.info("#### [SAGE]: proceso SAGE finalizado");
         logger.info("[GESTION INCIDENCIAS]: fin");
         if (!errores.isEmpty()) {
             notificarCorreoError(errores);

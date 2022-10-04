@@ -225,6 +225,18 @@ public class ControllerEmagina {
         }
     }
 
+    @RequestMapping(path = "/impagados/gestion-no-alarmado", method = RequestMethod.POST)
+    public void gestionarImpagadosNoSage() {
+        try {
+            emaginaImpagadoBusiness.gestionarImpagadosNoSage();
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
     @RequestMapping(path = "/fin-de-semana/contratacion-diaria", method = RequestMethod.POST)
     public void actualizarContratacionDiaria() {
         try {
