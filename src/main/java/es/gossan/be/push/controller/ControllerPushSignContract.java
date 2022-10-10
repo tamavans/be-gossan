@@ -18,10 +18,11 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/push/*/sign-contract")
+@RequestMapping(BEURI.PUSH.SIGN_CONTRACT)
 public class ControllerPushSignContract {
 
     private static final Logger logger = Logger.getLogger(ControllerPushSignContract.class);
