@@ -99,7 +99,6 @@
                 and fec_hasta is null
     </update>
     
-
     <delete id="delete" parameterType="AbonadoServicioCCDTO">
         DELETE FROM CC_ABONADO_SERVICIO
         WHERE COD_ABONADO = #{abonado.id} AND COD_SEC =  #{id}  AND COD_SERVICIO =  #{servicio.id}
@@ -130,7 +129,7 @@
     <delete id="eliminarSuspensionesVigenteYFuturas" parameterType="AbonadoServicioCCDTO">
         delete from cc_abonado_servicio 
         where cod_servicio = -999 and cod_abonado = #{abonado.id}
-            and fec_hasta is null or fec_hasta>= trunc(sysdate)
+            and (fec_hasta is null or fec_hasta>= trunc(sysdate))
     </delete>
     
     
@@ -201,20 +200,20 @@
             abs.NUM_DESCUENTO,
             abs.TXT_DESCUENTO,
             abs.EXTRA_DATA,
-            serv.COD_SERVICIO,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE,
-            serv.FEC_HASTA,
-            serv.TXT_CLASE_PROVISION,
-            prod.DES_PRODUCTO
+            serv.COD_SERVICIO				S_COD_SERVICIO,
+            serv.TXT_SERVICIO				S_TXT_SERVICIO,
+            serv.COD_PRODUCTO				S_COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO			S_COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION	S_COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO		S_COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO	S_COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION			S_IND_FACTURACION,
+            serv.IND_PROVISONABLE			S_IND_PROVISONABLE,
+            serv.IND_ACTIVO					S_IND_ACTIVO,
+            serv.FEC_DESDE					S_FEC_DESDE,
+            serv.FEC_HASTA					S_FEC_HASTA,
+            serv.TXT_CLASE_PROVISION		S_TXT_CLASE_PROVISION,
+            prod.DES_PRODUCTO				S_DES_PRODUCTO
         FROM CC_ABONADO_SERVICIO abs 
           INNER JOIN MK_SERVICIOS serv ON (abs.cod_servicio = serv.cod_servicio) 
           LEFT JOIN GE_PRODUCTO prod ON (serv.cod_producto = prod.cod_producto)
@@ -265,20 +264,20 @@
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
             abs.EXTRA_DATA,
-            serv.COD_SERVICIO,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE,
-            serv.FEC_HASTA,
-            serv.TXT_CLASE_PROVISION,
-            prod.DES_PRODUCTO
+            serv.COD_SERVICIO				S_COD_SERVICIO,
+            serv.TXT_SERVICIO 				S_TXT_SERVICIO,
+            serv.COD_PRODUCTO				S_COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO			S_COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION	S_COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO		S_COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO	S_COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION			S_IND_FACTURACION,
+            serv.IND_PROVISONABLE			S_IND_PROVISONABLE,
+            serv.IND_ACTIVO					S_IND_ACTIVO,
+            serv.FEC_DESDE					S_FEC_DESDE,
+            serv.FEC_HASTA					S_FEC_HASTA,
+            serv.TXT_CLASE_PROVISION		S_TXT_CLASE_PROVISION,
+            prod.DES_PRODUCTO				S_DES_PRODUCTO
         FROM CC_ABONADO_SERVICIO abs 
           INNER JOIN MK_SERVICIOS serv ON (abs.cod_servicio = serv.cod_servicio) 
           LEFT JOIN GE_PRODUCTO prod ON (serv.cod_producto = prod.cod_producto)
@@ -305,20 +304,20 @@
             abs.NUM_DESCUENTO,
             abs.TXT_DESCUENTO,
             abs.EXTRA_DATA,
-            serv.COD_SERVICIO,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE,
-            serv.FEC_HASTA,
-            serv.TXT_CLASE_PROVISION,
-            prod.DES_PRODUCTO
+            serv.COD_SERVICIO				S_COD_SERVICIO,
+            serv.TXT_SERVICIO				S_TXT_SERVICIO,
+            serv.COD_PRODUCTO				S_COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO			S_COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION	S_COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO		S_COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO	S_COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION			S_IND_FACTURACION,
+            serv.IND_PROVISONABLE			S_IND_PROVISONABLE,
+            serv.IND_ACTIVO					S_IND_ACTIVO,
+            serv.FEC_DESDE					S_FEC_DESDE,
+            serv.FEC_HASTA					S_FEC_HASTA,
+            serv.TXT_CLASE_PROVISION		S_TXT_CLASE_PROVISION,
+            prod.DES_PRODUCTO				S_DES_PRODUCTO
         FROM CC_ABONADO_SERVICIO abs 
           INNER JOIN MK_SERVICIOS serv ON (abs.cod_servicio = serv.cod_servicio) 
           LEFT JOIN GE_PRODUCTO prod ON (serv.cod_producto = prod.cod_producto)
@@ -348,19 +347,19 @@
     
     <select id="findRequiredServices" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
         SELECT 
-            serv.COD_SERVICIO,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE,
-            serv.FEC_HASTA,
-            serv.TXT_CLASE_PROVISION
+            serv.COD_SERVICIO				S_COD_SERVICIO,
+            serv.TXT_SERVICIO				S_TXT_SERVICIO,
+            serv.COD_PRODUCTO				S_COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO			S_COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION	S_COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO		S_COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO S_COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION			S_IND_FACTURACION,
+            serv.IND_PROVISONABLE			S_IND_PROVISONABLE,
+            serv.IND_ACTIVO					S_IND_ACTIVO,
+            serv.FEC_DESDE					S_FEC_DESDE,
+            serv.FEC_HASTA					S_FEC_HASTA,
+            serv.TXT_CLASE_PROVISION		S_TXT_CLASE_PROVISION
         FROM MK_SERVICIOS serv INNER JOIN MK_PAQUETE_SERVICIO ps ON (serv.cod_servicio = ps.cod_servicio)
         WHERE
             ps.cod_paquete = ANY (
@@ -382,7 +381,6 @@
             and ps.IND_OPCIONAL=0
     </select>
     
-    
     <select id="obtenerServiciosVigentesAbonados"  parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
         SELECT 
             abs.COD_SEC,
@@ -401,19 +399,19 @@
             abs.COD_ARTICULOS,
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
-            serv.COD_SERVICIO,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE,
-            serv.FEC_HASTA,
-            serv.TXT_CLASE_PROVISION
+            serv.COD_SERVICIO				S_COD_SERVICIO,
+            serv.TXT_SERVICIO				S_TXT_SERVICIO,
+            serv.COD_PRODUCTO				S_COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO 		S_COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION	S_COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO		S_COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO	S_COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION			S_IND_FACTURACION,
+            serv.IND_PROVISONABLE			S_IND_PROVISONABLE,
+            serv.IND_ACTIVO					S_IND_ACTIVO,
+            serv.FEC_DESDE					S_FEC_DESDE,
+            serv.FEC_HASTA					S_FEC_HASTA,
+            serv.TXT_CLASE_PROVISION		S_TXT_CLASE_PROVISION
         FROM CC_ABONADO_SERVICIO abs 
           INNER JOIN MK_SERVICIOS serv ON (abs.cod_servicio = serv.cod_servicio) 
         WHERE
@@ -501,19 +499,19 @@
             abs.NUM_DESCUENTO,
             abs.TXT_DESCUENTO,
             abs.EXTRA_DATA,
-            serv.COD_SERVICIO,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE,
-            serv.FEC_HASTA,
-            serv.TXT_CLASE_PROVISION
+            serv.COD_SERVICIO				S_COD_SERVICIO,
+            serv.TXT_SERVICIO				S_TXT_SERVICIO,
+            serv.COD_PRODUCTO				S_COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO			S_COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION	S_COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO		S_COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO	S_COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION			S_IND_FACTURACION,
+            serv.IND_PROVISONABLE			S_IND_PROVISONABLE,
+            serv.IND_ACTIVO					S_IND_ACTIVO,
+            serv.FEC_DESDE					S_FEC_DESDE,
+            serv.FEC_HASTA					S_FEC_HASTA,
+            serv.TXT_CLASE_PROVISION		S_TXT_CLASE_PROVISION
         FROM CC_ABONADO_SERVICIO abs 
           INNER JOIN MK_SERVICIOS serv ON (abs.cod_servicio = serv.cod_servicio) 
         WHERE
@@ -666,8 +664,8 @@
         <id column="COD_SERVICIO" />
         <id column="COD_ABONADO" />
         
-        <result column="COD_SEC"              property="id" javaType="long" />
-        <result column="TXT_CONCEPTO"         property="txtConcepto" javaType="String" />
+        <result column="COD_SEC"              property="id" 				javaType="long" />
+        <result column="TXT_CONCEPTO"         property="txtConcepto" 		javaType="String" />
         
         <result column="FEC_DESDE"            property="fecDesde"           javaType="Date" />
         <result column="FEC_HASTA"            property="fecHasta"           javaType="Date" />
@@ -678,21 +676,20 @@
         <result column="NUM_CICLOS_FACT"      property="numCiclosFact"      javaType="long" />
         <result column="NUM_CICLOS_APLICAR"   property="numCiclosAplicar"   javaType="long" />
 
-        <result column="IND_FACTURABLE"       property="indFacturable"      javaType="int" />
-        <result column="IND_PRORRATEO"        property="indProrrateo"       javaType="int" />
-        <result column="COD_ARTICULOS"        property="articulos"          javaType="String" />
-        
         <result column="IND_TIPO_DESCUENTO"   property="indTipoDescuento"   javaType="int" />
         <result column="NUM_DESCUENTO"        property="numDescuento"       javaType="double" />
         <result column="TXT_DESCUENTO"        property="txtDescuento"       javaType="String" />
         <result column="EXTRA_DATA"           property="extraData"          javaType="String" />
+        <result column="IND_FACTURABLE"       property="indFacturable"      javaType="int" />
+        <result column="IND_PRORRATEO"        property="indProrrateo"       javaType="int" />
+        <result column="COD_ARTICULOS"        property="articulos"          javaType="String" />
         
         <association property="abonado" javaType="AbonadosCCDTO">
             <id property="id" column="COD_ABONADO" />
             <result column="COD_ABONADO" property="id" />
         </association>
         
-        <association property="servicio" resultMap="mapServicioMK">
+        <association property="servicio" columnPrefix="S_" resultMap="mapServicioMK">
         </association>
     </resultMap>
    
