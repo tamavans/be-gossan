@@ -359,6 +359,9 @@
                 <!-- no pagadas -->
                 AND EXISTS (SELECT B.NUM_FACTINTERNO FROM CO_CARTERA B WHERE B.NUM_FACTINTERNO = flip.NUM_FACTINTERNO )
             </if>
+			<if test="estado != null and estado == 4">
+                AND flip.IND_PACOBROS = 0
+            </if>
             <if test="importeMin != null">
                 AND flip.TOT_FACTURA >= #{importeMin}
             </if>
