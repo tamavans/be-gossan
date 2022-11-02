@@ -132,8 +132,8 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         abn.getAbonadoObs().setAbonado(abn);
 
         abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
-        abn.getAbonadoObs().getMotivo().setId(MotivosOperEnum.PETICION_DEL_CLIENTE.getValor());
-        abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.PETICION_DEL_CLIENTE.getAccion().getValor());
+        abn.getAbonadoObs().getMotivo().setId(1l);
+        abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValor());
         abn.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
 
         abn.getAbonadoObs().setTxtObservacion("Cancelar");

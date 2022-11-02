@@ -342,8 +342,8 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
             abn.setAbonadoObs(new AbonadoObsCCDTO());
             abn.getAbonadoObs().setAbonado(abn);
             abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
-            abn.getAbonadoObs().getMotivo().setId(MotivosOperEnum.PORTABILIDAD_DONANTE.getValor());
-            abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.PORTABILIDAD_DONANTE.getAccion().getValor());
+            abn.getAbonadoObs().getMotivo().setId(9000001l);
+            abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValor());
             abn.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
             abn.getAbonadoObs().setTxtObservacion(String.format("Portabilidad Donante, fecha solicitud %s",
                     new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).format(phoneTransaction.getOperationDate())));

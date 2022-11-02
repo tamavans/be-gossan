@@ -105,8 +105,6 @@ import es.gossan.common.dto.app.cc.almacen.TipoOrdenesEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
-import es.gossan.common.dto.app.ge.MotivosOperEnum;
-import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
@@ -2616,10 +2614,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         // preparamos datos de la operacion
         Date fecOperacion = UtilsEnum.instance.limpiarFecha(dto.getAbonadoObs().getFecOperacion());
         boolean rehabilitacionConAlta = dto.getIndFacturacion() != null && dto.getIndFacturacion().intValue() == 1;
-        long motivo = MotivosOperEnum.RH_PETICION_DEL_CLIENTE.getValor();
-        if (dto.getAbonadoObs().getMotivo() != null && dto.getAbonadoObs().getMotivo().getId() != null) {
-            motivo = dto.getAbonadoObs().getMotivo().getId();
-        }
 
         // recuperamos Entidad:
         AbonadosCCDTO entity = findById(new AbonadosCCDTO(dto.getId()));
@@ -2688,7 +2682,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         obs.setAbonado(entity);
         obs.setFecOperacion(fecOperacion);
         obs.setTxtOperacion(OperacionesObservacionAbonado.REHABILITAR.name());
-        obs.setMotivo(new MotivosOperGEDTO(motivo));
+        obs.setMotivo(dto.getAbonadoObs().getMotivo());
         abonadoObsCCBusiness.create(obs);
 
         LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(rehabilitado);

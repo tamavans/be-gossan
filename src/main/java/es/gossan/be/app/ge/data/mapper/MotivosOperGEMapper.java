@@ -1,6 +1,9 @@
 package es.gossan.be.app.ge.data.mapper;
 
+import java.sql.SQLException;
+
 import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
 
 /**
@@ -9,4 +12,8 @@ import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
  * @author jmsanchezmartagon
  */
 public interface MotivosOperGEMapper extends BaseMapperInterface<MotivosOperGEDTO> {
+
+    Long exists(MotivosOperGEDTO criteria) throws GossanMapperException, SQLException;
+
+    Long erasable(MotivosOperGEDTO dto) throws GossanMapperException, SQLException;
 }

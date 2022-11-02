@@ -1113,9 +1113,12 @@ public class SpringWebSecureConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.DELETE, "/api/app/ge/tipo-impresion/*").hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
 
                 // ControllerGEMotivosOper
-                .antMatchers(HttpMethod.POST, "/api/app/ge/motivos-oper/").hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
-                .antMatchers(HttpMethod.PUT, "/api/app/ge/motivos-oper/").hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
-                .antMatchers(HttpMethod.DELETE, "/api/app/ge/motivos-oper/*").hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
+                .antMatchers(HttpMethod.POST, new StringBuilder(BEURI.API).append(BEURI.GE.CONTROLLER_GE_MOTIVOSOPER).append("/").toString())
+                .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
+                .antMatchers(HttpMethod.PUT, new StringBuilder(BEURI.API).append(BEURI.GE.CONTROLLER_GE_MOTIVOSOPER).append("/").toString())
+                .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
+                .antMatchers(HttpMethod.DELETE, new StringBuilder(BEURI.API).append(BEURI.GE.CONTROLLER_GE_MOTIVOSOPER).append("/*").toString())
+                .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
 
                 // ControllerGEProducto
                 .antMatchers(HttpMethod.POST, "/api/app/ge/producto/").hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
