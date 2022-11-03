@@ -288,7 +288,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void validar(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
+    private void validar(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
 
         if (dto.getId() != null && !existe(dto)) {
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_EXISTE, "id"));
@@ -309,16 +309,22 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_COMERCIAL));
         }
 
-        if (dto.getServicios() != null && !dto.getServicios().isEmpty())
-            if (dto.getPaquete() == null || dto.getPaquete().getId() == null)
+        if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
+            if (dto.getPaquete() == null || dto.getPaquete().getId() == null) {
                 throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "paquete.id"));
+            }
+        }
+
+        if (original != null && original.getFecBaja() != null && dto.getFecInstalacion() != null) {
+            throw new ApiException("No se puede instalar un abonado si está en baja");
+        }
     }
 
     @Override
     protected void beforeCreate(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
-        validar(dto);
+        validar(dto, null);
 
         validarEntidadesAbonado.validar(dto);
 
@@ -711,7 +717,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
-        validar(dto);
+        validar(dto, original);
 
         validarEntidadesAbonado.validar(dto);
 
