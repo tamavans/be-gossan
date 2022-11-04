@@ -113,7 +113,7 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     List<String> descuentosAbonado(AbonadosCCDTO dto) throws BusinessException;
 
-    void desinstalar(AbonadosCCDTO dto) throws BusinessException, RuleException;
+    void desinstalar(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     List<String> obtenerAbonadosTelefonos(AbonadosCCDTO dto) throws BusinessException;
 
