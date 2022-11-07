@@ -20,8 +20,8 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadoObsOperacionEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
-import es.gossan.common.dto.app.cc.abonados.OperacionesObservacionAbonado;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 import es.gossan.common.dto.app.ge.MotivosOperEnum;
 import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
@@ -134,7 +134,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
         abn.getAbonadoObs().getMotivo().setId(1l);
         abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValue());
-        abn.getAbonadoObs().setTxtOperacion(OperacionesObservacionAbonado.BAJA.name());
+        abn.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
 
         abn.getAbonadoObs().setTxtObservacion("Cancelar");
 
