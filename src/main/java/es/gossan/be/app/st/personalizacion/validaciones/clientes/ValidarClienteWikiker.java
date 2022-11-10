@@ -22,6 +22,7 @@ import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.ra.alarmas.AlarmaBoolEjecutadoEnum;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.dto.app.ra.alarmas.TiposAlarmasEnum;
 import es.gossan.common.utils.Constantes;
@@ -78,7 +79,7 @@ public class ValidarClienteWikiker extends ValidarClienteImpl implements Validar
                             }
                         }
 
-                        a.setBoolEjecutado(0);
+                        a.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR);
                         a.setCodTipAlarma(TiposAlarmasEnum.NOTIFICACION.getValue());
 
                         a.setTxtSubject(param.getValor());

@@ -20,6 +20,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
+import es.gossan.common.dto.app.ra.alarmas.AlarmaBoolEjecutadoEnum;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
@@ -83,8 +84,8 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
     }
 
     private void defaultSetupAlarm(AlarmasRADTO dto) {
-        if (dto.getBoolEjecutado() == null) {
-            dto.setBoolEjecutado(5);
+        if (dto.getBoolEjecutadoEnum() == null) {
+            dto.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR_ALARMA_CLIENTE);
         }
 
         if (dto.getFecIntro() == null) {
@@ -144,7 +145,7 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_NO_EDITABLE));
         }
 
-        if (original.getBoolEjecutado() == 5 && original.getFecAviso() == null) {
+        if (original.getBoolEjecutadoEnum() == AlarmaBoolEjecutadoEnum.SIN_PROCESAR_ALARMA_CLIENTE && original.getFecAviso() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_FEC_ALARMA));
         }
 

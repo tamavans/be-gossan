@@ -18,6 +18,7 @@ import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.ra.alarmas.AlarmaBoolEjecutadoEnum;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.dto.app.ra.alarmas.TiposAlarmasEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -107,7 +108,7 @@ public class ValidarClienteOnly extends ValidarClienteImpl implements ValidarEnt
                             }
                         }
 
-                        a.setBoolEjecutado(0);
+                        a.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR);
                         a.setCodTipAlarma(TiposAlarmasEnum.NOTIFICACION.getValue());
 
                         ParamGSDTO param = getParamGSBusiness().obtenerParametro(FinalParamGSEnum.ALARMA_AREA_CLIENTE_SUBJECT.getKey() + locale);

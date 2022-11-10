@@ -62,6 +62,7 @@ import es.gossan.common.dto.app.ge.comunicaciones.EnviarSmsBuscadorDTO;
 import es.gossan.common.dto.app.ge.comunicaciones.EnviarSmsConsultaDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.ra.alarmas.AlarmaBoolEjecutadoEnum;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
@@ -204,7 +205,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     alarma = new AlarmasRADTO();
                     alarma.setCliente(item.getIncidencia().getCliente());
                     alarma.setPeriodo(new PeriodosBIDTO(0l));
-                    alarma.setBoolEjecutado(3);
+                    alarma.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.COMUNICACION_DEVOLUCIONES);
                     alarma.setFecEjecucion(null);
                     alarma.setNumCaducidad(1l);
                     alarma.setImpAlarma(0d);
@@ -619,8 +620,8 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     for (AlarmasRADTO alarma : list) {
                         try {
                             fail = false;
-                            if (alarma.getBoolEjecutado() == null || alarma.getBoolEjecutado().intValue() == 0
-                                    || alarma.getBoolEjecutado().intValue() == 3) {
+                            if (alarma.getBoolEjecutadoEnum() == null || alarma.getBoolEjecutadoEnum() == AlarmaBoolEjecutadoEnum.SIN_PROCESAR
+                                    || alarma.getBoolEjecutadoEnum() == AlarmaBoolEjecutadoEnum.COMUNICACION_DEVOLUCIONES) {
 
                                 if (!StringUtils.isBlank(alarma.getTxtDirmail())) {
                                     if (StringUtils.containsIgnoreCase(alarma.getTxtDirmail(), "mailto:")) {
