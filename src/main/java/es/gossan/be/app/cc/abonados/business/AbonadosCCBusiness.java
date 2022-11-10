@@ -315,7 +315,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
         }
 
-        if (original != null && original.getFecBaja() != null && dto.getFecInstalacion() != null) {
+        if (original != null && original.getFecInstalacion() == null && dto.getFecInstalacion() != null && original.getFecBaja() != null) {
             throw new ApiException("No se puede instalar un abonado si está en baja");
         }
     }
