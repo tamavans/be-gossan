@@ -25,7 +25,9 @@
             IND_TIPO_DESCUENTO,
             NUM_DESCUENTO,
             EXTRA_DATA,
-            TXT_DESCUENTO
+            TXT_DESCUENTO,
+            COD_MOTIVO_OPER,
+            OBS_MOTIVO_OPER
         ) 
         VALUES (
             #{id},
@@ -45,7 +47,9 @@
             #{indTipoDescuento, javaType=int, jdbcType=NUMERIC},
             #{numDescuento, javaType=Double, jdbcType=NUMERIC},
             #{extraData, javaType=String,jdbcType=VARCHAR},
-            #{txtDescuento, javaType=String,jdbcType=VARCHAR}
+            #{txtDescuento, javaType=String, jdbcType=VARCHAR},
+            #{motivoOper.id, javaType=long, jdbcType=NUMERIC},
+            #{obsMotivoOper, javaType=String, jdbcType=VARCHAR}
         )
     </insert>
     
@@ -63,9 +67,11 @@
             TXT_CONCEPTO = #{txtConcepto, javaType=String,jdbcType=VARCHAR},
             COD_ARTICULOS = #{articulos, javaType=String,jdbcType=VARCHAR},
             NUM_UNIDADES = #{numUnidades, javaType=Double, jdbcType=NUMERIC},
-            IND_TIPO_DESCUENTO= #{indTipoDescuento, javaType=int, jdbcType=NUMERIC},
-            NUM_DESCUENTO= #{numDescuento, javaType=Double, jdbcType=NUMERIC},
-            TXT_DESCUENTO= #{txtDescuento, javaType=String,jdbcType=VARCHAR}
+            IND_TIPO_DESCUENTO = #{indTipoDescuento, javaType=int, jdbcType=NUMERIC},
+            NUM_DESCUENTO = #{numDescuento, javaType=Double, jdbcType=NUMERIC},
+            TXT_DESCUENTO = #{txtDescuento, javaType=String, jdbcType=VARCHAR},
+            COD_MOTIVO_OPER = #{motivoOper.id, javaType=long, jdbcType=NUMERIC},
+            OBS_MOTIVO_OPER = #{obsMotivoOper, javaType=String, jdbcType=VARCHAR}
         </set>
         WHERE  COD_ABONADO = #{abonado.id} 
                 AND COD_SEC =  #{id}
@@ -199,6 +205,8 @@
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
             abs.TXT_DESCUENTO,
+            abs.COD_MOTIVO_OPER,
+            abs.OBS_MOTIVO_OPER,
             abs.EXTRA_DATA,
             serv.COD_SERVICIO				S_COD_SERVICIO,
             serv.TXT_SERVICIO				S_TXT_SERVICIO,
@@ -233,6 +241,18 @@
             </choose>
     </select>
     
+    <select id="getByIdSuspension" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
+        SELECT COD_SEC,
+               COD_ABONADO,
+               COD_SERVICIO,
+               FEC_DESDE,
+               FEC_HASTA
+          FROM CC_ABONADO_SERVICIO 
+         WHERE COD_ABONADO = #{abonado.id}
+           AND COD_SERVICIO = -999
+           AND COD_SEC = #{id}
+    </select>
+    
     <select id="validarBonificaionOnly" parameterType="AbonadoServicioCCDTO" resultType="long">
         SELECT count(*) as total
         FROM CC_ABONADO_SERVICIO ab
@@ -263,6 +283,8 @@
             abs.COD_ARTICULOS,
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
+            abs.COD_MOTIVO_OPER,
+            abs.OBS_MOTIVO_OPER,
             abs.EXTRA_DATA,
             serv.COD_SERVICIO				S_COD_SERVICIO,
             serv.TXT_SERVICIO 				S_TXT_SERVICIO,
@@ -303,6 +325,8 @@
             abs.IND_TIPO_DESCUENTO,
             abs.NUM_DESCUENTO,
             abs.TXT_DESCUENTO,
+            abs.COD_MOTIVO_OPER,
+            abs.OBS_MOTIVO_OPER,
             abs.EXTRA_DATA,
             serv.COD_SERVICIO				S_COD_SERVICIO,
             serv.TXT_SERVICIO				S_TXT_SERVICIO,
@@ -542,9 +566,13 @@
           abs.IND_PRORRATEO,
           abs.TXT_CONCEPTO,
           abs.COD_ARTICULOS,
-            abs.IND_TIPO_DESCUENTO,
-            abs.NUM_DESCUENTO
+          abs.IND_TIPO_DESCUENTO,
+          abs.NUM_DESCUENTO,
+          abs.COD_MOTIVO_OPER,
+          abs.OBS_MOTIVO_OPER,
+          MO.TXT_MOTIVO TXT_MOTIVO_OPER
         FROM CC_ABONADO_SERVICIO ABS
+             LEFT JOIN GE_MOTIVOS_OPER MO ON ABS.COD_MOTIVO_OPER = MO.COD_MOTIVO
         WHERE abs.COD_ABONADO = #{abonado.id}
             AND abs.COD_SERVICIO  = -999
             <if test="fecDesde != null">
@@ -555,36 +583,6 @@
                 ]]>
             </if>
             ORDER BY abs.FEC_DESDE
-    </select>
-    
-    <select id="solapeDeFechas" parameterType="AbonadoServicioCCDTO" resultType="int">
-        select count(1)
-        from cc_abonado_servicio
-        where cod_servicio = -999
-            and cod_abonado = #{abonado.id}
-            <if test="id !=null">
-                <![CDATA[
-                 AND COD_SEC <> #{id}
-                ]]>
-            </if>
-            and ( 
-                <![CDATA[
-                    ( 
-                        to_date(to_char(fec_desde,'DD/MM/YYYY'),'DD/MM/YYYY') <= to_date(to_char(#{fecDesde} ,'DD/MM/YYYY'),'DD/MM/YYYY')
-                        and (fec_hasta is null or to_date(to_char(fec_hasta,'DD/MM/YYYY'),'DD/MM/YYYY') > to_date(to_char(#{fecDesde} ,'DD/MM/YYYY'),'DD/MM/YYYY') )
-                    ) or ( 
-                        to_date(to_char(fec_desde,'DD/MM/YYYY'),'DD/MM/YYYY') <= to_date(to_char(#{fecHasta, javaType=Date, jdbcType=TIMESTAMP} ,'DD/MM/YYYY'),'DD/MM/YYYY')
-                        and to_date(to_char(fec_desde,'DD/MM/YYYY'),'DD/MM/YYYY') > to_date(to_char(#{fecDesde} ,'DD/MM/YYYY'),'DD/MM/YYYY')
-                    )
-                ]]>
-                <if test="fecHasta == null">
-                <![CDATA[
-                    or ( 
-                        to_date(to_char(fec_desde,'DD/MM/YYYY'),'DD/MM/YYYY') > to_date(to_char(#{fecDesde} ,'DD/MM/YYYY'),'DD/MM/YYYY')
-                    )
-                ]]>
-                </if>
-             )
     </select>
     
     <select id="serviciosParaRehabilitar" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
@@ -666,16 +664,13 @@
         
         <result column="COD_SEC"              property="id" 				javaType="long" />
         <result column="TXT_CONCEPTO"         property="txtConcepto" 		javaType="String" />
-        
         <result column="FEC_DESDE"            property="fecDesde"           javaType="Date" />
         <result column="FEC_HASTA"            property="fecHasta"           javaType="Date" />
         <result column="FEC_BAJA"             property="fecBaja"            javaType="Date" />
-        
         <result column="IMP_PRECIO"           property="impPrecio"          javaType="double" />
         <result column="NUM_UNIDADES"         property="numUnidades"        javaType="double" />
         <result column="NUM_CICLOS_FACT"      property="numCiclosFact"      javaType="long" />
         <result column="NUM_CICLOS_APLICAR"   property="numCiclosAplicar"   javaType="long" />
-
         <result column="IND_TIPO_DESCUENTO"   property="indTipoDescuento"   javaType="int" />
         <result column="NUM_DESCUENTO"        property="numDescuento"       javaType="double" />
         <result column="TXT_DESCUENTO"        property="txtDescuento"       javaType="String" />
@@ -683,13 +678,20 @@
         <result column="IND_FACTURABLE"       property="indFacturable"      javaType="int" />
         <result column="IND_PRORRATEO"        property="indProrrateo"       javaType="int" />
         <result column="COD_ARTICULOS"        property="articulos"          javaType="String" />
+        <result column="OBS_MOTIVO_OPER"      property="obsMotivoOper"      javaType="String" />
         
         <association property="abonado" javaType="AbonadosCCDTO">
             <id property="id" column="COD_ABONADO" />
-            <result column="COD_ABONADO" property="id" />
+            <result column="COD_ABONADO"      property="id"                 javaType="long" />
         </association>
         
         <association property="servicio" columnPrefix="S_" resultMap="mapServicioMK">
+        </association>
+        
+        <association property="motivoOper" javaType="MotivosOperGEDTO">
+            <id property="id" column="COD_MOTIVO_OPER" />
+            <result column="COD_MOTIVO_OPER"  property="id"                 javaType="long" />
+            <result column="TXT_MOTIVO_OPER"  property="name"               javaType="String" />
         </association>
     </resultMap>
    
