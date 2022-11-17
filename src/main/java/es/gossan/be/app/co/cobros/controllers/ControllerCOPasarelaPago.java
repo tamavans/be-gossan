@@ -171,12 +171,17 @@ public class ControllerCOPasarelaPago {
         try {
             redSysBusiness.processPaySign(dto);
         } catch (RuleException re) {
+            logger.error(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         } catch (ApiException ae) {
+            logger.error(ae.getMessage(), ae);
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw e;
         }
     }
 
