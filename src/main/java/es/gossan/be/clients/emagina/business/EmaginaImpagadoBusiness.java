@@ -19,6 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
@@ -33,6 +34,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
+import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
@@ -78,6 +80,9 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     private INotificacionesSPBusiness notificacionesSPBusiness = null;
     @Autowired
     private ISageBusiness sageBusiness;
+
+    @Autowired
+    private ICarteraCOBusiness carteraCOBusiness;
 
     private String notificacionError = null;
 
@@ -163,9 +168,17 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         logger.info("[GESTION DESHACER COBROS]: inicio");
 
         try {
-            List<FacturaBIDTO> facturas = facturaBIBusiness.find(new FacturaBIDTO());
 
-            for (FacturaBIDTO factura : facturas) {
+            List<CarteraCODTO> cobros = carteraCOBusiness.findAll(new CarteraCODTO());
+
+            for (CarteraCODTO cobro : cobros) {
+                if (cobro == null || cobro.getFactura() == null || cobro.getFactura().getId() == null) {
+                    logger.warn("Se ha encontrado un registro inestable en CO_CARTERA");
+                    continue;
+                }
+
+                FacturaBIDTO factura = facturaBIBusiness.findById(cobro.getFactura());
+
                 if (!impagosNumRefList.contains(factura.getId().toString())) {
                     facturaBIBusiness.deshacerPasoACobro(factura, false);
                 }
