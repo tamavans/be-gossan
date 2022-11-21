@@ -995,7 +995,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             if (UtilsEnum.instance.compararFechas(dateEx, new Date()) <= 0) {
                 createMessage(dto, original, queue);
             } else {
-                messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto, original), new QueueMQDTO(queue), dateEx));
+                messageMQBusiness
+                        .create(new MessageMQDTO(getBodyMessage(dto, original), new QueueMQDTO(queue), UtilsEnum.instance.limpiarFecha(dateEx)));
             }
         }
     }
