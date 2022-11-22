@@ -179,7 +179,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 FacturaBIDTO factura = facturaBIBusiness.findById(cobro.getFactura());
 
-                if (!impagosNumRefList.contains(factura.getId().toString())) {
+                if (!impagosNumRefList.contains(factura.getNumFactura())) {
+                    logger.info(factura.getNumFactura());
                     facturaBIBusiness.deshacerPasoACobro(factura, false);
                 }
             }
