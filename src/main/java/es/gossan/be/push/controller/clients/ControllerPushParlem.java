@@ -6,6 +6,7 @@ import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.MediaType;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,16 +34,16 @@ public class ControllerPushParlem {
     @Autowired
     IMessageMQBusiness messageMQBusiness;
 
-    @PostMapping(value = "/bbs-notifications", consumes = MediaType.TEXT_PLAIN_VALUE)
-    public void bbsNotifications(@RequestBody String text) {
+    @PostMapping(value = "/bbs-notifications", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public void bbsNotifications(@RequestBody MultiValueMap<String, String> requestBody) {
         try {
-            logger.info(text);
+            logger.info(requestBody);
 
             MessageMQDTO message = new MessageMQDTO();
 
             message.setDateIn(new Date());
             message.setQueue(new QueueMQDTO(ConstantesMQ.Queues.Parlem.BBS_NOTIFICATION));
-            message.setMessage(text);
+            message.setMessage(requestBody.getFirst("BSS"));
             message.setStatus(StatusMessageMQ.NO_READ);
 
             messageMQBusiness.create(message);
