@@ -52,6 +52,8 @@ import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 
 @Component("lleidaNetBusiness")
@@ -73,6 +75,8 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
     private IParamGSBusiness paramGSBusiness;
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     private final String PRE_EXTERNAL_ID = "lleidaNet_";
 
@@ -156,12 +160,15 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
 
     private String validateEmailSignatory(ClienteCCDTO cliente) {
         String email = null;
-        String[] split;
 
-        split = cliente.getTxtEmail().replace(",", ";").split(";");
+        if (StringUtils.isNoneBlank(cliente.getTxtEmail())) {
+            String[] split;
 
-        if (split.length > 0) {
-            email = split[0]; // Nos quedamos con la primera dirección
+            split = UtilsEnum.instance.tokenizer(cliente.getTxtEmail());
+
+            if (split.length > 0) {
+                email = split[0]; // Nos quedamos con la primera dirección
+            }
         }
 
         return email;
@@ -239,6 +246,16 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         signatory.setSurname(cliente.getTxtApellido());
         signatory.setPhone(validatePhoneSignatory(cliente));
         signatory.setEmail(validateEmailSignatory(cliente));
+
+        if (StringUtils.isBlank(signatory.getPhone())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_FIELD_TELEFONO1)));
+        }
+
+        if (StringUtils.isBlank(signatory.getEmail())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_FIELD_EMAIL)));
+        }
 
         listSignatory = new ArrayList<>();
         listSignatory.add(signatory);
