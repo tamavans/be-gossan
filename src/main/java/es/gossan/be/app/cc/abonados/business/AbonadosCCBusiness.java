@@ -3284,9 +3284,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         try {
             original = getDao().getById(new AbonadosCCDTO(dto.getId()));
-
-            if (original != null)
-                original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
+            original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
@@ -3296,6 +3294,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         try {
             modify = doModify(dto, original);
+        } catch (RuleException | BusinessException e) {
+            throw e;
         } catch (BusinessInternalException e) {
             errOracle(e);
 
