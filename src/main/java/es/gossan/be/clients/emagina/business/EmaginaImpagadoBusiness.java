@@ -19,7 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
@@ -34,7 +34,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
-import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
+import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
@@ -82,7 +82,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     private ISageBusiness sageBusiness;
 
     @Autowired
-    private ICarteraCOBusiness carteraCOBusiness;
+    private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private String notificacionError = null;
 
@@ -139,7 +139,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     public void gestionarImpagadosNoSage() {
 
         ParamGSDTO param = null;
-        List<Long> formasPago = null;
         List<String> errores = new ArrayList<>();
         Set<String> impagosNumRefList = new HashSet<>();
 
@@ -148,18 +147,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_MAIL_NOTIF_ERROR);
             notificacionError = (param != null && !StringUtils.isBlank(param.getValor())) ? param.getValor() : null;
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_FILTRAR_FORMA_PAGO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                formasPago = new ArrayList<>();
-                for (String s : StringUtils.split(param.getValor(), ",")) {
-                    try {
-                        formasPago.add(Long.parseLong(StringUtils.trim(s)));
-                    } catch (Exception ex) {
-                        logger.error("no es un id forma pago" + s);
-                    }
-                }
-            }
-            param = null;
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             notificacionError = null;
@@ -167,11 +154,12 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
         logger.info("[GESTION DESHACER COBROS]: inicio");
 
+        Set<String> enCartera = new HashSet<>();
         try {
 
-            List<CarteraCODTO> cobros = carteraCOBusiness.findAll(new CarteraCODTO());
+            List<IntroCarteraCODTO> cobros = introCarteraCOBusiness.findAll(new IntroCarteraCODTO());
 
-            for (CarteraCODTO cobro : cobros) {
+            for (IntroCarteraCODTO cobro : cobros) {
                 if (cobro == null || cobro.getFactura() == null || cobro.getFactura().getId() == null) {
                     logger.warn("Se ha encontrado un registro inestable en CO_CARTERA");
                     continue;
@@ -182,8 +170,23 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 if (!impagosNumRefList.contains(factura.getNumFactura())) {
                     logger.info(factura.getNumFactura());
                     facturaBIBusiness.deshacerPasoACobro(factura, false);
+                } else {
+                    enCartera.add(factura.getNumFactura());
                 }
             }
+
+            logger.info("[GESTION PASO A COBROS]: inicio");
+            for (String impagoNumRef : impagosNumRefList) {
+                FacturaBIDTO dto = new FacturaBIDTO();
+                dto.setNumFactura(impagoNumRef);
+
+                List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
+                if (facturaList != null && !facturaList.isEmpty() && !enCartera.contains(facturaList.get(0).getNumFactura())) {
+                    logger.info(facturaList.get(0).getNumFactura());
+                    facturaBIBusiness.pasoACobros(facturaList.get(0));
+                }
+            }
+
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             logger.error("#### [IMPAGADOS]: Se han producido errores");
