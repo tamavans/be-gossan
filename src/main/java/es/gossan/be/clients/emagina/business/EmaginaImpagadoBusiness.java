@@ -34,7 +34,6 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
-import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
@@ -157,19 +156,30 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         Set<String> enCartera = new HashSet<>();
         try {
 
-            List<IntroCarteraCODTO> cobros = introCarteraCOBusiness.findAll(new IntroCarteraCODTO());
+            FacturaBIDTO filtro = new FacturaBIDTO();
+            filtro.setIndPacobros(1);
+            List<FacturaBIDTO> cobros = facturaBIBusiness.find(filtro);
 
-            for (IntroCarteraCODTO cobro : cobros) {
-                if (cobro == null || cobro.getFactura() == null || cobro.getFactura().getId() == null) {
-                    logger.warn("Se ha encontrado un registro inestable en CO_CARTERA");
-                    continue;
-                }
-
-                FacturaBIDTO factura = facturaBIBusiness.findById(cobro.getFactura());
+            for (FacturaBIDTO factura : cobros) {
 
                 if (!impagosNumRefList.contains(factura.getNumFactura())) {
                     logger.info(factura.getNumFactura());
-                    facturaBIBusiness.deshacerPasoACobro(factura, false);
+                    try {
+                        facturaBIBusiness.deshacerPasoACobro(factura, false);
+                    } catch (Exception e) {
+
+                        // Se captura la excepcion para analizar casos de cancelacion manual sin afectar a la ejecucion completa
+                        logger.error(factura.getNumFactura());
+                        logger.error(e.getMessage(), e);
+                        if (e.getCause() instanceof GSException) {
+                            GSException g = (GSException) e.getCause();
+                            if (g.getErrores() != null && !g.getErrores().isEmpty()) {
+                                for (String msg : g.getErrores())
+                                    logger.error(msg);
+                            }
+
+                        }
+                    }
                 } else {
                     enCartera.add(factura.getNumFactura());
                 }
