@@ -138,79 +138,85 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     public void gestionarImpagadosNoSage() {
 
         ParamGSDTO param = null;
+        notificacionError = null;
         List<String> errores = new ArrayList<>();
-        Set<String> impagosNumRefList = new HashSet<>();
+        Set<String> impagosNumRefList = null;
 
         try {
-            impagosNumRefList = sageBusiness.obtenerImpagosNew();
-
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_MAIL_NOTIF_ERROR);
             notificacionError = (param != null && !StringUtils.isBlank(param.getValor())) ? param.getValor() : null;
+
+            impagosNumRefList = sageBusiness.obtenerImpagosNew();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
-            notificacionError = null;
+            if (impagosNumRefList == null) {
+                errores.add("Error de conexion con SAGE");
+            }
         }
 
         logger.info("[GESTION DESHACER COBROS]: inicio");
 
-        Set<String> enCartera = new HashSet<>();
-        try {
+        if (impagosNumRefList != null) {
+            Set<String> enCartera = new HashSet<>();
+            try {
 
-            FacturaBIDTO filtro = new FacturaBIDTO();
-            filtro.setIndPacobros(1);
-            List<FacturaBIDTO> cobros = facturaBIBusiness.find(filtro);
+                FacturaBIDTO filtro = new FacturaBIDTO();
+                filtro.setIndPacobros(1);
+                List<FacturaBIDTO> cobros = facturaBIBusiness.find(filtro);
 
-            for (FacturaBIDTO factura : cobros) {
+                for (FacturaBIDTO factura : cobros) {
 
-                if (!impagosNumRefList.contains(factura.getNumFactura())) {
-                    logger.info(factura.getNumFactura());
-                    try {
-                        facturaBIBusiness.deshacerPasoACobro(factura, false);
-                    } catch (Exception e) {
+                    if (!impagosNumRefList.contains(factura.getNumFactura())) {
+                        logger.info(factura.getNumFactura());
+                        try {
+                            facturaBIBusiness.deshacerPasoACobro(factura, false);
+                        } catch (Exception e) {
 
-                        // Se captura la excepcion para analizar casos de cancelacion manual sin afectar a la ejecucion completa
-                        logger.error(factura.getNumFactura());
-                        logger.error(e.getMessage(), e);
-                        if (e.getCause() instanceof GSException) {
-                            GSException g = (GSException) e.getCause();
-                            if (g.getErrores() != null && !g.getErrores().isEmpty()) {
-                                for (String msg : g.getErrores())
-                                    logger.error(msg);
+                            // Se captura la excepcion para analizar casos de cancelacion manual sin afectar a la ejecucion completa
+                            errores.add("[GESTION DESHACER COBROS]: ".concat(factura.getNumFactura()));
+                            logger.error(factura.getNumFactura());
+                            logger.error(e.getMessage(), e);
+                            if (e.getCause() instanceof GSException) {
+                                GSException g = (GSException) e.getCause();
+                                if (g.getErrores() != null && !g.getErrores().isEmpty()) {
+                                    for (String msg : g.getErrores())
+                                        logger.error(msg);
+                                }
+
                             }
-
                         }
+                    } else {
+                        enCartera.add(factura.getNumFactura());
                     }
-                } else {
-                    enCartera.add(factura.getNumFactura());
-                }
-            }
-
-            logger.info("[GESTION PASO A COBROS]: inicio");
-            for (String impagoNumRef : impagosNumRefList) {
-                FacturaBIDTO dto = new FacturaBIDTO();
-                dto.setNumFactura(impagoNumRef);
-
-                List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
-                if (facturaList != null && !facturaList.isEmpty() && !enCartera.contains(facturaList.get(0).getNumFactura())) {
-                    logger.info(facturaList.get(0).getNumFactura());
-                    facturaBIBusiness.pasoACobros(facturaList.get(0));
-                }
-            }
-
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            logger.error("#### [IMPAGADOS]: Se han producido errores");
-            if (e.getCause() instanceof GSException) {
-                GSException g = (GSException) e.getCause();
-                if (g.getErrores() != null && !g.getErrores().isEmpty()) {
-                    for (String msg : g.getErrores())
-                        logger.error(msg);
                 }
 
-            }
+                logger.info("[GESTION PASO A COBROS]: inicio");
+                for (String impagoNumRef : impagosNumRefList) {
+                    FacturaBIDTO dto = new FacturaBIDTO();
+                    dto.setNumFactura(impagoNumRef);
 
+                    List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
+                    if (facturaList != null && !facturaList.isEmpty() && !enCartera.contains(facturaList.get(0).getNumFactura())) {
+                        logger.info(facturaList.get(0).getNumFactura());
+                        facturaBIBusiness.pasoACobros(facturaList.get(0));
+                    }
+                }
+
+            } catch (Exception e) {
+                errores.add(e.getMessage());
+                logger.error(e.getMessage(), e);
+                logger.error("#### [IMPAGADOS]: Se han producido errores");
+                if (e.getCause() instanceof GSException) {
+                    GSException g = (GSException) e.getCause();
+                    if (g.getErrores() != null && !g.getErrores().isEmpty()) {
+                        for (String msg : g.getErrores())
+                            logger.error(msg);
+                    }
+
+                }
+
+            }
         }
-
         logger.info("#### [SAGE]: proceso SAGE finalizado");
         logger.info("[GESTION INCIDENCIAS]: fin");
         if (!errores.isEmpty()) {
