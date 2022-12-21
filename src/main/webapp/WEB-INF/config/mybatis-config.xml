@@ -240,6 +240,7 @@
         <typeAlias type="es.gossan.common.dto.app.pr.IPTVPRDTO"                            alias="IPTVPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.IPDLogPRDTO"                          alias="IPDLogPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioMasMovilPRDTO"                alias="ServicioMasMovilPRDTO" />
+        <typeAlias type="es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPRDTO"  alias="ServicioMasmovilExternalClientPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioPTVZapiPRDTO"                 alias="ServicioPTVZapiPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioFinetworkPRDTO"               alias="ServicioFinetworkPRDTO" />
         <typeAlias type="es.gossan.common.dto.app.pr.ServicioGolixPRDTO"       	   		   alias="ServicioGolixPRDTO" />
