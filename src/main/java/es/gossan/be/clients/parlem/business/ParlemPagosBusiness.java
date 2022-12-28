@@ -237,7 +237,6 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
             mapper.setSerializationInclusion(Include.NON_NULL);
 
             MessageDevolucionDTO messageDevolucion = new MessageDevolucionDTO();
-            messageDevolucion.setCodEjecucion(0);
             messageDevolucion.setDevolucion(devolucion);
 
             messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messageDevolucion), new QueueMQDTO(ConstantesMQ.Queues.DEVOLUCION)));
