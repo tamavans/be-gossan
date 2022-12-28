@@ -957,6 +957,12 @@
                     #{item.id}
                 </foreach>
             </if>
+            <if test="txtUsuarioWeb != null">
+            	AND c.TXT_USUARIO_WEB like #{txtUsuarioWeb}
+            </if>
+            <if test="txtPasswordWeb != null">
+            	AND c.TXT_PASSWORD_WEB like #{txtPasswordWeb}
+            </if>
         </where>
         ORDER BY c.TXT_NOMBRE, c.TXT_APELLIDO, c.TXT_LAST_APELLIDO
     </select>
@@ -1618,6 +1624,12 @@
             </if>
             <if test="tipoImpresion != null and tipoImpresion.id != null ">
                 AND c.IND_IMPRESION = #{tipoImpresion.id}
+            </if>
+            <if test="txtUsuarioWeb != null">
+            	AND c.TXT_USUARIO_WEB like #{txtUsuarioWeb}
+            </if>
+            <if test="txtPasswordWeb != null">
+            	AND c.TXT_PASSWORD_WEB like #{txtPasswordWeb}
             </if>
         </where>
         ORDER BY c.TXT_NOMBRE, c.TXT_APELLIDO, c.TXT_LAST_APELLIDO
