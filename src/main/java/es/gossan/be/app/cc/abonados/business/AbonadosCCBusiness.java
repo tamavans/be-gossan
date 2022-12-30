@@ -2746,22 +2746,28 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Double costeTotalPaqueteContratado(AbonadosCCDTO dto) throws BusinessException {
+        try {
+            if (dto == null || dto.getId() == null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            }
 
-        // TODO : ver descuentos directos si afectan al código.
+            dto = getDao().getMinimalById(dto);
 
-        if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || dto.getCodProvincia() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
-        }
-        Map<Long, List<CuadrantesDescuentoMKDTO>> descuentos = new HashMap<>();
-        if (dto.getAgrupaciones() != null && dto.getAgrupaciones().getId() != null) {
-            try {
+            Map<Long, List<CuadrantesDescuentoMKDTO>> descuentos = new HashMap<>();
+
+            if (dto.getAgrupaciones() != null && dto.getAgrupaciones().getId() != null) {
+
                 List<AgrupacionesMKDTO> agrlist = agrupacionesMKBusiness.obtenerOfertas(new AgrupacionesMKDTO(dto.getAgrupaciones().getId(), null));
+
                 if (agrlist != null) {
+
                     for (AgrupacionesMKDTO aitem : agrlist) {
 
                         for (AgrupacionesDescuentosMKDTO des : aitem.getDescuentos()) {
+
                             if (des.getCuadrante() != null && des.getCuadrante().getServicio() != null
                                     && des.getCuadrante().getServicio().getId() != null) {
+
                                 if (descuentos.containsKey(des.getCuadrante().getServicio().getId())) {
                                     descuentos.get(des.getCuadrante().getServicio().getId()).add(des.getCuadrante());
                                 } else {
@@ -2771,33 +2777,42 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         }
                     }
                 }
-            } catch (Exception ex) {
-                logger.error(ex.getMessage(), ex);
             }
-        }
-        List<AbonadosCCDTO> list = null;
-        Double total = new Double(0);
-        try {
+
+            List<AbonadosCCDTO> list = null;
+            Double total = 0d;
+
             list = getDao().costeTotalPaquete(dto);
+
             if (list != null && !list.isEmpty()) {
-                List<CuadrantesDescuentoMKDTO> cuadrantes = null;
-                Double importe = 0d;
-                RegCuadranteDescuentoMKDTO reg = null;
-                double totalDescontar = 0d;
+
+                List<CuadrantesDescuentoMKDTO> cuadranteDescuentoList;
+                Double importe;
+                RegCuadranteDescuentoMKDTO regCuadranteDescuento;
+                double totalDescontar;
+
                 for (AbonadosCCDTO item : list) {
+
                     if (item.getImpPrecio() != null) {
+
                         importe = item.getImpPrecio();
-                        cuadrantes = descuentos.get(item.getCodServicio());
-                        if (cuadrantes != null && !cuadrantes.isEmpty()) {
+                        cuadranteDescuentoList = descuentos.get(item.getCodServicio());
+
+                        if (cuadranteDescuentoList != null && !cuadranteDescuentoList.isEmpty()) {
+
                             totalDescontar = 0d;
-                            for (CuadrantesDescuentoMKDTO c : cuadrantes) {
-                                reg = c.getRegCuadrantes().get(0);
-                                if (StringUtils.equalsIgnoreCase("P", reg.getIndTipoDescuento())) {
-                                    totalDescontar += importe * (reg.getImpDescuento() / 100);
+
+                            for (CuadrantesDescuentoMKDTO cuadranteDescuento : cuadranteDescuentoList) {
+
+                                regCuadranteDescuento = cuadranteDescuento.getRegCuadrantes().get(0);
+
+                                if (StringUtils.equalsIgnoreCase("P", regCuadranteDescuento.getIndTipoDescuento())) {
+                                    totalDescontar += importe * (regCuadranteDescuento.getImpDescuento() / 100);
                                 } else {
-                                    totalDescontar += c.getRegCuadrantes().get(0).getImpDescuento();
+                                    totalDescontar += cuadranteDescuento.getRegCuadrantes().get(0).getImpDescuento();
                                 }
                             }
+
                             if (totalDescontar > importe) {
                                 importe = 0d;
                             } else {
@@ -2806,6 +2821,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         }
 
                         importe = importe * (1 + (item.getImpIVA() / 100));
+
                         if (item.getIndFacturacion() != null && item.getIndFacturacion().intValue() == 1) {
                             total = total + importe;
                         } else {
@@ -2814,10 +2830,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     }
                 }
             }
-        } catch (Exception e) {
+
+            return total;
+        } catch (RuleException | SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
-        return total;
     }
 
     @Override

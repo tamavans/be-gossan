@@ -1288,104 +1288,83 @@
     </select>
     
     <select id="costeTotalPaquete" parameterType="AbonadosCCDTO" resultMap="costetotalAbonPaq">
-       
-        SELECT SUM (IMP_PRECIO * NVL(NUM_UNIDADES,1)) AS TOTAL, IVA, COD_SERVICIO, DEBE
-        FROM 
-        (
-            (
-                SELECT PS.IMP_PRECIO, 
-                       1 as NUM_UNIDADES,
-                       PS.COD_SERVICIO,
-                  (SELECT IND_DEBE
-                    FROM BI_CONCEPTOS 
-                    WHERE COD_CONCEPTO = (SELECT COD_CONCEPTO_CARGO FROM MK_SERVICIOS SERV WHERE SERV.COD_SERVICIO = PS.COD_SERVICIO) ) AS DEBE,
-                  ( NVL( (SELECT IMP.NUM_PRCIMPUESTO
-                  FROM BI_GRPSERVICIO_CONCEPTO B, BI_IMPUESTO IMP 
-                  WHERE B.COD_CONCEPTO = (SELECT COD_CONCEPTO_CARGO FROM MK_SERVICIOS SERV WHERE SERV.COD_SERVICIO = PS.COD_SERVICIO)
-                    AND B.COD_GRPSERVICIO = IMP.COD_GRPSERVICIO
-                    AND IMP.FEC_HASTA IS NULL
-                    AND B.FEC_HASTA IS NULL
-                    AND imp.cod_catimpositiva = (select COD_CATIMPOSITIVA 
-                                                      FROM CC_CLIENTES ccli 
-                                                      WHERE COD_CLIENTE = #{cliente.id}
-                                                         AND COD_SEC = (SELECT MAX(sbcli.COD_SEC) FROM CC_CLIENTES sbcli WHERE sbcli.COD_CLIENTE = ccli.COD_CLIENTE  )
-                                                )
-                    and IMP.COD_ZONAIMPOSITIVA = (select zi.cod_zonaimpositiva
-                                  from BI_ZONAIMPOSITIVA_PROVINCIA zi
-                                  where zi.COD_PROVINCIA = #{codProvincia}
-                                        and zi.FEC_HASTA is null) 
-                  ),0)) AS IVA
-                FROM MK_PAQUETE_SERVICIO PS
-                WHERE PS.COD_PAQUETE = (SELECT COD_PAQUETE FROM CC_ABONADOS 
-                                          WHERE COD_ABONADO = #{id}
-                                                AND COD_SEC = (SELECT MAX(COD_SEC) FROM CC_ABONADOS WHERE COD_ABONADO = #{id})
-                                        )
-                    AND PS.IND_FACTURABLE = 1
-                    AND (
-                        <![CDATA[
-                          TO_DATE(TO_CHAR(PS.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY')  <= TO_DATE(TO_CHAR(SYSDATE,'DD/MM/YYYY'),'DD/MM/YYYY') 
-                          AND (
-                            PS.FEC_HASTA IS NULL 
-                            OR TO_DATE(TO_CHAR(PS.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY')  > TO_DATE(TO_CHAR(SYSDATE,'DD/MM/YYYY'),'DD/MM/YYYY') 
-                          )
-                        ]]>
-                        )
-                    AND (
-                          PS.IND_OPCIONAL = 0 OR 
-                          PS.COD_SERVICIO IN (SELECT COD_SERVICIO 
-                                              FROM CC_ABONADO_SERVICIO CAS
-                                              WHERE COD_ABONADO = #{id} 
-                                                    AND IMP_PRECIO IS NULL
-                                                    AND CAS.COD_SEC = (SELECT MAX(SUB.COD_SEC) FROM CC_ABONADO_SERVICIO SUB WHERE SUB.COD_ABONADO = CAS.COD_ABONADO AND SUB.COD_SERVICIO = CAS.COD_SERVICIO) 
-                                            )
-                        )
-                    AND EXISTS (SELECT COD_SERVICIO FROM MK_SERVICIOS SERV WHERE SERV.COD_SERVICIO = PS.COD_SERVICIO AND  SERV.IND_FACTURACION=1)
-            )
-             UNION ALL
-            (
-                SELECT 
-                    ABSER.IMP_PRECIO, 
-                    ABSER.NUM_UNIDADES,
-                    ABSER.COD_SERVICIO,
-                  (SELECT BC.IND_DEBE
-                    FROM BI_CONCEPTOS BC
-                    WHERE BC.COD_CONCEPTO = (SELECT SERV.COD_CONCEPTO_CARGO FROM MK_SERVICIOS SERV WHERE SERV.COD_SERVICIO = ABSER.COD_SERVICIO) ) AS DEBE,
-                  ( NVL( (SELECT IMP.NUM_PRCIMPUESTO
-                  FROM BI_GRPSERVICIO_CONCEPTO B, BI_IMPUESTO IMP 
-                  WHERE B.COD_CONCEPTO = (SELECT COD_CONCEPTO_CARGO FROM MK_SERVICIOS SERV WHERE SERV.COD_SERVICIO = ABSER.COD_SERVICIO)
-                    AND B.COD_GRPSERVICIO = IMP.COD_GRPSERVICIO
-                    AND IMP.FEC_HASTA IS NULL
-                    AND B.FEC_HASTA IS NULL
-                    AND imp.cod_catimpositiva = (select COD_CATIMPOSITIVA 
-                                                      FROM CC_CLIENTES ccli 
-                                                      WHERE COD_CLIENTE = #{cliente.id}
-                                                         AND COD_SEC = (SELECT MAX(sbcli.COD_SEC) FROM CC_CLIENTES sbcli WHERE sbcli.COD_CLIENTE = ccli.COD_CLIENTE  )
-                                                )
-                    and IMP.COD_ZONAIMPOSITIVA = (select zi.cod_zonaimpositiva
-                                  from BI_ZONAIMPOSITIVA_PROVINCIA zi
-                                  where zi.COD_PROVINCIA = #{codProvincia}
-                                        and zi.FEC_HASTA is null) 
-                  ),0)) AS IVA    
-                FROM CC_ABONADO_SERVICIO  ABSER
-                WHERE ABSER.COD_ABONADO = #{id}
-                      AND ABSER.IMP_PRECIO IS NOT NULL
-                      AND ABSER.COD_SEC = (
-                                            SELECT MAX(SUB.COD_SEC) FROM CC_ABONADO_SERVICIO SUB WHERE SUB.COD_ABONADO = ABSER.COD_ABONADO AND SUB.COD_SERVICIO = ABSER.COD_SERVICIO 
-                                            )
-                      <![CDATA[
-                      AND TO_DATE(TO_CHAR(ABSER.FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY')  <= TO_DATE(TO_CHAR(SYSDATE,'DD/MM/YYYY'),'DD/MM/YYYY') 
-                      AND(
-                            ABSER.FEC_HASTA IS NULL 
-                            OR TO_DATE(TO_CHAR(ABSER.FEC_HASTA,'DD/MM/YYYY'),'DD/MM/YYYY')  > TO_DATE(TO_CHAR(SYSDATE,'DD/MM/YYYY'),'DD/MM/YYYY') 
-                          )
-                      ]]> 
-                      AND EXISTS (SELECT PS.COD_SERVICIO FROM MK_PAQUETE_SERVICIO PS WHERE PS.COD_SERVICIO = ABSER.COD_SERVICIO)
-                      AND EXISTS (SELECT COD_SERVICIO FROM MK_SERVICIOS SERV WHERE SERV.COD_SERVICIO = ABSER.COD_SERVICIO AND  SERV.IND_FACTURACION=1)
-                      AND ABSER.IND_FACTURABLE = 1
-                      
-            )
-        )
-        GROUP BY DEBE, COD_SERVICIO, IVA
+		  <![CDATA[
+		  SELECT SUM (IMP_PRECIO * NUM_UNIDADES) AS TOTAL,
+		         IVA,
+		         COD_SERVICIO,
+		         DEBE
+		    FROM (SELECT PS.IMP_PRECIO,
+		                 1                        NUM_UNIDADES,
+		                 NVL (I.NUM_PRCIMPUESTO, 0) IVA,
+		                 PS.COD_SERVICIO,
+		                 C.IND_DEBE               DEBE
+		            FROM MK_PAQUETE_SERVICIO PS
+		                 INNER JOIN CC_ABONADOS A ON PS.COD_PAQUETE = A.COD_PAQUETE
+		                 INNER JOIN MK_PAQUETES P ON A.COD_PAQUETE = P.COD_PAQUETE
+		                 INNER JOIN MK_SERVICIOS S ON PS.COD_SERVICIO = S.COD_SERVICIO
+		                 INNER JOIN BI_CONCEPTOS C ON S.COD_CONCEPTO_CARGO = C.COD_CONCEPTO
+		                 INNER JOIN BI_GRPSERVICIO_CONCEPTO GRPS ON GRPS.COD_CONCEPTO = C.COD_CONCEPTO
+		                 INNER JOIN CC_CLIENTES CL ON A.COD_CLIENTE = CL.COD_CLIENTE
+		                 INNER JOIN CC_DIRECCION_CLIENTE DC ON DC.COD_CLIENTE = CL.COD_CLIENTE
+		                 INNER JOIN CC_DIRECCION D ON DC.COD_DIRECCION = D.COD_DIRECCION AND D.COD_TIPO_DIRECCION = 2
+		                 INNER JOIN BI_ZONAIMPOSITIVA_PROVINCIA ZIP ON ZIP.COD_PROVINCIA = D.COD_PROVINCIA AND SYSDATE >= ZIP.FEC_DESDE AND (ZIP.FEC_HASTA IS NULL OR SYSDATE < ZIP.FEC_HASTA)
+		                 LEFT JOIN BI_IMPUESTO I ON GRPS.COD_GRPSERVICIO = I.COD_GRPSERVICIO AND (I.FEC_HASTA IS NULL OR SYSDATE < I.FEC_HASTA) AND I.COD_CATIMPOSITIVA = CL.COD_CATIMPOSITIVA AND I.COD_ZONAIMPOSITIVA = ZIP.COD_ZONAIMPOSITIVA
+		           WHERE     PS.COD_SEC =
+		                     (SELECT MAX (PS_.COD_SEC)
+		                        FROM MK_PAQUETE_SERVICIO PS_
+		                       WHERE     PS_.COD_PAQUETE = PS.COD_PAQUETE
+		                             AND PS_.COD_SERVICIO = PS.COD_SERVICIO)
+		                 AND A.COD_SEC = (SELECT MAX (A_.COD_SEC)
+		                                    FROM CC_ABONADOS A_
+		                                   WHERE A_.COD_ABONADO = A.COD_ABONADO)
+		                 AND CL.COD_SEC = (SELECT MAX (CL_.COD_SEC)
+		                                     FROM CC_CLIENTES CL_
+		                                    WHERE CL_.COD_CLIENTE = CL.COD_CLIENTE)
+		                 AND PS.IND_FACTURABLE = 1
+		                 AND TO_DATE (TO_CHAR (PS.FEC_DESDE, 'DD/MM/YYYY'), 'DD/MM/YYYY') <= TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+		                 AND (PS.FEC_HASTA IS NULL OR TO_DATE (TO_CHAR (PS.FEC_HASTA, 'DD/MM/YYYY'), 'DD/MM/YYYY') > TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY'))
+		                 AND (GRPS.FEC_HASTA IS NULL OR SYSDATE < GRPS.FEC_HASTA)
+		                 AND A.COD_ABONADO = #{id}
+		                 AND PS.IND_OPCIONAL = 0
+		                 AND S.IND_FACTURACION = 1
+		          UNION ALL
+		          SELECT PS.IMP_PRECIO,
+		                 NVL (ASE.NUM_UNIDADES, 1) NUM_UNIDADES,
+		                 NVL (I.NUM_PRCIMPUESTO, 0) IVA,
+		                 ASE.COD_SERVICIO,
+		                 C.IND_DEBE               DEBE
+		            FROM CC_ABONADO_SERVICIO ASE
+		                 INNER JOIN CC_ABONADOS A ON ASE.COD_ABONADO = A.COD_ABONADO
+		                 INNER JOIN MK_PAQUETE_SERVICIO PS ON PS.COD_SERVICIO = ASE.COD_SERVICIO AND PS.COD_PAQUETE = A.COD_PAQUETE AND (PS.FEC_HASTA IS NULL OR SYSDATE < PS.FEC_HASTA)
+		                 INNER JOIN MK_PAQUETES P ON A.COD_PAQUETE = P.COD_PAQUETE
+		                 INNER JOIN MK_SERVICIOS S ON ASE.COD_SERVICIO = S.COD_SERVICIO
+		                 INNER JOIN BI_CONCEPTOS C ON S.COD_CONCEPTO_CARGO = C.COD_CONCEPTO
+		                 INNER JOIN BI_GRPSERVICIO_CONCEPTO GRPS ON GRPS.COD_CONCEPTO = C.COD_CONCEPTO
+		                 INNER JOIN CC_CLIENTES CL ON A.COD_CLIENTE = CL.COD_CLIENTE
+		                 INNER JOIN CC_DIRECCION_CLIENTE DC ON DC.COD_CLIENTE = CL.COD_CLIENTE
+		                 INNER JOIN CC_DIRECCION D ON DC.COD_DIRECCION = D.COD_DIRECCION AND D.COD_TIPO_DIRECCION = 2
+		                 INNER JOIN BI_ZONAIMPOSITIVA_PROVINCIA ZIP ON ZIP.COD_PROVINCIA = D.COD_PROVINCIA AND SYSDATE >= ZIP.FEC_DESDE AND (ZIP.FEC_HASTA IS NULL OR SYSDATE < ZIP.FEC_HASTA)
+		                 LEFT JOIN BI_IMPUESTO I ON GRPS.COD_GRPSERVICIO = I.COD_GRPSERVICIO AND (I.FEC_HASTA IS NULL OR SYSDATE < I.FEC_HASTA) AND I.COD_CATIMPOSITIVA = CL.COD_CATIMPOSITIVA AND I.COD_ZONAIMPOSITIVA = ZIP.COD_ZONAIMPOSITIVA
+		           WHERE     ASE.COD_SEC =
+		                     (SELECT MAX (ASE_.COD_SEC)
+		                        FROM CC_ABONADO_SERVICIO ASE_
+		                       WHERE     ASE_.COD_ABONADO = ASE.COD_ABONADO
+		                             AND ASE_.COD_SERVICIO = ASE.COD_SERVICIO)
+		                 AND A.COD_SEC = (SELECT MAX (A_.COD_SEC)
+		                                    FROM CC_ABONADOS A_
+		                                   WHERE A_.COD_ABONADO = A.COD_ABONADO)
+		                 AND CL.COD_SEC = (SELECT MAX (CL_.COD_SEC)
+		                                     FROM CC_CLIENTES CL_
+		                                    WHERE CL_.COD_CLIENTE = CL.COD_CLIENTE)
+		                 AND ASE.IND_FACTURABLE = 1
+		                 AND TO_DATE (TO_CHAR (ASE.FEC_DESDE, 'DD/MM/YYYY'), 'DD/MM/YYYY') <= TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+		                 AND (ASE.FEC_HASTA IS NULL OR TO_DATE (TO_CHAR (ASE.FEC_HASTA, 'DD/MM/YYYY'), 'DD/MM/YYYY') > TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY'))
+		                 AND (GRPS.FEC_HASTA IS NULL OR SYSDATE < GRPS.FEC_HASTA)
+		                 AND A.COD_ABONADO = #{id}
+		                 AND PS.IND_OPCIONAL = 1
+		                 AND S.IND_FACTURACION = 1)
+		GROUP BY DEBE, COD_SERVICIO, IVA
+		]]> 
     </select>
     
     <select id="obtenerCodPassToken" parameterType="AbonadosCCDTO" resultType="Long">
