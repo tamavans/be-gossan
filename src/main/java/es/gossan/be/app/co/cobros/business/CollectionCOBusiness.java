@@ -277,7 +277,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         intro.setCodIntroCartera(dto.getCodIntroCartera());
         intro.setIndDesaplicado(dto.getIndDesaplicacion() != null ? dto.getIndDesaplicacion().longValue() : 1l);
         intro.setFecDesaplicacion(dto.getFecDesaplicacion() != null ? dto.getFecDesaplicacion() : new Date());
-        intro.setTxtObservaciones(StringUtils.trim(dto.getTxtObservaciones()));
+        intro.setTxtObsDesaplicado(StringUtils.trim(dto.getTxtObservaciones()));
         introCarteraCOBusiness.updateIntroCarteraDesplicar(intro);
     }
 

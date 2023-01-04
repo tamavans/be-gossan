@@ -68,8 +68,8 @@ public class FixDescriptionsDevolucion implements IDevolucionesBancarias {
         }
 
         if (intro != null) {
-            intro.setTxtObservaciones(dto.getContexto().getFileName());
-            introCarteraCOBusiness.fixTxtObserv(intro);
+            intro.setTxtObsDesaplicado(dto.getContexto().getFileName());
+            introCarteraCOBusiness.fixTxtObsDesaplicado(intro);
         } else {
             error = new ErroresRecepcionCSBDTO();
             error.setNombre(dto.getNombre());

@@ -28,6 +28,7 @@
             IND_REFINANCIACION,
             FEC_DESAPLICACION,
             TXT_OBSERVACIONES,
+            TXT_OBS_DESAPLICADO,
             COD_REMESA,
             COD_INCIDENCIA,
             IND_CONTABLE,
@@ -57,6 +58,7 @@
             #{indRefinanciacion},
             #{fecDesaplicacion,          javaType=Date, jdbcType=TIMESTAMP},
             #{txtObservaciones,  javaType=String,jdbcType=VARCHAR},
+            #{txtObsDesaplicado, javaType=String, jdbcType=VARCHAR},
             #{codRemesa, javaType=long,jdbcType=NUMERIC},
             #{codIncidencia, javaType=long,jdbcType=NUMERIC},
             #{indContable,  javaType=Date, jdbcType=TIMESTAMP},
@@ -75,6 +77,7 @@
         UPDATE CO_INTRO_CARTERA
         <set>
             TXT_OBSERVACIONES=#{txtObservaciones, javaType=String,jdbcType=VARCHAR}
+                ,TXT_OBS_DESAPLICADO=#{txtObsDesaplicado, javaType=String, jdbcType=VARCHAR}
                 ,COD_CAB_CAJA=#{codCabeceraCaja, javaType=long,jdbcType=NUMERIC}
                 ,COD_CTA_PAGO=#{codCtaCaja, javaType=long,jdbcType=NUMERIC}
             <if test="fecIntro != null">
@@ -108,13 +111,10 @@
         UPDATE CO_INTRO_CARTERA
         <set> 
             FEC_DESAPLICACION   = #{fecDesaplicacion, javaType=Date, jdbcType=TIMESTAMP} ,
-            Ind_desaplicado = #{indDesaplicado, javaType=long, jdbcType=NUMERIC} ,
-            txt_observaciones = #{txtObservaciones, javaType=String, jdbcType=VARCHAR} 
+            IND_DESAPLICADO = #{indDesaplicado, javaType=long, jdbcType=NUMERIC} ,
+            TXT_OBS_DESAPLICADO = #{txtObsDesaplicado, javaType=String, jdbcType=VARCHAR} 
         </set>
          WHERE cod_intro_cartera = #{codIntroCartera}
-         -- to_date(v_nom_fecha,'DDMMYY')
-         -- v_cod_causa+10
-         -- v_nom_fichero
     </update>
     
     <update id="updateIncidencia" parameterType="IntroCarteraCODTO">
@@ -125,10 +125,10 @@
          WHERE cod_intro_cartera = #{codIntroCartera}
     </update>
     
-    <update id="fixTxtObserv" parameterType="IntroCarteraCODTO">
+    <update id="fixTxtObsDesaplicado" parameterType="IntroCarteraCODTO">
         UPDATE CO_INTRO_CARTERA
         <set> 
-         txt_observaciones = #{txtObservaciones, javaType=String, jdbcType=VARCHAR} 
+         TXT_OBS_DESAPLICADO = #{txtObsDesaplicado, javaType=String, jdbcType=VARCHAR} 
         </set>
          WHERE cod_intro_cartera = #{codIntroCartera} AND IND_DESAPLICADO > 1
     </update>
@@ -190,6 +190,7 @@
             ,TXT_FICHERO_CONTA
             ,TXT_NUMFORMATOPAGO
             ,TXT_OBSERVACIONES
+            ,TXT_OBS_DESAPLICADO
             ,USUARIO
             ,NUM_FACTINTERNO
             ,NUM_FACTURA
@@ -225,6 +226,7 @@
             ,TXT_FICHERO_CONTA
             ,TXT_NUMFORMATOPAGO
             ,TXT_OBSERVACIONES
+            ,TXT_OBS_DESAPLICADO
             ,USUARIO
             ,NUM_FACTINTERNO
             ,NUM_FACTURA
@@ -256,6 +258,7 @@
             ,TXT_FICHERO_CONTA
             ,TXT_NUMFORMATOPAGO
             ,TXT_OBSERVACIONES
+            ,TXT_OBS_DESAPLICADO
             ,USUARIO
             ,NUM_FACTINTERNO
             ,NUM_FACTURA
@@ -335,6 +338,7 @@
                 ,TXT_FICHERO_CONTA
                 ,TXT_NUMFORMATOPAGO
                 ,TXT_OBSERVACIONES
+                ,TXT_OBS_DESAPLICADO
                 ,USUARIO
                 ,NUM_FACTINTERNO
                 ,NUM_FACTURA
@@ -465,6 +469,7 @@
         <result column="TXT_FICHERO_CONTA"          property="txtFicheroConta" javaType="String" />
         <result column="TXT_NUMFORMATOPAGO"         property="txtNumformatopago" javaType="String" />
         <result column="TXT_OBSERVACIONES"          property="txtObservaciones" javaType="String" />
+        <result column="TXT_OBS_DESAPLICADO"        property="txtObsDesaplicado" javaType="String" />
         <result column="USUARIO"                    property="usuario" javaType="String" />
         <result column="COD_CAB_CAJA"               property="codCabeceraCaja" javaType="Long" />
         <result column="NUM_FACTURA_ABONADA"        property="numFacturaAbonada" javaType="String" />

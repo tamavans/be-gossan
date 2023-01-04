@@ -538,8 +538,8 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
             }
 
             if (intro != null) {
-                intro.setTxtObservaciones(fileName);
-                introCarteraCOBusiness.fixTxtObserv(intro);
+                intro.setTxtObsDesaplicado(fileName);
+                introCarteraCOBusiness.fixTxtObsDesaplicado(intro);
             }
 
         } catch (Exception ex) {

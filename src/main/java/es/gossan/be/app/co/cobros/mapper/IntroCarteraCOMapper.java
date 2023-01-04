@@ -94,7 +94,7 @@ public interface IntroCarteraCOMapper extends BaseMapperInterface<IntroCarteraCO
 
     void addCargo(IntroCarteraCODTO dto) throws SQLException, GossanMapperException;
 
-    void fixTxtObserv(IntroCarteraCODTO dto) throws SQLException, GossanMapperException;
+    void fixTxtObsDesaplicado(IntroCarteraCODTO dto) throws SQLException, GossanMapperException;
 
     Long totalMovimientos() throws SQLException, GossanMapperException;
 

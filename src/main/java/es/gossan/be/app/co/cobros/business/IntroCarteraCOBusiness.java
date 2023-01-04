@@ -283,12 +283,12 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     // actualiza el campo observaciones
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void fixTxtObserv(IntroCarteraCODTO dto) throws BusinessException {
+    public void fixTxtObsDesaplicado(IntroCarteraCODTO dto) throws BusinessException {
         if (dto == null || dto.getCodIntroCartera() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
         }
         try {
-            getDao().fixTxtObserv(dto);
+            getDao().fixTxtObsDesaplicado(dto);
         } catch (SQLException e) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
         } catch (GossanMapperException e) {

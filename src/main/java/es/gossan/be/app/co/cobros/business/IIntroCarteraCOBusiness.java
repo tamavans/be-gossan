@@ -66,7 +66,7 @@ public interface IIntroCarteraCOBusiness extends IBasicBusiness<IntroCarteraCODT
 
     void addCargo(IntroCarteraCODTO dto) throws BusinessException;
 
-    void fixTxtObserv(IntroCarteraCODTO dto) throws BusinessException;
+    void fixTxtObsDesaplicado(IntroCarteraCODTO dto) throws BusinessException;
 
     Long totalMovimientos() throws BusinessException;
 
