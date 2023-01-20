@@ -371,6 +371,9 @@
     
     <select id="findRequiredServices" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
         SELECT 
+            ps.FEC_DESDE,
+            ps.FEC_HASTA,
+            ps.IMP_PRECIO,
             serv.COD_SERVICIO				S_COD_SERVICIO,
             serv.TXT_SERVICIO				S_TXT_SERVICIO,
             serv.COD_PRODUCTO				S_COD_PRODUCTO,
