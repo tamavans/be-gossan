@@ -1328,7 +1328,7 @@
 		                 AND PS.IND_OPCIONAL = 0
 		                 AND S.IND_FACTURACION = 1
 		          UNION ALL
-		          SELECT PS.IMP_PRECIO,
+		          SELECT ASE.IMP_PRECIO,
 		                 NVL (ASE.NUM_UNIDADES, 1) NUM_UNIDADES,
 		                 NVL (I.NUM_PRCIMPUESTO, 0) IVA,
 		                 ASE.COD_SERVICIO,
