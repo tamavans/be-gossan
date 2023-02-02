@@ -130,4 +130,23 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
         }
     }
 
+    @Override
+    public String obtenerValor(final FinalParamGSEnum parametro, String defecto) throws BusinessException {
+        String param = obtenerValor(parametro);
+        if (StringUtils.isBlank(param)) {
+            param = defecto;
+        }
+
+        return param;
+    }
+
+    @Override
+    public String obtenerValor(final String parametro, String defecto) throws BusinessException {
+        String param = obtenerValor(parametro);
+        if (StringUtils.isBlank(param)) {
+            param = defecto;
+        }
+
+        return param;
+    }
 }

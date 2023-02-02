@@ -78,7 +78,7 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
     @Autowired
     protected IUtilsMessages utilsMessages;
 
-    private final String PRE_EXTERNAL_ID = "lleidaNet_";
+    private static final String PRE_EXTERNAL_ID = "lleidaNet_";
 
     public void init() {
     }
@@ -370,7 +370,7 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         GestionDocumentalCCDTO gestionDocumental = new GestionDocumentalCCDTO();
         List<GestionDocumentalCCDTO> listGestionDocumental = null;
 
-        gestionDocumental.setExternalId(PRE_EXTERNAL_ID + signatureId.toString());
+        gestionDocumental.setExternalId(PRE_EXTERNAL_ID + signatureId);
         gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValor());
 
         listGestionDocumental = gestionDocumentalCCBusiness.find(gestionDocumental);

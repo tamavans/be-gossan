@@ -20,4 +20,8 @@ public interface IParamGSBusiness extends IBasicBusiness<ParamGSDTO, ParamGSMapp
     String obtenerValor(String parametro) throws BusinessException;
 
     ParamGSDTO obtenerParametro(String param) throws BusinessException;
+
+    String obtenerValor(FinalParamGSEnum parametro, String defecto) throws BusinessException;
+
+    String obtenerValor(String parametro, String defecto) throws BusinessException;
 }

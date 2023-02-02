@@ -1,0 +1,27 @@
+package es.gossan.be.app.it.vidsigne.business;
+
+import java.io.Serializable;
+import java.util.List;
+
+import es.gossan.be.core.exceptions.ApiException;
+import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.common.dto.core.ItemDTO;
+import es.gossan.common.dto.core.StreamDTO;
+import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
+
+public interface VIDsignerBusiness extends Serializable {
+
+    List<ItemDTO<String>> getDevicesList() throws BusinessException;
+
+    void bioSign(StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException, ApiException;
+
+    void bioSign(StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException, ApiException;
+
+    void emailAndAmsSign(StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException, ApiException;
+
+    void emailAndAmsSign(StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException, ApiException;
+
+    void notification(DocumentInfoDTO documentInfo, String docGUI) throws BusinessException, RuleException, ApiException;
+
+}
