@@ -46,11 +46,13 @@ import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.ApiException;
+import es.gossan.be.core.exceptions.BonoSocialException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.core.utils.RangoFechas;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
@@ -149,6 +151,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     private ISSHBusiness sshBusiness;
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
+    @Autowired
+    private IBonoSocialBIBusiness bonoSocialBIBusiness;
 
     @Override
     @Autowired(required = true)
@@ -2559,6 +2563,19 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                     CodigoProcesoPagoEnum.inverser(Integer.parseInt(paramSubvencionSerieMetodoPagoPasoCobroPago.getValor())));
                         }
 
+                        BonoSocial bonoSocial = bonoSocialBIBusiness.getBonoSocial(cartera.getCodCliente());
+                        if (tdoc.equals(TipoDocumentoEnum.CICLICA) && bonoSocial != null
+                                && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()))) {
+                            pasarFacturaACobrosPago(cartera.getId(), //
+                                    cartera.getCodCliente(), //
+                                    cartera.getIndFormapago(), //
+                                    cartera.getTxtNumformatopago(), //
+                                    cartera.getTipDocum(), //
+                                    bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar()), //
+                                    cartera.getFactura(), //
+                                    bonoSocial.getCodigoProcesoPago());
+                        }
+
                         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESACTIVAR_AMORTIZACION_EN_PAGO_MANUAL);
                         if (param == null || !StringUtils.equals("1", param.getValor())) {
                             CollectionsCODTO c = new CollectionsCODTO();
@@ -2571,7 +2588,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                         }
                     }
                 }
-            } catch (RuleException e) {
+            } catch (BonoSocialException | RuleException e) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
             }
 
