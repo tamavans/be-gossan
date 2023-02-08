@@ -14,14 +14,16 @@ public interface VIDsignerBusiness extends Serializable {
 
     List<ItemDTO<String>> getDevicesList() throws BusinessException;
 
-    void bioSign(StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException, ApiException;
+    void bioSign(StreamDTO streamContrato, String deviceName, Long codCliente) throws BusinessException, RuleException, ApiException;
 
-    void bioSign(StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException, ApiException;
+    void bioSign(StreamDTO streamContrato, String deviceName, Long codCliente, Long codAbonado) throws BusinessException, RuleException, ApiException;
 
     void emailAndAmsSign(StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException, ApiException;
 
     void emailAndAmsSign(StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException, ApiException;
 
     void notification(DocumentInfoDTO documentInfo, String docGUI) throws BusinessException, RuleException, ApiException;
+
+    boolean isActivo();
 
 }

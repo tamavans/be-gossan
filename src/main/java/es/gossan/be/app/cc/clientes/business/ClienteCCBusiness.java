@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -1333,23 +1334,55 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         return count != null && count.longValue() > 0;
     }
 
+    @Deprecated
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public String obtenerLocale(ClienteCCDTO cliente) {
-        if (cliente == null || cliente.getId() == null)
-            return "";
-        ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-        filtro.setCliente(cliente);
-        filtro.setAtributo(new AtributosDTO(Constantes.Atributos.LOCALE_CLIENTE));
+        Locale locale = findLocale(cliente, null);
+
+        return locale == null ? "" : "_" + locale.toString();
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public Locale findLocale(ClienteCCDTO cliente) {
+        return findLocale(cliente, null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public Locale findLocale(ClienteCCDTO cliente, Locale localeDefault) {
         try {
-            List<ClienteAtributoCCDTO> list = clienteAtributoCCBusiness.find(filtro);
-            if (list != null && !list.isEmpty()) {
-                return "_" + StringUtils.trim(list.get(0).getName());
+            ParamGSDTO vParam = null;
+            String[] vLanguageCountry = null;
+            ClienteAtributoCCDTO vClienteAtributo = null;
+            List<ClienteAtributoCCDTO> vClienteAtributos = null;
+
+            if (cliente != null) {
+                vClienteAtributo = new ClienteAtributoCCDTO();
+                vClienteAtributo.setCliente(cliente);
+                vClienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.LOCALE_CLIENTE));
+                vClienteAtributos = clienteAtributoCCBusiness.find(vClienteAtributo);
+
+                if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
+                    vLanguageCountry = StringUtils.split(vClienteAtributos.get(0).getValue(), "_");
+                } else {
+                    vParam = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOCALE_FECHA_EFMAIL);
+
+                    if (vParam != null && !StringUtils.isBlank(vParam.getValor())) {
+                        vLanguageCountry = StringUtils.split(vParam.getValor(), "_");
+                    }
+                }
+            }
+
+            if (vLanguageCountry != null && vLanguageCountry.length == 2) {
+                return new Locale(vLanguageCountry[0], vLanguageCountry[1]);
             }
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
-        return "";
+
+        return localeDefault;
     }
 
     @Override

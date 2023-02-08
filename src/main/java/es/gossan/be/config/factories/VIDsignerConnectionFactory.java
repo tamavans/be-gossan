@@ -13,7 +13,6 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.utils.CachePool;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.Constantes;
 
 @Configuration
@@ -47,39 +46,39 @@ public class VIDsignerConnectionFactory {
             IParamGSBusiness paramBusiness = (IParamGSBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
 
-            ParamGSDTO param = paramBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                String url = param.getValor();
+            String param = paramBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_URL);
+            if (!StringUtils.isBlank(param)) {
+                String url = param;
                 String clientId = null;
                 String clientSecret = null;
                 String username = null;
                 String password = null;
 
-                param = paramBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_CLIENT_ID);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    clientId = param.getValor();
+                param = paramBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_CLIENT_ID);
+                if (param != null && !StringUtils.isBlank(param)) {
+                    clientId = param;
                 } else {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), FALTA_PARAMETRO + FinalParamGSEnum.VID_SIGNER_CLIENT_ID);
                 }
 
-                param = paramBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_CLIENT_SECRET);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    clientSecret = param.getValor();
+                param = paramBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_CLIENT_SECRET);
+                if (param != null && !StringUtils.isBlank(param)) {
+                    clientSecret = param;
                 } else {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                             FALTA_PARAMETRO + FinalParamGSEnum.VID_SIGNER_CLIENT_SECRET);
                 }
 
-                param = paramBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_USERNAME);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    username = param.getValor();
+                param = paramBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_USERNAME);
+                if (param != null && !StringUtils.isBlank(param)) {
+                    username = param;
                 } else {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), FALTA_PARAMETRO + FinalParamGSEnum.VID_SIGNER_USERNAME);
                 }
 
-                param = paramBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_PASSWORD);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    password = param.getValor();
+                param = paramBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_PASSWORD);
+                if (param != null && !StringUtils.isBlank(param)) {
+                    password = param;
                 } else {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), FALTA_PARAMETRO + FinalParamGSEnum.VID_SIGNER_PASSWORD);
                 }

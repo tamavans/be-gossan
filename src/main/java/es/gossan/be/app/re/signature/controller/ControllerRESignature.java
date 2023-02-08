@@ -24,7 +24,6 @@ import es.gossan.common.dto.app.it.lleidaNet.ConfigDTO;
 import es.gossan.common.dto.core.ItemDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
 
 @RestController
 @Scope("prototype")
@@ -96,6 +95,11 @@ public class ControllerRESignature {
         }
     }
 
+    @GetMapping(path = "/vid-signer/is-active")
+    public boolean vIDsignerActive() {
+        return vIDsignerBusiness.isActivo();
+    }
+
     @GetMapping(path = "/vid-signer/devices")
     public List<ItemDTO<String>> vIDsignerGetDevicesList() {
         try {
@@ -106,7 +110,7 @@ public class ControllerRESignature {
         }
     }
 
-    @PostMapping(path = "/vid-signer/email-and-sms/signature/{cliente}")
+    @PostMapping(path = "/vid-signer/signature/email-and-sms/{cliente}")
     public void vIDsignerEmailAndAmsSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "cliente") Long codCliente) {
         try {
             vIDsignerBusiness.emailAndAmsSign(streamContrato, codCliente);
@@ -120,7 +124,7 @@ public class ControllerRESignature {
         }
     }
 
-    @PostMapping(path = "/vid-signer/email-and-sms/signature/{cliente}/{abonado}")
+    @PostMapping(path = "/vid-signer/signature/email-and-sms/{cliente}/{abonado}")
     public void vIDsignerEmailAndSmsSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "cliente") Long codCliente,
             @PathVariable(name = "abonado") Long codAbonado) {
         try {
@@ -135,11 +139,11 @@ public class ControllerRESignature {
         }
     }
 
-    @PostMapping(path = "/vid-signer/bio/signature/{device}/{cliente}")
-    public void vIDsignerBioSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "device") String device,
+    @PostMapping(path = "/vid-signer/signature/bio/{device-name}/{cliente}")
+    public void vIDsignerBioSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "device-name") String deviceName,
             @PathVariable(name = "cliente") Long codCliente) {
         try {
-            vIDsignerBusiness.bioSign(streamContrato, codCliente);
+            vIDsignerBusiness.bioSign(streamContrato, deviceName, codCliente);
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
@@ -150,30 +154,16 @@ public class ControllerRESignature {
         }
     }
 
-    @PostMapping(path = "/vid-signer/bio/signature/{device}/{cliente}/{abonado}")
-    public void vIDsignerBioSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "device") String device,
+    @PostMapping(path = "/vid-signer/signature/bio/{device-name}/{cliente}/{abonado}")
+    public void vIDsignerBioSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "device-name") String deviceName,
             @PathVariable(name = "cliente") Long codCliente, @PathVariable(name = "abonado") Long codAbonado) {
         try {
-            vIDsignerBusiness.bioSign(streamContrato, codCliente, codAbonado);
+            vIDsignerBusiness.bioSign(streamContrato, deviceName, codCliente, codAbonado);
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        }
-    }
-
-    @PostMapping(path = "/vid-signer/notificacion/docstatus/{docGUI}")
-    public void vIDsignerNotification(@RequestBody DocumentInfoDTO documentInfo, @PathVariable(name = "docGUI") String docGUI) {
-        try {
-            vIDsignerBusiness.notification(documentInfo, docGUI);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        } catch (RuleException e) {
-            throw new UnprocessableEntity(e.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
         }

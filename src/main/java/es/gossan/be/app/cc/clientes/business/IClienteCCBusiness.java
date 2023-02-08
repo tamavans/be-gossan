@@ -2,6 +2,7 @@ package es.gossan.be.app.cc.clientes.business;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
@@ -133,5 +134,9 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
     Long minCliente() throws BusinessException;
 
     Long maxCliente() throws BusinessException;
+
+    Locale findLocale(ClienteCCDTO cliente);
+
+    Locale findLocale(ClienteCCDTO cliente, Locale localeDefault);
 
 }
