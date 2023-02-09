@@ -90,17 +90,23 @@ public class AEATGenerarSII implements IAEATGenerarSII {
 
         LRfacturasEmitidasType facturaXML = null;
         for (FacturaBIDTO facturaGossan : facturas) {
+            try {
+                facturaXML = crearFactura(suministro, facturaGossan);
+                facturaXML.getFacturaExpedida().setTipoDesglose(siiObjectFactory.createFacturaExpedidaTypeTipoDesglose());
 
-            facturaXML = crearFactura(suministro, facturaGossan);
-            facturaXML.getFacturaExpedida().setTipoDesglose(siiObjectFactory.createFacturaExpedidaTypeTipoDesglose());
+                incluirContraParte(facturaXML, facturaGossan);
 
-            incluirContraParte(facturaXML, facturaGossan);
+                incluirDetalleImpuestos(facturaXML, facturaGossan);
 
-            incluirDetalleImpuestos(facturaXML, facturaGossan);
+                suministro.getRegistroLRFacturasEmitidas().add(facturaXML);
 
-            suministro.getRegistroLRFacturasEmitidas().add(facturaXML);
+                actualizarFactura(facturaGossan, idFicheroSii);
+            } catch (Exception ex) {
+                logger.error(facturaGossan.getId());
+                logger.error(ex.getMessage());
+                throw ex;
+            }
 
-            actualizarFactura(facturaGossan, idFicheroSii);
         }
 
         return suministro;
@@ -223,14 +229,14 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         facturaXML.getFacturaExpedida().getContraparte().setNombreRazon(f.getClienteDTO().getNameReverse());
     }
 
-    private void incluirDetalleImpuestos(LRfacturasEmitidasType facturaXML, FacturaBIDTO f) throws BusinessException {
+    private void incluirDetalleImpuestos(LRfacturasEmitidasType facturaXML, FacturaBIDTO facturaGossan) throws BusinessException {
 
         SujetaType sujeta = siiObjectFactory.createSujetaType();
 
         facturaXML.getFacturaExpedida().getTipoDesglose().setDesgloseFactura(siiObjectFactory.createTipoSinDesgloseType());
         facturaXML.getFacturaExpedida().getTipoDesglose().getDesgloseFactura().setSujeta(sujeta);
 
-        List<FacturaConceptoBIDTO> totalConceptos = obtenerImpuestosFactura(f.getId());
+        List<FacturaConceptoBIDTO> totalConceptos = obtenerImpuestosFactura(facturaGossan.getId());
         Map<Long, FacturaConceptoBIDTO> conceptosBase = new TreeMap<>();
         Map<Long, FacturaConceptoBIDTO> exentos = new TreeMap<>();
         List<FacturaConceptoBIDTO> impuestos = new ArrayList<>(3);
@@ -244,22 +250,28 @@ public class AEATGenerarSII implements IAEATGenerarSII {
             }
         }
 
+        facturaGossan.setTotNeto(0d);
+        facturaGossan.setAcumIva(0d);
+        facturaGossan.setTotFactura(0d);
+        facturaGossan.setTotPagar(0d);
+
         double acumuladoRetenciones = 0d;
         for (FacturaConceptoBIDTO impuestoConcepto : impuestos) {
             if (esRetencion(impuestoConcepto)) {
                 acumuladoRetenciones += impuestoConcepto.getImpFacturable();
             } else {
-                incluirImpuesto(f, sujeta, impuestoConcepto, conceptosBase, exentos);
+                incluirImpuesto(facturaGossan, sujeta, impuestoConcepto, conceptosBase, exentos);
             }
         }
 
         if (!exentos.isEmpty())
-            incluirDetalleExento(f, sujeta, exentos);
+            incluirDetalleExento(facturaGossan, sujeta, exentos);
 
         if (acumuladoRetenciones > 0) {
-            f.setTotFactura(f.getTotFactura() + acumuladoRetenciones);
-            actualizarImporteTotalFactura(f, facturaXML);
+            facturaGossan.setTotFactura(facturaGossan.getTotFactura() + acumuladoRetenciones);
         }
+
+        actualizarImporteTotalFactura(facturaGossan, facturaXML);
     }
 
     private List<FacturaConceptoBIDTO> obtenerImpuestosFactura(Long facturaId) throws BusinessException {
@@ -288,10 +300,11 @@ public class AEATGenerarSII implements IAEATGenerarSII {
 
         BigDecimal base = calcularBase(impuestoConcepto, conceptos, exentos);
 
-        impuesto.setBaseImponible(formatNumber(roundNumber(base.doubleValue())));
+        double roundBase = roundNumber(base.doubleValue());
+        double roundCuotaRepercutiva = roundNumber(base.multiply(BigDecimal.valueOf(impuestoConcepto.getPrcImpuesto() / 100)).doubleValue());
 
-        impuesto.setCuotaRepercutida(
-                formatNumber(roundNumber(base.multiply(BigDecimal.valueOf((double) impuestoConcepto.getPrcImpuesto() / 100)).doubleValue())));
+        impuesto.setBaseImponible(formatNumber(roundBase));
+        impuesto.setCuotaRepercutida(formatNumber(roundCuotaRepercutiva));
 
         if (factura.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
             impuesto.setBaseImponible("-" + impuesto.getBaseImponible());
@@ -299,16 +312,27 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         }
         desglose.getNoExenta().getDesgloseIVA().getDetalleIVA().add(impuesto);
 
+        // Actualizo los totales de la factura para evitar problemas por redondeo
+        factura.setTotNeto(factura.getTotNeto() + roundBase);
+        factura.setAcumIva(factura.getAcumIva() + roundCuotaRepercutiva);
+        factura.setTotFactura(factura.getTotFactura() + roundBase + roundCuotaRepercutiva);
+        factura.setTotPagar(factura.getTotFactura());
     }
 
     private BigDecimal calcularBase(FacturaConceptoBIDTO impuestoConcepto, Map<Long, FacturaConceptoBIDTO> conceptos,
             Map<Long, FacturaConceptoBIDTO> exentos) {
 
         BigDecimal base = BigDecimal.ZERO;
-        Long[] idConceptos = conceptosAplicables(impuestoConcepto);
-        for (Long id : idConceptos) {
-            base = base.add(BigDecimal.valueOf(obtenerImporteConcepto(conceptos.get(id))));
-            exentos.remove(id);
+        if (conceptos.size() <= 600) {
+            Long[] idConceptos = conceptosAplicables(impuestoConcepto);
+            for (Long id : idConceptos) {
+                base = base.add(BigDecimal.valueOf(obtenerImporteConcepto(conceptos.get(id))));
+                exentos.remove(id);
+            }
+        } else {
+            base = base.add(BigDecimal.valueOf(impuestoConcepto.getImpFacturable()))
+                    .multiply(BigDecimal.valueOf(100 / impuestoConcepto.getPrcImpuesto()));
+            exentos.clear();
         }
 
         return base;
@@ -353,6 +377,10 @@ public class AEATGenerarSII implements IAEATGenerarSII {
             detalleExenta.setBaseImponible("-" + detalleExenta.getBaseImponible());
         }
         sujeta.getExenta().getDetalleExenta().add(detalleExenta);
+
+        // Actualizo los totales de la factura para evitar problemas por redondeo
+        factura.setTotFactura(factura.getTotFactura() + totalExento);
+        factura.setTotPagar(factura.getTotFactura());
     }
 
     private void actualizarFactura(FacturaBIDTO factura, Integer idLibro) {
