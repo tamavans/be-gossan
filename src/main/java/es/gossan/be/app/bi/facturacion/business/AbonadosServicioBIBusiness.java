@@ -30,7 +30,6 @@ import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.TipoDescuentoServicio;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ClientList;
@@ -116,8 +115,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
         if (dto.getFecHasta() == null) {
             dto.setFecHasta(getDefaultFecHasta(dto));
         }
-
-        validarSolapeDeFechas(dto);
     }
 
     private Date getDefaultFecHasta(AbonadosServicioBIDTO dto) throws BusinessException {
@@ -178,8 +175,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
                     break;
             }
         }
-
-        validarSolapeDeFechas(dto);
     }
 
     @Override
@@ -481,22 +476,5 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
         return null;
-    }
-
-    private void validarSolapeDeFechas(AbonadosServicioBIDTO dto) throws BusinessException, ApiException {
-        try {
-            if (this.getDao().solapeDeFechasGenerico(dto) > 0) {
-                String fecDesde = dto.getFecDesde() == null ? "null" : dto.getFecDesde().toString();
-                String fecHasta = dto.getFecHasta() == null ? "null" : dto.getFecHasta().toString();
-                String id = dto.getCodServicio() == null ? "null" : dto.getCodServicio().toString();
-
-                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA,
-                        "(" + fecDesde + " - " + fecHasta + ")", id));
-            }
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
     }
 }

@@ -152,8 +152,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
         }
         dto.setFecHasta(getDefaultFecHasta(dto));
-
-        validarSolapeDeFechas(dto);
     }
 
     public Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException {
@@ -265,8 +263,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
 
         configurarDescuento(dto);
-
-        validarSolapeDeFechas(dto);
     }
 
     @Override
@@ -968,23 +964,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             throw new BusinessException(ex.getMessage(), ex);
         }
         abonadosServicioBIBusiness.cerrarSuspension(new AbonadosServicioBIDTO().setCodAbonadoObject(dto.getAbonado().getId()));
-    }
-
-    private void validarSolapeDeFechas(AbonadoServicioCCDTO dto) throws BusinessException, ApiException {
-        try {
-            if (this.getDao().solapeDeFechasGenerico(dto) > 0) {
-                String fecDesde = dto.getFecDesde() == null ? "null" : dto.getFecDesde().toString();
-                String fecHasta = dto.getFecHasta() == null ? "null" : dto.getFecHasta().toString();
-                String id = dto.getServicio() == null || dto.getServicio().getId() == null ? "null" : dto.getServicio().getId().toString();
-
-                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA,
-                        "(" + fecDesde + " - " + fecHasta + ")", id));
-            }
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
     }
 
     private void validar(AbonadoServicioCCDTO dto) throws ApiException {

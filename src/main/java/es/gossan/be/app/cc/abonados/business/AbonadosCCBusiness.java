@@ -7,7 +7,9 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
@@ -318,6 +321,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (original != null && original.getFecInstalacion() == null && dto.getFecInstalacion() != null && original.getFecBaja() != null) {
             throw new ApiException("No se puede instalar un abonado si está en baja");
         }
+
+        validarAbonadoServicio(dto);
     }
 
     @Override
@@ -583,43 +588,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         actualizarConsumosMinimos(dto);
 
         if (AbonadoCCUtils.debePasarBI(dto)) {
-
-            // crear abonado en bi
-            // duplicar
-            // crear abonado servicios en bi
-            AbonadosBIDTO abdto = toAbonadoBI(dto, IndicadorActuacion.ALTA_ABONADO.getValue(), true);
-            if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
-                AbonadosServicioBIDTO abiserv = null;
-                abdto.setServicios(new ArrayList<>());
-                for (AbonadoServicioCCDTO item : dto.getServicios()) {
-                    if (item.getIndFacturable() != null && item.getIndFacturable().intValue() == 1) {
-                        abiserv = new AbonadosServicioBIDTO();
-                        abiserv.setCodAbonado(dto.getId());
-                        abiserv.setCodServicio(item.getServicio().getId());
-                        abiserv.setImpServicio(item.getImpPrecio());
-                        abiserv.setIndProrrate(item.getIndProrrateo());
-                        abiserv.setNumCiclosAplicarServicio(item.getNumCiclosAplicar());
-                        abiserv.setNumContadorDesc(item.getNumCiclosFact());
-                        abiserv.setNumContadorOrig(item.getNumCiclosFact());
-                        abiserv.setNumUnidades(item.getNumUnidades());
-                        abiserv.setIndTipoDescuento(item.getIndTipoDescuento());
-                        abiserv.setNumDescuento(item.getNumDescuento());
-                        abiserv.setTxtConcepto(item.getTxtConcepto());
-                        abiserv.setTxtDescuento(item.getTxtDescuento());
-
-                        if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
-                            abiserv.setFecDesde(dto.getFecInstalacion());
-                        } else {
-                            abiserv.setFecDesde(item.getFecDesde());
-                        }
-                        abiserv.setFecHasta(item.getFecHasta());
-                        abdto.getServicios().add(abiserv);
-                    }
-                }
-            }
-
-            abonadosBIBusiness.create(abdto);
-            operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.INSTALAR_ABONADO);
+            instalarBIAbonado(dto);
         }
 
         if (dto.getCto() != null) {
@@ -971,10 +940,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (dto.getNoIndex() == null || Boolean.FALSE.equals(dto.getNoIndex()))
             gosLuceneBusiness.indexarClienteModificado(dto.getCliente());
 
-        if (instalado) {
-            operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.INSTALAR_ABONADO);
-        }
-
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.EDITAR_ABONADO);
 
         createMessage(dto, original, ConstantesMQ.Queues.EDITAR_ABONADO);
@@ -1265,50 +1230,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             // No existe, lo creamos
             if (abdto == null || abdto.getId() == null) {
 
-                // instalar...
-
-                // existe en bi
-                abdto = toAbonadoBI(dto, IndicadorActuacion.ALTA_ABONADO.getValue(), true);
-                if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
-                    AbonadosServicioBIDTO abiserv = null;
-                    abdto.setServicios(new ArrayList<>());
-
-                    for (AbonadoServicioCCDTO item : dto.getServicios()) {
-
-                        // es necesario revisar los servicios de cc
-                        if (item.getFecHasta() == null) {
-                            if (item.getAbonado() == null)
-                                item.setAbonado(new AbonadosCCDTO(dto.getId()));
-
-                            item.getAbonado().setFecInstalacion(dto.getFecInstalacion());
-                            item.getAbonado().setPaquete(dto.getPaquete());
-                            item.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(item));
-                        }
-
-                        if (item.getIndFacturable() != null && item.getIndFacturable().intValue() == 1) {
-                            abiserv = new AbonadosServicioBIDTO();
-                            abiserv.setCodAbonado(dto.getId());
-                            abiserv.setCodServicio(item.getServicio().getId());
-                            abiserv.setImpServicio(item.getImpPrecio());
-                            abiserv.setIndProrrate(item.getIndProrrateo());
-                            abiserv.setNumCiclosAplicarServicio(item.getNumCiclosAplicar());
-                            abiserv.setNumContadorDesc(item.getNumCiclosFact());
-                            abiserv.setNumContadorOrig(item.getNumCiclosFact());
-                            abiserv.setNumUnidades(item.getNumUnidades());
-                            abiserv.setIndTipoDescuento(item.getIndTipoDescuento());
-                            abiserv.setNumDescuento(item.getNumDescuento());
-
-                            if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
-                                abiserv.setFecDesde(dto.getFecInstalacion());
-                            } else {
-                                abiserv.setFecDesde(item.getFecDesde());
-                            }
-                            abiserv.setFecHasta(item.getFecHasta());
-                            abdto.getServicios().add(abiserv);
-                        }
-                    }
-                }
-                abonadosBIBusiness.create(abdto);
+                instalarBIAbonado(dto);
 
                 if (!Boolean.TRUE.equals(dto.getModoCompatibilidad())) {
                     // añadimos los descuentos tarifarios
@@ -2877,7 +2799,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (!existe) {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LEGACY_ABONADO_VALIDAR_TXT_TERMINAL);
             if (param == null || StringUtils.isBlank(param.getValor())) {
-                existe = validarNoExisteTxtTerminalMismoCliente(filtro);
+                existe = validarExisteTxtTerminalMismoCliente(filtro);
             }
         }
         return existe;
@@ -2896,7 +2818,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return list != null && !list.isEmpty();
     }
 
-    private boolean validarNoExisteTxtTerminalMismoCliente(AbonadosCCDTO dto) throws BusinessException {
+    private boolean validarExisteTxtTerminalMismoCliente(AbonadosCCDTO dto) throws BusinessException {
         if (dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. CodCliente");
         }
@@ -3296,9 +3218,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         AbonadosCCDTO modify;
         AbonadosCCDTO original;
 
-        if (dto.getServicios() == null)
-            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
-
         try {
             original = getDao().getById(new AbonadosCCDTO(dto.getId()));
             original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
@@ -3401,5 +3320,201 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
+    }
+
+    /**
+     * Verifica que en el abonado vienen informados los servicios opcionales, si no es así se los asigna obteniéndolos de la BD<br>
+     * Verifica que no hay solapa de fechas
+     */
+    private void validarAbonadoServicio(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
+        if ((dto.getServicios() == null || dto.getServicios().isEmpty())
+                && (dto.getServiciosBorrados() == null || dto.getServiciosBorrados().isEmpty())) {
+            //
+            // Si no se definidos las propiedas Servicios o ServiciosBorrados o están vacías, cargamos los servicios que tenga configurado el abonado.
+            //
+            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+        } else {
+            //
+            // Los abonados servicios tienen que estar en las propiedades Servicios o ServiciosBorrados
+            //
+            List<AbonadoServicioCCDTO> listAboandoServicio = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
+
+            // Creo un mapa con los abonados servicios configurados que están la BD
+            TreeMap<String, AbonadoServicioCCDTO> mapAbonadoServicio = new TreeMap<>();
+            for (AbonadoServicioCCDTO abonadoServicioLoop : listAboandoServicio) {
+                mapAbonadoServicio.put(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId(), abonadoServicioLoop);
+            }
+
+            // Elimino del map los servicios que ser quieren borrar
+            if (dto.getServiciosBorrados() != null) {
+                for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServiciosBorrados()) {
+                    mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
+                }
+            }
+
+            // Elimino del map los servicios que ser quieren modificar
+            if (dto.getServicios() != null) {
+                for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServicios()) {
+                    // Los nuevos servicios que se quieran añadir vendrá con id a null, esos no existen en el map
+                    if (abonadoServicioLoop.getId() != null) {
+                        mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
+                    }
+                }
+            }
+
+            // Si han quedado servicios en el map es porque no los han enviado, los añadimos a la lista de servicios
+            if (!mapAbonadoServicio.isEmpty()) {
+                if (dto.getServicios() == null) {
+                    dto.setServicios(new ArrayList<>());
+                }
+
+                for (Entry<String, AbonadoServicioCCDTO> entry : mapAbonadoServicio.entrySet()) {
+                    dto.getServicios().add(entry.getValue());
+                }
+            }
+
+            ordenarAbonadoServicios(dto.getServicios());
+
+            validarSolapeAbonadoServicio(dto.getServicios());
+        }
+    }
+
+    private void ordenarAbonadoServicios(List<AbonadoServicioCCDTO> listAbonadoServicio) {
+        Collections.sort(listAbonadoServicio, new Comparator<AbonadoServicioCCDTO>() {
+
+            @Override
+            public int compare(AbonadoServicioCCDTO o1, AbonadoServicioCCDTO o2) {
+                if (o1 == o2) {
+                    return 0;
+                } else {
+                    if (o1.getServicio().getId().equals(o2.getServicio().getId())) {
+                        return o1.getFecDesde().compareTo(o2.getFecDesde());
+                    } else {
+                        return o1.getServicio().getId().compareTo(o2.getServicio().getId());
+                    }
+                }
+            }
+        });
+    }
+
+    private void validarSolapeAbonadoServicio(List<AbonadoServicioCCDTO> listAbonadoServicio) throws ApiException {
+        StringBuilder error = new StringBuilder();
+        SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.EXTEND_DATE_FORMAT);
+
+        for (int vIndex1 = 0; vIndex1 < listAbonadoServicio.size(); vIndex1++) {
+
+            if (abonadoServicioValido(listAbonadoServicio.get(vIndex1))) {
+
+                for (int vIndex2 = vIndex1 + 1; vIndex2 < listAbonadoServicio.size(); vIndex2++) {
+
+                    if (abonadoServicioValido(listAbonadoServicio.get(vIndex2))
+                            && solapeAbonadoServicio(listAbonadoServicio.get(vIndex1), listAbonadoServicio.get(vIndex2))) {
+
+                        if (!error.toString().isEmpty()) {
+                            error.append("\n");
+                        }
+
+                        error.append(String.format("Solape de fecha para el servicio %d [%s - %s] y [%s - %s]", //
+                                listAbonadoServicio.get(vIndex1).getServicio().getId(), //
+                                sdf.format(listAbonadoServicio.get(vIndex1).getFecDesde()), //
+                                listAbonadoServicio.get(vIndex1).getFecHasta() == null ? ""
+                                        : sdf.format(listAbonadoServicio.get(vIndex1).getFecHasta()), //
+                                sdf.format(listAbonadoServicio.get(vIndex2).getFecDesde()), //
+                                listAbonadoServicio.get(vIndex2).getFecHasta() == null ? ""
+                                        : sdf.format(listAbonadoServicio.get(vIndex2).getFecHasta())));
+                    }
+                }
+            }
+        }
+
+        if (!error.toString().isEmpty()) {
+            throw new ApiException(error.toString());
+        }
+    }
+
+    private boolean abonadoServicioValido(AbonadoServicioCCDTO abonadoServicio) {
+        if (abonadoServicio.getFecDesde() == null) {
+            return false;
+        }
+
+        return !(abonadoServicio.getFecHasta() != null && abonadoServicio.getFecDesde().compareTo(abonadoServicio.getFecHasta()) >= 0);
+    }
+
+    private boolean solapeAbonadoServicio(AbonadoServicioCCDTO abonadoServicio1, AbonadoServicioCCDTO abonadoServicio2) {
+        if (abonadoServicio1.getServicio().getId().equals(abonadoServicio2.getServicio().getId())) {
+            return solapeRangoFechas(abonadoServicio1.getFecDesde(), abonadoServicio1.getFecHasta(), abonadoServicio2.getFecDesde(),
+                    abonadoServicio2.getFecHasta());
+        } else {
+            return false;
+        }
+    }
+
+    private boolean solapeRangoFechas(Date fecDesde1, Date fecHasta1, Date fecDesde2, Date fecHasta2) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(4000, 0, 1, 0, 0, 0);
+
+        if (fecHasta1 == null) {
+            fecHasta1 = calendar.getTime();
+        }
+
+        if (fecHasta2 == null) {
+            fecHasta2 = calendar.getTime();
+        }
+
+        return !(fecHasta2.compareTo(fecDesde1) <= 0 || fecDesde2.compareTo(fecHasta1) >= 0);
+    }
+
+    private void instalarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
+        AbonadosBIDTO abonadoBI = toAbonadoBI(dto, IndicadorActuacion.ALTA_ABONADO.getValue(), true);
+
+        if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
+
+            AbonadosServicioBIDTO abonadoServicioBI = null;
+
+            abonadoBI.setServicios(new ArrayList<>());
+
+            for (AbonadoServicioCCDTO abonadoServicioCC : dto.getServicios()) {
+
+                // Si la fecha hasta del servicio opcional es nula intentamos establecer una fecha por defecto.
+                if (abonadoServicioCC.getFecHasta() == null) {
+                    if (abonadoServicioCC.getAbonado() == null)
+                        abonadoServicioCC.setAbonado(new AbonadosCCDTO(dto.getId()));
+
+                    abonadoServicioCC.getAbonado().setFecInstalacion(dto.getFecInstalacion());
+                    abonadoServicioCC.getAbonado().setPaquete(dto.getPaquete());
+                    abonadoServicioCC.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(abonadoServicioCC));
+                }
+
+                if (abonadoServicioCC.getIndFacturable() != null && abonadoServicioCC.getIndFacturable().intValue() == 1) {
+                    abonadoServicioBI = new AbonadosServicioBIDTO();
+                    abonadoServicioBI.setCodAbonado(dto.getId());
+                    abonadoServicioBI.setCodServicio(abonadoServicioCC.getServicio().getId());
+                    abonadoServicioBI.setImpServicio(abonadoServicioCC.getImpPrecio());
+                    abonadoServicioBI.setIndProrrate(abonadoServicioCC.getIndProrrateo());
+                    abonadoServicioBI.setNumCiclosAplicarServicio(abonadoServicioCC.getNumCiclosAplicar());
+                    abonadoServicioBI.setNumContadorDesc(abonadoServicioCC.getNumCiclosFact());
+                    abonadoServicioBI.setNumContadorOrig(abonadoServicioCC.getNumCiclosFact());
+                    abonadoServicioBI.setNumUnidades(abonadoServicioCC.getNumUnidades());
+                    abonadoServicioBI.setIndTipoDescuento(abonadoServicioCC.getIndTipoDescuento());
+                    abonadoServicioBI.setNumDescuento(abonadoServicioCC.getNumDescuento());
+                    abonadoServicioBI.setTxtConcepto(abonadoServicioCC.getTxtConcepto());
+                    abonadoServicioBI.setTxtDescuento(abonadoServicioCC.getTxtDescuento());
+
+                    if (UtilsEnum.instance.compararFechas(abonadoServicioCC.getFecDesde(), dto.getFecInstalacion()) <= 0) {
+                        abonadoServicioBI.setFecDesde(dto.getFecInstalacion());
+                    } else {
+                        abonadoServicioBI.setFecDesde(abonadoServicioCC.getFecDesde());
+                    }
+
+                    abonadoServicioBI.setFecHasta(abonadoServicioCC.getFecHasta());
+
+                    abonadoBI.getServicios().add(abonadoServicioBI);
+                }
+            }
+        }
+
+        abonadosBIBusiness.create(abonadoBI);
+
+        operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.INSTALAR_ABONADO);
     }
 }
