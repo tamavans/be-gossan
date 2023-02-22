@@ -75,48 +75,6 @@ public class ControllerCCAbonadoServicio {
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.POST)
-    public AbonadoServicioCCDTO create(@RequestBody AbonadoServicioCCDTO newParam) {
-        try {
-            return abonadoServicioCCBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        }
-    }
-
-    @RequestMapping(path = "/", method = RequestMethod.PUT)
-    public AbonadoServicioCCDTO update(@RequestBody AbonadoServicioCCDTO modifyParam) {
-        try {
-            return abonadoServicioCCBusiness.modify(modifyParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        }
-    }
-
-    @RequestMapping(path = "/{abonado}/{servicio}/{sec}", method = RequestMethod.DELETE)
-    public void delete(@PathVariable Long abonado, @PathVariable Long servicio, @PathVariable Long sec) {
-        try {
-            abonadoServicioCCBusiness.delete(new AbonadoServicioCCDTO(abonado, servicio, sec));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        }
-    }
-
     @RequestMapping(path = "/vigentes/{codAbonado}", method = RequestMethod.GET)
     public List<AbonadoServicioCCDTO> obtenerServiciosVigentesAbonados(@PathVariable Long codAbonado) throws RuleException, BusinessException {
         try {
