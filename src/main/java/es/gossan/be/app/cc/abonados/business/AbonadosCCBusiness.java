@@ -3332,44 +3332,53 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             //
             // Si no se definidos las propiedas Servicios o ServiciosBorrados o están vacías, cargamos los servicios que tenga configurado el abonado.
             //
-            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+            if (dto.getId() != null) {
+                dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+            }
         } else {
             //
             // Los abonados servicios tienen que estar en las propiedades Servicios o ServiciosBorrados
             //
-            List<AbonadoServicioCCDTO> listAboandoServicio = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
+            List<AbonadoServicioCCDTO> listAboandoServicio = null;
 
-            // Creo un mapa con los abonados servicios configurados que están la BD
-            TreeMap<String, AbonadoServicioCCDTO> mapAbonadoServicio = new TreeMap<>();
-            for (AbonadoServicioCCDTO abonadoServicioLoop : listAboandoServicio) {
-                mapAbonadoServicio.put(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId(), abonadoServicioLoop);
+            if (dto.getId() != null) {
+                listAboandoServicio = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
             }
 
-            // Elimino del map los servicios que ser quieren borrar
-            if (dto.getServiciosBorrados() != null) {
-                for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServiciosBorrados()) {
-                    mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
+            if (listAboandoServicio != null && !listAboandoServicio.isEmpty()) {
+
+                // Creo un mapa con los abonados servicios configurados que están la BD
+                TreeMap<String, AbonadoServicioCCDTO> mapAbonadoServicio = new TreeMap<>();
+                for (AbonadoServicioCCDTO abonadoServicioLoop : listAboandoServicio) {
+                    mapAbonadoServicio.put(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId(), abonadoServicioLoop);
                 }
-            }
 
-            // Elimino del map los servicios que ser quieren modificar
-            if (dto.getServicios() != null) {
-                for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServicios()) {
-                    // Los nuevos servicios que se quieran añadir vendrá con id a null, esos no existen en el map
-                    if (abonadoServicioLoop.getId() != null) {
+                // Elimino del map los servicios que ser quieren borrar
+                if (dto.getServiciosBorrados() != null && !mapAbonadoServicio.isEmpty()) {
+                    for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServiciosBorrados()) {
                         mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
                     }
                 }
-            }
 
-            // Si han quedado servicios en el map es porque no los han enviado, los añadimos a la lista de servicios
-            if (!mapAbonadoServicio.isEmpty()) {
-                if (dto.getServicios() == null) {
-                    dto.setServicios(new ArrayList<>());
+                // Elimino del map los servicios que ser quieren modificar
+                if (dto.getServicios() != null && !mapAbonadoServicio.isEmpty()) {
+                    for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServicios()) {
+                        // Los nuevos servicios que se quieran añadir vendrá con id a null, esos no existen en el map
+                        if (abonadoServicioLoop.getId() != null) {
+                            mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
+                        }
+                    }
                 }
 
-                for (Entry<String, AbonadoServicioCCDTO> entry : mapAbonadoServicio.entrySet()) {
-                    dto.getServicios().add(entry.getValue());
+                // Si han quedado servicios en el map es porque no los han enviado, los añadimos a la lista de servicios
+                if (!mapAbonadoServicio.isEmpty()) {
+                    if (dto.getServicios() == null) {
+                        dto.setServicios(new ArrayList<>());
+                    }
+
+                    for (Entry<String, AbonadoServicioCCDTO> entry : mapAbonadoServicio.entrySet()) {
+                        dto.getServicios().add(entry.getValue());
+                    }
                 }
             }
 
@@ -3380,55 +3389,59 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     private void ordenarAbonadoServicios(List<AbonadoServicioCCDTO> listAbonadoServicio) {
-        Collections.sort(listAbonadoServicio, new Comparator<AbonadoServicioCCDTO>() {
+        if (listAbonadoServicio != null && !listAbonadoServicio.isEmpty()) {
+            Collections.sort(listAbonadoServicio, new Comparator<AbonadoServicioCCDTO>() {
 
-            @Override
-            public int compare(AbonadoServicioCCDTO o1, AbonadoServicioCCDTO o2) {
-                if (o1 == o2) {
-                    return 0;
-                } else {
-                    if (o1.getServicio().getId().equals(o2.getServicio().getId())) {
-                        return o1.getFecDesde().compareTo(o2.getFecDesde());
+                @Override
+                public int compare(AbonadoServicioCCDTO o1, AbonadoServicioCCDTO o2) {
+                    if (o1 == o2) {
+                        return 0;
                     } else {
-                        return o1.getServicio().getId().compareTo(o2.getServicio().getId());
+                        if (o1.getServicio().getId().equals(o2.getServicio().getId())) {
+                            return o1.getFecDesde().compareTo(o2.getFecDesde());
+                        } else {
+                            return o1.getServicio().getId().compareTo(o2.getServicio().getId());
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
     }
 
     private void validarSolapeAbonadoServicio(List<AbonadoServicioCCDTO> listAbonadoServicio) throws ApiException {
-        StringBuilder error = new StringBuilder();
-        SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.EXTEND_DATE_FORMAT);
+        if (listAbonadoServicio != null && !listAbonadoServicio.isEmpty()) {
+            StringBuilder error = new StringBuilder();
+            SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.EXTEND_DATE_FORMAT);
 
-        for (int vIndex1 = 0; vIndex1 < listAbonadoServicio.size(); vIndex1++) {
+            for (int vIndex1 = 0; vIndex1 < listAbonadoServicio.size(); vIndex1++) {
 
-            if (abonadoServicioValido(listAbonadoServicio.get(vIndex1))) {
+                if (abonadoServicioValido(listAbonadoServicio.get(vIndex1))) {
 
-                for (int vIndex2 = vIndex1 + 1; vIndex2 < listAbonadoServicio.size(); vIndex2++) {
+                    for (int vIndex2 = vIndex1 + 1; vIndex2 < listAbonadoServicio.size(); vIndex2++) {
 
-                    if (abonadoServicioValido(listAbonadoServicio.get(vIndex2))
-                            && solapeAbonadoServicio(listAbonadoServicio.get(vIndex1), listAbonadoServicio.get(vIndex2))) {
+                        if (abonadoServicioValido(listAbonadoServicio.get(vIndex2))
+                                && solapeAbonadoServicio(listAbonadoServicio.get(vIndex1), listAbonadoServicio.get(vIndex2))) {
 
-                        if (!error.toString().isEmpty()) {
-                            error.append("\n");
+                            if (!error.toString().isEmpty()) {
+                                error.append("\n");
+                            }
+
+                            error.append(String.format("Solape de fecha para el servicio %d [%s - %s] y [%s - %s]", //
+                                    listAbonadoServicio.get(vIndex1).getServicio().getId(), //
+                                    sdf.format(listAbonadoServicio.get(vIndex1).getFecDesde()), //
+                                    listAbonadoServicio.get(vIndex1).getFecHasta() == null ? ""
+                                            : sdf.format(listAbonadoServicio.get(vIndex1).getFecHasta()), //
+                                    sdf.format(listAbonadoServicio.get(vIndex2).getFecDesde()), //
+                                    listAbonadoServicio.get(vIndex2).getFecHasta() == null ? ""
+                                            : sdf.format(listAbonadoServicio.get(vIndex2).getFecHasta())));
                         }
-
-                        error.append(String.format("Solape de fecha para el servicio %d [%s - %s] y [%s - %s]", //
-                                listAbonadoServicio.get(vIndex1).getServicio().getId(), //
-                                sdf.format(listAbonadoServicio.get(vIndex1).getFecDesde()), //
-                                listAbonadoServicio.get(vIndex1).getFecHasta() == null ? ""
-                                        : sdf.format(listAbonadoServicio.get(vIndex1).getFecHasta()), //
-                                sdf.format(listAbonadoServicio.get(vIndex2).getFecDesde()), //
-                                listAbonadoServicio.get(vIndex2).getFecHasta() == null ? ""
-                                        : sdf.format(listAbonadoServicio.get(vIndex2).getFecHasta())));
                     }
                 }
             }
-        }
 
-        if (!error.toString().isEmpty()) {
-            throw new ApiException(error.toString());
+            if (!error.toString().isEmpty()) {
+                throw new ApiException(error.toString());
+            }
         }
     }
 
