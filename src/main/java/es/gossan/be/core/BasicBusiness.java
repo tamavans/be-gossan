@@ -56,7 +56,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
             }
             afterCreate(dto, create);
 
-        } catch (BusinessException | RuleException e) { // Si se produce una excepción hay que borrar el id asignado.
+        } catch (ApiException | BusinessException | RuleException e) { // Si se produce una excepción hay que borrar el id asignado.
             if (dto != null)
                 dto.setId(null);
             throw e;
