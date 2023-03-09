@@ -2531,10 +2531,24 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
-        // validaciones de entrada
-        if (dto == null || dto.getAbonadoObs() == null || dto.getAbonadoObs().getFecOperacion() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+        // INI validaciones de entrada
+
+        if (dto == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
+
+        if (dto.getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
+
+        if (dto.getAbonadoObs() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs"));
+
+        if (dto.getAbonadoObs().getFecOperacion() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs.fecOperacion"));
+
+        if (dto.getAbonadoObs().getMotivo() == null || dto.getAbonadoObs().getMotivo().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs.motivo"));
+
+        // FIN validaciones de entrada
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.BAJA_ABONADO)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
