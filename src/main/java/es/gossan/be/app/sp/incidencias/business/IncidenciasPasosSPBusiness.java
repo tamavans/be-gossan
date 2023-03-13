@@ -22,6 +22,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.app.re.informes.business.IInformesREBusiness;
@@ -54,6 +55,7 @@ import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
+import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
@@ -66,9 +68,11 @@ import es.gossan.common.dto.app.sp.incidencias.EnvioNotificacionInicidenciaDTO;
 import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasAsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasAtributosSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasFirmasSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
+import es.gossan.common.dto.app.sp.incidencias.PDARertornoSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.SubIncidenciaSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.core.StreamDTO;
@@ -140,6 +144,12 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
     private IndexLuceneIncidenceBusiness luceneIncidenceBusiness;
+    @Autowired
+    private IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness;
+    @Autowired
+    private IPDARertornoSPBusiness pdaRertornoSPBusiness;
+    @Autowired
+    private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     @Autowired(required = true)
     public void setDao(IncidenciasPasosSPMapper incidenciasPasosSPDAO) {
@@ -1034,8 +1044,18 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     protected void beforeDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
+
         if (dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros. Codigo incidencia.");
+        }
+
+        try {
+            if (getDao().erasable(dto).longValue() != 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_ELIMINAR_EN_USO));
+            }
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "Error al procesar la query - dao: " + getDao().getClass().getName());
         }
     }
 
@@ -1045,6 +1065,54 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         super.afterDelete(dto);
         incidenciasSPBusiness.delete(dto.getIncidencia());
         incidenciasAsignacionesSPBusiness.deleteIncidencia(dto.getIncidencia().getId());
+
+        List<GestionDocumentalCCDTO> listDocumentos = gestionDocumentalCCBusiness
+                .find(new GestionDocumentalCCDTO().setCodIncidenciaObject(dto.getIncidencia().getId()));
+        if (listDocumentos != null && !listDocumentos.isEmpty()) {
+            for (GestionDocumentalCCDTO documentoLoop : listDocumentos) {
+                gestionDocumentalCCBusiness.delete(documentoLoop);
+            }
+        }
+
+        List<IncidenciasAtributosSPDTO> listAtributos = incidenciasAtributosSPBusiness
+                .find(new IncidenciasAtributosSPDTO().setIncidenciaObject(dto.getIncidencia()));
+        if (listAtributos != null && !listAtributos.isEmpty()) {
+            for (IncidenciasAtributosSPDTO atributoLoop : listAtributos) {
+                incidenciasAtributosSPBusiness.delete(atributoLoop);
+            }
+        }
+
+        IncidenciasFirmasSPDTO firmaFilter = new IncidenciasFirmasSPDTO();
+        firmaFilter.setCodIncidencia(dto.getIncidencia().getId());
+        List<IncidenciasFirmasSPDTO> listFirmas = incidenciasFirmasSPBusiness.find(firmaFilter);
+        if (listFirmas != null && !listFirmas.isEmpty()) {
+            for (IncidenciasFirmasSPDTO firmaLoop : listFirmas) {
+                incidenciasFirmasSPBusiness.delete(firmaLoop);
+            }
+        }
+
+        PDARertornoSPDTO pdaFilter = new PDARertornoSPDTO();
+        pdaFilter.setCodIncidencia(dto.getIncidencia().getId());
+        List<PDARertornoSPDTO> listPda = pdaRertornoSPBusiness.find(pdaFilter);
+        if (listPda != null && !listPda.isEmpty()) {
+            for (PDARertornoSPDTO pdaLoop : listPda) {
+                pdaRertornoSPBusiness.delete(pdaLoop);
+            }
+        }
+
+        IntroCarteraCODTO introCarteraFilter = new IntroCarteraCODTO();
+        introCarteraFilter.setCodIncidencia(dto.getIncidencia().getId());
+        List<IntroCarteraCODTO> listIntroCartera = introCarteraCOBusiness.find(introCarteraFilter);
+        if (listIntroCartera != null && !listIntroCartera.isEmpty()) {
+            for (IntroCarteraCODTO introCarteraLoop : listIntroCartera) {
+                introCarteraLoop.setCodIncidencia(null);
+                introCarteraCOBusiness.updateIncidencia(introCarteraLoop);
+            }
+        }
+
+        // No hacemos nada con CO_CARTERA, ya que en el save no se asinga valor.
+
+        // No hacemos nada con PR_IPD_LOG, ya que se trata de un log.
 
         luceneIncidenceBusiness.deleteDocument(dto);
     }

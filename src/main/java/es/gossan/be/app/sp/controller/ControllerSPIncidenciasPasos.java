@@ -188,12 +188,6 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         }
     }
 
-    @Override
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
-    public void delete(@PathVariable Long id) {
-        throw new BadRequestException();
-    }
-
     @RequestMapping(path = "/find4Home", method = RequestMethod.GET)
     public List<IncidenciasPasosSPDTO> obtenerPorID() {
         try {

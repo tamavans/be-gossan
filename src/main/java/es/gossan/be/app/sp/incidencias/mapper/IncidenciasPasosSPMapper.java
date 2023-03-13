@@ -139,4 +139,6 @@ public interface IncidenciasPasosSPMapper extends BaseMapperInterface<Incidencia
 
     IncidenciasPasosSPDTO getHeavyTextField(IncidenciasPasosSPDTO dto) throws GossanMapperException, SQLException;
 
+    Long erasable(IncidenciasPasosSPDTO criteria) throws GossanMapperException, SQLException;
+
 }

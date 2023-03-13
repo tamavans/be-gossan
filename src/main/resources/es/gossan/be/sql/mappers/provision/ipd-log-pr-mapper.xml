@@ -87,9 +87,17 @@
 	                AND FEC_DESDE <= FEC_HASTA
 	            ]]>
             </if>
+            <if test="codIncidencia != null">
+                AND COD_INCIDENCIA = #{codIncidencia}
+            </if>
         </where> 
         order by fec_desde
     </select>
+
+    <delete id="delete" parameterType="FormaPagoCODTO">
+        DELETE FROM PR_IPD_LOG
+              WHERE COD_IPD_LOG = #{id}
+    </delete>
 
     <!-- Result Maps  -->
     <resultMap type="IPDLogPRDTO" id="map">

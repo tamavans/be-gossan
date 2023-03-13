@@ -21,8 +21,14 @@
         </where>
     </select>
     
+    <delete id="delete" parameterType="IncidenciasFirmasSPDTO">
+        DELETE FROM SP_INCIDENCIAS_FIRMAS
+              WHERE COD_INCIDENCIA = #{codIncidencia}
+                AND COD_PASO = #{codPaso}
+    </delete>
+    
     <!-- Result Maps -->
-    <resultMap id="incidenciasFirmasMapper" type="IncidenciasSPDTO">
+    <resultMap id="incidenciasFirmasMapper" type="IncidenciasFirmasSPDTO">
         <id property="codIncidencia" column="COD_INCIDENCIA" />
         <result column="COD_INCIDENCIA"         property="codIncidencia"    javaType="Long" />
         <result column="COD_PASO"               property="codPaso"          javaType="Long" />

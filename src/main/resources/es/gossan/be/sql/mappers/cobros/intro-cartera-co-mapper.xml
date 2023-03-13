@@ -314,6 +314,9 @@
             	AND IND_REFINANCIACION =  #{indRefinanciacion}
             </if>
             
+            <if test="codIncidencia != null">
+            	AND COD_INCIDENCIA =  #{codIncidencia}
+            </if>
         </where>
          ORDER BY COD_CLIENTE, TO_DATE(TO_CHAR(FEC_INTRO, 'DD/MM/YYYY'), 'DD/MM/YYYY') DESC,COD_INTRO_CARTERA DESC
     </select>

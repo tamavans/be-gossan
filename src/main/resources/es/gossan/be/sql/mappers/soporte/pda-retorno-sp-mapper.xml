@@ -26,6 +26,32 @@
                AND imp_precio>0
     </select>
     
+    <select id="find" parameterType="PDARertornoSPDTO" resultMap="pdaRetornoMapper">
+        SELECT 
+            COD_TECNICO,
+            COD_INCIDENCIA,
+            TXT_DESCRIPCION,
+            NUM_UNIDADES,
+            IMP_PRECIO,
+            FECHA,
+            FEC_CONTROL,
+            COD_COSTE,
+            COD_ARTICULO,
+            COD_SEQ
+        FROM SP_PDA_RETORNO 
+        <where>
+            <if test="codIncidencia != null">
+               COD_INCIDENCIA = #{codIncidencia}
+            </if>
+        </where>
+    </select>
+    
+    <delete id="delete" parameterType="PDARertornoSPDTO">
+        DELETE FROM SP_PDA_RETORNO
+              WHERE COD_INCIDENCIA = #{codIncidencia}
+                AND COD_TECNICO = #{codTecnico}
+    </delete>
+    
     <!-- Result Maps -->
     <resultMap id="pdaRetornoMapper" type="PDARertornoSPDTO">
         <id property="codIncidencia"    column="COD_INCIDENCIA" />

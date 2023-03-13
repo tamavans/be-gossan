@@ -799,6 +799,12 @@
             AND COD_SEQ = #{codSeq}
     </select>
     
+	<select id="erasable" parameterType="IncidenciasPasosSPDTO" resultType="long">
+		SELECT COUNT (*)
+		  FROM (
+		        SELECT COD_INCIDENCIA FROM SP_SUBINCIDENCIAS WHERE COD_INCIDENCIA = #{incidencia.id}
+		)
+	</select>
     
         <!-- Result Maps -->
     <resultMap id="incidenciasPasosMap" type="IncidenciasPasosSPDTO">
