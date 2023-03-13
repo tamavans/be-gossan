@@ -25,10 +25,6 @@ public class ControllerSPIncidencias {
     @Autowired
     private IIncidenciasSPBusiness incidenciasSPBusiness;
 
-    /**
-     * @deprecated Todas las operaciones sobre las incidencia se debe de realizar a través de controller-sp-incidencias-pasos
-     */
-    @Deprecated // Se establece el 13/03/2023
     @GetMapping(path = "/tieneIncidencias/{codCliente}")
     public Long tieneIncidencias(@PathVariable Long codCliente) {
         try {
@@ -41,10 +37,6 @@ public class ControllerSPIncidencias {
         }
     }
 
-    /**
-     * @deprecated Todas las operaciones sobre las incidencia se debe de realizar a través de controller-sp-incidencias-pasos
-     */
-    @Deprecated // Se establece el 13/03/2023
     @GetMapping(path = "/tieneIncidenciasPendientes/{codCliente}")
     public Long tieneIncidenciasPendientes(@PathVariable Long codCliente) {
         try {
