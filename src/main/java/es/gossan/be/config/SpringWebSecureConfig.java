@@ -361,7 +361,10 @@ public class SpringWebSecureConfig extends WebSecurityConfigurerAdapter {
                         new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_ABONADO).append("/rehabilitarAbonado").toString())
                 .hasAuthority(GosPermisosEnum.BAJA_ABONADO.name())
                 .antMatchers(HttpMethod.POST,
-                        new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_ABONADO).append("/cambiarAbonoCliente").toString())
+                        new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_ABONADO).append("/cambiarAbonadoCliente").toString())
+                .hasAuthority(GosPermisosEnum.CAMBIAR_ABONADO_CLIENTE.name())
+                .antMatchers(HttpMethod.POST,
+                        new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_ABONADO).append("/cambiarAbonadoClienteMultiple").toString())
                 .hasAuthority(GosPermisosEnum.CAMBIAR_ABONADO_CLIENTE.name())
                 .antMatchers(new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_ABONADO).append("/**").toString())
                 .hasAuthority(GosPermisosEnum.CONSULTA_ABONADO.name())

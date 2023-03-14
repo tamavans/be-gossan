@@ -15,7 +15,7 @@ public interface AbonadosBIMapper extends BaseMapperInterface<AbonadosBIDTO> {
 
     void modificarFacturaInmediata(AbonadosBIDTO dto) throws SQLException, GossanMapperException;
 
-    void cambiarAbonoCliente(AbonadosBIDTO dto) throws SQLException, GossanMapperException;
+    void cambiarAbonadoCliente(AbonadosBIDTO dto) throws SQLException, GossanMapperException;
 
     void baja(AbonadosBIDTO dto) throws SQLException, GossanMapperException;
 

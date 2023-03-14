@@ -18,7 +18,7 @@ public interface IncidenciasSPMapper extends BaseMapperInterface<IncidenciasSPDT
 
     void updateAbono(IncidenciasSPDTO dto) throws SQLException, GossanMapperException;
 
-    int cambiarAbonoCliente(IncidenciasSPDTO dto) throws SQLException, GossanMapperException;
+    int cambiarAbonadoCliente(IncidenciasSPDTO dto) throws SQLException, GossanMapperException;
 
     /**
      * El codigo de abonado y cliente será obligatorio para realizar la consulta.

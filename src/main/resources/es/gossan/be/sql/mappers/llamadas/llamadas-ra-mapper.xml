@@ -5,7 +5,7 @@
 
 <mapper namespace="es.gossan.be.app.ra.llamadas.mapper.LlamadaRAMapper">
 
-    <update id="cambiarAbonoCliente" parameterType="LlamadaRADTO">
+    <update id="cambiarAbonadoCliente" parameterType="LlamadaRADTO">
         UPDATE RA_LLAMADA 
             SET COD_CLIENTE=#{codCliente} 
         WHERE   COD_ABONADO=#{codAbonado}

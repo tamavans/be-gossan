@@ -67,12 +67,12 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambiarAbonoCliente(LlamadaRADTO dto) throws BusinessException {
+    public void cambiarAbonadoCliente(LlamadaRADTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }
         try {
-            getDao().cambiarAbonoCliente(dto);
+            getDao().cambiarAbonadoCliente(dto);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }

@@ -13,5 +13,5 @@ import es.gossan.common.dto.app.ra.llamadas.AcumuladoRADTO;
  */
 public interface AcumuladoRAMapper extends BaseMapperInterface<AcumuladoRADTO> {
     
-    void cambiarAbonoCliente(AcumuladoRADTO dto) throws SQLException, GossanMapperException;
+    void cambiarAbonadoCliente(AcumuladoRADTO dto) throws SQLException, GossanMapperException;
 }

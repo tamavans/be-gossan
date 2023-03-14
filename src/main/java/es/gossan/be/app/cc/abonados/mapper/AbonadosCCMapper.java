@@ -94,7 +94,7 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
      */
     int anularBajaAbonado(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    int cambiarAbonoCliente(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+    int cambiarAbonadoCliente(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     Long consultaDireccionAbonado(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 

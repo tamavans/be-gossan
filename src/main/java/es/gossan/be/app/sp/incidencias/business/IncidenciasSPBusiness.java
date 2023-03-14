@@ -77,14 +77,14 @@ public class IncidenciasSPBusiness extends AdapterBasicBusiness<IncidenciasSPDTO
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambiarAbonoCliente(IncidenciasSPDTO dto) throws BusinessException {
+    public void cambiarAbonadoCliente(IncidenciasSPDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getCliente() == null
                 || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
         }
 
         try {
-            getDao().cambiarAbonoCliente(dto);
+            getDao().cambiarAbonadoCliente(dto);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }

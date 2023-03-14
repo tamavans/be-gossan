@@ -52,7 +52,7 @@
         WHERE COD_INCIDENCIA = #{id}
     </update>
     
-    <update id="cambiarAbonoCliente" parameterType="IncidenciasSPDTO">
+    <update id="cambiarAbonadoCliente" parameterType="IncidenciasSPDTO">
         UPDATE SP_INCIDENCIAS 
                SET COD_CLIENTE=#{cliente.id} 
         WHERE COD_ABONADO=#{abonado.id}

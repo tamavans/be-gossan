@@ -30,7 +30,6 @@ import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
-import es.gossan.common.dto.app.cc.abonados.AbonadoCCUtils;
 import es.gossan.common.dto.app.cc.abonados.AbonadoConsumoMinimoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -81,7 +80,7 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     private transient IUtilsMessages utilsMessages;
 
     @Override
-    public void cambiarAbonoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
+    public void cambiarAbonadoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         validarDatosObligatorios(dto);
 
@@ -124,25 +123,25 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
     private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
             throws BusinessException, RuleException, ApiException {
 
-        if (AbonadoCCUtils.debePasarBI(original)) {
+        if (original.getFecInstalacion() != null) {
             AbonadosBIDTO ab = new AbonadosBIDTO();
             ab.setId(original.getId());
             ab.setCodCliente(codClienteDestino);
             ab.setFecDesde(original.getFecInstalacion());
             ab.setCodCiclo(codCiclo);
-            abonadosBIBusiness.cambiarAbonoCliente(ab);
+            abonadosBIBusiness.cambiarAbonadoCliente(ab);
         }
 
         CargosBIDTO cargos = new CargosBIDTO();
         cargos.setCodAbonado(original.getId());
         cargos.setCodCliente(codClienteDestino);
-        cargosBIBusiness.cambiarAbonoCliente(cargos);
+        cargosBIBusiness.cambiarAbonadoCliente(cargos);
         cargos = null;
 
         try {
             AbonadosCCDTO cambioCC = new AbonadosCCDTO(original.getId());
             cambioCC.setCliente(new ClienteCCDTO(codClienteDestino));
-            dao.cambiarAbonoCliente(cambioCC);
+            dao.cambiarAbonadoCliente(cambioCC);
             // vemos si usa la dirección del cliente
             Long total = dao.consultaDireccionAbonado(new AbonadosCCDTO(original.getId()));
             if (total != null && total.longValue() > 0) {
@@ -157,19 +156,19 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
         LlamadaRADTO llamada = new LlamadaRADTO();
         llamada.setCodAbonado(original.getId());
         llamada.setCodCliente(codClienteDestino);
-        llamadaRABusiness.cambiarAbonoCliente(llamada);
+        llamadaRABusiness.cambiarAbonadoCliente(llamada);
         llamada = null;
 
         AcumuladoRADTO acum = new AcumuladoRADTO();
         acum.setCodAbonado(original.getId());
         acum.setCodCliente(codClienteDestino);
-        acumuladoRABusiness.cambiarAbonoCliente(acum);
+        acumuladoRABusiness.cambiarAbonadoCliente(acum);
         acum = null;
 
         IncidenciasSPDTO incidencia = new IncidenciasSPDTO();
         incidencia.setAbonado(new AbonadosCCDTO(original.getId()));
         incidencia.setCliente(new ClienteCCDTO(codClienteDestino));
-        incidenciasSPBusiness.cambiarAbonoCliente(incidencia);
+        incidenciasSPBusiness.cambiarAbonadoCliente(incidencia);
         incidencia = null;
 
         AbonadoConsumoMinimoCCDTO consumoMinimo = new AbonadoConsumoMinimoCCDTO();
@@ -258,7 +257,7 @@ public class CambiarAbonadosCCBusinessImpl implements CambiaAbonadosCCBusiness {
             } else {
 
                 for (AbonadosCCDTO dto : listaCambios) {
-                    cambiarAbonoCliente(dto);
+                    cambiarAbonadoCliente(dto);
                 }
             }
 

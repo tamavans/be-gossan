@@ -90,7 +90,7 @@
         WHERE NUM_EJECUCION =  #{id}
     </update>
     
-    <update id="cambiarAbonoCliente" parameterType="CargosBIDTO">
+    <update id="cambiarAbonadoCliente" parameterType="CargosBIDTO">
         UPDATE BI_CARGOS SET COD_CLIENTE=#{codCliente} WHERE COD_ABONADO=#{codAbonado} AND NUM_FACTINTERNO=0
     </update>
 

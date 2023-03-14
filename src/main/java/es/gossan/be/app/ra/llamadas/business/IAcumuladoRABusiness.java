@@ -18,5 +18,5 @@ public interface IAcumuladoRABusiness extends IBasicBusiness<AcumuladoRADTO, Acu
      * @param dto
      * @throws BusinessException
      */
-    void cambiarAbonoCliente(AcumuladoRADTO dto) throws BusinessException;
+    void cambiarAbonadoCliente(AcumuladoRADTO dto) throws BusinessException;
 }

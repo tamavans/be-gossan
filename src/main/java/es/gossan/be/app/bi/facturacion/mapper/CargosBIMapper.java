@@ -15,5 +15,5 @@ public interface CargosBIMapper extends BaseMapperInterface<CargosBIDTO> {
 
     int rehabilitarAbonadoCargos(CargosBIDTO dto) throws SQLException, GossanMapperException;
 
-    int cambiarAbonoCliente(CargosBIDTO dto) throws SQLException, GossanMapperException;
+    int cambiarAbonadoCliente(CargosBIDTO dto) throws SQLException, GossanMapperException;
 }

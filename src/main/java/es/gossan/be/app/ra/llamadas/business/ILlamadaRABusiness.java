@@ -15,7 +15,7 @@ import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
  */
 public interface ILlamadaRABusiness extends IBasicBusiness<LlamadaRADTO, LlamadaRAMapper> {
 
-    void cambiarAbonoCliente(LlamadaRADTO dto) throws BusinessException;
+    void cambiarAbonadoCliente(LlamadaRADTO dto) throws BusinessException;
 
     List<LlamadaRADTO> llamadasDeAyerPorOperador(LlamadaRADTO dto) throws BusinessException;
 

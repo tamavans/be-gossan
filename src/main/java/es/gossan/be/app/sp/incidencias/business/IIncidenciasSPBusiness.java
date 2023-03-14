@@ -23,7 +23,7 @@ public interface IIncidenciasSPBusiness extends IBasicBusiness<IncidenciasSPDTO,
      */
     List<IncidenciasSPDTO> incidenciasPendientes(IncidenciasSPDTO dto) throws BusinessException;
 
-    void cambiarAbonoCliente(IncidenciasSPDTO dto) throws BusinessException;
+    void cambiarAbonadoCliente(IncidenciasSPDTO dto) throws BusinessException;
 
     Long tieneIncidencias(IncidenciasSPDTO dto) throws BusinessException;
 

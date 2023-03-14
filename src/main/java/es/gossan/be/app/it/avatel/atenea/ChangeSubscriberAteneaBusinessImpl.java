@@ -91,17 +91,17 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
 
                 validarNoHayTransaccionEnCursoParaLaOperacion(ateneaLineService, origenSubscriber, listChilds);
 
-                cambiaAbonadosCCBusiness.cambiarAbonoCliente(subscriber);
+                cambiaAbonadosCCBusiness.cambiarAbonadoCliente(subscriber);
 
                 changeAteneaSubscriber(ateneaLineChangeCustomerService, destinoCustomer, origenSubscriber, listChilds);
 
                 enviarMailParaMovilNoAteneaEnMigracion(ateneaLineService, origenCustomer, destinoCustomer, origenSubscriber, listChilds);
             } else {
-                cambiaAbonadosCCBusiness.cambiarAbonoCliente(subscriber);
+                cambiaAbonadosCCBusiness.cambiarAbonadoCliente(subscriber);
             }
 
         } else {
-            cambiaAbonadosCCBusiness.cambiarAbonoCliente(subscriber);
+            cambiaAbonadosCCBusiness.cambiarAbonadoCliente(subscriber);
         }
 
     }

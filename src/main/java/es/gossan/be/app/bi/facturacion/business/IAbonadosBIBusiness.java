@@ -15,7 +15,7 @@ public interface IAbonadosBIBusiness extends IBasicBusiness<AbonadosBIDTO, Abona
 
     void modificarFacturaInmediata(AbonadosBIDTO dto) throws BusinessException;
 
-    void cambiarAbonoCliente(AbonadosBIDTO dto) throws BusinessException;
+    void cambiarAbonadoCliente(AbonadosBIDTO dto) throws BusinessException;
 
     void baja(AbonadosBIDTO dto) throws BusinessException;
 

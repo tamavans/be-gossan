@@ -182,10 +182,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
-    @RequestMapping(path = "/cambiarAbonoCliente", method = RequestMethod.POST)
-    public void cambiarAbonoCliente(@RequestBody AbonadosCCDTO dto) {
+    @RequestMapping(path = "/cambiarAbonadoCliente", method = RequestMethod.POST)
+    public void cambiarAbonadoCliente(@RequestBody AbonadosCCDTO dto) {
         try {
-            cambiaAbonadosCCBusiness.cambiarAbonoCliente(dto);
+            cambiaAbonadosCCBusiness.cambiarAbonadoCliente(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {
@@ -196,7 +196,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
-    @RequestMapping(path = "/cambiarAbonadoCliente", method = RequestMethod.POST)
+    @RequestMapping(path = "/cambiarAbonadoClienteMultiple", method = RequestMethod.POST)
     public void cambiarAbonadoCliente(@RequestBody List<AbonadosCCDTO> listaCambios) {
 
         if (listaCambios != null && !listaCambios.isEmpty()) {

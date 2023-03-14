@@ -5,7 +5,7 @@
 
 <mapper namespace="es.gossan.be.app.ra.llamadas.mapper.AcumuladoRAMapper">
     
-    <update id="cambiarAbonoCliente" parameterType="AcumuladoRADTO">
+    <update id="cambiarAbonadoCliente" parameterType="AcumuladoRADTO">
         UPDATE RA_ACUMULADO 
             SET COD_CLIENTE=#{codCliente}
         WHERE COD_ABONADO=#{codAbonado} 
