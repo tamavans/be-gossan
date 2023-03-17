@@ -1,6 +1,7 @@
 package es.gossan.be.app.bi.facturacion.business;
 
 import static es.gossan.common.dto.app.gs.param.FinalParamGSEnum.BONO_SOCIAL_CODIGO_PROCESO_PAGO;
+import static es.gossan.common.dto.app.gs.param.FinalParamGSEnum.BONO_SOCIAL_DESCRIPCION;
 import static es.gossan.common.dto.app.gs.param.FinalParamGSEnum.BONO_SOCIAL_IMPORTE;
 
 import java.text.SimpleDateFormat;
@@ -43,7 +44,7 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
     public BonoSocial getBonoSocial(Long clientId) throws BonoSocialException {
         if (tieneBonoSocial(clientId)) {
             return new BonoSocial(getImporteConfigurado(), getFechaConfigurada(clientId, BONO_SOCIAL_DESDE_ATRIBUTO_ID),
-                    getFechaConfigurada(clientId, BONO_SOCIAL_HASTA_ATRIBUTO_ID), getCodigoProcesoPago());
+                    getFechaConfigurada(clientId, BONO_SOCIAL_HASTA_ATRIBUTO_ID), getCodigoProcesoPago(), getNumBono(clientId), getTextoLegal());
         }
         return null;
     }
@@ -132,5 +133,52 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
 
     private static boolean isEmptyAttribute(ClienteAtributoCCDTO storedAttribute) {
         return storedAttribute.getValue() == null || storedAttribute.getValue().trim().equals("");
+    }
+
+    @Override
+    public boolean isActive() throws BonoSocialException {
+        try {
+            ParamGSDTO paramBonoSocialImporte = paramGSBusiness.obtenerParametro(BONO_SOCIAL_IMPORTE);
+            ParamGSDTO paramBonoSocialCodigoProcesoPago = paramGSBusiness.obtenerParametro(BONO_SOCIAL_CODIGO_PROCESO_PAGO);
+
+            return paramBonoSocialImporte != null && Double.valueOf(paramBonoSocialImporte.getValor().trim()) > 0
+                    && paramBonoSocialCodigoProcesoPago != null && Integer.valueOf(paramBonoSocialCodigoProcesoPago.getValor().trim()) > 0;
+        } catch (NumberFormatException e) {
+            return false;
+        } catch (Exception e) {
+            throw new BonoSocialException("Error al determinar si el bono social está activo", e);
+        }
+    }
+
+    private String getNumBono(long clientId) throws BonoSocialException {
+        try {
+            ClienteAtributoCCDTO clienteAtributoCCDTO = buildClientAttributeFilter(clientId, BONO_SOCIAL_ATRIBUTO_ID);
+            List<ClienteAtributoCCDTO> storedAttributes = clienteAtributoCCBusiness.find(clienteAtributoCCDTO);
+            for (ClienteAtributoCCDTO storedAttribute : storedAttributes) {
+                if (storedAttribute.getAtributo().getId() == BONO_SOCIAL_ATRIBUTO_ID) {
+                    if (isEmptyAttribute(storedAttribute)) {
+                        return null;
+                    }
+                    return storedAttribute.getValue();
+                }
+            }
+            throw new BonoSocialException("No se ha podido determinar el número del bono social para el cliente " + clientId);
+        } catch (Exception e) {
+            throw new BonoSocialException("Error al determinar el número del bono social para el cliente " + clientId, e);
+        }
+    }
+
+    private String getTextoLegal() throws BonoSocialException {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(BONO_SOCIAL_DESCRIPCION);
+
+            if (param != null) {
+                return param.getValor();
+            }
+
+            return "";
+        } catch (Exception e) {
+            throw new BonoSocialException("Error al determinar el texto legar del bono social", e);
+        }
     }
 }

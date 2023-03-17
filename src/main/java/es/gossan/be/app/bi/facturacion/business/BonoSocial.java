@@ -14,8 +14,11 @@ public class BonoSocial {
     private final Double cantidad;
     private final RangoFechas rangoFechas;
     private final CodigoProcesoPagoEnum codigoProcesoPago;
+    private final String numeroBono;
+    private final String textoLegal;
 
-    public BonoSocial(Double importeConfigurado, Date fechaDesdeConfigurada, Date fechaHastaConfigurada, CodigoProcesoPagoEnum codigoProcesoPago) {
+    public BonoSocial(Double importeConfigurado, Date fechaDesdeConfigurada, Date fechaHastaConfigurada, CodigoProcesoPagoEnum codigoProcesoPago,
+            String numeroBono, String textoLegal) {
         this.cantidad = importeConfigurado;
         if (fechaHastaConfigurada == null) {
             this.rangoFechas = new RangoFechas(fechaDesdeConfigurada, FECHA_HASTA_DEFECTO.getTime());
@@ -23,6 +26,8 @@ public class BonoSocial {
             this.rangoFechas = new RangoFechas(fechaDesdeConfigurada, fechaHastaConfigurada);
         }
         this.codigoProcesoPago = codigoProcesoPago;
+        this.numeroBono = numeroBono;
+        this.textoLegal = textoLegal;
     }
 
     @JsonIgnore
@@ -47,5 +52,16 @@ public class BonoSocial {
 
     public CodigoProcesoPagoEnum getCodigoProcesoPago() {
         return codigoProcesoPago;
+    }
+
+    public String getDescripcion() {
+        if (textoLegal.contains("%s")) {
+            return String.format(textoLegal, numeroBono);
+        }
+        return textoLegal + " " + numeroBono;
+    }
+
+    public String getNumeroBono() {
+        return numeroBono;
     }
 }

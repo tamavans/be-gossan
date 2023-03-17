@@ -271,7 +271,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @RequestMapping(path = "/validarDescargaFactura/{id}", method = RequestMethod.GET)
-    Boolean validarDescargaFactura(@PathVariable long id) {
+    public Boolean validarDescargaFactura(@PathVariable long id) {
         try {
             return getBusiness().validarDescargaFactura(new FacturaBIDTO(id));
         } catch (BusinessException e) {

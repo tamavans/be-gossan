@@ -64,6 +64,7 @@ import es.gossan.common.dto.app.bi.facturacion.EstadoIvaFactura;
 import es.gossan.common.dto.app.bi.facturacion.FacturaAbonadoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaSubvencioBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ImpuestoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ModoFacturaEnum;
 import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
@@ -1682,7 +1683,13 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
         }
         try {
-            return getDao().findHeader(dto);
+            dto = getDao().findHeader(dto);
+
+            if (bonoSocialBIBusiness.isActive()) {
+                aplicarBonoSocialAFactura(bonoSocialBIBusiness.getBonoSocial(dto.getCodCliente()), dto, false);
+            }
+
+            return dto;
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
@@ -1919,7 +1926,15 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 logger.error(e.getMessage(), e);
             }
 
-            return getDao().findSearch(f);
+            List<FacturaBIDTO> list = getDao().findSearch(f);
+
+            if (bonoSocialBIBusiness.isActive() && list != null) {
+                for (FacturaBIDTO facturaLoop : list) {
+                    aplicarBonoSocialAFactura(bonoSocialBIBusiness.getBonoSocial(facturaLoop.getCodCliente()), facturaLoop, false);
+                }
+            }
+
+            return list;
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
@@ -2564,8 +2579,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                         }
 
                         BonoSocial bonoSocial = bonoSocialBIBusiness.getBonoSocial(cartera.getCodCliente());
-                        if (tdoc.equals(TipoDocumentoEnum.CICLICA) && bonoSocial != null
-                                && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()))) {
+                        if (bonoSocialIsAplicableAFactura(bonoSocial, factura)) {
                             pasarFacturaACobrosPago(cartera.getId(), //
                                     cartera.getCodCliente(), //
                                     cartera.getIndFormapago(), //
@@ -2958,6 +2972,53 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             return existe != null && existe > 0;
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    protected void afterFindById(FacturaBIDTO dto) throws RuleException, BusinessException {
+        super.afterFindById(dto);
+
+        if (bonoSocialBIBusiness.isActive()) {
+            aplicarBonoSocialAFactura(bonoSocialBIBusiness.getBonoSocial(dto.getCodCliente()), dto, true);
+        }
+    }
+
+    @Override
+    protected void afterFind(List<FacturaBIDTO> list, FacturaBIDTO dto) throws RuleException, BusinessException {
+        super.afterFind(list, dto);
+
+        if (bonoSocialBIBusiness.isActive() && list != null) {
+            for (FacturaBIDTO facturaLoop : list) {
+                aplicarBonoSocialAFactura(bonoSocialBIBusiness.getBonoSocial(facturaLoop.getCodCliente()), facturaLoop, true);
+            }
+        }
+    }
+
+    @Override
+    protected void afterFindAll(List<FacturaBIDTO> list) throws RuleException, BusinessException {
+        super.afterFindAll(list);
+
+        if (bonoSocialBIBusiness.isActive() && list != null) {
+            for (FacturaBIDTO facturaLoop : list) {
+                aplicarBonoSocialAFactura(bonoSocialBIBusiness.getBonoSocial(facturaLoop.getCodCliente()), facturaLoop, true);
+            }
+        }
+    }
+
+    private boolean bonoSocialIsAplicableAFactura(BonoSocial bonoSocial, FacturaBIDTO factura) {
+        return bonoSocial != null && TipoDocumentoEnum.inverse(factura.getTipDocum()).equals(TipoDocumentoEnum.CICLICA)
+                && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()));
+    }
+
+    private void aplicarBonoSocialAFactura(BonoSocial bonoSocial, FacturaBIDTO factura, boolean listarSubvenciones) {
+        if (bonoSocialIsAplicableAFactura(bonoSocial, factura)) {
+            factura.setTotPagar(Math.round((factura.getTotPagar() - bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar())) * 100) / 100d);
+
+            if (listarSubvenciones) {
+                factura.setSubvenciones(new ArrayList<>());
+                factura.getSubvenciones().add(new FacturaSubvencioBIDTO(bonoSocial.getDescripcion(), bonoSocial.getCantidad()));
+            }
         }
     }
 }

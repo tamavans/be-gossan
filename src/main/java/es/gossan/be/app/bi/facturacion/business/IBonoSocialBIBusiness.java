@@ -6,4 +6,6 @@ public interface IBonoSocialBIBusiness {
 
     BonoSocial getBonoSocial(Long clientId) throws BonoSocialException;
 
+    boolean isActive() throws BonoSocialException;
+
 }
