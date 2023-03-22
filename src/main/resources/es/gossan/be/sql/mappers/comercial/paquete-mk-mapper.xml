@@ -18,7 +18,8 @@
             IND_MOSTRAR,
             TXT_PAQUETE,
             IND_TELEFONIA,
-            COD_PENALIZACION
+            COD_PENALIZACION,
+            TASA_AUTODECLARACION
         ) VALUES (
             #{id},
             #{producto.id},
@@ -27,7 +28,8 @@
             #{indMostrar, javaType=Integer, jdbcType=NUMERIC},
             #{name},
             #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
-            #{penalizacion.id, javaType=Long, jdbcType=NUMERIC}
+            #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
+            #{tasaAutoliquidacion, javaType=Float, jdbcType=NUMERIC}
         )
     </insert>
     
@@ -40,7 +42,8 @@
             IND_TELEFONIA = #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
             COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
             FEC_DESDE = #{fecDesde},
-            FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP}
+            FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
+            TASA_AUTODECLARACION = #{tasaAutoliquidacion, javaType=Float, jdbcType=NUMERIC}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>
@@ -50,60 +53,64 @@
         WHERE COD_PAQUETE= #{id}
     </delete>
 
-    <select id="getById" parameterType="PaquetesMKDTO"  resultMap="mapByIdPaqueteMK">
-        SELECT 
-            p.FEC_DESDE,
-            p.FEC_HASTA,
-            p.COD_PAQUETE,
-            p.TXT_PAQUETE,
-            p.COD_PRODUCTO,
-            p.IND_MOSTRAR,
-            p.IND_TELEFONIA,
-            p.COD_PENALIZACION,
-            prod.DES_PRODUCTO,
-            ps.COD_SERVICIO,
-            ps.COD_PAQUETE,
-            ps.COD_SEC,
-            ps.IND_OPCIONAL,
-            ps.IND_FACTURABLE,
-            ps.FEC_DESDE as ps_FEC_DESDE,
-            ps.FEC_HASTA as ps_FEC_HASTA,
-            ps.IMP_PRECIO,
-            ps.NUM_CICLOS_FACT,
-            ps.NUM_CICLOS_APLICAR,
-            ps.IND_VISIBLE,
-            serv.TXT_SERVICIO,
-            serv.COD_PRODUCTO,
-            serv.COD_CONCEPTO_CARGO,
-            serv.COD_CONCEPTO_DEVOLUCION,
-            serv.COD_CONCEPTO_DESCUENTO,
-            serv.COD_CONCEPTO_DEV_DESCUENTO,
-            serv.IND_FACTURACION,
-            serv.IND_PROVISONABLE,
-            serv.IND_ACTIVO,
-            serv.FEC_DESDE as serv_FEC_DESDE,
-            serv.FEC_HASTA as serv_FEC_HASTA,
-            serv.TXT_CLASE_PROVISION
-        FROM MK_PAQUETES p LEFT JOIN GE_PRODUCTO prod ON (p.cod_producto = prod.cod_producto)
-             INNER JOIN MK_PAQUETE_SERVICIO ps ON (ps.COD_PAQUETE = p.COD_PAQUETE) 
-             INNER JOIN MK_SERVICIOS serv ON (ps.COD_SERVICIO = serv.COD_SERVICIO)
-        WHERE p.COD_PAQUETE = #{id} 
-              AND ps.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
-                                 FROM MK_PAQUETE_SERVICIO subAB
-                                 WHERE ps.COD_SERVICIO = subAB.COD_SERVICIO
-                                       AND ps.COD_PAQUETE = subAb.COD_PAQUETE
-                                )
-             <if test="listadoDominio != null ">
-                AND p.COD_PAQUETE IN (SELECT COD_PAQUETE
-                                        FROM MK_PAQUETE_DOMINIO
-                                       WHERE COD_EMPRESA IN
-							               <foreach item="item" collection="listadoDominio" open="(" separator="," close=")">
-							               		#{item.id}
-							               </foreach>
-							         )
-             </if>
-        ORDER BY SERV.TXT_SERVICIO
-    </select>
+	<select id="getById" parameterType="PaquetesMKDTO"  resultMap="mapByIdPaqueteMK">
+		SELECT p.FEC_DESDE,
+		       p.FEC_HASTA,
+		       p.COD_PAQUETE,
+		       p.TXT_PAQUETE,
+		       p.COD_PRODUCTO,
+		       p.IND_MOSTRAR,
+		       p.IND_TELEFONIA,
+		       p.COD_PENALIZACION,
+		       p.TASA_AUTODECLARACION,
+		       prod.DES_PRODUCTO,
+		       ps.COD_SERVICIO,
+		       ps.COD_PAQUETE,
+		       ps.COD_SEC,
+		       ps.IND_OPCIONAL,
+		       ps.IND_FACTURABLE,
+		       ps.FEC_DESDE   AS ps_FEC_DESDE,
+		       ps.FEC_HASTA   AS ps_FEC_HASTA,
+		       ps.IMP_PRECIO,
+		       ps.NUM_CICLOS_FACT,
+		       ps.NUM_CICLOS_APLICAR,
+		       ps.IND_VISIBLE,
+		       serv.TXT_SERVICIO,
+		       serv.COD_PRODUCTO,
+		       serv.COD_CONCEPTO_CARGO,
+		       serv.COD_CONCEPTO_DEVOLUCION,
+		       serv.COD_CONCEPTO_DESCUENTO,
+		       serv.COD_CONCEPTO_DEV_DESCUENTO,
+		       serv.IND_FACTURACION,
+		       serv.IND_PROVISONABLE,
+		       serv.IND_ACTIVO,
+		       serv.FEC_DESDE AS serv_FEC_DESDE,
+		       serv.FEC_HASTA AS serv_FEC_HASTA,
+		       serv.TXT_CLASE_PROVISION
+		  FROM MK_PAQUETES  p
+		       LEFT JOIN GE_PRODUCTO prod ON p.cod_producto = prod.cod_producto
+		       LEFT JOIN
+		       (SELECT *
+		          FROM MK_PAQUETE_SERVICIO PS_
+		         WHERE PS_.COD_SEC =
+		               (SELECT MAX (PS__.COD_SEC)
+		                  FROM MK_PAQUETE_SERVICIO PS__
+		                 WHERE     PS_.COD_SERVICIO = PS__.COD_SERVICIO
+		                       AND PS_.COD_PAQUETE = PS__.COD_PAQUETE)) ps
+		           ON (ps.COD_PAQUETE = p.COD_PAQUETE)
+		       LEFT JOIN MK_SERVICIOS serv ON (ps.COD_SERVICIO = serv.COD_SERVICIO)
+		 WHERE p.COD_PAQUETE = #{id}
+		<if test="listadoDominio != null ">
+			AND p.COD_PAQUETE IN (SELECT COD_PAQUETE
+			                        FROM MK_PAQUETE_DOMINIO
+			                       WHERE COD_EMPRESA IN
+			                       <foreach item="item" collection="listadoDominio" open="(" separator="," close=")">
+			                           #{item.id}
+			                       </foreach>
+			                     )
+		</if>
+		ORDER BY SERV.TXT_SERVICIO
+	</select>
 
     <select id="find" parameterType="PaquetesMKDTO" resultMap="mapPaqueteMK">
         SELECT 
@@ -115,6 +122,7 @@
             p.IND_MOSTRAR,
             p.IND_TELEFONIA,
             P.COD_PENALIZACION,
+            p.TASA_AUTODECLARACION,
             prod.DES_PRODUCTO
         FROM MK_PAQUETES p LEFT JOIN GE_PRODUCTO prod ON (p.cod_producto = prod.cod_producto)
         <where>
@@ -223,12 +231,13 @@
     <!-- Result Maps -->
     <resultMap id="mapPaqueteMK" type="PaquetesMKDTO">
         <id property="id" column="COD_PAQUETE" />
-        <result column="COD_PAQUETE"        property="id"               javaType="long" />
-        <result column="TXT_PAQUETE"        property="name"             javaType="String" />
-        <result column="FEC_DESDE"          property="fecDesde"         javaType="Date" />
-        <result column="FEC_HASTA"          property="fecHasta"         javaType="Date" />
-        <result column="IND_MOSTRAR"        property="indMostrar"       javaType="int" />
-        <result column="IND_TELEFONIA"      property="indTelefonia"     javaType="int" />
+        <result column="COD_PAQUETE"           property="id"                      javaType="long" />
+        <result column="TXT_PAQUETE"           property="name"                    javaType="String" />
+        <result column="FEC_DESDE"             property="fecDesde"                javaType="Date" />
+        <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
+        <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
+        <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutoliquidacion"     javaType="Float" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
@@ -244,12 +253,13 @@
     
     <resultMap id="mapByIdPaqueteMK" type="PaquetesMKDTO">
         <id property="id" column="COD_PAQUETE" />
-        <result column="COD_PAQUETE"        property="id"           javaType="long" />
-        <result column="TXT_PAQUETE"        property="name"         javaType="String" />
-        <result column="FEC_DESDE"          property="fecDesde"     javaType="Date" />
-        <result column="FEC_HASTA"          property="fecHasta"     javaType="Date" />
-        <result column="IND_MOSTRAR"        property="indMostrar"   javaType="int" />
-        <result column="IND_TELEFONIA"    property="indTelefonia"   javaType="int" />
+        <result column="COD_PAQUETE"           property="id"                      javaType="long" />
+        <result column="TXT_PAQUETE"           property="name"                    javaType="String" />
+        <result column="FEC_DESDE"             property="fecDesde"                javaType="Date" />
+        <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
+        <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
+        <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutoliquidacion"     javaType="Float" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
