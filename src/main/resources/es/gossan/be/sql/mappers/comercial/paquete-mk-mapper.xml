@@ -29,7 +29,7 @@
             #{name},
             #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
             #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
-            #{tasaAutoliquidacion, javaType=Float, jdbcType=NUMERIC}
+            #{tasaAutodeclaracion, javaType=Float, jdbcType=NUMERIC}
         )
     </insert>
     
@@ -43,7 +43,7 @@
             COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
             FEC_DESDE = #{fecDesde},
             FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            TASA_AUTODECLARACION = #{tasaAutoliquidacion, javaType=Float, jdbcType=NUMERIC}
+            TASA_AUTODECLARACION = #{tasaAutodeclaracion, javaType=Float, jdbcType=NUMERIC}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>
@@ -237,7 +237,7 @@
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
         <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
         <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutoliquidacion"     javaType="Float" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Float" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
@@ -259,7 +259,7 @@
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
         <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
         <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutoliquidacion"     javaType="Float" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Float" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
