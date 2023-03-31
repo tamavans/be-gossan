@@ -3112,6 +3112,97 @@ ALTER TABLE RA_LLAMADA_CABLEMOVIL ADD (B_UNIQUERECORDIDENTIFIER  VARCHAR2(300));
 ALTER TABLE RA_LLAMADA_CABLEMOVIL ADD (LAST_UPDATE_OPERADOR  DATE);
 ALTER TABLE RA_LLAMADA ADD (LAST_UPDATE_OPERADOR  DATE);
 
+CREATE TABLE MQ_LISTENER
+(
+    QUEUE       NUMBER (10) NOT NULL,
+    NAME        VARCHAR2 (100 BYTE) NOT NULL,
+    PRIORITY    NUMBER (2)
+);
+
+COMMENT ON COLUMN MQ_LISTENER.PRIORITY IS '0 - 99, 0 Mas prioritario';
+
+CREATE TABLE MQ_QUEUES
+(
+    ID         NUMBER (10) NOT NULL,
+    NAME       VARCHAR2 (100 BYTE),
+    LATENCY    NUMBER (10)
+);
+
+CREATE UNIQUE INDEX MQ_LISTENER_PK
+    ON MQ_LISTENER (QUEUE, NAME);
+
+CREATE UNIQUE INDEX MQ_QUEUES_PK
+    ON MQ_QUEUES (ID);
+
+CREATE UNIQUE INDEX MQ_QUEUES_UNIQ
+    ON MQ_QUEUES (NAME);
+
+CREATE TABLE MQ_MESSAGES
+(
+    ID               NUMBER (10) NOT NULL,
+    QUEUE            NUMBER (10) NOT NULL,
+    MESSAGE          VARCHAR2 (500 BYTE) NOT NULL,
+    STATUS           NUMBER (1) DEFAULT 0,
+    DATE_IN          DATE DEFAULT SYSDATE,
+    DATE_EX          DATE,
+    STATUS_DETAIL    VARCHAR2 (1500 BYTE),
+    DATE_UP          DATE
+);
+
+COMMENT ON COLUMN MQ_MESSAGES.STATUS IS '0= no leido, 1 = leido, 2 =error';
+
+CREATE UNIQUE INDEX MQ_MESSAGES_PK
+    ON MQ_MESSAGES (ID);
+
+ALTER TABLE MQ_LISTENER
+    ADD (
+        CONSTRAINT MQ_LISTENER_PK PRIMARY KEY (QUEUE, NAME)
+        USING INDEX MQ_LISTENER_PK ENABLE VALIDATE);
+
+ALTER TABLE MQ_QUEUES
+    ADD (
+        CONSTRAINT MQ_QUEUES_PK PRIMARY KEY (ID)
+        USING INDEX MQ_QUEUES_PK ENABLE VALIDATE);
+
+ALTER TABLE MQ_MESSAGES
+    ADD (
+        CONSTRAINT MQ_MESSAGES_PK PRIMARY KEY (ID)
+        USING INDEX MQ_MESSAGES_PK ENABLE VALIDATE);
+
+ALTER TABLE MQ_MESSAGES
+    ADD (
+        CONSTRAINT MQ_MESSAGES_QUEUE_FK FOREIGN KEY (QUEUE)
+        REFERENCES MQ_QUEUES (ID) ON DELETE CASCADE
+        ENABLE VALIDATE);
+
+CREATE SEQUENCE MQ_SEQ_MESSAGES
+  START WITH 100
+  MAXVALUE 9999999999;
+  
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('1','Crear Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('2','Editar Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('3','Eliminar Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('4','Baja Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('5','Rehabilitar Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('6','Bloquear Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('7','Desbloquear Cliente',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('8','Crear Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('9','Editar Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('10','Eliminar Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('11','Baja Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('12','Anular Baja Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('13','Rehabilitar Aboando',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('14','Instalar Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('15','Desinstalar Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('16','Crear Suspensión Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('17','Editar Suspensión Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('18','Eliminar Suspensión',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('19','Crear Servicio Opcional Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('20','Editar Servicio Opcional Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('21','Eliminar Servicio Opcional Abonado',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('100','Línea Movil Nueva',null);
+Insert into MQ_QUEUES (ID,NAME,LATENCY) values ('101','Línea Movil Portabilidad',null);
+
 ALTER TABLE MQ_MESSAGES ADD (COD_EX  NUMBER(10) DEFAULT 1 NOT NULL);
 
 ALTER TABLE CO_INTRO_CARTERA ADD (TXT_OBS_DESAPLICADO  VARCHAR2(300 BYTE));
