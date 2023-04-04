@@ -20,7 +20,6 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.security.dto.GosUserDTO;
-import es.gossan.common.dto.app.ge.ProductoGEDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteAgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteDominioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteGRPImpresionMKDTO;
@@ -65,14 +64,8 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     @Override
     protected void beforeCreate(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
-        if (dto.getIndMostrar() == null) {
-            dto.setIndMostrar(1);
-        }
-        if (dto.getProducto() == null) {
-            dto.setProducto(new ProductoGEDTO());
-        }
 
-        dto.setName(StringUtils.trim(dto.getName()));
+        validate(dto);
     }
 
     @Override
@@ -109,10 +102,8 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     @Override
     protected void beforeModify(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
-        if (dto.getIndMostrar() == null) {
-            dto.setIndMostrar(0);
-        }
-        dto.setName(StringUtils.trim(dto.getName()));
+
+        validate(dto);
     }
 
     @Override
@@ -227,4 +218,28 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
         }
     }
 
+    private void validate(PaquetesMKDTO dto) throws ApiException {
+        if (StringUtils.isBlank(dto.getName()))
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "name"));
+
+        if (dto.getFecDesde() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
+
+        if (dto.getProducto() == null || dto.getProducto().getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "producto"));
+
+        if (dto.getIndMostrar() == null) {
+            dto.setIndMostrar(1);
+        }
+
+        if (dto.getIndTelefonia() == null) {
+            dto.setBoolTelefonia(false);
+        }
+
+        if (dto.getTasaAutodeclaracion() == null) {
+            dto.setBoolTasaAutodeclaracion(false);
+        }
+
+        dto.setName(StringUtils.trim(dto.getName()));
+    }
 }
