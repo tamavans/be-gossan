@@ -24,12 +24,12 @@ public class AbonadosCCBusinessTest {
     private AbonadosCCBusiness abonadosCCBusiness;
 
     @Mock
-    protected IUtilsMessages utilsMessages;
+    private IUtilsMessages utilsMessages;
 
     @Test
     public void rehabilitarAbonadoDtoObligatorio() {
         final AbonadosCCDTO abonado = null;
-        final String expectedMessage = "message";
+        final String expectedMessage = "rehabilitarAbonadoDtoObligatorio";
 
         given(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO")).willReturn(expectedMessage);
 
@@ -42,7 +42,7 @@ public class AbonadosCCBusinessTest {
     public void rehabilitarAbonadoId() {
         final AbonadosCCDTO abonado = new AbonadosCCDTO();
 
-        final String expectedMessage = "message";
+        final String expectedMessage = "rehabilitarAbonadoId";
 
         given(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id")).willReturn(expectedMessage);
 
@@ -55,7 +55,7 @@ public class AbonadosCCBusinessTest {
     public void rehabilitarAbonadoAbonadoObs() {
         final AbonadosCCDTO abonado = new AbonadosCCDTO(1l);
 
-        final String expectedMessage = "message";
+        final String expectedMessage = "rehabilitarAbonadoAbonadoObs";
 
         given(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs")).willReturn(expectedMessage);
 
@@ -70,7 +70,7 @@ public class AbonadosCCBusinessTest {
 
         abonado.setAbonadoObs(new AbonadoObsCCDTO());
 
-        final String expectedMessage = "message";
+        final String expectedMessage = "rehabilitarAbonadoAbonadoObsFecOperacion";
 
         given(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs.fecOperacion"))
                 .willReturn(expectedMessage);
@@ -85,9 +85,9 @@ public class AbonadosCCBusinessTest {
         final AbonadosCCDTO abonado = new AbonadosCCDTO(1l);
 
         abonado.setAbonadoObs(new AbonadoObsCCDTO());
-        abonado.setFechaOperacion(Calendar.getInstance().getTime());
+        abonado.getAbonadoObs().setFecOperacion(Calendar.getInstance().getTime());
 
-        final String expectedMessage = "message";
+        final String expectedMessage = "rehabilitarAbonadoAbonadoObsMotivo";
 
         given(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs.motivo")).willReturn(expectedMessage);
 
@@ -101,10 +101,10 @@ public class AbonadosCCBusinessTest {
         final AbonadosCCDTO abonado = new AbonadosCCDTO(1l);
 
         abonado.setAbonadoObs(new AbonadoObsCCDTO());
-        abonado.setFechaOperacion(Calendar.getInstance().getTime());
+        abonado.getAbonadoObs().setFecOperacion(Calendar.getInstance().getTime());
         abonado.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
 
-        final String expectedMessage = "message";
+        final String expectedMessage = "rehabilitarAbonadoAbonadoObsMotivoId";
 
         given(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonadoObs.motivo")).willReturn(expectedMessage);
 

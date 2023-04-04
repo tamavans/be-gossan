@@ -19,6 +19,7 @@ import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPRDTO;
 import es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPackageTypeEnum;
+import es.gossan.common.utils.IUtilsMessages;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ServicioMasmovilExternalClientPRBusinessTest {
@@ -27,6 +28,8 @@ public class ServicioMasmovilExternalClientPRBusinessTest {
 
     @Mock
     private ServicioMasmovilExternalClientPRMapper dao;
+    @Mock
+    private IUtilsMessages utilsMessages;
 
     // @Mock
     // private IUtilsMessages UtilsMessagesEnum;
