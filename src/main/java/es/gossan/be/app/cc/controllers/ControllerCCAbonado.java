@@ -28,6 +28,7 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.abonados.CosteTotalPaqueteContratadoConsultaEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.security.DomainDTO;
@@ -220,6 +221,16 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Double costeTotalPaqueteContratado(@RequestBody AbonadosCCDTO dto) {
         try {
             return getBusiness().costeTotalPaqueteContratado(dto);
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+    @RequestMapping(path = "/costeTotalPaqueteContratado/{consulta}", method = RequestMethod.POST)
+    public Double costeTotalPaqueteContratado(@RequestBody AbonadosCCDTO dto, @PathVariable int consulta) {
+        try {
+            return getBusiness().costeTotalPaqueteContratado(dto, CosteTotalPaqueteContratadoConsultaEnum.fromValue(consulta));
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();

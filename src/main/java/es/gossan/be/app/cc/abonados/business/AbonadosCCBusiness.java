@@ -95,6 +95,7 @@ import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosDescTarifCCDTO;
+import es.gossan.common.dto.app.cc.abonados.CosteTotalPaqueteContratadoConsultaEnum;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosPuertosCTOEnum;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -2682,6 +2683,25 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Double costeTotalPaqueteContratado(AbonadosCCDTO dto) throws BusinessException {
+
+        CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta = null;
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COSTE_TOTAL_PAQUETE_CONTRATADO_CONSULTA);
+
+        if (param != null) {
+            costeTotalPaqueteContratadoConsulta = CosteTotalPaqueteContratadoConsultaEnum.fromValue(Integer.parseInt(param.getValor()));
+        }
+
+        if (costeTotalPaqueteContratadoConsulta == null)
+            costeTotalPaqueteContratadoConsulta = CosteTotalPaqueteContratadoConsultaEnum.ACTUAL;
+
+        return costeTotalPaqueteContratado(dto, costeTotalPaqueteContratadoConsulta);
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public Double costeTotalPaqueteContratado(AbonadosCCDTO dto, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
+            throws BusinessException {
         try {
             if (dto == null || dto.getId() == null) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
@@ -2718,7 +2738,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             List<AbonadosCCDTO> list = null;
             Double total = 0d;
 
-            list = getDao().costeTotalPaquete(dto);
+            if (costeTotalPaqueteContratadoConsulta == CosteTotalPaqueteContratadoConsultaEnum.ACTUAL) {
+                list = getDao().costeTotalPaqueteActual(dto);
+            } else if (costeTotalPaqueteContratadoConsulta == CosteTotalPaqueteContratadoConsultaEnum.ULTIMO_COD_SEC) {
+                list = getDao().costeTotalPaqueteUltimoCodSec(dto);
+            }
 
             if (list != null && !list.isEmpty()) {
 

@@ -11,6 +11,7 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.abonados.CosteTotalPaqueteContratadoConsultaEnum;
 import es.gossan.common.dto.security.DomainDTO;
 
 /**
@@ -88,6 +89,9 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
     List<AbonadosCCDTO> obtenerAbonadosCombo(AbonadosCCDTO dto) throws BusinessException;
 
     Double costeTotalPaqueteContratado(AbonadosCCDTO dto) throws BusinessException;
+
+    Double costeTotalPaqueteContratado(AbonadosCCDTO dto, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
+            throws BusinessException;
 
     boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException;
 

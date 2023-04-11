@@ -134,7 +134,9 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     void eliminarReferenciasIncidencias(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    List<AbonadosCCDTO> costeTotalPaquete(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+    List<AbonadosCCDTO> costeTotalPaqueteActual(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
+    List<AbonadosCCDTO> costeTotalPaqueteUltimoCodSec(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     // devuelve 1 o mayor si el cliente asocido al abonado está en baja. en otro caso 0
     Long abonadoConClienteBaja(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
