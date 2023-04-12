@@ -47,6 +47,7 @@ import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.CatImpositivaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
@@ -97,6 +98,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
      */
     private static final long serialVersionUID = 7362407214554325098L;
     private static final Logger logger = Logger.getLogger(ClienteCCBusiness.class);
+    private static final FSync<Long, ClienteCCDTO, ClienteCCDTO> modifySync = new FSync<>();
 
     @Autowired
     private ContextApp contextApp;
@@ -391,23 +393,40 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     /// ----
 
     @Override
-    public ClienteCCDTO modify(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
-        ClienteCCDTO modify = null;
-        ClienteCCDTO clienteOriginal = null;
+    public ClienteCCDTO modify(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
+        if (cliente == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
 
-        try {
-            clienteOriginal = getDao().getById(new ClienteCCDTO(dto.getId()));
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
+        if (cliente.getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
 
-        securityModify(dto);
-        beforeModify(dto, clienteOriginal);
-        modify = doModify(dto, clienteOriginal);
+        return modifySync.execute(cliente.getId(), cliente, dto -> {
+            ClienteCCDTO modify;
+            ClienteCCDTO original;
 
-        afterModify(dto, clienteOriginal);
+            try {
+                original = getDao().getById(new ClienteCCDTO(dto.getId()));
+            } catch (Exception ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            }
 
-        return modify;
+            securityModify(dto);
+            beforeModify(dto, original);
+
+            try {
+                modify = doModify(dto, original);
+            } catch (RuleException | BusinessException e) {
+                throw e;
+            } catch (BusinessInternalException e) {
+                errOracle(e);
+
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
+            }
+
+            afterModify(dto, original);
+
+            return modify;
+        });
     }
 
     private void beforeModify(ClienteCCDTO dto, ClienteCCDTO original) throws RuleException, BusinessException, ApiException {

@@ -119,10 +119,6 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
 
     @Override
     public void checkForUpdate(ClienteCCDTO dto, ClienteCCDTO entityOriginal) throws RuleException, BusinessException {
-        if (dto.getId() == null) {
-            throw new RuleException("id es obligatorio");
-        }
-
         if (entityOriginal == null) {
             throw new RuleException("El cliente no existe");
         }
@@ -138,7 +134,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
         }
 
         Long token = obtenerCodPassToken(dto);
-        if (token == null || (token != null && token.equals(dto.getCodPassToken()))) {
+        if (token == null || token.equals(dto.getCodPassToken())) {
             dto.setCodPassTokenSave(System.currentTimeMillis());
         } else {
             // FinalResponseParamEnum.ERROR_RECURSO_DESACTUALIZADO

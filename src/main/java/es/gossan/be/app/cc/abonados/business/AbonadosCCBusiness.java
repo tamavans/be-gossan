@@ -152,6 +152,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private static final long serialVersionUID = -376630386427787719L;
     private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
     private static final FSync<String, AbonadosCCDTO, AbonadosCCDTO> createSync = new FSync<>();
+    private static final FSync<Long, AbonadosCCDTO, AbonadosCCDTO> modifySync = new FSync<>();
 
     @Autowired
     private ContextApp contextApp;
@@ -3252,33 +3253,41 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
-        AbonadosCCDTO modify;
-        AbonadosCCDTO original;
+    public AbonadosCCDTO modify(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
+        if (abonado == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
 
-        try {
-            original = getDao().getById(new AbonadosCCDTO(dto.getId()));
-            original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
+        if (abonado.getId() == null)
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
 
-        securityModify(dto);
-        beforeModify(dto, original);
+        return modifySync.execute(abonado.getId(), abonado, dto -> {
+            AbonadosCCDTO modify;
+            AbonadosCCDTO original;
 
-        try {
-            modify = doModify(dto, original);
-        } catch (RuleException | BusinessException e) {
-            throw e;
-        } catch (BusinessInternalException e) {
-            errOracle(e);
+            try {
+                original = getDao().getById(new AbonadosCCDTO(dto.getId()));
+                original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
+            } catch (Exception ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            }
 
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
-        }
+            securityModify(dto);
+            beforeModify(dto, original);
 
-        afterModify(dto, original);
+            try {
+                modify = doModify(dto, original);
+            } catch (RuleException | BusinessException e) {
+                throw e;
+            } catch (BusinessInternalException e) {
+                errOracle(e);
 
-        return modify;
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
+            }
+
+            afterModify(dto, original);
+
+            return modify;
+        });
     }
 
     private boolean hayCambioPaquete(AbonadosCCDTO dto, AbonadosCCDTO original) {
