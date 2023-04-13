@@ -75,24 +75,7 @@
               AND abs.cod_servicio <> -999
           ]]>
     </update>
-    
-    
-    <update id="bajaAbonadoServicio" parameterType="AbonadosServicioBIDTO">
-        UPDATE BI_ABONADOSERVICIO 
-            SET FEC_HASTA=#{fecHasta, javaType=Date, jdbcType=TIMESTAMP}
-        WHERE COD_SEC= #{codSec}
-            AND COD_ABONADO= #{codAbonado} 
-            AND COD_SERVICIO= #{codServicio}
-   </update>
-   
-   <update id="anularBajaServicio" parameterType="AbonadosServicioBIDTO">
-        UPDATE BI_ABONADOSERVICIO 
-            SET FEC_HASTA= #{fecHasta, javaType=Date, jdbcType=TIMESTAMP} 
-        WHERE COD_SEC= #{codSec}
-            AND COD_ABONADO= #{codAbonado} 
-            AND COD_SERVICIO= #{codServicio}
-   </update>
-   
+
     <update id="cerrarSuspension" parameterType="AbonadoServicioCCDTO">
         update BI_ABONADOSERVICIO
         set

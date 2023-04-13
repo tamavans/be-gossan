@@ -2461,10 +2461,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         } catch (GossanMapperException ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
-        //
-        // AbonadoServicioCCDTO abservicio = new AbonadoServicioCCDTO();
-        // abservicio.setAbonado(dto);
-        // abonadoServicioCCBusiness.anularBajaAbonadoServicios(abservicio);
 
         AbonadosCCDTO orig = null;
         try {

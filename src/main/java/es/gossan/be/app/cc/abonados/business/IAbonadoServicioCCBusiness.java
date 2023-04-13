@@ -1,6 +1,5 @@
 package es.gossan.be.app.cc.abonados.business;
 
-import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
@@ -8,7 +7,6 @@ import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.core.IBasicBusiness;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 
@@ -74,42 +72,6 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
     void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException;
 
     /**
-     * aplica la baja lógica a un servicio dado su codigo e identificador del abonado.
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
-     */
-    void bajaServicioAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
-
-    /**
-     * Servicios contratados por el Abonados en disposición de baja, obligatorio informar id abonado y fecha baja.
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    List<AbonadoServicioCCDTO> obtenerServiciosBajaAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
-
-    /**
-     * Recupera la baja de los servicios abonados, registra las operaciones en QE_OPERACIONES
-     * 
-     * @param dto
-     *            será obligatorio los campos abonado.id, abonado.codSec
-     * @throws BusinessException
-     */
-    void anularBajaAbonadoServicios(AbonadoServicioCCDTO dto) throws BusinessException, RuleException;
-
-    /**
-     * rehabilitar servicios de abonados
-     * 
-     * @param dto
-     * @throws BusinessException
-     */
-    void rehabilitarServicios(AbonadoServicioCCDTO dto) throws BusinessException, RuleException;
-
-    /**
      * devuelve todos los servicios del abonado vigentes y no vigentes.
      * 
      * @param dto
@@ -117,8 +79,6 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
      * @throws BusinessException
      */
     List<AbonadoServicioCCDTO> obtenerTodosPorAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
-
-    Long validarBonificaionOnly(AbonadoServicioCCDTO dto) throws BusinessException;
 
     void deleteServiciosNoVinculados(AbonadoServicioCCDTO dto) throws BusinessException;
 

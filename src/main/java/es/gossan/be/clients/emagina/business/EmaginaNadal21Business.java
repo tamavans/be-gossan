@@ -250,11 +250,6 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                     "El abonado " + abonado.getId() + " no tiene el servicio " + Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO);
         }
 
-        if (abonadoServicioEmaginaTvPremiumPromo.getFecBaja() != null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "El servicio " + Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO + " del abonado " + abonado.getId() + " está en baja");
-        }
-
         abonadoServicioEmaginaTvPremiumPromo.setFecHasta(now);
 
         if (abonadoServicioEmaginaTvFree == null) {

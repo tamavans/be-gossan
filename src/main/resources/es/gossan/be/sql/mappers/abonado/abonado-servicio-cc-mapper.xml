@@ -19,7 +19,6 @@
             IND_FACTURABLE,
             IND_PRORRATEO,
             TXT_CONCEPTO,
-            FEC_BAJA,
             COD_ARTICULOS,
             NUM_UNIDADES,
             IND_TIPO_DESCUENTO,
@@ -41,7 +40,6 @@
             #{indFacturable},
             #{indProrrateo},
             #{txtConcepto, javaType=String,jdbcType=VARCHAR},
-            #{fecBaja, javaType=Date, jdbcType=TIMESTAMP},
             #{articulos, javaType=String,jdbcType=VARCHAR},
             #{numUnidades, javaType=Double, jdbcType=NUMERIC},
             #{indTipoDescuento, javaType=int, jdbcType=NUMERIC},
@@ -58,7 +56,6 @@
         <set>
             FEC_DESDE = #{fecDesde},
             FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            FEC_BAJA = #{fecBaja, javaType=Date, jdbcType=TIMESTAMP},
             IMP_PRECIO = #{impPrecio, javaType=Double, jdbcType=NUMERIC},
             NUM_CICLOS_FACT = #{numCiclosFact},
             NUM_CICLOS_APLICAR = #{numCiclosAplicar, javaType=long, jdbcType=NUMERIC},
@@ -77,25 +74,7 @@
                 AND COD_SEC =  #{id}
                 AND COD_SERVICIO =  #{servicio.id}
     </update>
-    
-    <update id="bajaServicioAbonado">
-        UPDATE CC_ABONADO_SERVICIO 
-        SET FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            FEC_BAJA  = #{fecBaja}
-        WHERE  COD_SEC=#{id} 
-                AND COD_ABONADO = #{abonado.id} 
-                AND COD_SERVICIO = #{servicio.id}
-    </update>
-    
-    <update id="anularBajaServicio">
-        UPDATE CC_ABONADO_SERVICIO 
-        SET  FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-             FEC_BAJA = #{fecBaja, javaType=Date, jdbcType=TIMESTAMP}
-        WHERE       COD_SEC=#{id} 
-                AND COD_ABONADO=#{abonado.id} 
-                AND COD_SERVICIO=#{servicio.id}
-    </update>
-    
+
     <update id="cerrarSuspension" parameterType="AbonadoServicioCCDTO">
         update cc_abonado_servicio
         set
@@ -137,55 +116,7 @@
         where cod_servicio = -999 and cod_abonado = #{abonado.id}
             and (fec_hasta is null or fec_hasta>= trunc(sysdate))
     </delete>
-    
-    
-    <select id="obtenerServiciosBajaAbonado" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
-        SELECT abs.COD_SEC,
-            abs.COD_ABONADO,
-            abs.COD_SERVICIO,
-            abs.FEC_DESDE,
-            abs.FEC_BAJA,
-            abs.FEC_HASTA,
-            abs.IMP_PRECIO,
-            abs.NUM_CICLOS_FACT,
-            abs.NUM_CICLOS_APLICAR,
-            abs.IND_FACTURABLE,
-            abs.IND_PRORRATEO,
-            abs.TXT_CONCEPTO,
-            abs.COD_ARTICULOS,
-            abs.NUM_UNIDADES,
-            abs.IND_TIPO_DESCUENTO,
-            abs.NUM_DESCUENTO
-        FROM CC_ABONADO_SERVICIO abs
-        WHERE abs.COD_ABONADO= #{abonado.id}
-            <!-- 
-            AND abs.COD_SEC = ( SELECT MAX (sub.COD_SEC) FROM CC_ABONADO_SERVICIO sub WHERE sub.COD_ABONADO = abs.COD_ABONADO AND abs.COD_SERVICIO = sub.COD_SERVICIO)
-             -->
-    </select>
-    
-    <select id="obtenerServiciosAbondoEnBaja" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
-        SELECT abs.COD_SEC,
-            abs.COD_ABONADO,
-            abs.COD_SERVICIO,
-            abs.FEC_DESDE,
-            abs.FEC_BAJA,
-            abs.FEC_HASTA,
-            abs.IMP_PRECIO,
-            abs.NUM_CICLOS_FACT,
-            abs.NUM_CICLOS_APLICAR,
-            abs.IND_FACTURABLE,
-            abs.IND_PRORRATEO,
-            abs.TXT_CONCEPTO,
-            abs.COD_ARTICULOS,
-            abs.NUM_UNIDADES,
-            abs.IND_TIPO_DESCUENTO,
-            abs.NUM_DESCUENTO
-        FROM CC_ABONADO_SERVICIO abs
-        WHERE abs.COD_ABONADO= #{abonado.id}
-            AND abs.COD_SEC = ( SELECT MAX (sub.COD_SEC) FROM CC_ABONADO_SERVICIO sub WHERE sub.COD_ABONADO = abs.COD_ABONADO AND abs.COD_SERVICIO = sub.COD_SERVICIO)
-            AND FEC_BAJA IS NOT NULL
-    </select>
-    
+
     <select id="getById" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
         SELECT
             abs.COD_SEC,
@@ -193,7 +124,6 @@
             abs.COD_SERVICIO,
             abs.FEC_DESDE,
             abs.FEC_HASTA,
-            abs.FEC_BAJA,
             abs.IMP_PRECIO,
             abs.NUM_UNIDADES,
             abs.NUM_CICLOS_FACT,
@@ -252,26 +182,13 @@
            AND COD_SERVICIO = -999
            AND COD_SEC = #{id}
     </select>
-    
-    <select id="validarBonificaionOnly" parameterType="AbonadoServicioCCDTO" resultType="long">
-        SELECT count(*) as total
-        FROM CC_ABONADO_SERVICIO ab
-        WHERE ab.cod_sec = ( SELECT MAX(sub.cod_sec)
-                             FROM CC_ABONADO_SERVICIO sub
-                             WHERE sub.cod_abonado = ab.cod_abonado
-                                  )
-              AND COD_SERVICIO = 31
-              AND FEC_HASTA IS NULL
-              AND COD_ABONADO = #{abonado.id}
-    </select>
-    
+
     <select id="getAll" resultMap="mapAbonadoServicio">
         SELECT 
             abs.COD_SEC,
             abs.COD_ABONADO,
             abs.COD_SERVICIO,
             abs.FEC_DESDE,
-            abs.FEC_BAJA,
             abs.FEC_HASTA,
             abs.IMP_PRECIO,
             abs.NUM_UNIDADES,
@@ -312,7 +229,6 @@
             abs.COD_ABONADO,
             abs.COD_SERVICIO,
             abs.FEC_DESDE,
-            abs.FEC_BAJA,
             abs.FEC_HASTA,
             abs.IMP_PRECIO,
             abs.NUM_UNIDADES,
@@ -414,7 +330,6 @@
             abs.COD_ABONADO,
             abs.COD_SERVICIO,
             abs.FEC_DESDE,
-            abs.FEC_BAJA,
             abs.FEC_HASTA,
             abs.IMP_PRECIO,
             abs.NUM_UNIDADES,
@@ -453,7 +368,6 @@
                                     WHERE sub.COD_ABONADO = abs.COD_ABONADO
                                             AND  sub.COD_SERVICIO = abs.COD_SERVICIO
                                 )
-            AND abs.FEC_BAJA IS NULL
         ORDER BY abs.TXT_CONCEPTO, serv.TXT_SERVICIO
     </select>
     
@@ -463,7 +377,6 @@
             abs.COD_ABONADO,
             abs.COD_SERVICIO,
             abs.FEC_DESDE,
-            abs.FEC_BAJA,
             abs.FEC_HASTA,
             abs.IMP_PRECIO,
             abs.NUM_UNIDADES,
@@ -512,7 +425,6 @@
             abs.COD_ABONADO,
             abs.COD_SERVICIO,
             abs.FEC_DESDE,
-            abs.FEC_BAJA,
             abs.FEC_HASTA,
             abs.IMP_PRECIO,
             abs.NUM_UNIDADES,
@@ -559,7 +471,6 @@
           abs.COD_ABONADO,
           abs.COD_SERVICIO,
           abs.FEC_DESDE,
-          abs.FEC_BAJA,
           abs.FEC_HASTA,
           abs.IMP_PRECIO,
           abs.NUM_UNIDADES,
@@ -593,7 +504,6 @@
                 A.COD_ABONADO,
                 A.COD_SERVICIO,
                 A.FEC_DESDE,
-                A.FEC_BAJA,
                 A.FEC_HASTA,
                 A.IMP_PRECIO,
                 A.NUM_UNIDADES,
@@ -669,7 +579,6 @@
         <result column="TXT_CONCEPTO"         property="txtConcepto" 		javaType="String" />
         <result column="FEC_DESDE"            property="fecDesde"           javaType="Date" />
         <result column="FEC_HASTA"            property="fecHasta"           javaType="Date" />
-        <result column="FEC_BAJA"             property="fecBaja"            javaType="Date" />
         <result column="IMP_PRECIO"           property="impPrecio"          javaType="double" />
         <result column="NUM_UNIDADES"         property="numUnidades"        javaType="double" />
         <result column="NUM_CICLOS_FACT"      property="numCiclosFact"      javaType="long" />

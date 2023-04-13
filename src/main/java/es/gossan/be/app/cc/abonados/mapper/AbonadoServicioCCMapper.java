@@ -41,48 +41,6 @@ public interface AbonadoServicioCCMapper extends BaseMapperInterface<AbonadoServ
     List<AbonadoServicioCCDTO> obtenerSuspensiones(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 
     /**
-     * Aplica a la baja por codservicio y abonado. Obligatorio informar la fecBaja.
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    void bajaServicioAbonado(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
-
-    /**
-     * Servicios contratados por el Abonados en disposición de baja, obligatorio informar id abonado y fecha baja.
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    List<AbonadoServicioCCDTO> obtenerServiciosBajaAbonado(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
-
-    /**
-     * Obtiene los servicios abonados al abonado en baja con id y codsec.
-     * 
-     * @param dto
-     *            id y codsec
-     * @return listado de abonado servicios
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    List<AbonadoServicioCCDTO> obtenerServiciosAbondoEnBaja(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
-
-    /**
-     * informa a null el campo fecha hasta
-     * 
-     * @param dto
-     *            campos obligatorios: abonado.id, servicio.id e id
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    int anularBajaServicio(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
-
-    /**
      * Obtiene el listado de servicios en base a IND_FACTURACION 0 = mensual , 1 = alta
      * 
      * @param dto
@@ -101,15 +59,6 @@ public interface AbonadoServicioCCMapper extends BaseMapperInterface<AbonadoServ
      * @throws GossanMapperException
      */
     List<AbonadoServicioCCDTO> obtenerTodosPorAbonado(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
-
-    /**
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    Long validarBonificaionOnly(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 
     void deleteServiciosNoVinculados(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 

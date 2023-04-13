@@ -15,26 +15,6 @@ import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 public interface AbonadosServicioBIMapper extends BaseMapperInterface<AbonadosServicioBIDTO> {
 
     /**
-     * actualizar el abonado para rehabilitar de la bajas
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    int anularBajaServicio(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
-
-    /**
-     * Aplica la baja a un servicio.
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    int bajaAbonadoServicio(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
-
-    /**
      * busca abonado servicios sin tener en cuenta el codsec
      * 
      * @param dto

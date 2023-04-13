@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -30,9 +29,7 @@ import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.TipoDescuentoServicio;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
-import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
-import es.gossan.common.utils.conn.ClientList;
 
 @Component("abonadosServicioBIBusiness")
 @RequestScope
@@ -194,34 +191,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void anularBajaServicio(AbonadosServicioBIDTO dto) throws BusinessException {
-        if (dto == null || dto.getCodSec() == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-
-        try {
-            // UPDATE BI_ABONADOSERVICIO SET FEC_HASTA=null WHERE COD_SEC=? AND COD_ABONADO=? AND COD_SERVICIO=?
-            getDao().anularBajaServicio(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void baja(AbonadosServicioBIDTO dto) throws BusinessException {
-        if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getCodSec() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-        try {
-            getDao().bajaAbonadoServicio(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosServicioBIDTO> findSinCodSec(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -250,103 +219,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
             getDao().updateRehabilitacionProrrateo(dto);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-    }
-
-    @Deprecated
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void rehabilitar(AbonadosServicioBIDTO dto) throws BusinessException {
-        List<AbonadosServicioBIDTO> list = null;
-
-        if (dto == null || dto.getCodAbonado() == null || dto.getFecBaja() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-
-        try {
-            // OBTENER SERVICIOS MENSUALES
-            dto.setTipoFacturacion(1); // Facturacion periodica
-            list = getDao().serviciosParaRehabilitar(dto);
-            if (list != null && !list.isEmpty()) {
-                for (AbonadosServicioBIDTO abservicio : list) {
-                    if (abservicio.getCodServicio().longValue() != AbonadoServicioCCBusiness.SUSPENSION_ABONADO) {
-                        // Si tiene fecha baja entendemos que la fecha hasta se modificó en la baja.
-                        if (!StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.ONLYCABLE.name())
-                                || abservicio.getCodServicio().longValue() != AbonadoServicioCCBusiness.SERVICIO_BONIFICACION_ONLY) {
-                            if (UtilsEnum.instance.equalsObject(dto.getFecBaja(), abservicio.getFecHasta())) {
-                                // las bonificaciones no se rehabilitan
-                                abservicio.setFecHasta(null);
-                                abservicio.setNumContadorDesc(abservicio.getNumContadorOrig());
-                                abservicio.setIndProrrate(1);
-                                abservicio.setFecDesde(dto.getFecDesde());
-                                super.doCreate(abservicio);
-                            }
-                        } else {
-                            if (UtilsEnum.instance.entre(abservicio.getFecDesde(), abservicio.getFecHasta(), dto.getFecDesde())) {
-                                abservicio.setIndProrrate(1);
-                                super.doModify(abservicio);
-                            }
-                        }
-                    }
-                }
-            }
-
-            // OBTENER SERVICIOS ALTA
-            // facturación inicial
-            dto.setTipoFacturacion(0);
-            list = getDao().serviciosParaRehabilitar(dto);
-            if (list != null && !list.isEmpty()) {
-                for (AbonadosServicioBIDTO abservicio : list) {
-                    if (abservicio.getCodServicio().longValue() != AbonadoServicioCCBusiness.SUSPENSION_ABONADO) {
-                        if (UtilsEnum.instance.equalsObject(dto.getFecBaja(), abservicio.getFecHasta())) {
-                            abservicio.setFecHasta(null);
-                            anularBajaServicio(abservicio);
-                        }
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (BusinessInternalException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void anularBaja(AbonadosServicioBIDTO dto) throws BusinessException {
-
-        List<AbonadosServicioBIDTO> list = null;
-        AbonadosServicioBIDTO filtro = new AbonadosServicioBIDTO();
-        filtro.setCodAbonado(dto.getCodAbonado());
-
-        try {
-            list = getDao().find(filtro);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
-        if (list != null && !list.isEmpty()) {
-            for (AbonadosServicioBIDTO servicio : list) {
-                // Anulamos la baja del servicio, pasamos de las suspensiones
-                if (servicio.getCodServicio() != null && servicio.getCodServicio().longValue() != AbonadoServicioCCBusiness.SUSPENSION_ABONADO) {
-                    try {
-                        // comprobar si only si bonificaion
-                        if (!StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.ONLYCABLE.name())
-                                || servicio.getCodServicio().longValue() != AbonadoServicioCCBusiness.SERVICIO_BONIFICACION_ONLY) {
-                            if (UtilsEnum.instance.equalsObject(dto.getFecBaja(), servicio.getFecHasta())) {
-                                servicio.setFecHasta(null);
-                            }
-                        }
-                        servicio.setFecBaja(null);
-                        getDao().anularBajaServicio(servicio);
-                    } catch (Exception e) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                    }
-                }
-            }
         }
     }
 
