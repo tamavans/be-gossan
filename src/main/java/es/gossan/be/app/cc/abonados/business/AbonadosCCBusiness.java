@@ -6,7 +6,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
@@ -114,7 +113,6 @@ import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.app.mk.comercial.AgrupacionesDescuentosMKDTO;
 import es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
 import es.gossan.common.dto.app.mk.comercial.RegCuadranteDescuentoMKDTO;
@@ -2697,100 +2695,86 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Double costeTotalPaqueteContratado(AbonadosCCDTO dto, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
+    public Double costeTotalPaqueteContratado(AbonadosCCDTO abonado, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
             throws BusinessException {
         try {
-            if (dto == null || dto.getId() == null) {
+            if (abonado == null || abonado.getId() == null) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
             }
 
-            dto = getDao().getMinimalById(dto);
+            abonado = getDao().getMinimalById(abonado);
 
-            Map<Long, List<CuadrantesDescuentoMKDTO>> descuentos = new HashMap<>();
-
-            if (dto.getAgrupaciones() != null && dto.getAgrupaciones().getId() != null) {
-
-                List<AgrupacionesMKDTO> agrlist = agrupacionesMKBusiness.obtenerOfertas(new AgrupacionesMKDTO(dto.getAgrupaciones().getId(), null));
-
-                if (agrlist != null) {
-
-                    for (AgrupacionesMKDTO aitem : agrlist) {
-
-                        for (AgrupacionesDescuentosMKDTO des : aitem.getDescuentos()) {
-
-                            if (des.getCuadrante() != null && des.getCuadrante().getServicio() != null
-                                    && des.getCuadrante().getServicio().getId() != null) {
-
-                                if (descuentos.containsKey(des.getCuadrante().getServicio().getId())) {
-                                    descuentos.get(des.getCuadrante().getServicio().getId()).add(des.getCuadrante());
-                                } else {
-                                    descuentos.put(des.getCuadrante().getServicio().getId(), new ArrayList<>(Arrays.asList(des.getCuadrante())));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            List<AbonadosCCDTO> list = null;
-            Double total = 0d;
+            List<AbonadosCCDTO> impServicioList = null;
+            Double impAbonado = 0d;
 
             if (costeTotalPaqueteContratadoConsulta == CosteTotalPaqueteContratadoConsultaEnum.ACTUAL) {
-                list = getDao().costeTotalPaqueteActual(dto);
+                impServicioList = getDao().costeTotalPaqueteActual(abonado);
             } else if (costeTotalPaqueteContratadoConsulta == CosteTotalPaqueteContratadoConsultaEnum.ULTIMO_COD_SEC) {
-                list = getDao().costeTotalPaqueteUltimoCodSec(dto);
+                impServicioList = getDao().costeTotalPaqueteUltimoCodSec(abonado);
             }
 
-            if (list != null && !list.isEmpty()) {
+            // Calculo el precio del abonado sumando el importe de cada servicio
+            if (impServicioList != null && !impServicioList.isEmpty()) {
 
-                List<CuadrantesDescuentoMKDTO> cuadranteDescuentoList;
-                Double importe;
-                RegCuadranteDescuentoMKDTO regCuadranteDescuento;
-                double totalDescontar;
+                List<CuadrantesDescuentoMKDTO> cuadranteDescuentoServicioList;
+                Double impServicio;
+                double totalDescontarServicio;
+                Map<Long, List<CuadrantesDescuentoMKDTO>> cuadrantesDescuentosPorServicios;
 
-                for (AbonadosCCDTO item : list) {
+                if (abonado.getAgrupaciones() != null && abonado.getAgrupaciones().getId() != null) {
+                    cuadrantesDescuentosPorServicios = agrupacionesMKBusiness
+                            .obtenerOfertasPorServicio(new AgrupacionesMKDTO(abonado.getAgrupaciones().getId(), null));
+                } else {
+                    cuadrantesDescuentosPorServicios = new HashMap<>();
+                }
 
-                    if (item.getImpPrecio() != null) {
+                for (AbonadosCCDTO impServicioLoop : impServicioList) {
 
-                        importe = item.getImpPrecio();
-                        cuadranteDescuentoList = descuentos.get(item.getCodServicio());
+                    if (impServicioLoop.getImpPrecio() != null) {
 
-                        if (cuadranteDescuentoList != null && !cuadranteDescuentoList.isEmpty()) {
+                        impServicio = impServicioLoop.getImpPrecio();
 
-                            totalDescontar = 0d;
+                        // Si el servicio tienen un descuento tarifario lo aplico
+                        cuadranteDescuentoServicioList = cuadrantesDescuentosPorServicios.get(impServicioLoop.getCodServicio());
 
-                            for (CuadrantesDescuentoMKDTO cuadranteDescuento : cuadranteDescuentoList) {
+                        if (cuadranteDescuentoServicioList != null && !cuadranteDescuentoServicioList.isEmpty()) {
 
-                                regCuadranteDescuento = cuadranteDescuento.getRegCuadrantes().get(0);
+                            totalDescontarServicio = 0d;
 
-                                if (StringUtils.equalsIgnoreCase("P", regCuadranteDescuento.getIndTipoDescuento())) {
-                                    totalDescontar += importe * (regCuadranteDescuento.getImpDescuento() / 100);
-                                } else {
-                                    totalDescontar += cuadranteDescuento.getRegCuadrantes().get(0).getImpDescuento();
+                            for (CuadrantesDescuentoMKDTO cuadranteDescuentoServicioLoop : cuadranteDescuentoServicioList) {
+
+                                for (RegCuadranteDescuentoMKDTO regCuadranteDescuentoServicioLoop : cuadranteDescuentoServicioLoop
+                                        .getRegCuadrantes()) {
+
+                                    if (StringUtils.equalsIgnoreCase("P", regCuadranteDescuentoServicioLoop.getIndTipoDescuento())) {
+                                        totalDescontarServicio += impServicio * (regCuadranteDescuentoServicioLoop.getImpDescuento() / 100);
+                                    } else {
+                                        totalDescontarServicio += cuadranteDescuentoServicioLoop.getRegCuadrantes().get(0).getImpDescuento();
+                                    }
                                 }
                             }
 
-                            if (totalDescontar > importe) {
-                                importe = 0d;
+                            if (totalDescontarServicio > impServicio) {
+                                impServicio = 0d;
                             } else {
-                                importe = importe - totalDescontar;
+                                impServicio = impServicio - totalDescontarServicio;
                             }
                         }
 
-                        importe = importe * (1 + (item.getImpIVA() / 100));
+                        impServicio = impServicio * (1 + (impServicioLoop.getImpIVA() / 100));
 
-                        if (item.getIndFacturacion() != null && item.getIndFacturacion().intValue() == 1) {
-                            total = total + importe;
+                        if (impServicioLoop.getIndFacturacion() != null && impServicioLoop.getIndFacturacion().intValue() == 1) {
+                            impAbonado = impAbonado + impServicio;
                         } else {
-                            total = total - importe;
+                            impAbonado = impAbonado - impServicio;
                         }
                     }
                 }
             }
 
-            return total;
+            return impAbonado;
         } catch (RuleException | SQLException | GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(abonado), e));
         }
     }
 

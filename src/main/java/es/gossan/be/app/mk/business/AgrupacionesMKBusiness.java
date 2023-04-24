@@ -2,7 +2,10 @@ package es.gossan.be.app.mk.business;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +24,7 @@ import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.mk.comercial.AgrupacionesDescuentosMKDTO;
 import es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO;
+import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteAgrupacionesMKDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 
@@ -96,6 +100,46 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
         return list;
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public Map<Long, List<CuadrantesDescuentoMKDTO>> obtenerOfertasPorServicio(AgrupacionesMKDTO dto) throws RuleException, BusinessException {
+        try {
+            if (dto == null) {
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
+            }
+
+            // Almacenamos para cada sercicio los cuadrantes de descuentos asociados en la agrupación
+            Map<Long, List<CuadrantesDescuentoMKDTO>> cuadrantesDescuentosPorServicios = new HashMap<>();
+
+            List<AgrupacionesMKDTO> agrupacionesList = getDao().obtenerOfertas(dto);
+
+            if (agrupacionesList != null) {
+
+                for (AgrupacionesMKDTO agrupacionLoop : agrupacionesList) {
+
+                    for (AgrupacionesDescuentosMKDTO agrupacionDescuentoLoop : agrupacionLoop.getDescuentos()) {
+
+                        if (agrupacionDescuentoLoop.getCuadrante() != null && agrupacionDescuentoLoop.getCuadrante().getServicio() != null
+                                && agrupacionDescuentoLoop.getCuadrante().getServicio().getId() != null) {
+
+                            if (cuadrantesDescuentosPorServicios.containsKey(agrupacionDescuentoLoop.getCuadrante().getServicio().getId())) {
+                                cuadrantesDescuentosPorServicios.get(agrupacionDescuentoLoop.getCuadrante().getServicio().getId())
+                                        .add(agrupacionDescuentoLoop.getCuadrante());
+                            } else {
+                                cuadrantesDescuentosPorServicios.put(agrupacionDescuentoLoop.getCuadrante().getServicio().getId(),
+                                        new ArrayList<>(Arrays.asList(agrupacionDescuentoLoop.getCuadrante())));
+                            }
+                        }
+                    }
+                }
+            }
+
+            return cuadrantesDescuentosPorServicios;
+        } catch (SQLException | GossanMapperException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
     }
 
     @Override
