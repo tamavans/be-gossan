@@ -40,7 +40,7 @@
             IND_TIPO_UMBRAL = #{indTipoUmbral},
             TXT_CUADRANTE   = #{name}
         </set>
-        WHERE COD_SERVICIO = #{id}
+        WHERE COD_CUADRANTE = #{id}
     </update>
     
     <delete id="eliminarPorServicio" parameterType="CuadrantesDescuentoMKDTO">
