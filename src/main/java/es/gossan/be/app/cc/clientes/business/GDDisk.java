@@ -27,8 +27,8 @@ public class GDDisk implements IGestionDocumentalStrategy {
     public byte[] readFile(GestionDocumentalCCDTO dto) throws BusinessException {
         File f = new File(path + File.separator + String.valueOf(dto.getId()));
         if (f.length() <= MAX) {
-            try {
-                return IOUtils.toByteArray(new FileInputStream(f));
+            try (FileInputStream fis = new FileInputStream(f)) {
+                return IOUtils.toByteArray(fis);
             } catch (Exception e) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
             }
@@ -43,14 +43,11 @@ public class GDDisk implements IGestionDocumentalStrategy {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El fichero ya existe!");
         }
 
-        try {
-            FileOutputStream fos = new FileOutputStream(file);
+        try (FileOutputStream fos = new FileOutputStream(file);) {
             fos.write(dto.getBinFichero());
-            fos.close();
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
-
     }
 
     @Override
