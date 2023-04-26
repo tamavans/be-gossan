@@ -318,7 +318,19 @@ public class ControllerEmagina {
     @RequestMapping(path = "/gestion-documental/migracion", method = RequestMethod.GET, produces = "text/plain")
     public String controlMigracionGestionDocumental() {
         try {
-            return emaginaMigracionGDBusiness.controlMigracionGestionDocumental();
+            return emaginaMigracionGDBusiness.controlMigracionGestionDocumental(null);
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (BusinessException ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
+        }
+    }
+
+    @RequestMapping(path = "/gestion-documental/migracion/{codCliente}", method = RequestMethod.GET, produces = "text/plain")
+    public String controlMigracionGestionDocumental(@PathVariable Long codCliente) {
+        try {
+            return emaginaMigracionGDBusiness.controlMigracionGestionDocumental(codCliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException ex) {

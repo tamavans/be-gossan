@@ -5,6 +5,6 @@ import es.gossan.be.core.exceptions.RuleException;
 
 public interface IEmaginaMigracionGDBusiness {
 
-    String controlMigracionGestionDocumental() throws RuleException, BusinessException;
+    String controlMigracionGestionDocumental(Long codCliente) throws RuleException, BusinessException;
 
 }
