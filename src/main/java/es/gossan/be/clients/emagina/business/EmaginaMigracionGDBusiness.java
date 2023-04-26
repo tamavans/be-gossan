@@ -128,7 +128,8 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
         File file = new File(getFullpath(dto));
 
         if (file.exists()) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El fichero ya existe!");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    String.format("El fichero %s ya existe. Id gestión documental: %d", file.getPath(), dto.getId()));
         }
 
         try {
