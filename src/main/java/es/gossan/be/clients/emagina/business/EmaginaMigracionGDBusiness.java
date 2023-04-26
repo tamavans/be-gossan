@@ -56,7 +56,7 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRES_NEW)
-    public String controlMigracionGestionDocumental(Long codCliente) throws RuleException, BusinessException {
+    public void controlMigracionGestionDocumental(Long codCliente) throws RuleException, BusinessException {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_MIGRACION_GD_PATH);
 
         if (param == null || StringUtils.isBlank(param.getValor())) {
@@ -103,7 +103,7 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
                             normalizar(documento.getTipo()), //
                             normalizar(documento.getName()), //
                             e.getMessage() //
-                    ));
+                    ), e);
                     continue;
                 }
 
@@ -121,7 +121,6 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
                 }
             }
         }
-        return "";
     }
 
     private void migrar(GestionDocumentalCCDTO dto) throws BusinessException {
