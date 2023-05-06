@@ -31,4 +31,6 @@ public interface IGestionDocumentalCCBusiness extends IBasicBusiness<GestionDocu
     void sendFile(GestionDocumentalMailDTO mailRequest) throws RuleException, BusinessException;
 
     List<GestionDocumentalCCDTO> obtenerDocumentosMigracion(GestionDocumentalCCDTO dto) throws BusinessException;
+
+    boolean existsFile(GestionDocumentalCCDTO dto) throws BusinessException;
 }

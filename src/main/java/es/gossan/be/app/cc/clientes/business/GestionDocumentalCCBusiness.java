@@ -337,4 +337,8 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         }
     }
 
+    @Override
+    public boolean existsFile(GestionDocumentalCCDTO dto) throws BusinessException {
+        return strategy.exists(dto);
+    }
 }
