@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -14,23 +15,18 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.be.app.sp.incidencias.business.IIncidenciasSPBusiness;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 
 @Component("emaginaMigracionGDBusiness")
 @RequestScope
@@ -39,33 +35,25 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
     private static final Logger logger = Logger.getLogger(EmaginaMigracionGDBusiness.class);
 
     @Autowired
-    private IParamGSBusiness paramGSBusiness;
-
-    @Autowired
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
 
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
 
+    @Autowired
+    private IIncidenciasSPBusiness incidenciasSPBusiness;
+
     public EmaginaMigracionGDBusiness() {
         super();
     }
 
-    private String pathMigracion = null;
-    private Map<Long, String> indfiscalMap;
+    private static final String PATHMIGRACION_DOCUMENTOS_CLIENTES = "/home/salesforce/documentacion";
+    private static final String PATHMIGRACION_DOCUMENTOS_INCIDENCIAS = "/home/salesforce/indicencias";
+
+    private Map<Long, String> indfiscalMap = new HashMap<>();
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRES_NEW)
     public void controlMigracionGestionDocumental(Long codCliente) throws RuleException, BusinessException {
-        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_MIGRACION_GD_PATH);
-
-        if (param == null || StringUtils.isBlank(param.getValor())) {
-            throw new BusinessException(String.format("No se ha definido el gparam %s", FinalParamGSEnum.EMAGINA_MIGRACION_GD_PATH),
-                    new InternalErrorException());
-        }
-
-        pathMigracion = param.getValor();
-
         List<GestionDocumentalCCDTO> documentList;
 
         if (codCliente == null) {
@@ -77,59 +65,93 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
         }
 
         if (documentList != null) {
-            indfiscalMap = new HashMap<>();
 
-            for (GestionDocumentalCCDTO documento : documentList) {
-                if (!indfiscalMap.containsKey(documento.getCodCliente())) {
-                    List<ClienteCCDTO> clienteList = clienteCCBusiness.find(new ClienteCCDTO(documento.getCodCliente()));
+            Iterator<GestionDocumentalCCDTO> itDocumentList = documentList.iterator();
 
-                    if (clienteList == null || clienteList.isEmpty()) {
-                        logger.info(String.format("Error cliente %d no encontrado", documento.getCodCliente()));
+            while (itDocumentList.hasNext()) {
+                GestionDocumentalCCDTO gestionDocumental = itDocumentList.next();
+
+                // Verifico si es la gestión documental de una incidencia
+                boolean esIncidencia = ((gestionDocumental.getCodCliente() == null || gestionDocumental.getCodCliente().longValue() == 0)
+                        && gestionDocumental.getCodIncidencia() != null && gestionDocumental.getCodIncidencia() > 0);
+
+                if (esIncidencia) {
+                    List<IncidenciasSPDTO> listIncidencias = incidenciasSPBusiness.find(new IncidenciasSPDTO(gestionDocumental.getCodIncidencia()));
+
+                    if (listIncidencias == null || listIncidencias.isEmpty()) {
+                        logger.info(String.format("Error incidencia %d no encontrada", gestionDocumental.getCodIncidencia()));
                         continue;
                     } else {
-                        indfiscalMap.put(documento.getCodCliente(), clienteList.get(0).getTxtIndfiscal());
+                        gestionDocumental.setCodCliente(listIncidencias.get(0).getCliente().getId());
                     }
                 }
 
-                gestionDocumentalCCBusiness.getFile(documento);
+                if (!indfiscalMap.containsKey(gestionDocumental.getCodCliente())) {
+                    List<ClienteCCDTO> listCliente = clienteCCBusiness.find(new ClienteCCDTO(gestionDocumental.getCodCliente()));
 
-                try {
-                    migrar(documento);
-                } catch (BusinessException e) {
-                    e.printStackTrace();
-                    logger.error(String.format("Migrado id:[%d] DNI:[%s] Tipo:[%s] File:[%s] Error: %s", //
-                            documento.getId(), //
-                            indfiscalMap.getOrDefault(documento.getCodCliente(), String.format("UNKNOWN-%d", documento.getCodCliente())), //
-                            normalizar(documento.getTipo()), //
-                            normalizar(documento.getName()), //
-                            e.getMessage() //
-                    ), e);
-                    continue;
+                    if (listCliente == null || listCliente.isEmpty()) {
+                        logger.info(String.format("Error cliente %d no encontrado", gestionDocumental.getCodCliente()));
+                        continue;
+                    } else {
+                        indfiscalMap.put(gestionDocumental.getCodCliente(), listCliente.get(0).getTxtIndfiscal());
+                    }
                 }
 
-                logger.info(String.format("Migrado id:[%d] DNI:[%s] Tipo:[%s] File:[%s]", //
-                        documento.getId(), //
-                        indfiscalMap.getOrDefault(documento.getCodCliente(), String.format("UNKNOWN-%d", documento.getCodCliente())), //
-                        normalizar(documento.getTipo()), //
-                        normalizar(documento.getName()) //
-                ));
+                controlMigracionGestionDocumentalPorDocumento(gestionDocumental,
+                        esIncidencia ? PATHMIGRACION_DOCUMENTOS_INCIDENCIAS : PATHMIGRACION_DOCUMENTOS_CLIENTES);
 
-                try {
-                    gestionDocumentalCCBusiness.delete(documento);
-                } catch (BusinessException | RuleException | ApiException e) {
-                    logger.error(String.format("Error al eliminar el documento %d", documento.getId()), e);
-                }
+                itDocumentList.remove();
             }
         }
     }
 
-    private void migrar(GestionDocumentalCCDTO dto) throws BusinessException {
-        File file = new File(getFullpath(dto));
+    private void controlMigracionGestionDocumentalPorDocumento(GestionDocumentalCCDTO gestionDocumental, String pathMigracion)
+            throws BusinessException {
 
-        if (file.exists()) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    String.format("El fichero %s ya existe. Id gestión documental: %d", file.getPath(), dto.getId()));
+        boolean realizarMigracion = false;
+        boolean marcarTratado = false;
+
+        if (!gestionDocumentalCCBusiness.existsFile(gestionDocumental)) {
+            realizarMigracion = false;
+
+            File fileMigrado = new File(getFullpath(gestionDocumental, pathMigracion));
+
+            marcarTratado = fileMigrado.exists();
+        } else {
+            realizarMigracion = true;
+            marcarTratado = true;
         }
+
+        if (realizarMigracion) {
+            try {
+                gestionDocumentalCCBusiness.getFile(gestionDocumental);
+
+                migrar(gestionDocumental, pathMigracion);
+            } catch (BusinessException e) {
+                e.printStackTrace();
+                logger.error(String.format("Migrado id:[%d] DNI:[%s] Tipo:[%s] File:[%s] Error: %s", //
+                        gestionDocumental.getId(), //
+                        indfiscalMap.getOrDefault(gestionDocumental.getCodCliente(), String.format("UNKNOWN-%d", gestionDocumental.getCodCliente())), //
+                        normalizar(gestionDocumental.getTipo()), //
+                        normalizar(gestionDocumental.getName()), //
+                        e.getMessage() //
+                ), e);
+                return;
+            }
+        }
+
+        if (marcarTratado) {
+            try {
+                gestionDocumental.setIndEstado(10); // Los tuplas tratadas se marcan con un 10
+                gestionDocumentalCCBusiness.modificarEstado(gestionDocumental);
+            } catch (BusinessException | ApiException e) {
+                logger.error(String.format("Error al eliminar el documento %d", gestionDocumental.getId()), e);
+            }
+        }
+    }
+
+    private void migrar(GestionDocumentalCCDTO dto, String pathMigracion) throws BusinessException {
+        File file = tratarDuplicados(getFullpath(dto, pathMigracion));
 
         try {
             Path parent = Paths.get(file.getParent());
@@ -147,9 +169,38 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
+        logger.info(String.format("Migrado id:[%d] DNI:[%s] Tipo:[%s] File:[%s]", //
+                dto.getId(), //
+                indfiscalMap.getOrDefault(dto.getCodCliente(), String.format("UNKNOWN-%d", dto.getCodCliente())), //
+                normalizar(dto.getTipo()), //
+                normalizar(file.getName()) //
+        ));
     }
 
-    private String getFullpath(GestionDocumentalCCDTO dto) {
+    private File tratarDuplicados(String fileName) {
+        File file = new File(fileName);
+
+        int index = 1;
+
+        String name = file.getName();
+
+        while (file.exists()) {
+            int lastIndexOfPunto = StringUtils.lastIndexOf(name, ".");
+            if (lastIndexOfPunto > -1) {
+                String newName = StringUtils.substring(name, 0, lastIndexOfPunto) + "_" + index + StringUtils.substring(name, lastIndexOfPunto);
+
+                file = new File(file.getParent() + File.separator + newName);
+            } else {
+                file = new File(fileName + "_" + index);
+            }
+
+            index++;
+        }
+
+        return file;
+    }
+
+    private String getFullpath(GestionDocumentalCCDTO dto, String pathMigracion) {
         String txtTipo = StringUtils.isBlank(dto.getTipo()) ? "Sin tipo" : dto.getTipo();
         return pathMigracion + File.separator + indfiscalMap.getOrDefault(dto.getCodCliente(), //
                 String.format("UNKNOWN-%d", dto.getCodCliente())) + File.separator + //
