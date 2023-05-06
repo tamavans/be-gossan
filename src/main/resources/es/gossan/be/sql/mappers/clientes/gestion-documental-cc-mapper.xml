@@ -87,7 +87,8 @@
             TXT_TIPO,
             IND_ESTADO,
             EXTERNAL_ID,
-            TXT_USUARIO
+            TXT_USUARIO,
+            COD_INCIDENCIA
         FROM CC_GESTIONDOCUMENTAL
         WHERE ID = #{id}
     </select>
@@ -103,7 +104,8 @@
             TXT_TIPO,
             IND_ESTADO,
             EXTERNAL_ID,
-            TXT_USUARIO
+            TXT_USUARIO,
+            COD_INCIDENCIA
         FROM CC_GESTIONDOCUMENTAL
         where  (IND_ESTADO is null or IND_ESTADO = 0)
         ORDER BY TXT_NOMBRE
@@ -119,7 +121,8 @@
             TXT_TIPO,
             IND_ESTADO,
             EXTERNAL_ID,
-            TXT_USUARIO
+            TXT_USUARIO,
+            COD_INCIDENCIA
         FROM CC_GESTIONDOCUMENTAL
         <where>
             
@@ -176,7 +179,8 @@
             COD_CLIENTE,
             TXT_TIPO,
             IND_ESTADO,
-            EXTERNAL_ID 
+            EXTERNAL_ID,
+            COD_INCIDENCIA
         FROM CC_GESTIONDOCUMENTAL
         <where>
             
@@ -216,6 +220,7 @@
         <result column="IND_ESTADO"         property="indEstado"        javaType="Integer" />
         <result column="EXTERNAL_ID"        property="externalId"       javaType="String" />
         <result column="TXT_USUARIO"        property="usuario"          javaType="String" />
+        <result column="COD_INCIDENCIA"     property="codIncidencia"    javaType="Long" />
     </resultMap>
             
 </mapper>
