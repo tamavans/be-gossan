@@ -1,10 +1,13 @@
 package es.gossan.be.app.sp.incidencias.business;
 
+import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
 
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.core.IBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 
@@ -63,5 +66,9 @@ public interface IIncidenciasPasosSPBusiness extends IBasicBusiness<IncidenciasP
     Long incidenciasAbiertasImpagados(IncidenciasPasosSPDTO dto) throws BusinessException;
 
     List<IncidenciasPasosSPDTO> searchTech(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException;
+
+    Date maxFecIntroduccion() throws GossanMapperException, SQLException;
+
+    Date minFecIntroduccion() throws GossanMapperException, SQLException;
 
 }

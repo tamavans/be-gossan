@@ -805,6 +805,14 @@
 		        SELECT COD_INCIDENCIA FROM SP_SUBINCIDENCIAS WHERE COD_INCIDENCIA = #{incidencia.id}
 		)
 	</select>
+
+	<select id="maxFecIntroduccion" resultType="Date">
+		SELECT MAX(FEC_INTRODUCCION) FROM SP_INCIDENCIAS_PASOS
+	</select>
+	
+	<select id="minFecIntroduccion" resultType="Date">
+		SELECT MIN(FEC_INTRODUCCION) FROM SP_INCIDENCIAS_PASOS
+	</select>
     
         <!-- Result Maps -->
     <resultMap id="incidenciasPasosMap" type="IncidenciasPasosSPDTO">

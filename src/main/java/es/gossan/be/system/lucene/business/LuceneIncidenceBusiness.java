@@ -5,7 +5,10 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -47,6 +50,7 @@ import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.UtilsEnum;
 
 @Component("luceneIncidenceBusiness")
 @RequestScope
@@ -74,46 +78,86 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     @Override
     public void indexAll() throws BusinessException {
 
-        if (!isIndexing()) {
-            List<IncidenciasPasosSPDTO> listadoIndexar = null;
-            logger.info("Start index incidence");
-            try {
-                listadoIndexar = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO());
+        if (setStartIndexing()) {
 
-                if (listadoIndexar != null && !listadoIndexar.isEmpty()) {
-                    File indexPath = createNewIndexPath();
-                    indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listadoIndexar);
+            logger.info("Index incidence: Start");
+
+            try {
+                File indexPath = createNewIndexPath();
+
+                if (indexPath != null) {
+                    Date maxFecIntroduccion = incidenciasPasosSPBusiness.maxFecIntroduccion();
+                    Date minFecIntroduccion = incidenciasPasosSPBusiness.minFecIntroduccion();
+
+                    if (maxFecIntroduccion != null && minFecIntroduccion != null) {
+
+                        Calendar fechaProcesar = Calendar.getInstance();
+                        fechaProcesar.setTime(maxFecIntroduccion);
+
+                        while (fechaProcesar.getTime().compareTo(minFecIntroduccion) >= 0) {
+                            logger.info("Index incidence: Processing " + new SimpleDateFormat("dd/MM/yyyy").format(fechaProcesar.getTime()));
+
+                            IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
+
+                            incidenciasPasosFind.setFecIntroduccion(fechaProcesar.getTime());
+                            incidenciasPasosFind.setFecHasta(fechaProcesar.getTime());
+
+                            List<IncidenciasPasosSPDTO> listIncidenciasPasosIndexar = incidenciasPasosSPBusiness.find(incidenciasPasosFind);
+
+                            if (listIncidenciasPasosIndexar != null && !listIncidenciasPasosIndexar.isEmpty()) {
+                                indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listIncidenciasPasosIndexar);
+                            }
+
+                            fechaProcesar.add(Calendar.DAY_OF_MONTH, -1);
+
+                            UtilsEnum.instance.sleep(10000);
+                        }
+                    }
                 }
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
             } finally {
-                indexing = false;
+                setStopIndexing();
             }
 
-            logger.info("End index incidence");
+            logger.info("Index incidence: End");
         }
     }
 
-    private static boolean isIndexing() {
+    private boolean setStartIndexing() {
         synchronized (LuceneIncidenceBusiness.class) {
-            if (!indexing) {
-                indexing = true;
+            if (indexing) {
                 return false;
+            } else {
+                indexing = true;
+                return true;
             }
         }
-        return true;
+    }
+
+    private void setStopIndexing() {
+        synchronized (LuceneIncidenceBusiness.class) {
+            indexing = false;
+        }
     }
 
     private File createNewIndexPath() {
-        File pathDirectory = pathDirectoryIndex().toFile();
+        File pathDirectory = null;
 
-        if (pathDirectory.exists()) {
-            for (File oldIndice : pathDirectory.listFiles()) {
-                oldIndice.delete();
+        Path path = pathDirectoryIndex();
+
+        if (path != null) {
+            pathDirectory = path.toFile();
+
+            if (pathDirectory.exists()) {
+                for (File oldIndice : pathDirectory.listFiles()) {
+                    oldIndice.delete();
+                }
+            } else {
+                pathDirectory.mkdirs();
             }
-        } else {
-            pathDirectory.mkdirs();
         }
+
         return pathDirectory;
     }
 
@@ -130,7 +174,7 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     }
 
     private void indexIncidenceList(File pathDirectory, IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness,
-            List<IncidenciasPasosSPDTO> listadoIndexar) throws Exception {
+            List<IncidenciasPasosSPDTO> listadoIndexar) throws IOException, BusinessException {
         try (Directory indexDirectory = FSDirectory.open(pathDirectory.toPath())) {
 
             try (IndexWriter indexWriter = new IndexWriter(indexDirectory, new IndexWriterConfig(new SimpleAnalyzer()))) {
@@ -146,9 +190,13 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
         }
     }
 
-    private void indexIncidence(IndexWriter indexWriter, IncidenciasPasosSPDTO incidencia) throws Exception {
-        Document document = LuceneParserIncidence.get.documentFromIncidence(incidencia);
-        indexWriter.addDocument(document);
+    private void indexIncidence(IndexWriter indexWriter, IncidenciasPasosSPDTO incidencia) {
+        try {
+            Document document = LuceneParserIncidence.get.documentFromIncidence(incidencia);
+            indexWriter.addDocument(document);
+        } catch (Exception e) {
+            logger.error("Index incidence: Error al procesar la incidencia " + incidencia.getIncidencia().getId(), e);
+        }
     }
 
     public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidence) throws RuleException, BusinessException {

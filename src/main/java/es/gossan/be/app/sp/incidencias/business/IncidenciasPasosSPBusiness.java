@@ -1117,6 +1117,12 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         luceneIncidenceBusiness.deleteDocument(dto);
     }
 
+    @Override
+    protected void afterFind(List<IncidenciasPasosSPDTO> list, IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+        super.afterFind(list, dto);
+        loadExtraData(list, 0, 101);
+    }
+
     /**
      * @param list
      * @throws BusinessException
@@ -1229,6 +1235,16 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
+    }
+
+    @Override
+    public Date maxFecIntroduccion() throws GossanMapperException, SQLException {
+        return getDao().maxFecIntroduccion();
+    }
+
+    @Override
+    public Date minFecIntroduccion() throws GossanMapperException, SQLException {
+        return getDao().minFecIntroduccion();
     }
 
     @Override
