@@ -22,6 +22,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.dto.app.re.informes.PIConfigDTO;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.ProcesoImpresionConfig;
 
 @Component("configMailBusiness")
@@ -38,15 +39,6 @@ public class ConfigMailBusiness implements IConfigMailBusiness {
     @Autowired
     private IEmpresaBIBusiness empresaBIBusiness;
 
-    private static final String REPLY = "reply";
-    private static final String FROM_NAME = "fromName";
-    private static final String FROM = "from";
-    private static final String PROTOCOL = "protocol";
-    private static final String PASS = "pass";
-    private static final String USER = "user";
-    private static final String PORT = "port";
-    private static final String HOST = "host";
-
     public ConfigMailDTO ofGsParam() throws BusinessException {
 
         ConfigMailDTO configMail = new ConfigMailDTO();
@@ -55,52 +47,52 @@ public class ConfigMailBusiness implements IConfigMailBusiness {
 
         ParamGSDTO paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_HOST);
         if (paramMail != null && !StringUtils.isBlank(paramMail.getValor())) {
-            configMail.getConfig().put(HOST, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.HOST, paramMail.getValor());
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_PORT);
         if (paramMail != null) {
-            configMail.getConfig().put(PORT, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.PORT, paramMail.getValor());
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_USR);
         if (paramMail != null) {
-            configMail.getConfig().put(USER, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.USER, paramMail.getValor());
         } else {
-            configMail.getConfig().put(USER, null);
+            configMail.getConfig().put(Constantes.Mail.Config.USER, null);
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_PASS);
         if (paramMail != null) {
-            configMail.getConfig().put(PASS, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.PASS, paramMail.getValor());
         } else {
-            configMail.getConfig().put(PASS, null);
+            configMail.getConfig().put(Constantes.Mail.Config.PASS, null);
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_PROTOCOLO);
         if (paramMail != null && !StringUtils.isBlank(paramMail.getValor())) {
-            configMail.getConfig().put(PROTOCOL, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.PROTOCOLO, paramMail.getValor());
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_FROM);
         if (paramMail != null) {
-            configMail.getConfig().put(FROM, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.FROM, paramMail.getValor());
         } else {
-            configMail.getConfig().put(FROM, null);
+            configMail.getConfig().put(Constantes.Mail.Config.FROM, null);
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_FROM_NAME);
         if (paramMail != null) {
-            configMail.getConfig().put(FROM_NAME, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.FROM_NAME, paramMail.getValor());
         } else {
-            configMail.getConfig().put(FROM_NAME, null);
+            configMail.getConfig().put(Constantes.Mail.Config.FROM_NAME, null);
         }
 
         paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_CLIENTE_MAIL_REPLY);
         if (paramMail != null) {
-            configMail.getConfig().put(REPLY, paramMail.getValor());
+            configMail.getConfig().put(Constantes.Mail.Config.REPLY, paramMail.getValor());
         } else {
-            configMail.getConfig().put(REPLY, configMail.getConfig().get(FROM));
+            configMail.getConfig().put(Constantes.Mail.Config.REPLY, configMail.getConfig().get(Constantes.Mail.Config.FROM));
         }
 
         int i = 0;

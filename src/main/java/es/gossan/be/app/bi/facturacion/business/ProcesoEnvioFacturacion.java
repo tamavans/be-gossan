@@ -108,8 +108,8 @@ public class ProcesoEnvioFacturacion {
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             urlBase = param.getValor();
 
-            if (configMail.containsKey("origenPeticion")) {
-                urlBase += "&origenPeticion=" + configMail.get("origenPeticion");
+            if (configMail.containsKey(Constantes.Mail.Config.Facturas.ORIGEN_PETICION)) {
+                urlBase += "&origenPeticion=" + configMail.get(Constantes.Mail.Config.Facturas.ORIGEN_PETICION);
             } else {
                 urlBase += "&origenPeticion=" + OrigenPeticionEnum.SIN_DEFINIR.getValor();
             }
@@ -129,9 +129,9 @@ public class ProcesoEnvioFacturacion {
 
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ADOBE_LOGO);
         if (param != null) {
-            map.put("adobe_logo", param.getValor());
+            map.put(Constantes.Mail.Body.Facturas.ADOBE_LOGO, param.getValor());
         } else {
-            map.put("adobe_logo", "");
+            map.put(Constantes.Mail.Body.Facturas.ADOBE_LOGO, "");
         }
 
         if (StringUtils.isBlank(nombreFactura)) {
@@ -208,21 +208,21 @@ public class ProcesoEnvioFacturacion {
 
         try {
             JavaMailSenderImpl temp = new JavaMailSenderImpl();
-            temp.setHost(configMail.get("host"));
-            temp.setPort(Integer.parseInt(configMail.get("port")));
-            temp.setUsername(configMail.get("user"));
-            temp.setPassword(configMail.get("pass"));
-            if (configMail.containsKey("protocol")) {
-                temp.setProtocol(configMail.get("protocol"));
+            temp.setHost(configMail.get(Constantes.Mail.Config.HOST));
+            temp.setPort(Integer.parseInt(configMail.get(Constantes.Mail.Config.PORT)));
+            temp.setUsername(configMail.get(Constantes.Mail.Config.USER));
+            temp.setPassword(configMail.get(Constantes.Mail.Config.PASS));
+            if (configMail.containsKey(Constantes.Mail.Config.PROTOCOLO)) {
+                temp.setProtocol(configMail.get(Constantes.Mail.Config.PROTOCOLO));
             } else {
-                temp.setProtocol(configMail.get("stmp"));
+                temp.setProtocol(configMail.get(Constantes.Mail.Config.STMP));
             }
-            if (configMail.containsKey("defaultEncoding")) {
-                temp.setDefaultEncoding(configMail.get("defaultEncoding"));
+            if (configMail.containsKey(Constantes.Mail.Config.DEFAULT_ENCODING)) {
+                temp.setDefaultEncoding(configMail.get(Constantes.Mail.Config.DEFAULT_ENCODING));
             }
 
-            if (configMail.containsKey("template")) {
-                template = configMail.get("template");
+            if (configMail.containsKey(Constantes.Mail.Config.TEMPLATE)) {
+                template = configMail.get(Constantes.Mail.Config.TEMPLATE);
             }
 
             if (javaMailProperties != null && !javaMailProperties.isEmpty()) {
@@ -279,8 +279,8 @@ public class ProcesoEnvioFacturacion {
 
             // Inicializamos el asunto del correo
             String asunto = null;
-            if (configMail.containsKey("asunto")) {
-                asunto = configMail.get("asunto");
+            if (configMail.containsKey(Constantes.Mail.Config.ASUNTO)) {
+                asunto = configMail.get(Constantes.Mail.Config.ASUNTO);
             }
 
             for (FacturaBIDTO factura : list) {
@@ -318,13 +318,13 @@ public class ProcesoEnvioFacturacion {
                                     adjunto.setName(nombreFactura + ".pdf");
                                 }
 
-                                map.put("empresa", empresa);
-                                map.put("mesanio", fechaEmi);
-                                map.put("mesaniotxt", mesaniotxt);
-                                map.put("factura", factura);
+                                map.put(Constantes.Mail.Body.Facturas.EMPRESA, empresa);
+                                map.put(Constantes.Mail.Body.Facturas.MES_ANIO, fechaEmi);
+                                map.put(Constantes.Mail.Body.Facturas.MES_ANIO_TXT, mesaniotxt);
+                                map.put(Constantes.Mail.Body.Facturas.FACTURA, factura);
 
                                 if (factura.getCodCliente() != null) {
-                                    map.put("codcliente", factura.getCodCliente().toString());
+                                    map.put(Constantes.Mail.Body.Facturas.COD_CLIENTE, factura.getCodCliente().toString());
                                 }
 
                                 MailDataBuilder mailDataBuilder = new MailDataBuilder();
@@ -339,10 +339,10 @@ public class ProcesoEnvioFacturacion {
                                         .filter(m -> EmailValidator.instance.validarMail(m)).collect(Collectors.toList()));
                                 mailDataBuilder.template(templateForLocale(template, locale));
                                 mailDataBuilder.attachements(Arrays.asList(adjunto));
-                                mailDataBuilder.from(configMail.get("from"));
-                                mailDataBuilder.fromName(configMail.get("fromName"));
-                                mailDataBuilder.reply(configMail.get("reply"));
-                                mailDataBuilder.replyName(configMail.get("replyName"));
+                                mailDataBuilder.from(configMail.get(Constantes.Mail.Config.FROM));
+                                mailDataBuilder.fromName(configMail.get(Constantes.Mail.Config.FROM_NAME));
+                                mailDataBuilder.reply(configMail.get(Constantes.Mail.Config.REPLY));
+                                mailDataBuilder.replyName(configMail.get(Constantes.Mail.Config.REPLY_NAME));
 
                                 envioFacturasMailBusiness.enviarMail(mailSender, mailDataBuilder.build(), map);
 

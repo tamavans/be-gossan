@@ -311,8 +311,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         }
 
         ParamGSDTO param = null;
-        // DecimalFormat fdc = new DecimalFormat(GosFormatter.Numerics.DEF_DECIMAL_FORMATO);
-
         SimpleDateFormat ffecha = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
         SimpleDateFormat fmesanio = new SimpleDateFormat(GosFormatter.Date.MYEAR_FORMAT);
         GregorianCalendar gc = new GregorianCalendar();
@@ -347,22 +345,10 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 mdto.setBccmails(Arrays.asList(StringUtils.trim(param.getValor())));
             }
 
-            map.put("subject", mdto.getSubject());
-            map.put("mesanio", fmesanio.format(factura.getFecEmision())); // fec emision
-            map.put("fechapago", ffecha.format(gc.getTime())); // fec vencimiento
-
-            // CarteraCODTO co = new CarteraCODTO();
-            // co.setCodCliente(i.getIncidencia().getCliente().getId());
-            // map.put("ACUMDEUDA", fdc.format(carteraCOBusiness.obtenerImporteClienteCartera(co)));
-            //
-            // IntroCarteraCODTO intro = new IntroCarteraCODTO();
-            // intro.setCodIncidencia(i.getIncidencia().getId());
-            // List<Double> valorDeuda = introCarteraCOBusiness.obtenerImporteIncidencia(intro);
-            // if (valorDeuda != null && !valorDeuda.isEmpty()) {
-            // map.put("DEUDADEV", fdc.format(valorDeuda.get(0)));
-            // }
-
-            map.put("name", i.getIncidencia().getCliente().getName());
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.SUBJECT, mdto.getSubject());
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.MES_ANIO, fmesanio.format(factura.getFecEmision())); // fec emision
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, i.getIncidencia().getCliente().getName());
 
             AttachementDTO attach = null;
             attach = new AttachementDTO();

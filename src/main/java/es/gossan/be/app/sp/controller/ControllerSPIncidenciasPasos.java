@@ -417,22 +417,23 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 mdto.setBccmails(Arrays.asList(StringUtils.trim(param.getValor())));
             }
 
-            map.put("subject", mdto.getSubject());
-            map.put("mesanio", fmesanio.format(dto.getIncidencia().getFactura().getFecEmision())); // fec emision
-            map.put("fechapago", ffecha.format(gc.getTime())); // fec vencimiento
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.SUBJECT, mdto.getSubject());
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.MES_ANIO, fmesanio.format(dto.getIncidencia().getFactura().getFecEmision())); // fec
+                                                                                                                                               // emision
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
 
             CarteraCODTO co = new CarteraCODTO();
             co.setCodCliente(dto.getIncidencia().getCliente().getId());
-            map.put("ACUMDEUDA", fdc.format(carteraCOBusiness.obtenerImporteClienteCartera(co)));
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_ACUMULADA, fdc.format(carteraCOBusiness.obtenerImporteClienteCartera(co)));
 
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
             intro.setCodIncidencia(dto.getIncidencia().getId());
             List<Double> valorDeuda = introCarteraCOBusiness.obtenerImporteIncidencia(intro);
             if (valorDeuda != null && !valorDeuda.isEmpty()) {
-                map.put("DEUDADEV", fdc.format(valorDeuda.get(0)));
+                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_DEVUELTA, fdc.format(valorDeuda.get(0)));
             }
 
-            map.put("name", dto.getIncidencia().getCliente().getName());
+            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getName());
 
             AttachementDTO attach = null;
             attach = new AttachementDTO();
@@ -450,7 +451,6 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 attach.setData(data);
             }
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
             try {
                 if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.instance.validarMail(param.getValor())) {

@@ -88,10 +88,10 @@ public class ValidarClienteWikiker extends ValidarClienteImpl implements Validar
                             if (param != null && !StringUtils.isBlank(param.getValor())) {
                                 ObjectMapper omapper = new ObjectMapper();
                                 Map<String, String> map = new HashMap<>();
-                                map.put("template", param.getValor());
-                                map.put("user", cliente.getTxtUsuarioWeb());
-                                map.put("passwd", cliente.getTxtPasswordWeb());
-                                map.put("name", cliente.getTxtNombre());
+                                map.put(Constantes.Mail.Config.TEMPLATE, param.getValor());
+                                map.put(Constantes.Mail.Body.Clientes.Wikiker.AlertaAreaCliente.USER, cliente.getTxtUsuarioWeb());
+                                map.put(Constantes.Mail.Body.Clientes.Wikiker.AlertaAreaCliente.PASSWD, cliente.getTxtPasswordWeb());
+                                map.put(Constantes.Mail.Body.Clientes.Wikiker.AlertaAreaCliente.NOMBRE_CLIENTE, cliente.getTxtNombre());
 
                                 a.setTxtTexto(omapper.writeValueAsString(map));
                                 if (cliente.getAlarmas() == null)

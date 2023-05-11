@@ -31,6 +31,7 @@ import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.dto.app.re.informes.PIConfigDTO;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.ProcesoImpresionConfig;
 
@@ -86,8 +87,8 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
                 }
             }
 
-            if (!mapConfig.containsKey("origenPeticion")) {
-                mapConfig.put("origenPeticion", Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO.getValor()));
+            if (!mapConfig.containsKey(Constantes.Mail.Config.Facturas.ORIGEN_PETICION)) {
+                mapConfig.put(Constantes.Mail.Config.Facturas.ORIGEN_PETICION, Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO.getValor()));
             }
 
             procesoEnvioFacturacion.enviar(mapConfig, javaMailProperties, data.getMailNotification(), data.getNombreFactura(), list, true,
@@ -109,15 +110,16 @@ public class FacturaEnvioBIBusiness implements IFacturaEnvioBIBusiness {
         }
 
         if (configMail != null) {
-            if (!configMail.getConfig().containsKey("template")) {
+            if (!configMail.getConfig().containsKey(Constantes.Mail.Config.TEMPLATE)) {
                 ParamGSDTO paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_INDIVIDUAL_FACTURA);
                 if (paramMail != null && !StringUtils.isBlank(paramMail.getValor())) {
-                    configMail.getConfig().put("template", paramMail.getValor());
+                    configMail.getConfig().put(Constantes.Mail.Config.TEMPLATE, paramMail.getValor());
                 }
             }
 
-            if (!configMail.getConfig().containsKey("origenPeticion")) {
-                configMail.getConfig().put("origenPeticion", Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA.getValor()));
+            if (!configMail.getConfig().containsKey(Constantes.Mail.Config.Facturas.ORIGEN_PETICION)) {
+                configMail.getConfig().put(Constantes.Mail.Config.Facturas.ORIGEN_PETICION,
+                        Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA.getValor()));
             }
 
             procesoEnvioFacturacion.enviar(configMail.getConfig(), configMail.getProperties(), mailNotificacion, dto.getNumFactura(),

@@ -629,10 +629,10 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                                                 .split(StringUtils.replace(StringUtils.substring(alarma.getTxtDirmail(), 7), ",", ";"), ";");
                                         if (mails != null && mails.length > 0) {
                                             Map<String, String> param = new HashMap<>();
-                                            param.put("empresa", empresa);
-                                            param.put("subject_mail",
+                                            param.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
+                                            param.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL,
                                                     StringUtils.isBlank(alarma.getTxtSubject()) ? StringUtils.EMPTY : alarma.getTxtSubject());
-                                            param.put("body_mail",
+                                            param.put(Constantes.Mail.Body.Alarmas.BODY_MAIL,
                                                     StringUtils.isBlank(alarma.getTxtTexto()) ? StringUtils.EMPTY : alarma.getTxtTexto());
                                             mdto = new MailDTO();
                                             mdto.setSubject(alarma.getTxtSubject());
