@@ -1359,15 +1359,16 @@
 		                                  'DD/MM/YYYY') >
 		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
 		                                  'DD/MM/YYYY'))
-		                 -- IMPUESTO
-		                 AND TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
-		                              'DD/MM/YYYY') <=
-		                     TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
-		                 AND (   I.FEC_HASTA IS NULL
-		                      OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
-		                                  'DD/MM/YYYY') >
-		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
-		                                  'DD/MM/YYYY'))
+		                 -- IMPUESTO, SE TIENE EN CUENTA QUE EL IMPUESTO NO ES OBLIGATORIO
+		                 AND (   I.COD_IMPUESTO IS NULL
+		                      OR (    TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
+		                                       'DD/MM/YYYY') <=
+		                              TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+		                          AND (   I.FEC_HASTA IS NULL
+		                               OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
+		                                           'DD/MM/YYYY') >
+		                                  TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
+		                                           'DD/MM/YYYY'))))
 		                 AND S.IND_FACTURACION = 1
 		                 AND PS.IND_FACTURABLE = 1
 		                 AND PS.IND_OPCIONAL = 0
@@ -1449,15 +1450,16 @@
 		                                  'DD/MM/YYYY') >
 		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
 		                                  'DD/MM/YYYY'))
-		                 -- IMPUESTO
-		                 AND TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
-		                              'DD/MM/YYYY') <=
-		                     TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
-		                 AND (   I.FEC_HASTA IS NULL
-		                      OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
-		                                  'DD/MM/YYYY') >
-		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
-		                                  'DD/MM/YYYY'))
+		                 -- IMPUESTO, SE TIENE EN CUENTA QUE EL IMPUESTO NO ES OBLIGATORIO
+		                 AND (   I.COD_IMPUESTO IS NULL
+		                      OR (    TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
+		                                       'DD/MM/YYYY') <=
+		                              TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+		                          AND (   I.FEC_HASTA IS NULL
+		                               OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
+		                                           'DD/MM/YYYY') >
+		                                  TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
+		                                           'DD/MM/YYYY'))))
 		                 AND S.IND_FACTURACION = 1
 		                 AND ASE.IND_FACTURABLE = 1
 		                 AND A.COD_ABONADO = #{id})
@@ -1560,28 +1562,29 @@
 		                                 END,
 		                                 'DD/MM/YYYY'),
 		                             'DD/MM/YYYY'))
-		                 -- IMPUESTO
-		                 AND TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
-		                              'DD/MM/YYYY') <=
-		                     TO_DATE (
-		                         TO_CHAR (
-		                             CASE
-		                                 WHEN A.FEC_DESDE < SYSDATE THEN SYSDATE
-		                                 ELSE A.FEC_DESDE
-		                             END,
-		                             'DD/MM/YYYY'),
-		                         'DD/MM/YYYY')
-		                 AND (   I.FEC_HASTA IS NULL
-		                      OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
-		                                  'DD/MM/YYYY') >
-		                         TO_DATE (
-		                             TO_CHAR (
-		                                 CASE
-		                                     WHEN A.FEC_DESDE < SYSDATE THEN SYSDATE
-		                                     ELSE A.FEC_DESDE
-		                                 END,
-		                                 'DD/MM/YYYY'),
-		                             'DD/MM/YYYY'))
+		                 -- IMPUESTO, SE TIENE EN CUENTA QUE EL IMPUESTO NO ES OBLIGATORIO
+		                 AND (   I.COD_IMPUESTO IS NULL
+		                      OR (    TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
+		                                       'DD/MM/YYYY') <=
+		                              TO_DATE (
+		                                  TO_CHAR (
+		                                      CASE
+		                                          WHEN A.FEC_DESDE < SYSDATE THEN SYSDATE
+		                                          ELSE A.FEC_DESDE
+		                                      END,
+		                                      'DD/MM/YYYY'),
+		                                  'DD/MM/YYYY')
+		                          AND (   I.FEC_HASTA IS NULL
+		                               OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
+		                                           'DD/MM/YYYY') >
+		                                  TO_DATE (
+		                                      TO_CHAR (
+		                                          CASE
+		                                              WHEN A.FEC_DESDE < SYSDATE THEN SYSDATE
+		                                              ELSE A.FEC_DESDE
+		                                          END,
+		                                          'DD/MM/YYYY'),
+		                                      'DD/MM/YYYY'))))
 		                 AND S.IND_FACTURACION = 1
 		                 AND PS.IND_FACTURABLE = 1
 		                 AND PS.IND_OPCIONAL = 0
@@ -1681,28 +1684,29 @@
 		                                 END,
 		                                 'DD/MM/YYYY'),
 		                             'DD/MM/YYYY'))
-		                 -- IMPUESTO
-		                 AND TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
-		                              'DD/MM/YYYY') <=
-		                     TO_DATE (
-		                         TO_CHAR (
-		                             CASE
-		                                 WHEN ASE.FEC_DESDE < SYSDATE THEN SYSDATE
-		                                 ELSE ASE.FEC_DESDE
-		                             END,
-		                             'DD/MM/YYYY'),
-		                         'DD/MM/YYYY')
-		                 AND (   I.FEC_HASTA IS NULL
-		                      OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
-		                                  'DD/MM/YYYY') >
-		                         TO_DATE (
-		                             TO_CHAR (
-		                                 CASE
-		                                     WHEN ASE.FEC_DESDE < SYSDATE THEN SYSDATE
-		                                     ELSE ASE.FEC_DESDE
-		                                 END,
-		                                 'DD/MM/YYYY'),
-		                             'DD/MM/YYYY'))
+		                 -- IMPUESTO, SE TIENE EN CUENTA QUE EL IMPUESTO NO ES OBLIGATORIO
+		                 AND (   I.COD_IMPUESTO IS NULL
+		                      OR (    TO_DATE (TO_CHAR (I.FEC_DESDE, 'DD/MM/YYYY'),
+		                                       'DD/MM/YYYY') <=
+		                              TO_DATE (
+		                                  TO_CHAR (
+		                                      CASE
+		                                          WHEN ASE.FEC_DESDE < SYSDATE THEN SYSDATE
+		                                          ELSE ASE.FEC_DESDE
+		                                      END,
+		                                      'DD/MM/YYYY'),
+		                                  'DD/MM/YYYY')
+		                          AND (   I.FEC_HASTA IS NULL
+		                               OR TO_DATE (TO_CHAR (I.FEC_HASTA, 'DD/MM/YYYY'),
+		                                           'DD/MM/YYYY') >
+		                                  TO_DATE (
+		                                      TO_CHAR (
+		                                          CASE
+		                                              WHEN ASE.FEC_DESDE < SYSDATE THEN SYSDATE
+		                                              ELSE ASE.FEC_DESDE
+		                                          END,
+		                                          'DD/MM/YYYY'),
+		                                      'DD/MM/YYYY'))))
 		                 AND S.IND_FACTURACION = 1
 		                 AND ASE.IND_FACTURABLE = 1
 		                 AND A.COD_ABONADO = #{id})
