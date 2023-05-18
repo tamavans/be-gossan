@@ -1104,7 +1104,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
                                     asbi.setIndProrrate(asbiOriginal.getIndProrrate());
 
-                                    if (asbiOriginal.getFecHasta() == null && Boolean.TRUE.equals(dto.getHistorico())) {
+                                    if (Boolean.TRUE.equals(dto.getHistorico())) {
                                         if (Boolean.TRUE.equals(ascc.getFinalizar())) {
                                             asbiOriginal.setFecHasta(ascc.getFecHasta());
                                             abonadosServicioBIBusiness.modify(asbiOriginal);
@@ -1174,37 +1174,38 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
 
             // segunda iteración cambios en cc; sólo se hace este if cuando se instala el abonado en esta petición
-            for (AbonadoServicioCCDTO item : dto.getServicios()) {
-                item.setAbonado(dto);
+            for (AbonadoServicioCCDTO ascc : dto.getServicios()) {
+                ascc.setAbonado(dto);
                 // si el historico está activado se guarda la información. id de servicio abonado cod_s
-                if (item.getId() == null || item.getId().longValue() == 0l) {
-                    abonadoServicioCCBusiness.create(item);
+                if (ascc.getId() == null || ascc.getId().longValue() == 0l) {
+                    abonadoServicioCCBusiness.create(ascc);
                 } else {
-                    AbonadoServicioCCDTO orig = abonadoServicioCCBusiness.findById(item);
-                    if (!orig.equals(item)) {
+                    AbonadoServicioCCDTO asccOriginal = abonadoServicioCCBusiness.findById(ascc);
+                    if (!asccOriginal.equals(ascc)) {
                         if (Boolean.TRUE.equals(dto.getHistorico())) {
-                            if (Boolean.TRUE.equals(item.getFinalizar())) {
-                                orig.setFecHasta(item.getFecHasta());
-                                abonadoServicioCCBusiness.modify(orig);
+                            if (Boolean.TRUE.equals(ascc.getFinalizar())) {
+                                asccOriginal.setFecHasta(ascc.getFecHasta());
+                                abonadoServicioCCBusiness.modify(asccOriginal);
                             } else {
 
-                                if (item.getFecOperacion() != null) {
-                                    if (UtilsEnum.instance.compararFechas(item.getFecOperacion(), orig.getFecDesde()) < 0) {
-                                        throw new RuleException(utilsMessages.getMessage(
-                                                FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_SER_OPC_FECHA_OPERACION,
-                                                StringUtils.isBlank(item.getTxtConcepto()) ? orig.getServicio().getName() : item.getTxtConcepto()));
+                                if (ascc.getFecOperacion() != null) {
+                                    if (UtilsEnum.instance.compararFechas(ascc.getFecOperacion(), asccOriginal.getFecDesde()) < 0) {
+                                        throw new RuleException(
+                                                utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_SER_OPC_FECHA_OPERACION,
+                                                        StringUtils.isBlank(ascc.getTxtConcepto()) ? asccOriginal.getServicio().getName()
+                                                                : ascc.getTxtConcepto()));
                                     }
 
-                                    orig.setFecHasta(item.getFecOperacion());
-                                    item.setFecDesde(item.getFecOperacion());
+                                    asccOriginal.setFecHasta(ascc.getFecOperacion());
+                                    ascc.setFecDesde(ascc.getFecOperacion());
                                 } else {
-                                    orig.setFecHasta(item.getFecDesde());
+                                    asccOriginal.setFecHasta(ascc.getFecDesde());
                                 }
-                                abonadoServicioCCBusiness.modify(orig);
-                                abonadoServicioCCBusiness.create(item);
+                                abonadoServicioCCBusiness.modify(asccOriginal);
+                                abonadoServicioCCBusiness.create(ascc);
                             }
                         } else {
-                            abonadoServicioCCBusiness.modify(item);
+                            abonadoServicioCCBusiness.modify(ascc);
                         }
                     }
                 }
