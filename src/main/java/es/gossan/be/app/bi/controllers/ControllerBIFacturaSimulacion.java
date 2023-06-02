@@ -24,8 +24,6 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionConceptoBIDTO;
 import es.gossan.common.utils.BEURI;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 
 @RestController
@@ -55,9 +53,7 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
     }
 
     @Override
-    @ApiOperation(value = "Simular facturaciÃ³n", notes = "Crea una simualciÃ³n de factura para el periodo indicado.")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "codCliente", dataType = "long", value = "Obligatorio. Identifica al cliente."),
-            @ApiImplicitParam(name = "codPeriodo", dataType = "long", value = "Obligatorio. Identifica el periodo a simular.") })
+    @ApiOperation(value = "Simular facturación", notes = "Crea una simualción de factura para el periodo indicado.")
     @RequestMapping(path = "/", method = RequestMethod.POST)
     public FacturaSimulacionBIDTO create(@RequestBody FacturaSimulacionBIDTO dto) {
         try {

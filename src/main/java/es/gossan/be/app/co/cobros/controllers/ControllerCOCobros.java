@@ -15,8 +15,6 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cobros.CobroCODTO;
 import es.gossan.common.utils.BEURI;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 
 @RestController
@@ -30,9 +28,6 @@ public class ControllerCOCobros {
     CobrosCOBusiness cobrosCOBusiness;
 
     @ApiOperation(value = "Cargo en tarjeta", notes = "Envía un cargo a la tarjeta del cliente de las deudas del cliente venciadas a día en el que se ejecuta el procedimiento.")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "codFormaPago", type = "Long", required = false, value = "Identificador de la forma de pago cuyas deudas serán cargadas en la tarjeta de los clientes."),
-            @ApiImplicitParam(name = "emails", type = "String", required = false, value = "Direcciones de correo electrónico separadas por coma (,) o punto y coma (;) a las que se notificara una vez finalizado el proceso.") })
     @RequestMapping(path = "/cargos-en-tarjeta", method = RequestMethod.POST)
     public void cargosEnTarjeta(@RequestBody CobroCODTO cobro) {
         try {
