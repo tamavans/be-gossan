@@ -53,7 +53,7 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
     }
 
     @Override
-    @ApiOperation(value = "Simular facturación", notes = "Crea una simualción de factura para el periodo indicado.")
+    @ApiOperation(value = "Simular facturaciÃ³n", notes = "Crea una simualciÃ³n de factura para el periodo indicado.")
     @RequestMapping(path = "/", method = RequestMethod.POST)
     public FacturaSimulacionBIDTO create(@RequestBody FacturaSimulacionBIDTO dto) {
         try {
