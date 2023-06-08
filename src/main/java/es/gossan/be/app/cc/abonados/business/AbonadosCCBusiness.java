@@ -485,7 +485,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
                     PeriodosBIDTO vPeriodo = new PeriodosBIDTO();
                     vPeriodo.setCodCliente(pAbonado.getCliente().getId());
-                    vPeriodo = periodosBIBusiness.obtenerSiguientePeriodoCliente(vPeriodo);
+                    vPeriodo = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(vPeriodo);
 
                     CargosBIDTO vCargos = new CargosBIDTO();
                     vCargos.setPeriodo(vPeriodo);
