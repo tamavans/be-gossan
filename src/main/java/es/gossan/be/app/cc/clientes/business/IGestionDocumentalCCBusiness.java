@@ -26,8 +26,6 @@ public interface IGestionDocumentalCCBusiness extends IBasicBusiness<GestionDocu
 
     StreamDTO getFile(GestionDocumentalCCDTO dto);
 
-    StreamDTO getFile(GestionDocumentalCCDTO dto, String contentType);
-
     void sendFile(GestionDocumentalMailDTO mailRequest) throws RuleException, BusinessException;
 
     List<GestionDocumentalCCDTO> obtenerDocumentosMigracion(GestionDocumentalCCDTO dto) throws BusinessException;

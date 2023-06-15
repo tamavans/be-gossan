@@ -1,11 +1,15 @@
 package es.gossan.be.app.cc.clientes.business;
 
+import java.io.File;
+import java.net.FileNameMap;
+import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.activation.MimetypesFileTypeMap;
 import javax.annotation.PostConstruct;
 
 import org.apache.commons.lang3.StringUtils;
@@ -221,44 +225,24 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         dto.setFecFichero(new Date());
     }
 
-    /**
-     * TODO: Pensar en otro modo... No me gusta la logica en los getter puede ser peligroso
-     * 
-     * @return the file
-     */
     @Override
     public StreamDTO getFile(GestionDocumentalCCDTO dto) {
-        return this.getFile(dto, "");
-    }
-
-    /**
-     * TODO: Pensar en otro modo... No me gusta la logica en los getter puede ser peligroso
-     * 
-     * @return the file
-     */
-    @Override
-    public StreamDTO getFile(GestionDocumentalCCDTO dto, String contentType) {
-
-        if (dto != null)
-            if (dto.getBinFichero() != null && dto.getBinFichero().length > 0) {
-
-                return new StreamDTO(dto.getBinFichero(), dto.getName());
-            } else {
-                if (dto.getId() != null) {
-                    try {
-                        if (StringUtils.isBlank(dto.getName()))
-                            dto = findById(dto);
-                        dto.setBinFichero(strategy.readFile(dto));
-                        return new StreamDTO(dto.getBinFichero(), contentType, dto.getName());
-                        // return StreamDTO.builder().stream(dto.getBinFichero()).contentType().name(dto.getName()).build();
-                    } catch (Throwable e) {
-                        BusinessException be = new BusinessException(UtilsEnum.instance.toStringObject(dto), e);
-                        Logger.getLogger(GestionDocumentalCCDTO.class).error(be.getMessage(), be);
-                        be = null;
-                        dto.setBinFichero(null);
-                    }
+        if (dto != null && dto.getId() != null) {
+            try {
+                if (StringUtils.isBlank(dto.getName())) {
+                    dto = findById(dto);
                 }
+
+                if (dto.getBinFichero() == null || dto.getBinFichero().length == 0) {
+                    dto.setBinFichero(strategy.readFile(dto));
+                }
+
+                return new StreamDTO(dto.getBinFichero(), getContentTypeFromFilename(dto.getName()), dto.getName());
+            } catch (Exception e) {
+                dto.setBinFichero(null);
+                logger.error(UtilsEnum.instance.toStringObject(dto), e);
             }
+        }
         return null;
     }
 
@@ -340,5 +324,19 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     @Override
     public boolean existsFile(GestionDocumentalCCDTO dto) throws BusinessException {
         return strategy.exists(dto);
+    }
+
+    private String getContentTypeFromFilename(String filename) {
+        File file = new File(filename);
+
+        FileNameMap fileNameMap = URLConnection.getFileNameMap();
+        String mimeType = fileNameMap.getContentTypeFor(file.getName());
+
+        if (StringUtils.isBlank(mimeType)) {
+            MimetypesFileTypeMap fileTypeMap = new MimetypesFileTypeMap();
+            mimeType = fileTypeMap.getContentType(file.getName());
+        }
+
+        return mimeType;
     }
 }
