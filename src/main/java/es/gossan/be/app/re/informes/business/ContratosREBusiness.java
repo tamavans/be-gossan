@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.axis.encoding.Base64;
@@ -74,13 +75,15 @@ public class ContratosREBusiness implements IContratoREBusiness {
 
     private static class RequestBodyContrato {
         private SignatureDTO signature;
+        private List<Long> codAbonados; // Al solicita la generación del contrato por el cliente permite filtrar por los códigos de abonados indicados
 
         @SuppressWarnings("unused")
         RequestBodyContrato() {
         }
 
-        RequestBodyContrato(SignatureDTO signature) {
+        RequestBodyContrato(SignatureDTO signature, List<Long> codAbonados) {
             this.signature = signature;
+            this.codAbonados = codAbonados;
         }
 
         @SuppressWarnings("unused")
@@ -91,6 +94,16 @@ public class ContratosREBusiness implements IContratoREBusiness {
         @SuppressWarnings("unused")
         public void setSignature(SignatureDTO signature) {
             this.signature = signature;
+        }
+
+        @SuppressWarnings("unused")
+        public List<Long> getCodAbonados() {
+            return codAbonados;
+        }
+
+        @SuppressWarnings("unused")
+        public void setCodAbonados(List<Long> codAbonados) {
+            this.codAbonados = codAbonados;
         }
     }
 
@@ -142,8 +155,8 @@ public class ContratosREBusiness implements IContratoREBusiness {
                         }
 
                         if (dto.getSignature() != null && dto.getSignature().getText() != null) {
-                            reportingDto.getFieldItem().add(new FieldItemDTO(index++, Constantes.ImpresionContratoParam.FIRMA_TXT.toUpperCase(),
-                                    dto.getSignature().getText()));
+                            reportingDto.getFieldItem().add(
+                                    new FieldItemDTO(index, Constantes.ImpresionContratoParam.FIRMA_TXT.toUpperCase(), dto.getSignature().getText()));
                         }
 
                         reportingDto.setTipo(TipoReportingEnum.PDF);
@@ -166,7 +179,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
                                         stream.setName(paramQuery.get(Constantes.ImpresionContratoParam.NAME) + TipoReportingEnum.PDF.getExtension());
                                     }
                                 } else {
-                                    stream.setName("C" + String.valueOf(dto.getCodCliente()) + TipoReportingEnum.PDF.getExtension());
+                                    stream.setName("C" + dto.getCodCliente() + TipoReportingEnum.PDF.getExtension());
                                 }
                             }
                         }
@@ -192,7 +205,8 @@ public class ContratosREBusiness implements IContratoREBusiness {
                             }
 
                             HttpResponse response = HTTPUtils.client.send(METHOD.POST, new HashMap<>(), urlBuilder.toString(),
-                                    omapper.writeValueAsString(new RequestBodyContrato(dto.getSignature())), ContentType.APPLICATION_JSON);
+                                    omapper.writeValueAsString(new RequestBodyContrato(dto.getSignature(), dto.getCodAbonados())),
+                                    ContentType.APPLICATION_JSON);
 
                             if (response != null && response.getEntity() != null && response.getStatusLine() != null
                                     && response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
@@ -204,7 +218,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
                                         stream.setName(dto.getName() + TipoReportingEnum.PDF.getExtension());
                                     }
                                 } else {
-                                    stream.setName("C" + String.valueOf(dto.getCodCliente()) + TipoReportingEnum.PDF.getExtension());
+                                    stream.setName("C" + dto.getCodCliente() + TipoReportingEnum.PDF.getExtension());
                                 }
 
                                 stream.setStream(HTTPUtils.client.readResponseByte(response));
@@ -235,21 +249,20 @@ public class ContratosREBusiness implements IContratoREBusiness {
                         gestionDocumentalCCDTO.setTipo(paramGSBusiness.obtenerValor(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO));
 
                         gestionDocumentalCCBusiness.create(gestionDocumentalCCDTO);
-                    }
 
-                    if (!StringUtils.isBlank(dto.getEmail())) {
-                        ContratosREMailDTO contratosREMailDTO = new ContratosREMailDTO();
+                        if (!StringUtils.isBlank(dto.getEmail())) {
+                            ContratosREMailDTO contratosREMailDTO = new ContratosREMailDTO();
 
-                        contratosREMailDTO.setCodCliente(dto.getCodCliente());
-                        contratosREMailDTO.setMail(dto.getEmail());
-                        contratosREMailDTO.setSubject(paramGSBusiness.obtenerValor(FinalParamGSEnum.NOMBRE_EMPRESA));
-                        contratosREMailDTO.setBody(stream.getName());
-                        contratosREMailDTO.setStream(stream);
+                            contratosREMailDTO.setCodCliente(dto.getCodCliente());
+                            contratosREMailDTO.setMail(dto.getEmail());
+                            contratosREMailDTO.setSubject(paramGSBusiness.obtenerValor(FinalParamGSEnum.NOMBRE_EMPRESA));
+                            contratosREMailDTO.setBody(stream.getName());
+                            contratosREMailDTO.setStream(stream);
 
-                        send(contratosREMailDTO);
+                            send(contratosREMailDTO);
+                        }
                     }
                 }
-
             }
 
             return stream;
