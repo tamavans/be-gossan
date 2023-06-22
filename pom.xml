@@ -261,13 +261,13 @@
 		<dependency>
 			<groupId>es.gossan</groupId>
 			<artifactId>gosAlea</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 		<!-- aeat -->
 		<dependency>
 			<groupId>es.gossan.it</groupId>
 			<artifactId>aeat-sii</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 		<!-- Stripe -->
 		<dependency>
