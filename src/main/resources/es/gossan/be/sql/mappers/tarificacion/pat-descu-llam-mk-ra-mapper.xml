@@ -15,7 +15,7 @@
             COD_PLANTARIF,
             TXT_PATRON_DESCUENTO,
             IMP_PRECIO,
-            IND_VISIBLE,
+            IND_VISIBLE
         ) VALUES (
             #{id},
             #{planTarifario.codPlantarif},
