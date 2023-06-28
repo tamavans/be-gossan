@@ -173,7 +173,8 @@ public class ContratosREBusiness implements IContratoREBusiness {
                                 }
                             } else {
                                 if (paramQuery.get(Constantes.ImpresionContratoParam.NAME) != null) {
-                                    if (paramQuery.get("name").toLowerCase().endsWith(TipoReportingEnum.PDF.getExtension())) {
+                                    if (paramQuery.get(Constantes.ImpresionContratoParam.NAME).toLowerCase()
+                                            .endsWith(TipoReportingEnum.PDF.getExtension())) {
                                         stream.setName(paramQuery.get(Constantes.ImpresionContratoParam.NAME));
                                     } else {
                                         stream.setName(paramQuery.get(Constantes.ImpresionContratoParam.NAME) + TipoReportingEnum.PDF.getExtension());
