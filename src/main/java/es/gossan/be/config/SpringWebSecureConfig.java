@@ -223,7 +223,15 @@ public class SpringWebSecureConfig extends WebSecurityConfigurerAdapter {
 
                 // ControllerBIAEATSII
                 .antMatchers(new StringBuilder(BEURI.API).append(BEURI.BI.CONTROLLER_BI_AEATSII).append("/**").toString())
-                .hasAuthority(GosPermisosEnum.GENERAR_MANUAL_SII.name());
+                .hasAuthority(GosPermisosEnum.GENERAR_MANUAL_SII.name())
+
+                // ControllerBIEmpresa
+                .antMatchers(HttpMethod.POST, new StringBuilder(BEURI.API).append(BEURI.BI.CONTROLLER_BI_EMPRESA).append("/").toString())
+                .hasAuthority(GosPermisosEnum.GESTION_EMPRESAS.name())
+                .antMatchers(HttpMethod.PUT, new StringBuilder(BEURI.API).append(BEURI.BI.CONTROLLER_BI_EMPRESA).append("/").toString())
+                .hasAuthority(GosPermisosEnum.GESTION_EMPRESAS.name())
+                .antMatchers(HttpMethod.DELETE, new StringBuilder(BEURI.API).append(BEURI.BI.CONTROLLER_BI_EMPRESA).append("/*").toString())
+                .hasAuthority(GosPermisosEnum.GESTION_EMPRESAS.name());
 
         // # APP CC ##########################################################
         registry
