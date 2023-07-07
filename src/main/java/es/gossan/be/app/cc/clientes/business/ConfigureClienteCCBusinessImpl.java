@@ -138,5 +138,7 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
         if (dto.getCodTipcliente() == null || dto.getCodTipcliente().longValue() < 0)
             dto.setCodTipcliente(entityOriginal.getCodTipcliente());
 
+        // Chema indica que no se permite editar el ciclo de un cliente, para modificarlo tienen que solicitarlo a soporte.
+        dto.setCiclo(entityOriginal.getCiclo());
     }
 }

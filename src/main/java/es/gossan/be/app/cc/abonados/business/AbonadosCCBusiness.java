@@ -44,6 +44,7 @@ import es.gossan.be.app.cc.almacen.business.IIVArticulosCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IIVCTOAbonadoCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IIVOrdenesCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
+import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
@@ -202,6 +203,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Autowired
     private IClientesBIBusiness clientesBIBusiness;
     @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
     private IFacturaBIBusiness facturaBIBusiness;
 
     @Autowired
@@ -297,14 +300,14 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_EXISTE, "id"));
         }
 
+        if (StringUtils.isBlank(dto.getTxtTerminal())) {
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtTerminal"));
+        }
+
         dto.setTxtTerminal(StringUtils.trim(dto.getTxtTerminal()));
 
         if (existeTxtTerminal(dto)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL));
-        }
-
-        if (dto.getCiclo() == null || dto.getCiclo().getId() == null) {
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "ciclo.id"));
         }
 
         if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.ABONADO_COMERCIAL_OBLIGATORIO) != null
@@ -332,6 +335,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         validar(dto, null);
 
         validarEntidadesAbonado.validar(dto);
+
+        ClienteCCDTO cliente = clienteCCBusiness.findById(dto.getCliente());
+
+        // Chema indica que los abonados tienen que tener el mismo ciclo que el cliente.
+        dto.setCiclo(cliente.getCiclo());
 
         if (dto.getIndCtafacturable() == null) {
             dto.setIndCtafacturable(1);
@@ -380,15 +388,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             dto.setCodPrepago(0);
         }
 
-        if (!StringUtils.isBlank(dto.getTxtTerminal())) {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SALTAR_VALIDACION_LLAMADAS_TERMINAL);
-            if (param == null || StringUtils.isBlank(param.getValor())) {
-                if (dto.getFecInstalacion() != null) {
-                    validarRALLamadas(dto);
-                }
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SALTAR_VALIDACION_LLAMADAS_TERMINAL);
+        if (param == null || StringUtils.isBlank(param.getValor())) {
+            if (dto.getFecInstalacion() != null) {
+                validarRALLamadas(dto);
             }
-        } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "TxtTerminal es obligatorio");
         }
 
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null && dto.getPaquete().getBoolTelefonia()
@@ -701,6 +705,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setFecAlta(original.getFecAlta());
         dto.setFecDesde(original.getFecDesde());
         dto.setCodSec(original.getCodSec());
+        dto.setCiclo(original.getCiclo()); // Chema indica que no se permite editar el ciclo de un abonado, para modificarlo tienen que solicitarlo a
+                                           // soporte.
 
         if (original.getFecInstalacion() != null)
             dto.setFecInstalacion(original.getFecInstalacion());
@@ -2781,10 +2787,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
+    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException, ApiException {
         boolean existe;
         if (dto == null || StringUtils.isBlank(dto.getTxtTerminal())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. TXT Terminal");
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtTerminal"));
         }
 
         AbonadosCCDTO filtro = new AbonadosCCDTO(dto.getId());
@@ -2838,9 +2844,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return list != null && !list.isEmpty();
     }
 
-    private boolean validarExisteTxtTerminalMismoCliente(AbonadosCCDTO dto) throws BusinessException {
+    private boolean validarExisteTxtTerminalMismoCliente(AbonadosCCDTO dto) throws BusinessException, ApiException {
         if (dto.getCliente() == null || dto.getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. CodCliente");
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "cliente.id"));
         }
         Long numAbonadosConTxtTerminal = null;
         try {
@@ -3334,9 +3340,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         });
     }
 
-    private String getTxtTerminal(AbonadosCCDTO abonado) throws BusinessException {
+    private String getTxtTerminal(AbonadosCCDTO abonado) throws ApiException {
         if (abonado == null || abonado.getTxtTerminal() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. TXT Terminal");
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtTerminal"));
 
         return abonado.getTxtTerminal();
     }

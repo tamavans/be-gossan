@@ -254,6 +254,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
