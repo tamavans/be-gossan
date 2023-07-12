@@ -38,6 +38,7 @@ import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.it.external.IExternalFunctionsBusiness;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
@@ -110,6 +111,8 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     private IPlanTarifRABusiness planTarifRABusiness;
     @Autowired
     private IUtilsMessages utilsMessages;
+    @Autowired
+    private IExternalFunctionsBusiness externalFunctionsBusiness;
 
     private boolean logInformesDDBB;
 
@@ -676,6 +679,24 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
     @Override
     public StreamDTO generarRecibo(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
+        if (externalFunctionsBusiness.isActive()) {
+            return externalFunctionsBusiness.generarRecibo(numFactInterno, numFactura);
+        } else {
+            return generarReciboInforme(numFactInterno, numFactura);
+        }
+    }
+
+    /**
+     * Genera el recibo mediante informes en Datavision o Jasper
+     * 
+     * @param numFactInterno
+     * @param numFactura
+     * @return
+     * @throws ReportingException
+     * @throws RuleException
+     * @throws BusinessException
+     */
+    private StreamDTO generarReciboInforme(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
         ReportingDTO repoDto = new ReportingDTO();
         StreamDTO recibo = null;
 
