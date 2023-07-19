@@ -29,6 +29,7 @@ import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaConceptoBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.ImpuestoBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.NumSerieBIMapper;
+import es.gossan.be.app.bi.facturacion.mapper.NumSerieFormatoBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.PeriodosBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.ViewFacturaBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.ZonaImpositivaBIMapper;
@@ -308,7 +309,7 @@ public class SpringJDBCConfig {
         // no soporta cierre manual
         @SuppressWarnings("resource")
         SqlSessionTemplate sessionTemplate = new SqlSessionTemplate(getSSFactoryByProfile());
-        return (M) sessionTemplate.getMapper(classMapper);
+        return sessionTemplate.getMapper(classMapper);
     }
 
     /*
@@ -847,6 +848,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public NumSerieBIMapper createNumSerieBIDAO() {
         return getMapper(NumSerieBIMapper.class);
+    }
+
+    @Bean(name = "numSerieFormatoBIDAO")
+    @RequestScope
+    public NumSerieFormatoBIMapper createNumSerieFacturacionBIDAO() {
+        return getMapper(NumSerieFormatoBIMapper.class);
     }
 
     @Bean(name = "empresaBIDAO")

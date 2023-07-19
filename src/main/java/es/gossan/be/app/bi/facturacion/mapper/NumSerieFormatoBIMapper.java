@@ -1,0 +1,14 @@
+package es.gossan.be.app.bi.facturacion.mapper;
+
+import java.sql.SQLException;
+
+import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.common.dto.app.bi.facturacion.NumSerieFormatoBIDTO;
+
+public interface NumSerieFormatoBIMapper extends BaseMapperInterface<NumSerieFormatoBIDTO> {
+
+    Long exists(NumSerieFormatoBIDTO criteria) throws GossanMapperException, SQLException;
+
+    Long erasable(NumSerieFormatoBIDTO criteria) throws GossanMapperException, SQLException;
+}
