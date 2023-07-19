@@ -1548,6 +1548,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         logCCBusiness.create(logDTO);
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ELIMINAR_ABONADO);
+
+        createMessage(dto, null, ConstantesMQ.Queues.ELIMINAR_ABONADO);
     }
 
     @Override
