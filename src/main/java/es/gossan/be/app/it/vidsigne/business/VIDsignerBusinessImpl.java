@@ -281,7 +281,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
                     return o1.getDeviceName().compareTo(o2.getDeviceName());
                 }
             });
-        } catch (es.gossan.it.vidsigner.client.ApiException ae) {
+        } catch (es.gossan.it.rest.client.ApiException ae) {
             if (ae.getCode() != 404) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                         StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
@@ -302,7 +302,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
             documentsApi.getApiClient().setAccessToken(vIDsignerConnector.login().getAccessToken());
 
             return documentsApi.documentsPost(document).getDocGUI();
-        } catch (es.gossan.it.vidsigner.client.ApiException ae) {
+        } catch (es.gossan.it.rest.client.ApiException ae) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                     StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
         } catch (Exception e) {
@@ -318,7 +318,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
 
                 signedDocumentsApi.signedDocumentsDelete(docGUI);
             }
-        } catch (es.gossan.it.vidsigner.client.ApiException ae) {
+        } catch (es.gossan.it.rest.client.ApiException ae) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                     StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
         } catch (Exception e) {
@@ -332,7 +332,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
             signedDocumentsApi.getApiClient().setAccessToken(vIDsignerConnector.login().getAccessToken());
 
             return signedDocumentsApi.signedDocumentsGet(docGUI);
-        } catch (es.gossan.it.vidsigner.client.ApiException ae) {
+        } catch (es.gossan.it.rest.client.ApiException ae) {
             if (ae.getCode() == 404) {
                 LOGGER.warn(String.format("DocGUI: %s", docGUI));
                 LOGGER.warn(ae.getMessage());
@@ -353,7 +353,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
             signedDocumentsApi.getApiClient().setAccessToken(vIDsignerConnector.login().getAccessToken());
 
             return signedDocumentsApi.signedDocumentsReportGet(docGUI, lang);
-        } catch (es.gossan.it.vidsigner.client.ApiException ae) {
+        } catch (es.gossan.it.rest.client.ApiException ae) {
             if (ae.getCode() == 404) {
                 LOGGER.warn(String.format("DocGUI: %s", docGUI));
                 LOGGER.warn(ae.getMessage());
