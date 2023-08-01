@@ -139,33 +139,34 @@
     </delete>
     
     <select id="getById" parameterType="CarteraCODTO" resultMap="carteraMapper">
-        SELECT 
-            COD_ABONADO,
-            COD_CENTREMI,
-            COD_CLIENTE,
-            COD_CONCEPTO,
-            COD_EMPRESA,
-            COD_INCIDENCIA,
-            COD_INTRO_CARTERA,
-            FEC_ANTIGUEDAD,
-            FEC_EFECTIVIDAD,
-            FEC_GENERACION,
-            FEC_PAGO,
-            FEC_REQUERIDO,
-            FEC_VENCIMIENTO,
-            IMP_DEBE,
-            IMP_HABER,
-            IMP_SALDO,
-            IND_FORMAPAGO,
-            IND_REMESA_EXPRES,
-            NUM_FACTINTERNO,
-            NUM_FACTURA,
-            TIP_DOCUM,
-            TXT_NUMFORMATOPAGO,
-            TXT_TITULAR,
-            IND_REFINANCIACION
-        FROM CO_CARTERA
-        WHERE COD_INTRO_CARTERA = #{id}
+		SELECT C.COD_ABONADO,
+		       C.COD_CENTREMI,
+		       C.COD_CLIENTE,
+		       C.COD_CONCEPTO,
+		       C.COD_EMPRESA,
+		       C.COD_INCIDENCIA,
+		       C.COD_INTRO_CARTERA,
+		       C.FEC_ANTIGUEDAD,
+		       C.FEC_EFECTIVIDAD,
+		       C.FEC_GENERACION,
+		       C.FEC_PAGO,
+		       C.FEC_REQUERIDO,
+		       C.FEC_VENCIMIENTO,
+		       C.IMP_DEBE,
+		       C.IMP_HABER,
+		       C.IMP_SALDO,
+		       C.IND_FORMAPAGO,
+		       C.IND_REMESA_EXPRES,
+		       C.NUM_FACTINTERNO,
+		       C.NUM_FACTURA,
+		       C.TIP_DOCUM,
+		       C.TXT_NUMFORMATOPAGO,
+		       C.TXT_TITULAR,
+		       C.IND_REFINANCIACION,
+		       F.COD_NUM_SERIE
+		  FROM CO_CARTERA  C
+		       LEFT JOIN BI_FACTURA F ON C.NUM_FACTINTERNO = F.NUM_FACTINTERNO
+		 WHERE COD_INTRO_CARTERA = #{id}
     </select>
     
     
@@ -558,6 +559,10 @@
         <association property="factura" javaType="FacturaBIDTO">
             <result column="NUM_FACTINTERNO" property="id" javaType="Long" />
             <result column="NUM_FACTURA" property="numFactura" javaType="String" />
+            
+            <association property="numSerieBIDTO" javaType="NumSerieBIDTO">
+                <result column="COD_NUM_SERIE" property="id" javaType="Long" />
+            </association>
         </association>
     </resultMap>
     

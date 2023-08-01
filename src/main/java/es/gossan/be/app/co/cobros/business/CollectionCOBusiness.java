@@ -40,6 +40,7 @@ import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteBloqueoCCDTO;
@@ -1167,62 +1168,93 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             return;
         }
 
-        if (gosSecurity.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
+            return;
+        }
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
+        // Verificamos si la serie de facturación está en la lista negra, si es así finalizamos el proceso
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
+        if (param != null) {
+            String[] valorMultiple = param.getValorMultiple();
 
-                customerId = Long.parseLong(param.getValor());
+            if (valorMultiple != null) {
+                List<Long> seriesFacturacionListaNegra = new ArrayList<>();
 
-                invoiceUpdateRequest = new InvoiceUpdateRequestDTO();
-                invoiceUpdateRequest.setCustomerId(customerId);
-                invoiceUpdateRequest.setInvoiceId(cartera.getId());
-
-                deuda = (double) Math.round((cartera.getImpSaldo() - dto.getImporte()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
-                        / GosFormatter.Numerics.Redondeo.DOS_DECIMALES;
-
-                if (deuda > 0) { // Actualizo la deuda
-                    invoiceUpdateRequest.setAmount(deuda);
-                } else { // Doy la duda por pagada
-
-                    if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.STOP_CLAIM.name());
-                    } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                        invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.CREDIT_CARD.name());
-                    } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                        invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.BANK_TRANSFER.name());
-                    } else {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                        invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.OTHER.name());
-                    }
-
-                    invoiceUpdateRequest.setComments(dto.getTxtObservaciones());
+                for (String valor : valorMultiple) {
+                    seriesFacturacionListaNegra.add(Long.parseLong(valor.trim()));
                 }
 
-                err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+                if (cartera.getId() != null) {
+                    NumSerieBIDTO serie = null;
 
-                if (err.getError()) {
-                    // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
-                    // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
-                    if (dto.getNumfactinterno() != null) {
-                        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY);
-                        if (param != null && !StringUtils.isBlank(param.getValor()) && dto.getNumfactinterno() > Long.parseLong(param.getValor())) {
+                    // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
+                    if (cartera.getFactura() != null && cartera.getFactura().getNumSerieBIDTO() != null) {
+                        serie = cartera.getFactura().getNumSerieBIDTO();
+                    } else {
+                        ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
+                        serie = cliente.getNumSerie();
+                    }
 
-                            invoiceUpdateRequest.setInvoiceId(dto.getNumfactinterno());
+                    if (!seriesFacturacionListaNegra.isEmpty() && serie != null && seriesFacturacionListaNegra.contains(serie.getId())) {
+                        return;
+                    }
+                }
+            }
+        }
 
-                            err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
 
-                            if (err.getError()) {
-                                throw new RuleException(err.sumary());
-                            }
-                        } else {
+            customerId = Long.parseLong(param.getValor());
+
+            invoiceUpdateRequest = new InvoiceUpdateRequestDTO();
+            invoiceUpdateRequest.setCustomerId(customerId);
+            invoiceUpdateRequest.setInvoiceId(cartera.getId());
+
+            deuda = (double) Math.round((cartera.getImpSaldo() - dto.getImporte()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
+                    / GosFormatter.Numerics.Redondeo.DOS_DECIMALES;
+
+            if (deuda > 0) { // Actualizo la deuda
+                invoiceUpdateRequest.setAmount(deuda);
+            } else { // Doy la duda por pagada
+
+                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.STOP_CLAIM.name());
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
+                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.CREDIT_CARD.name());
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
+                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.BANK_TRANSFER.name());
+                } else {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
+                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.OTHER.name());
+                }
+
+                invoiceUpdateRequest.setComments(dto.getTxtObservaciones());
+            }
+
+            err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+
+            if (err.getError()) {
+                // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
+                // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
+                if (dto.getNumfactinterno() != null) {
+                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY);
+                    if (param != null && !StringUtils.isBlank(param.getValor()) && dto.getNumfactinterno() > Long.parseLong(param.getValor())) {
+
+                        invoiceUpdateRequest.setInvoiceId(dto.getNumfactinterno());
+
+                        err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+
+                        if (err.getError()) {
                             throw new RuleException(err.sumary());
                         }
                     } else {
                         throw new RuleException(err.sumary());
                     }
+                } else {
+                    throw new RuleException(err.sumary());
                 }
             }
         }
