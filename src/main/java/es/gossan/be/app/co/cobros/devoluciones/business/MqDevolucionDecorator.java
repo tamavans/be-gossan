@@ -2,6 +2,8 @@ package es.gossan.be.app.co.cobros.devoluciones.business;
 
 import java.io.IOException;
 
+import javax.annotation.PostConstruct;
+
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -13,8 +15,10 @@ import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.mq.business.IMessageMQBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
@@ -31,6 +35,15 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @PostConstruct
+    public void init() {
+        try {
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
+
     @Override
     protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         try {
@@ -44,5 +57,10 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
         }
 
         return null;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        // No existen parámetros a caggar
     }
 }

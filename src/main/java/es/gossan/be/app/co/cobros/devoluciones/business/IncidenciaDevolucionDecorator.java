@@ -15,7 +15,7 @@ import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -42,8 +42,6 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-    @Autowired
-    private IParamGSBusiness paramGSBusiness;
 
     private Long estado = null;
     private String descripcion = null;
@@ -54,62 +52,10 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
 
     @PostConstruct
     public void init() {
-        ParamGSDTO param = null;
         try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_DEFECTO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                descripcion = StringUtils.trim(param.getValor());
-            }
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_INCIDENCIA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ESTADO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                estado = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            estado = EstadosSPEnum.INICIAL.getValue();
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ASIGNA);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                asignacion = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TRABAJO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                trabajo = Long.parseLong(param.getValor());
-
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_PRIORID);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                prioridad = Long.parseLong(param.getValor());
-
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TIPO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                tipo = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
+            logger.error(ex.getMessage(), ex);
         }
     }
 
@@ -158,4 +104,64 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
         return null;
     }
 
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        ParamGSDTO param = null;
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_DEFECTO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                descripcion = StringUtils.trim(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ESTADO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                estado = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            estado = EstadosSPEnum.INICIAL.getValue();
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ASIGNA, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                asignacion = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TRABAJO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                trabajo = Long.parseLong(param.getValor());
+
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_PRIORID, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                prioridad = Long.parseLong(param.getValor());
+
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TIPO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                tipo = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+    }
 }

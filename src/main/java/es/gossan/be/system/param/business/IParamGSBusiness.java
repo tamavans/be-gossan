@@ -1,5 +1,7 @@
 package es.gossan.be.system.param.business;
 
+import java.util.Date;
+
 import es.gossan.be.core.IBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.system.param.mapper.ParamGSMapper;
@@ -13,6 +15,45 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
  */
 public interface IParamGSBusiness extends IBasicBusiness<ParamGSDTO, ParamGSMapper> {
 
+    public static class Filters {
+        private Long codNumSerie; // Código de serie
+        private Long indTipoDocumento; // Indicador de tipo de documento en factura
+        private Date fechaEmision;
+        private Long codCatCliente; // Código categoría de cliente
+
+        public Long getCodNumSerie() {
+            return codNumSerie;
+        }
+
+        public void setCodNumSerie(Long codNumSerie) {
+            this.codNumSerie = codNumSerie;
+        }
+
+        public Long getIndTipoDocumento() {
+            return indTipoDocumento;
+        }
+
+        public void setIndTipoDocumento(Long indTipoDocumento) {
+            this.indTipoDocumento = indTipoDocumento;
+        }
+
+        public Date getFechaEmision() {
+            return fechaEmision;
+        }
+
+        public void setFechaEmision(Date fechaEmision) {
+            this.fechaEmision = fechaEmision;
+        }
+
+        public Long getCodCatCliente() {
+            return codCatCliente;
+        }
+
+        public void setCodCatCliente(Long codCatCliente) {
+            this.codCatCliente = codCatCliente;
+        }
+    }
+
     ParamGSDTO obtenerParametro(FinalParamGSEnum param) throws BusinessException;
 
     String obtenerValor(FinalParamGSEnum parametro) throws BusinessException;
@@ -24,4 +65,8 @@ public interface IParamGSBusiness extends IBasicBusiness<ParamGSDTO, ParamGSMapp
     String obtenerValor(FinalParamGSEnum parametro, String defecto) throws BusinessException;
 
     String obtenerValor(String parametro, String defecto) throws BusinessException;
+
+    ParamGSDTO obtenerParametro(FinalParamGSEnum parametro, Filters filters) throws BusinessException;
+
+    ParamGSDTO obtenerParametro(String parametro, Filters filters) throws BusinessException;
 }

@@ -11,12 +11,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -35,11 +34,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     private static final Logger logger = Logger.getLogger(CargosExtrasDevolucionDecorator.class);
 
     @Autowired
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
     private IPeriodosBIBusiness periodosBIBusiness;
-    @Autowired
-    private IFacturaBIBusiness facturaBIBusiness;
     @Autowired
     private ICargosBIBusiness cargosBIBusiness;
     @Autowired
@@ -52,17 +47,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     @PostConstruct
     public void init() {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPPORTE_CARGO_GESTION_DEV_N19);
-            if (param != null && !StringUtils.isBlank(param.getValor()))
-                importe = Double.parseDouble(StringUtils.replace(param.getValor(), ",", "."));
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COD_CONCEPTO_DEV_N19);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                codConcepto = Long.parseLong(StringUtils.trim(param.getValor()));
-            }
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTION_DEV_PERIODO_FACTURA);
-            recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
-
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_EXTRA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -110,9 +95,6 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
                 error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_PERIODO));
                 logger.error(new StringBuilder("Error al aplicar el cargo Extra: no existe periodo").append(dto.getRefInterna()));
                 return error;
-                // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),"El periodo no puede ser nulo ! para aplciar un cargo extra
-                // en la
-                // devolucion. CodCliente: "+ String.valueOf(dto.getCartera().getCodCliente()));
             }
 
             CargosBIDTO cargos = new CargosBIDTO();
@@ -134,4 +116,22 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
         return null;
     }
 
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPPORTE_CARGO_GESTION_DEV_N19, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor()))
+                importe = Double.parseDouble(StringUtils.replace(param.getValor(), ",", "."));
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COD_CONCEPTO_DEV_N19, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                codConcepto = Long.parseLong(StringUtils.trim(param.getValor()));
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTION_DEV_PERIODO_FACTURA, paramFilters);
+            recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
 }

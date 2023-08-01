@@ -12,7 +12,7 @@ import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
@@ -33,8 +33,6 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
     @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     @Autowired
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
     private IUtilsMessages utilsMessages;
 
     private Double cargoPorDevolucion = null;
@@ -42,9 +40,7 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
     @PostConstruct
     public void init() {
         try {
-            ParamGSDTO pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGO_DIRECTO_DEVOLUCION);
-            if (pdto != null && !StringUtils.isBlank(pdto.getValor()))
-                cargoPorDevolucion = Double.parseDouble(pdto.getValor());
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_DIRECTO_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -74,4 +70,14 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
         return error;
     }
 
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGO_DIRECTO_DEVOLUCION, paramFilters);
+            if (pdto != null && !StringUtils.isBlank(pdto.getValor()))
+                cargoPorDevolucion = Double.parseDouble(pdto.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
 }

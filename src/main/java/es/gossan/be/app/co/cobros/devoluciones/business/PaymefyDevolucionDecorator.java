@@ -6,18 +6,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
@@ -38,20 +37,19 @@ import es.gossan.common.dto.app.it.paymefy.PaymefyConstantes;
 @Scope("prototype")
 public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
-    // private static final Logger logger = Logger.getLogger(PaymefyDevolucionDecorator.class);
+    private static final Logger logger = Logger.getLogger(PaymefyDevolucionDecorator.class);
 
-    @Autowired
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    private IFacturaBIBusiness facturaBIBusiness;
-    @Autowired
-    private IClienteCCBusiness clienteCCBusiness;
     @Autowired
     private IPaymefyBusiness paymefyBusiness;
     @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     public void init() {
+        try {
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 
     private List<InvoiceConceptDTO> conceptos(FacturaBIDTO factura) {
@@ -271,5 +269,10 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
         }
 
         return error;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        // No hacemos nada
     }
 }

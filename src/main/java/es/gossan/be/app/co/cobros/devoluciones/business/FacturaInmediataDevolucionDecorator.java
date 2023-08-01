@@ -13,13 +13,12 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.co.cobros.business.IDatosGeneralesCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -44,10 +43,6 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
     @Autowired
     private IClientesBIBusiness clientesBIBusiness;
     @Autowired
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    private IFacturaBIBusiness facturaBIBusiness;
-    @Autowired
     private ISSHBusiness sshBusiness;
     @Autowired
     private IUtilsMessages utilsMessages;
@@ -65,18 +60,10 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
     @PostConstruct
     public void init() {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO);
-            codConcepto = Long.parseLong(param.getValor());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO_DESC);
-            descConcepto = StringUtils.trim(param.getValor());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_IMPORTE);
-            importeDevolucion = Double.parseDouble(param.getValor());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_FPAGO);
-            indFormaPago = Long.parseLong(param.getValor());
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_FACTURA_INMEDIATA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
-
     }
 
     @Override
@@ -170,4 +157,22 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
         return error;
     }
 
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO, paramFilters);
+            codConcepto = Long.parseLong(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO_DESC, paramFilters);
+            descConcepto = StringUtils.trim(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_IMPORTE, paramFilters);
+            importeDevolucion = Double.parseDouble(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_FPAGO, paramFilters);
+            indFormaPago = Long.parseLong(param.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
 }
