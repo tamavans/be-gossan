@@ -251,7 +251,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
             ServiciosAteneaPRDTO serviceAtenea = null;
             List<PaqueteServicioMKDTO> packServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(gossanOfferId)));
             for (PaqueteServicioMKDTO service : packServices) {
-                if (service.getbIndOpcional().booleanValue()) {
+                if (service.getbIndOpcional()) {
                     serviceAtenea = mapServiciosAteneaProduct.get(service.getServicio().getId());
                     if (serviceAtenea != null && serviceAtenea.getIndTipo().intValue() == 0)
                         return Optional.of(Long.parseLong(serviceAtenea.getCodAtenea()));
