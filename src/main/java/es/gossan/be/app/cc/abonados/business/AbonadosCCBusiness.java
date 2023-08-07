@@ -52,6 +52,7 @@ import es.gossan.be.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.be.app.it.avatel.atenea.CreateAteneaFactory;
 import es.gossan.be.app.mk.business.IAgrupacionesMKBusiness;
+import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.pr.IProvisionStatus;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
@@ -116,6 +117,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
+import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.RegCuadranteDescuentoMKDTO;
 import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
 import es.gossan.common.dto.app.pr.ProvisionEnum;
@@ -242,6 +244,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private CreateAteneaFactory createAteneaFactory;
     @Autowired
     private IProvisionStatus provisionStatus;
+    @Autowired
+    private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
 
     @Override
     @Autowired(required = true)
@@ -2899,7 +2903,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -3360,7 +3364,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     /**
      * Verifica que en el abonado vienen informados los servicios opcionales, si no es así se los asigna obteniéndolos de la BD<br>
-     * Verifica que no hay solapa de fechas
+     * Verifica que no hay solape de fechas<br>
+     * Verifica que los servicios a asignar pertencen al paquete del abonado
      */
     private void validarAbonadoServicio(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if ((dto.getServicios() == null || dto.getServicios().isEmpty())
@@ -3372,47 +3377,51 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
             }
         } else {
+            // Valido en este punto si los servicios son opcionales, ya que, solo quiero validar los servicios que nos envía.
+            validarOpcionalAbonadoServicio(dto);
+
             //
-            // Los abonados servicios tienen que estar en las propiedades Servicios o ServiciosBorrados
+            // Los abonados servicios de la BD tienen que estar en las propiedades Servicios o ServiciosBorrados
             //
-            List<AbonadoServicioCCDTO> listAboandoServicio = null;
+            List<AbonadoServicioCCDTO> listAbonadoServicioBD = null;
 
             if (dto.getId() != null) {
-                listAboandoServicio = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
+                listAbonadoServicioBD = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
             }
 
-            if (listAboandoServicio != null && !listAboandoServicio.isEmpty()) {
+            if (listAbonadoServicioBD != null && !listAbonadoServicioBD.isEmpty()) {
 
                 // Creo un mapa con los abonados servicios configurados que están la BD
-                TreeMap<String, AbonadoServicioCCDTO> mapAbonadoServicio = new TreeMap<>();
-                for (AbonadoServicioCCDTO abonadoServicioLoop : listAboandoServicio) {
-                    mapAbonadoServicio.put(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId(), abonadoServicioLoop);
+                TreeMap<String, AbonadoServicioCCDTO> mapAbonadoServicioBD = new TreeMap<>();
+                for (AbonadoServicioCCDTO abonadoServicioBDLoop : listAbonadoServicioBD) {
+                    mapAbonadoServicioBD.put(abonadoServicioBDLoop.getId() + "-" + abonadoServicioBDLoop.getServicio().getId(),
+                            abonadoServicioBDLoop);
                 }
 
                 // Elimino del map los servicios que ser quieren borrar
-                if (dto.getServiciosBorrados() != null && !mapAbonadoServicio.isEmpty()) {
-                    for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServiciosBorrados()) {
-                        mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
+                if (dto.getServiciosBorrados() != null && !mapAbonadoServicioBD.isEmpty()) {
+                    for (AbonadoServicioCCDTO abonadoServicioBorradoLoop : dto.getServiciosBorrados()) {
+                        mapAbonadoServicioBD.remove(abonadoServicioBorradoLoop.getId() + "-" + abonadoServicioBorradoLoop.getServicio().getId());
                     }
                 }
 
                 // Elimino del map los servicios que ser quieren modificar
-                if (dto.getServicios() != null && !mapAbonadoServicio.isEmpty()) {
+                if (dto.getServicios() != null && !mapAbonadoServicioBD.isEmpty()) {
                     for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServicios()) {
                         // Los nuevos servicios que se quieran añadir vendrá con id a null, esos no existen en el map
                         if (abonadoServicioLoop.getId() != null) {
-                            mapAbonadoServicio.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
+                            mapAbonadoServicioBD.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
                         }
                     }
                 }
 
                 // Si han quedado servicios en el map es porque no los han enviado, los añadimos a la lista de servicios
-                if (!mapAbonadoServicio.isEmpty()) {
+                if (!mapAbonadoServicioBD.isEmpty()) {
                     if (dto.getServicios() == null) {
                         dto.setServicios(new ArrayList<>());
                     }
 
-                    for (Entry<String, AbonadoServicioCCDTO> entry : mapAbonadoServicio.entrySet()) {
+                    for (Entry<String, AbonadoServicioCCDTO> entry : mapAbonadoServicioBD.entrySet()) {
                         dto.getServicios().add(entry.getValue());
                     }
                 }
@@ -3565,5 +3574,41 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         abonadosBIBusiness.create(abonadoBI);
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.INSTALAR_ABONADO);
+    }
+
+    /**
+     * Valida que los abonados servicios son opcionales
+     * 
+     * @param listAbonadoServicio
+     *            Lista de servicos a asociar al abonado
+     * @throws RuleException
+     * @throws BusinessException
+     * @throws ApiException
+     */
+    private void validarOpcionalAbonadoServicio(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
+
+        if (abonado.getServicios() != null && !abonado.getServicios().isEmpty()) {
+            List<Long> listServiciosOpcionales = new ArrayList<>(); // Lista con los servicios opcionales del paquete
+
+            List<PaqueteServicioMKDTO> listPaqueteServicio = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(abonado.getPaquete()));
+
+            if (listPaqueteServicio != null && !listPaqueteServicio.isEmpty()) {
+                for (PaqueteServicioMKDTO paqueteServicioLoop : listPaqueteServicio) {
+                    if (paqueteServicioLoop.getbIndOpcional()) {
+                        listServiciosOpcionales.add(paqueteServicioLoop.getServicio().getId());
+                    }
+                }
+            } else {
+                throw new ApiException(
+                        "El paquete asignado al abonado no tiene servicios opcionales, por tanto, no se puede asignar servicios opcionales al abonado");
+            }
+
+            for (AbonadoServicioCCDTO abonadoServicioLoop : abonado.getServicios()) {
+                if (!listServiciosOpcionales.contains(abonadoServicioLoop.getServicio().getId())) {
+                    throw new ApiException(String.format("El servicio %d no es un servicio opcional en el paquete asgiando al abonado",
+                            abonadoServicioLoop.getServicio().getId()));
+                }
+            }
+        }
     }
 }
