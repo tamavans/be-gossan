@@ -155,7 +155,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
 
     private void configParam() throws BusinessException {
         paramDeleteDocument = StringUtils.isNotBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_DELETE_DOCUMENT));
-        paramDownloadReport = StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_DOWNLOAD_REPORT));
+        paramDownloadReport = StringUtils.isNotBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_DOWNLOAD_REPORT));
         paramDefaultLanguage = LanguageEnum
                 .fromValue(paramGSBusiness.obtenerValor(FinalParamGSEnum.VID_SIGNER_DEFAULT_LANGUAGE, LanguageEnum.SPANISH.getValue()));
 
