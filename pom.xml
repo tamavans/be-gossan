@@ -310,6 +310,23 @@
 			<version>3.3.3</version>
 			<scope>test</scope>
 		</dependency>
+		<!-- ini merge-patch+json -->
+		<dependency>
+			<groupId>javax.json</groupId>
+			<artifactId>javax.json-api</artifactId>
+			<version>1.1.4</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.datatype</groupId>
+			<artifactId>jackson-datatype-jsr353</artifactId>
+			<version>2.9.8</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.johnzon</groupId>
+			<artifactId>johnzon-core</artifactId>
+			<version>1.2.21</version>
+		</dependency>
+		<!-- fni merge-patch+json -->
 	</dependencies>
 	<build>
 		<finalName>be-gossan</finalName>
@@ -440,7 +457,7 @@
 					log4j.logger.org.springframework.web.servlet.mvc=DEBUG
 				</goss.app.logger.especifico>
 				<!-- MAIL -->
-				<velocity.file.resource.loader.path>/Users/gossan/app/resources/impresion/MAIL</velocity.file.resource.loader.path>
+				<velocity.file.resource.loader.path>C:/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
 			</properties>
 		</profile>
 		<profile>
