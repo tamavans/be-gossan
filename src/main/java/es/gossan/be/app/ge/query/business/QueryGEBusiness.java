@@ -50,6 +50,7 @@ import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.dto.system.ColumnModel;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.excel.exception.ExcelException;
 
@@ -61,6 +62,13 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
      * serial uid
      */
     private static final long serialVersionUID = 4903082348830910277L;
+
+    private static final int MAX_LENGTH_NAME = 200;
+    private static final int MAX_LENGTH_TXT_QUERY = 4000;
+    private static final int MAX_LENGTH_TXT_FIELD = 4000;
+    private static final int MAX_LENGTH_TXT_PARAM = 4000;
+    private static final int MAX_LENGTH_DESCRIPCION = 500;
+    private static final int MAX_LENGTH_TXT_PERMISO = 50;
 
     @Autowired
     private GosSecurity gosSecurity;
@@ -102,78 +110,107 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     /**
      * @param dto
      * @throws RuleException
+     * @throws BusinessException
      */
     private void validar(QueryGEDTO dto) throws RuleException, BusinessException {
+        int stringLength;
+
+        // Obligatorios
         if (StringUtils.isBlank(dto.getName())) {
-            // EL nombre es obligatorio
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NOMBRE));
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_NAME)));
         }
 
         if (StringUtils.isBlank(dto.getTxtQuery())) {
-            // laquery
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_QUERY));
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TXT_QUERY)));
+        }
+
+        if (StringUtils.isBlank(dto.getTxtField())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TXT_FIELD)));
         }
 
         if (dto.getTipo() == null || dto.getTipo().getId() == null) {
-            // es obligatorio
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_TIPO));
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TIPO)));
         }
 
-        if (dto.getTipo().getId().longValue() != TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()) {
+        // Tamaño
+        if ((stringLength = UtilsEnum.instance.stringLengthUTF8(dto.getName())) > MAX_LENGTH_NAME) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LENGTH,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_NAME), String.valueOf(stringLength),
+                    String.valueOf(MAX_LENGTH_NAME)));
+        }
 
-            if (StringUtils.isBlank(dto.getTxtField())) {
-                // es obligatorio especificar los campos de la query
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_CAMPOS));
-            }
+        if ((stringLength = UtilsEnum.instance.stringLengthUTF8(dto.getTxtQuery())) > MAX_LENGTH_TXT_QUERY) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LENGTH,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TXT_QUERY), String.valueOf(stringLength),
+                    String.valueOf(MAX_LENGTH_TXT_QUERY)));
+        }
 
-            dto.setCodClase(ClaseQueryEnum.SELECT.getValor());
-            dto.setCodProceso(null);
-        } else {
+        if ((stringLength = UtilsEnum.instance.stringLengthUTF8(dto.getTxtField())) > MAX_LENGTH_TXT_FIELD) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LENGTH,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TXT_FIELD), String.valueOf(stringLength),
+                    String.valueOf(MAX_LENGTH_TXT_FIELD)));
+        }
+
+        if ((stringLength = UtilsEnum.instance.stringLengthUTF8(dto.getTxtParam())) > MAX_LENGTH_TXT_PARAM) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LENGTH,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TXT_PARAM), String.valueOf(stringLength),
+                    String.valueOf(MAX_LENGTH_TXT_PARAM)));
+        }
+
+        if ((stringLength = UtilsEnum.instance.stringLengthUTF8(dto.getDescription())) > MAX_LENGTH_DESCRIPCION) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LENGTH,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_DESCRIPCION), String.valueOf(stringLength),
+                    String.valueOf(MAX_LENGTH_DESCRIPCION)));
+        }
+
+        if ((stringLength = UtilsEnum.instance.stringLengthUTF8(dto.getTxtPermiso())) > MAX_LENGTH_TXT_PERMISO) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LENGTH,
+                    utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_FIELD_TXT_PERMISO), String.valueOf(stringLength),
+                    String.valueOf(MAX_LENGTH_TXT_PERMISO)));
+        }
+
+        // Sólo permitimos SELECT
+        ClaseQueryEnum clase = ParserQueryEnum.instance.getClaseQuery(dto.getTxtQuery());
+        if (clase != null) {
+            dto.setCodClase(clase.getValor());
+        }
+
+        if (dto.getCodClase() == null || dto.getCodClase() != ClaseQueryEnum.SELECT.getValor()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_SELECT));
+        }
+
+        // Tiene que tener la clausula FROM
+        if (!ParserQueryEnum.instance.tieneFrom(dto.getTxtQuery())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_FROM));
+        }
+
+        // No se permite * en la clausula SELECT
+        if (ParserQueryEnum.instance.tieneSelectAsterico(dto.getTxtQuery())) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_SELECT_PLUS));
+        }
+
+        // Seteamos valores por defecto
+        if (dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()) {
             if (dto.getCodOrden() == null) {
                 try {
                     dto.setCodOrden(getDao().obtenerOrdenMaximo(dto));
                 } catch (Exception e) {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
                 }
-                // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_ORDEN));
-            }
-            ClaseQueryEnum clase = ParserQueryEnum.instance.getClaseQuery(dto.getTxtQuery());
-            if (clase != null) {
-                dto.setCodClase(clase.getValor());
             }
 
-            if ((clase == null || clase.getValor() == ClaseQueryEnum.SELECT.getValor()) && StringUtils.isBlank(dto.getTxtField())) {
-                // es obligatorio especificar los campos de la query
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_CAMPOS));
-            }
-
-            if (dto.getCodProceso() == null)
+            if (dto.getCodProceso() == null) {
                 dto.setCodProceso(1l);
-        }
-
-        if (dto.getCodClase() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_SELECT));
-        }
-
-        if (dto.getTipo().getId().longValue() != TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()
-                || (dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()
-                        && dto.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValor())) {
-            if (!ParserQueryEnum.instance.tieneSelect(dto.getTxtQuery())) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_SELECT));
             }
-
-            if (!ParserQueryEnum.instance.tieneFrom(dto.getTxtQuery())) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_FROM));
-            }
-
-            if (ParserQueryEnum.instance.tieneSelectAsterico(dto.getTxtQuery())) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_SELECT_PLUS));
-            }
+        } else {
+            dto.setCodProceso(null);
         }
 
-        if (!StringUtils.isBlank(dto.getTxtPermiso())) {
-            dto.setTxtPermiso(StringUtils.upperCase(dto.getTxtPermiso()));
-        }
+        dto.setTxtPermiso(StringUtils.upperCase(dto.getTxtPermiso()));
     }
 
     @Override
