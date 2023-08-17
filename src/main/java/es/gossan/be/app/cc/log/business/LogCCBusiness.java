@@ -20,15 +20,13 @@ import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 
 @Component("logCCBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class LogCCBusiness extends AdapterBasicBusiness<LogCCDTO, LogCCMapper> implements ILogCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 6109629746744852803L;
     public static final String TOKEN = " # ";
 
@@ -43,6 +41,7 @@ public class LogCCBusiness extends AdapterBasicBusiness<LogCCDTO, LogCCMapper> i
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -65,23 +64,45 @@ public class LogCCBusiness extends AdapterBasicBusiness<LogCCDTO, LogCCMapper> i
     }
 
     public static final LogCCDTO getClienteASLogCCBusiness(ClienteCCDTO dto) {
-
-        LogCCDTO logDTO = new LogCCDTO();
-        logDTO.setCodAbonado(null);
-        logDTO.setCodCliente(String.valueOf(dto.getId()));
-        logDTO.setDescription("Cliente [id: " + String.valueOf(dto.getId()) + " sec: " + String.valueOf(dto.getCodSec()) + "] ");
-        return logDTO;
+        LogCCDTO log = new LogCCDTO();
+        log.setCodAbonado(null);
+        log.setCodCliente(String.valueOf(dto.getId()));
+        log.setDescription(String.format("Cliente [id: %d sec: %d] ", dto.getId(), dto.getCodSec()));
+        return log;
     }
 
     public static final LogCCDTO getAbonadoASLogCCBusiness(AbonadosCCDTO dto) {
-        LogCCDTO logDTO = new LogCCDTO();
-        logDTO.setCodAbonado(String.valueOf(dto.getId()));
+        LogCCDTO log = new LogCCDTO();
+        log.setCodAbonado(String.valueOf(dto.getId()));
+
         if (dto.getCliente() != null) {
-            logDTO.setCodCliente(String.valueOf(dto.getCliente().getId()));
+            log.setCodCliente(String.valueOf(dto.getCliente().getId()));
         } else {
-            logDTO.setCodCliente(null);
+            log.setCodCliente("null");
         }
-        logDTO.setDescription("Abonado [id: " + String.valueOf(dto.getId()) + " sec: " + String.valueOf(dto.getCodSec()) + "] ");
-        return logDTO;
+
+        log.setDescription(String.format("Abonado [id: %d sec: %d] ", dto.getId(), dto.getCodSec()));
+        return log;
+    }
+
+    public static final LogCCDTO getIncidenciasPasosASLogCCBusiness(IncidenciasPasosSPDTO incidenciasPasos) {
+        LogCCDTO log = new LogCCDTO();
+
+        if (incidenciasPasos.getIncidencia().getAbonado() != null //
+                && incidenciasPasos.getIncidencia().getAbonado().getId() != null) {
+            log.setCodAbonado(String.valueOf(incidenciasPasos.getIncidencia().getAbonado().getId()));
+        }
+
+        if (incidenciasPasos.getIncidencia() != null //
+                && incidenciasPasos.getIncidencia().getCliente() != null//
+                && incidenciasPasos.getIncidencia().getCliente().getId() != null) {
+            log.setCodCliente(String.valueOf(incidenciasPasos.getIncidencia().getCliente().getId()));
+        } else {
+            log.setCodCliente("null");
+        }
+
+        log.setDescription(String.format("Incidencia [id: %d sec: %d] ", incidenciasPasos.getIncidencia().getId(), incidenciasPasos.getCodSeq()));
+        log.setTxtDetalle(incidenciasPasos.toString());
+        return log;
     }
 }
