@@ -1330,8 +1330,14 @@
 		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
 		                                  'DD/MM/YYYY'))
 		                 -- CLIENTE
-		                 AND CL.FEC_DESDE <= SYSDATE
-		                 AND (CL.FEC_HASTA IS NULL OR CL.FEC_HASTA > SYSDATE)
+		                 AND TO_DATE (TO_CHAR (CL.FEC_DESDE, 'DD/MM/YYYY'),
+		                              'DD/MM/YYYY') <=
+		                     TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+		                 AND (   CL.FEC_HASTA IS NULL
+		                      OR TO_DATE (TO_CHAR (CL.FEC_HASTA, 'DD/MM/YYYY'),
+		                                  'DD/MM/YYYY') >
+		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
+                                  'DD/MM/YYYY'))
 		                 -- PAQUETE SERVICIO
 		                 AND TO_DATE (TO_CHAR (PS.FEC_DESDE, 'DD/MM/YYYY'),
 		                              'DD/MM/YYYY') <=
@@ -1412,8 +1418,14 @@
 		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
 		                                  'DD/MM/YYYY'))
 		                 -- CLIENTE
-		                 AND CL.FEC_DESDE <= SYSDATE
-		                 AND (CL.FEC_HASTA IS NULL OR CL.FEC_HASTA > SYSDATE)
+		                 AND TO_DATE (TO_CHAR (CL.FEC_DESDE, 'DD/MM/YYYY'),
+		                              'DD/MM/YYYY') <=
+		                     TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+		                 AND (   CL.FEC_HASTA IS NULL
+		                      OR TO_DATE (TO_CHAR (CL.FEC_HASTA, 'DD/MM/YYYY'),
+		                                  'DD/MM/YYYY') >
+		                         TO_DATE (TO_CHAR (SYSDATE, 'DD/MM/YYYY'),
+                                  'DD/MM/YYYY'))
 		                 -- ABONADO SERVICIO
 		                 AND TO_DATE (TO_CHAR (ASE.FEC_DESDE, 'DD/MM/YYYY'),
 		                              'DD/MM/YYYY') <=
