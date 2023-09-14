@@ -305,7 +305,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
         if (StringUtils.isBlank(deshabilitarValidacionFiscal)) {
             switch (TipoIdentificacionEnum.inverse(dto.getTipoIdentificador().getId().longValue())) {
                 case NIF:
-                    if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
+                    if (!ValidateCIFNIF.instance.validateNIF(dto.getTxtIndfiscal())) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID));
                     }
                     if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
@@ -314,7 +314,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
                     }
                     break;
                 case DNI:
-                    if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
+                    if (!ValidateCIFNIF.instance.validateNIF(dto.getTxtIndfiscal())) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DNI_NVALID));
                     }
                     if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
@@ -332,7 +332,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
                     }
                     break;
                 case NIE:
-                    if (!ValidateCIFNIF.instance.validarNIE(dto.getTxtIndfiscal())) {
+                    if (!ValidateCIFNIF.instance.validateNIE(dto.getTxtIndfiscal())) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID));
                     }
                     if (dto.getNacionalidad() == null || dto.getNacionalidad().getId() == null
