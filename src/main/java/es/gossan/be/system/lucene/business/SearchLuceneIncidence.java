@@ -15,4 +15,6 @@ public interface SearchLuceneIncidence {
 
     List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO query, String[] fields) throws RuleException, BusinessException;
 
+    boolean isActiveSearch();
+
 }
