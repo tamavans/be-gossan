@@ -36,7 +36,7 @@ public class UpdateIncidenceLuceneRunnableImpl implements Runnable {
             MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { IncidenciaFieldsLuceneDocument.ID.name() },
                     new StandardAnalyzer());
             queryParser.setPhraseSlop(0);
-            // deprected --> queryParser.setLowercaseExpandedTerms(true);
+
             Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
             indexWriter.deleteDocuments(query);
 

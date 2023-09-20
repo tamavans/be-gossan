@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.system.lucene.business.IndexLuceneIncidenceBusiness;
+import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 import es.gossan.common.utils.BEURI;
@@ -27,14 +27,14 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.SYSTEM.CONTROLLER_LUCENE_INCIDENCE_INDEX)
-public class ControllerIndexLucenceIncidence {
+public class ControllerLuceneIncidenceBusinessIndex {
 
-    private static Logger logger = Logger.getLogger(ControllerIndexLucenceIncidence.class);
+    private static Logger logger = Logger.getLogger(ControllerLuceneIncidenceBusinessIndex.class);
 
     @Autowired(required = true)
-    private IndexLuceneIncidenceBusiness indexLuceneIncidenceBusiness;
+    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
 
-    public ControllerIndexLucenceIncidence() {
+    public ControllerLuceneIncidenceBusinessIndex() {
         // No hacemos nada
     }
 
@@ -47,7 +47,7 @@ public class ControllerIndexLucenceIncidence {
     @PostMapping(path = "/all")
     public void all() {
         try {
-            indexLuceneIncidenceBusiness.indexAll();
+            luceneIncidenceBusiness.indexAll();
         } catch (RuleException e) {
             logger.warn(e.getMessage(), e);
             throw new UnprocessableEntity(e.getMessage());
@@ -66,7 +66,7 @@ public class ControllerIndexLucenceIncidence {
     @PostMapping(path = "/{codIncidencia}")
     public void create(@ApiParam(value = "Identificador de la incidencia a añadir en el índice") @PathVariable Long codIncidencia) {
         try {
-            indexLuceneIncidenceBusiness.createDocument(new IncidenciasPasosSPDTO(codIncidencia));
+            luceneIncidenceBusiness.createDocument(new IncidenciasPasosSPDTO(codIncidencia));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
@@ -82,7 +82,7 @@ public class ControllerIndexLucenceIncidence {
     @PutMapping(path = "/{codIncidencia}")
     public void update(@ApiParam(value = "Identificador de la incidencia a modificar en el índice") @PathVariable Long codIncidencia) {
         try {
-            indexLuceneIncidenceBusiness.updateDocument(new IncidenciasPasosSPDTO(codIncidencia));
+            luceneIncidenceBusiness.updateDocument(new IncidenciasPasosSPDTO(codIncidencia));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
@@ -98,7 +98,7 @@ public class ControllerIndexLucenceIncidence {
     @DeleteMapping(path = "/{codIncidencia}")
     public void delete(@ApiParam(value = "Identificador de la incidencia a eliminar del índice") @PathVariable Long codIncidencia) {
         try {
-            indexLuceneIncidenceBusiness.deleteDocument(new IncidenciasPasosSPDTO(codIncidencia));
+            luceneIncidenceBusiness.deleteDocument(new IncidenciasPasosSPDTO(codIncidencia));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
@@ -113,7 +113,7 @@ public class ControllerIndexLucenceIncidence {
     @GetMapping(path = "/all/status")
     public IndexAllStatusDTO allStatus() {
         try {
-            return indexLuceneIncidenceBusiness.getIndexAllStatus();
+            return luceneIncidenceBusiness.getIndexAllStatus();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
@@ -128,7 +128,22 @@ public class ControllerIndexLucenceIncidence {
     @PostMapping(path = "/all/stop")
     public void allStop() {
         try {
-            indexLuceneIncidenceBusiness.indexAllStop();
+            luceneIncidenceBusiness.indexAllStop();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @ApiOperation(value = "Indica si está activa la indexación de incidencias en Lucence")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @GetMapping(path = "/isActiveLucence")
+    public boolean isActiveLucence() {
+        try {
+            return luceneIncidenceBusiness.isActiveLucence();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();

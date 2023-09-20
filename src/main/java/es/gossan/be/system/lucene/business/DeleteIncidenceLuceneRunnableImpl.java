@@ -13,7 +13,7 @@ import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
-import es.gossan.common.dto.lucene.GosLuCliente;
+import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
 
 public class DeleteIncidenceLuceneRunnableImpl implements Runnable {
     private static final Logger logger = Logger.getLogger(DeleteIncidenceLuceneRunnableImpl.class);
@@ -32,9 +32,10 @@ public class DeleteIncidenceLuceneRunnableImpl implements Runnable {
         try (Directory indexDirectory = FSDirectory.open(pathDirectory);
                 IndexWriter indexWriter = new IndexWriter(indexDirectory, new IndexWriterConfig(new SimpleAnalyzer()))) {
 
-            MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { GosLuCliente.COD_CLIENTE.getValue() },
+            MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { IncidenciaFieldsLuceneDocument.ID.name() },
                     new StandardAnalyzer());
             queryParser.setPhraseSlop(0);
+
             Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
 
             indexWriter.deleteDocuments(query);

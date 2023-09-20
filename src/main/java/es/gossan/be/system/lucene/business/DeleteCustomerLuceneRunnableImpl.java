@@ -12,7 +12,7 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
-import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
+import es.gossan.common.dto.lucene.GosLuCliente;
 
 public class DeleteCustomerLuceneRunnableImpl implements Runnable {
 
@@ -31,7 +31,7 @@ public class DeleteCustomerLuceneRunnableImpl implements Runnable {
         try (Directory indexDirectory = FSDirectory.open(pathDirectory);
                 IndexWriter indexWriter = new IndexWriter(indexDirectory, new IndexWriterConfig(new SimpleAnalyzer()))) {
 
-            MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { IncidenciaFieldsLuceneDocument.ID.name() },
+            MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { GosLuCliente.COD_CLIENTE.getValue() },
                     new StandardAnalyzer());
             queryParser.setPhraseSlop(0);
             Query query = queryParser.parse(String.valueOf(customer));

@@ -49,7 +49,7 @@ import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.lucene.business.IndexLuceneIncidenceBusiness;
+import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -147,7 +147,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
-    private IndexLuceneIncidenceBusiness luceneIncidenceBusiness;
+    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
     @Autowired
     private IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness;
     @Autowired

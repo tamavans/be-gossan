@@ -42,6 +42,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.core.Context;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -52,7 +53,6 @@ import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
-import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
 import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -62,7 +62,7 @@ import es.gossan.common.utils.UtilsEnum;
 @Component("luceneIncidenceBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
-public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuceneIncidenceBusiness {
+public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
 
     private static final Logger logger = Logger.getLogger(LuceneIncidenceBusiness.class);
 
@@ -76,14 +76,13 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     private GosSecurity gosSecurity;
 
     private static final int DELAY = 5000;
-    private static final int MAX_HITS = 200;
     private static final String FALTA_PARAMETRO = "Falta parámetro %s";
 
     private static final String KEY_APPLICATION_EXECUTOR = "executor";
     private static final String KEY_APPLICATION_INDEX_ALL_STATUS = "indexAllStatus";
     private static final String KEY_APPLICATION_INDEX_ALL_STOP = "indexAllStop";
 
-    private boolean active;
+    private boolean activeLucence;
     private boolean indexExist;
     private Path pathDirectory;
     private String applicationMapPreKey;
@@ -93,29 +92,30 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
     @PostConstruct
     public void init() throws BusinessException {
-        active = true;
+        activeLucence = true;
+        activeSearch = false;
         indexExist = false;
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
 
         if (param == null || StringUtils.isBlank(param.getValor())) {
             logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.LUCENE_INCIDENCIA_URL));
-            active = false;
+            activeLucence = false;
         } else {
             pathDirectory = Paths.get(param.getValor());
 
             if (pathDirectory == null) {
                 logger.warn(String.format("Directorio %s no válido", param.getValor()));
-                active = false;
+                activeLucence = false;
             } else {
                 indexExist = Files.exists(pathDirectory) && Files.isDirectory(pathDirectory);
             }
         }
 
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
-        activeSearch = param != null && !StringUtils.isBlank(param.getValor());
+        if (activeLucence) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
+            activeSearch = param != null && !StringUtils.isBlank(param.getValor());
 
-        if (active) {
             applicationMapPreKey = LuceneIncidenceBusiness.class.getName() + "." + gosSecurity.getContextApp().getProfile() + ".";
 
             if (Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
@@ -134,15 +134,15 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
     @Override
     public void indexAll() throws BusinessException, RuleException {
+        if (!activeLucence) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
+        }
+
+        if (!indexAllRunningWait()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_ALL_IS_RUNNING));
+        }
+
         try {
-            if (!active) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
-            }
-
-            if (!indexAllRunningWait()) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_ALL_IS_RUNNING));
-            }
-
             logger.info("Index all incidence: Start");
 
             indexAllStatus.setStartDate(new Date());
@@ -240,8 +240,12 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
         return pathDirectory;
     }
 
-    public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidenciasPasos) throws RuleException, BusinessException {
-        if (!active) {
+    public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidenciasPasos) throws RuleException, BusinessException, ApiException {
+        if (incidenciasPasos == null) {
+            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
+        }
+
+        if (!activeLucence) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
         }
 
@@ -283,64 +287,6 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
         } catch (ParseException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e);
-        }
-
-        return listIncidenciasPasos;
-    }
-
-    @Override
-    public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO) throws RuleException, BusinessException {
-        return this.search(queryDTO, IncidenciaFieldsLuceneDocument.valuesAsString());
-    }
-
-    @Override
-    public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
-
-        if (!active) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
-        }
-
-        if (!indexExist) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_NOT_EXIST));
-        }
-
-        List<IncidenciasPasosSPDTO> listIncidenciasPasos = new ArrayList<>();
-
-        // comprobamos que se ha informado una query string
-        if (queryDTO != null && !StringUtils.isBlank(queryDTO.getQueryString())) {
-            try {
-                try (Directory directory = FSDirectory.open(pathDirectory);
-
-                        DirectoryReader dr = DirectoryReader.open(directory);) {
-
-                    IndexSearcher searcher = new IndexSearcher(dr);
-
-                    // StandardAnalyzer
-                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
-                    queryParser.setAllowLeadingWildcard(true);
-
-                    Query query = queryParser.parse(queryDTO.getQueryString());
-
-                    TopDocs topDocs = searcher.search(query, MAX_HITS);
-
-                    ScoreDoc[] hits = topDocs.scoreDocs;
-
-                    for (int i = 0; i < hits.length; i++) {
-                        int docId = hits[i].doc;
-                        Document d = searcher.doc(docId);
-                        listIncidenciasPasos.add(LuceneParserIncidence.get.incidenceFromDocument(d));
-                    }
-
-                }
-            } catch (IOException e) {
-                logger.error(e.getMessage(), e);
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-            } catch (ParseException e) {
-                logger.error(e.getMessage(), e);
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e);
-            }
-        } else {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.SEARCH_EMPTY_QUERY_STRING));
         }
 
         return listIncidenciasPasos;
@@ -416,5 +362,10 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     @Override
     public IndexAllStatusDTO getIndexAllStatus() {
         return new IndexAllStatusDTO(indexAllStatus);
+    }
+
+    @Override
+    public boolean isActiveLucence() {
+        return activeLucence;
     }
 }
