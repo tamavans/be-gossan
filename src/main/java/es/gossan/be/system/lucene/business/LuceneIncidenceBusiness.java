@@ -118,17 +118,19 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
 
             applicationMapPreKey = LuceneIncidenceBusiness.class.getName() + "." + gosSecurity.getContextApp().getProfile() + ".";
 
-            if (Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
-                Context.app.setAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
+            synchronized (LuceneIncidenceBusiness.class) {
+                if (Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
+                    Context.app.setAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
+                }
+
+                indexAllStatus = (IndexAllStatusDTO) Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
+
+                if (Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
+                    Context.app.setAttribute(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
+                }
+
+                executor = (Executor) Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
             }
-
-            indexAllStatus = (IndexAllStatusDTO) Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
-
-            if (Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
-                Context.app.setAttribute(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
-            }
-
-            executor = (Executor) Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
         }
     }
 
