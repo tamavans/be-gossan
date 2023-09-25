@@ -323,7 +323,7 @@
             </if>
             
             <if test="fecIntroduccion != null and fecHasta != null">
-                AND TO_DATE(TO_CHAR(spi.FEC_INTRODUCCION, 'DD/MM/YYYY'), 'DD/MM/YYYY') between TO_CHAR(#{fecIntroduccion}, 'DD/MM/YYYY') and  TO_CHAR(#{fecHasta}, 'DD/MM/YYYY')
+                AND TO_DATE(TO_CHAR(spi.FEC_INTRODUCCION, 'DD/MM/YYYY'), 'DD/MM/YYYY') between TO_DATE(TO_CHAR(#{fecIntroduccion}, 'DD/MM/YYYY')) and TO_DATE(TO_CHAR(#{fecHasta}, 'DD/MM/YYYY'))
             </if>
             
             <if test="fecIntroduccion != null and fecHasta == null">
