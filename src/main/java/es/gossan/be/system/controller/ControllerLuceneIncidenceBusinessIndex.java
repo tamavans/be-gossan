@@ -38,7 +38,7 @@ public class ControllerLuceneIncidenceBusinessIndex {
         // No hacemos nada
     }
 
-    @ApiOperation(value = "Crea el íncide con todas las incidencias", notes = "Si ya existe un íncide, la operación eliminará el íncide actual. Es posible seguir operando en el sistema mientras se crea el índice, aunque no estarán disponibles el total de las incidencias")
+    @ApiOperation(value = "Crea el índice con todas las incidencias", notes = "Si ya existe un índice, la operación eliminará el índice actual. Es posible seguir operando en el sistema mientras se crea el índice, aunque no estarán disponibles el total de las incidencias")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
@@ -57,7 +57,7 @@ public class ControllerLuceneIncidenceBusinessIndex {
         }
     }
 
-    @ApiOperation(value = "Añade al íncide la incidencia indicada")
+    @ApiOperation(value = "Añade al índice la incidencia indicada")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
@@ -135,15 +135,15 @@ public class ControllerLuceneIncidenceBusinessIndex {
         }
     }
 
-    @ApiOperation(value = "Indica si está activa la indexación de incidencias en Lucence")
+    @ApiOperation(value = "Indica si está activa la indexación de incidencias en Lucene")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @GetMapping(path = "/isActiveLucence")
-    public boolean isActiveLucence() {
+    @GetMapping(path = "/isActiveLucene")
+    public boolean isActiveLucene() {
         try {
-            return luceneIncidenceBusiness.isActiveLucence();
+            return luceneIncidenceBusiness.isActiveLucene();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();

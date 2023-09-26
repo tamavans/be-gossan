@@ -58,7 +58,7 @@ public class ControllerLuceneIncidenceBusinessSearch {
         }
     }
 
-    @ApiOperation(value = "Indica si está activa la búsqueda de incidencias en Lucence")
+    @ApiOperation(value = "Indica si está activa la búsqueda de incidencias en Lucene")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //

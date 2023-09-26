@@ -81,7 +81,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
     private static final String KEY_APPLICATION_INDEX_ALL_STATUS = "indexAllStatus";
     private static final String KEY_APPLICATION_INDEX_ALL_STOP = "indexAllStop";
 
-    private boolean activeLucence;
+    private boolean activeLucene;
     private boolean indexExist;
     private Path pathDirectory;
     private String applicationMapPreKey;
@@ -91,26 +91,26 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
 
     @PostConstruct
     public void init() throws BusinessException {
-        activeLucence = true;
+        activeLucene = true;
         activeSearch = false;
         indexExist = false;
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
 
         if (param == null || StringUtils.isBlank(param.getValor())) {
-            activeLucence = false;
+            activeLucene = false;
         } else {
             pathDirectory = Paths.get(param.getValor());
 
             if (pathDirectory == null) {
                 logger.warn(String.format("Directorio %s no válido", param.getValor()));
-                activeLucence = false;
+                activeLucene = false;
             } else {
                 indexExist = Files.exists(pathDirectory) && Files.isDirectory(pathDirectory);
             }
         }
 
-        if (activeLucence) {
+        if (activeLucene) {
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
             activeSearch = param != null && !StringUtils.isBlank(param.getValor());
 
@@ -134,7 +134,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
 
     @Override
     public void indexAll() throws BusinessException, RuleException {
-        if (!activeLucence) {
+        if (!activeLucene) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
         }
 
@@ -245,7 +245,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
         }
 
-        if (!activeLucence) {
+        if (!activeLucene) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
         }
 
@@ -365,7 +365,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
     }
 
     @Override
-    public boolean isActiveLucence() {
-        return activeLucence;
+    public boolean isActiveLucene() {
+        return activeLucene;
     }
 }

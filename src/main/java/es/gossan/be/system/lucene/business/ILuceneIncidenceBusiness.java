@@ -22,7 +22,7 @@ public interface ILuceneIncidenceBusiness {
 
     IndexAllStatusDTO getIndexAllStatus();
 
-    boolean isActiveLucence();
+    boolean isActiveLucene();
 
     List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidence) throws RuleException, BusinessException, ApiException;
 
