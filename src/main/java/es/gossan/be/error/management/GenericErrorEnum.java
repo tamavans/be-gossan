@@ -1,0 +1,29 @@
+package es.gossan.be.error.management;
+
+public enum GenericErrorEnum {
+
+    ERROR_0001("0001", "El campo %s es obligatorio"), //
+    ERROR_0002("0002", "El campo %s tiene un valor que no existe"), //
+    ERROR_0003("0003", "Recurso no encotrado"); //
+
+    private final String code;
+    private final String description;
+
+    private GenericErrorEnum(String code, String description) {
+        this.code = code;
+        this.description = description;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    @Override
+    public String toString() {
+        return code + ": " + description;
+    }
+}

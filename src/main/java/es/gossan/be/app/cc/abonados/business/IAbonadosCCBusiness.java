@@ -21,7 +21,7 @@ import es.gossan.common.dto.security.DomainDTO;
  */
 public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> {
 
-    List<AbonadosCCDTO> findFineGranular(AbonadosCCDTO criteria, boolean showDescTarif) throws BusinessException, RuleException;
+    List<AbonadosCCDTO> findFineGranular(AbonadosCCDTO criteria, boolean showDescTarif) throws BusinessException, RuleException, ApiException;
 
     /**
      * devuelve el número de versiones posteriores a la fecha de baja

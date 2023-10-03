@@ -10,9 +10,13 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosDescTarifCCDTO;
 
 @Component("abonadosDescTarifCCBusiness")
@@ -24,6 +28,14 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
      * serial uid
      */
     private static final long serialVersionUID = 8009382843768900923L;
+
+    private ClassIdEnum classId = ClassIdEnum.CLASS_0001;
+    String errorCode = String.format("%s%s", classId.getCode(), GenericErrorEnum.ERROR_0001.getCode());
+
+    private static final String DTO = "DTO";
+    private static final String ABONADO = "abonado";
+    private static final String ABONADO_ID = "abonado.id";
+    private static final String ABONADO_FEC_DESDE = "abonado.fecDesde";
 
     @Override
     @Autowired(required = true)
@@ -46,10 +58,19 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<Long> descuentosPorFechas(AbonadosDescTarifCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getAbonado().getFecDesde() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
+    public List<Long> descuentosPorFechas(AbonadosDescTarifCCDTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), DTO), errorCode);
+
+        if (dto.getAbonado() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO), errorCode);
+
+        if (dto.getAbonado().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO_ID), errorCode);
+
+        if (dto.getAbonado().getFecDesde() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO_FEC_DESDE), errorCode);
 
         try {
             return getDao().descuentosPorFechas(dto);
@@ -60,10 +81,16 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<AbonadosDescTarifCCDTO> obtenerDescuentosAbonado(AbonadosDescTarifCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
+    public List<AbonadosDescTarifCCDTO> obtenerDescuentosAbonado(AbonadosDescTarifCCDTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), DTO), errorCode);
+
+        if (dto.getAbonado() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO), errorCode);
+
+        if (dto.getAbonado().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO_ID), errorCode);
 
         try {
             return getDao().obtenerDescuentosAbonado(dto);

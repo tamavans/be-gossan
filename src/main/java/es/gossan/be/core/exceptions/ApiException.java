@@ -11,4 +11,15 @@ public class ApiException extends BusinessInternalException {
     public ApiException(String message) {
         super(message);
     }
+
+    private String code;
+
+    public ApiException(String message, String code) {
+        super(message);
+        this.code = code;
+    }
+
+    public String getCode() {
+        return code;
+    }
 }

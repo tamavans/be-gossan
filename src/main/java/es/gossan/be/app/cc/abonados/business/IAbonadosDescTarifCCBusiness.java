@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.abonados.AbonadosDescTarifCCDTO;
 
@@ -13,7 +14,7 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosDescTarifCCDTO;
  * @author jmsanchezmartagon *
  */
 public interface IAbonadosDescTarifCCBusiness extends IBasicBusiness<AbonadosDescTarifCCDTO, AbonadosDescTarifCCMapper> {
-    List<Long> descuentosPorFechas(AbonadosDescTarifCCDTO dto) throws BusinessException;
+    List<Long> descuentosPorFechas(AbonadosDescTarifCCDTO dto) throws BusinessException, ApiException;
 
-    List<AbonadosDescTarifCCDTO> obtenerDescuentosAbonado(AbonadosDescTarifCCDTO dto) throws BusinessException;
+    List<AbonadosDescTarifCCDTO> obtenerDescuentosAbonado(AbonadosDescTarifCCDTO dto) throws BusinessException, ApiException;
 }

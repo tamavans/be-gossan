@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
@@ -26,6 +27,7 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
     private class UnprocessableEntityReturn {
         private String message;
         private String type;
+        private String code;
 
         @SuppressWarnings("unused")
         public String getMessage() {
@@ -44,15 +46,39 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
         public void setType(String type) {
             this.type = type;
         }
+
+        @SuppressWarnings("unused")
+        public String getCode() {
+            return code;
+        }
+
+        public void setCode(String code) {
+            this.code = code;
+        }
     }
 
     @Autowired
     ObjectMapper objectMapper;
 
     @ExceptionHandler(value = { UnprocessableEntity.class })
-    protected ResponseEntity<Object> handleRuleError(RuntimeException runtimeException, WebRequest request) {
+    protected ResponseEntity<Object> handleUnprocessableEntity(RuntimeException runtimeException, WebRequest request) {
         try {
-            if (runtimeException.getCause() != null) {
+            if (runtimeException.getCause() instanceof ApiException) {
+                ApiException apiException = (ApiException) runtimeException.getCause();
+                UnprocessableEntityReturn unprocessableEntityReturn = new UnprocessableEntityReturn();
+                unprocessableEntityReturn.setType(apiException.getClass().getSimpleName());
+                unprocessableEntityReturn.setMessage(apiException.getMessage());
+
+                if (apiException.getCode() != null)
+                    unprocessableEntityReturn.setCode(apiException.getCode());
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+
+                return handleExceptionInternal(apiException, objectMapper.writeValueAsString(unprocessableEntityReturn), httpHeaders,
+                        HttpStatus.UNPROCESSABLE_ENTITY, request);
+
+            } else if (runtimeException.getCause() != null) {
 
                 UnprocessableEntityReturn unprocessableEntityReturn = new UnprocessableEntityReturn();
                 unprocessableEntityReturn.setType(runtimeException.getCause().getClass().getSimpleName());
