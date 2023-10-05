@@ -12,19 +12,18 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
-import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
 
 public class DeleteIncidenceLuceneRunnableImpl implements Runnable {
     private static final Logger logger = Logger.getLogger(DeleteIncidenceLuceneRunnableImpl.class);
 
     private Path pathDirectory;
-    private IncidenciasPasosSPDTO incidence;
+    private long codIncidence;
 
-    public DeleteIncidenceLuceneRunnableImpl(Path pathDirectory, IncidenciasPasosSPDTO incidence) {
+    public DeleteIncidenceLuceneRunnableImpl(Path pathDirectory, long codIncidence) {
         super();
         this.pathDirectory = pathDirectory;
-        this.incidence = incidence;
+        this.codIncidence = codIncidence;
     }
 
     @Override
@@ -36,7 +35,7 @@ public class DeleteIncidenceLuceneRunnableImpl implements Runnable {
                     new StandardAnalyzer());
             queryParser.setPhraseSlop(0);
 
-            Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
+            Query query = queryParser.parse(String.valueOf(codIncidence));
 
             indexWriter.deleteDocuments(query);
             indexWriter.commit();

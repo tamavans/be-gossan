@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -31,8 +32,10 @@ public class ControllerLuceneIncidenceBusinessIndex {
 
     private static Logger logger = Logger.getLogger(ControllerLuceneIncidenceBusinessIndex.class);
 
-    @Autowired(required = true)
+    @Autowired
     private ILuceneIncidenceBusiness luceneIncidenceBusiness;
+    @Autowired
+    private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
 
     public ControllerLuceneIncidenceBusinessIndex() {
         // No hacemos nada
@@ -66,7 +69,7 @@ public class ControllerLuceneIncidenceBusinessIndex {
     @PostMapping(path = "/{codIncidencia}")
     public void create(@ApiParam(value = "Identificador de la incidencia a añadir en el índice") @PathVariable Long codIncidencia) {
         try {
-            luceneIncidenceBusiness.createDocument(new IncidenciasPasosSPDTO(codIncidencia));
+            luceneIncidenceBusiness.createDocument(incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(codIncidencia)).get(0));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
@@ -82,7 +85,7 @@ public class ControllerLuceneIncidenceBusinessIndex {
     @PutMapping(path = "/{codIncidencia}")
     public void update(@ApiParam(value = "Identificador de la incidencia a modificar en el índice") @PathVariable Long codIncidencia) {
         try {
-            luceneIncidenceBusiness.updateDocument(new IncidenciasPasosSPDTO(codIncidencia));
+            luceneIncidenceBusiness.updateDocument(incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(codIncidencia)).get(0));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
@@ -98,7 +101,7 @@ public class ControllerLuceneIncidenceBusinessIndex {
     @DeleteMapping(path = "/{codIncidencia}")
     public void delete(@ApiParam(value = "Identificador de la incidencia a eliminar del índice") @PathVariable Long codIncidencia) {
         try {
-            luceneIncidenceBusiness.deleteDocument(new IncidenciasPasosSPDTO(codIncidencia));
+            luceneIncidenceBusiness.deleteDocument(codIncidencia);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
