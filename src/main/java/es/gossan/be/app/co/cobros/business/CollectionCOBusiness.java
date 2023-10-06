@@ -574,6 +574,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return titular.toString();
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException {
         Long codIntroCartera = null;
@@ -697,6 +698,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * @return Double Devuelve el importe amortizado
      * @throws BusinessException
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Double amortizar(CollectionsCODTO dtoCO) throws BusinessException {
         Double importeAmortizado = 0d;
@@ -712,11 +714,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     dtoCO.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getId());
 
-                    try {
-                        deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
-                    } catch (RuleException re) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
-                    }
+                    deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
 
                     // comprobar que es un deuda en cartera
                     if (deuda != null && deuda.getImpDebe() != null && deuda.getImpDebe() > 0) {
@@ -883,11 +881,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         log.setTxtOperacion(LogCCBusiness.OPERACION.AMORTIZAR.name());
                         log.setDescription("[ cliente: " + String.valueOf(dtoCO.getCodCliente()) + "; cic:"
                                 + String.valueOf(dtoCO.getCodIntroCartera()) + "; nf:" + String.valueOf(dtoCO.getNumfactinterno()) + "] ");
-                        try {
-                            logCCBusiness.create(log);
-                        } catch (Exception e) {
-                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                        }
+                        logCCBusiness.create(log);
                     }
 
                     double impAmortizado;
@@ -1007,6 +1001,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return cancelado;
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Double refinanciarDeuda(CollectionsCODTO dto) throws BusinessException, RuleException {
         Double resultado = null;
@@ -1265,6 +1260,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * 
      * @throws ApiException
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Integer vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
