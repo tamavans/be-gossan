@@ -16,6 +16,7 @@ import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -29,44 +30,45 @@ public class AbonadosDescTarifCCBusinessTest {
     @Mock
     private AbonadosDescTarifCCMapper abonadosDescTarifCCDAO;
 
-    private static final String DTO = "DTO";
     private static final String ABONADO = "abonado";
     private static final String ABONADO_ID = "abonado.id";
     private static final String ABONADO_FEC_DESDE = "abonado.fecDesde";
-    private static final String ERROR_CODE = "00010001";
 
     @Test
     public void descuentosPorFechasThrowApiExceptionWhenDtoIsNull() {
         final AbonadosDescTarifCCDTO abonado = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), DTO);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.descuentosPorFechas(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
     public void descuentosPorFechasThrowApiExceptionWhenAbonadoIsNull() {
         final AbonadosDescTarifCCDTO abonado = new AbonadosDescTarifCCDTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.descuentosPorFechas(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Test
     public void descuentosPorFechasThrowApiExceptionWhenAbonadoIdIsNull() {
         final AbonadosDescTarifCCDTO abonado = new AbonadosDescTarifCCDTO();
         abonado.setAbonado(new AbonadosCCDTO());
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO_ID);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO_ID);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.descuentosPorFechas(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Test
@@ -75,12 +77,13 @@ public class AbonadosDescTarifCCBusinessTest {
         final AbonadosCCDTO ab = new AbonadosCCDTO();
         ab.setId(1L);
         abonado.setAbonado(ab);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO_FEC_DESDE);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO_FEC_DESDE);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.descuentosPorFechas(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Test
@@ -101,35 +104,38 @@ public class AbonadosDescTarifCCBusinessTest {
     @Test
     public void obtenerDescuentosAbonadoThrowApiExceptionWhenDtoIsNull() {
         final AbonadosDescTarifCCDTO abonado = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), DTO);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.obtenerDescuentosAbonado(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
     public void obtenerDescuentosAbonadoThrowApiExceptionWhenAbonadoIsNull() {
         final AbonadosDescTarifCCDTO abonado = new AbonadosDescTarifCCDTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.obtenerDescuentosAbonado(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Test
     public void obtenerDescuentosAbonadoThrowApiExceptionWhenAbonadoIdIsNull() {
         final AbonadosDescTarifCCDTO abonado = new AbonadosDescTarifCCDTO();
         abonado.setAbonado(new AbonadosCCDTO());
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription(), ABONADO_ID);
+        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO_ID);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosDescTarifCCBusiness.obtenerDescuentosAbonado(abonado));
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode()).isEqualTo(ERROR_CODE);
+        Assertions.assertThat(((ApiException) error).getCode())
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Test
