@@ -56,6 +56,8 @@ public class ControllerCCPenalizacionAbonado {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
         return list;
     }
@@ -71,6 +73,8 @@ public class ControllerCCPenalizacionAbonado {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -83,6 +87,8 @@ public class ControllerCCPenalizacionAbonado {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -172,6 +178,8 @@ public class ControllerCCPenalizacionAbonado {
             throw new InternalErrorException();
         } catch (ParseException e) {
             throw new UnprocessableEntity(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_DATE));
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -185,6 +193,8 @@ public class ControllerCCPenalizacionAbonado {
             throw new InternalErrorException();
         } catch (ParseException e) {
             throw new UnprocessableEntity(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_DATE));
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

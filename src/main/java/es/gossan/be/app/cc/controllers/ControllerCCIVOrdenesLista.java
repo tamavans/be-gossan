@@ -42,11 +42,13 @@ public class ControllerCCIVOrdenesLista extends BasicController<IVOrdenListaCCDT
         return logger;
     }
 
+    @Override
     @RequestMapping(path = "/{id}", method = RequestMethod.GET)
     public IVOrdenListaCCDTO obtenerPorID(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
+    @Override
     @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
     public void delete(@PathVariable Long id) {
         throw new ServiceUnavailableException();
@@ -61,6 +63,8 @@ public class ControllerCCIVOrdenesLista extends BasicController<IVOrdenListaCCDT
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

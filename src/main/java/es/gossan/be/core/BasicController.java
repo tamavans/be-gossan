@@ -53,6 +53,8 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
         return list;
     }
@@ -75,6 +77,8 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         } catch (BusinessException be) {
             getLogger().error(be.getMessage(), be);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -95,6 +99,8 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         } catch (BusinessException be) {
             getLogger().error(be.getMessage(), be);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

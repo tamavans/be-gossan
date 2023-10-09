@@ -18,6 +18,9 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -28,10 +31,12 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IVAlmacenCCMapper> implements IIVAlmacenCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -1030342053236753280L;
+
+    private ClassIdEnum classId = ClassIdEnum.CLASS_0002;
+
+    private static final String NAME = "name";
+    private static final String COD_ARTICULO = "codArticulo";
 
     @Autowired
     private GosSecurity gosSecurity;
@@ -76,10 +81,11 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
         validateCC(dto);
     }
 
-    private void validateCC(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
-        if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ALMACEN_VAL_NAME));
-        }
+    private void validateCC(IVAlmacenCCDTO dto) throws RuleException, BusinessException, ApiException {
+
+        if (StringUtils.isBlank(dto.getName()))
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
 
         try {
             if (getDao().exists(dto) > 0) {
@@ -92,10 +98,12 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
         }
     }
 
+    @Override
     public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO criteria) throws BusinessException {
         if (criteria == null || criteria.getCodArticulo() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }
+
         try {
             return getDao().obtenerAlmacenesPorAticulo(criteria);
         } catch (Exception e) {

@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ra.llamadas.business.IAcumuladoRABusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -65,7 +66,7 @@ public class LlamadasLegRABusiness {
     public LlamadasLegRABusiness() {
     }
 
-    public synchronized List<LlamadaRADTO> obtenerLlamadas(LlamadaRADTO dto) throws BusinessException {
+    public synchronized List<LlamadaRADTO> obtenerLlamadas(LlamadaRADTO dto) throws BusinessException, ApiException {
         List<LlamadaRADTO> list = Collections.emptyList();
 
         try {
@@ -80,7 +81,7 @@ public class LlamadasLegRABusiness {
         return list;
     }
 
-    private List<LlamadaRADTO> obtenerLlamadasDisco(LlamadaRADTO dto) throws BusinessException, RuleException {
+    private List<LlamadaRADTO> obtenerLlamadasDisco(LlamadaRADTO dto) throws BusinessException, RuleException, ApiException {
         List<LlamadaRADTO> list = null;
 
         if (dto != null && dto.getCodCliente() != null && dto.getCodPeriodo() != null) {

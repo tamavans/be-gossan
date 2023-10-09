@@ -202,7 +202,8 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
         return null;
     }
 
-    private void aplicarServiciosPim(AbonadosCCDTO abonado, AplicarCambiosPimDTO aplicarCambiosPim) throws BusinessException, RuleException {
+    private void aplicarServiciosPim(AbonadosCCDTO abonado, AplicarCambiosPimDTO aplicarCambiosPim)
+            throws BusinessException, RuleException, ApiException {
 
         if (abonado.getServicios() == null) {
             abonado.setServicios(new ArrayList<>());

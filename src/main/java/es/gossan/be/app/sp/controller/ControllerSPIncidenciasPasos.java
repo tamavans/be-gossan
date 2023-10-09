@@ -134,6 +134,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         return logger;
     }
 
+    @Override
     @RequestMapping(path = "/{id}", method = RequestMethod.GET)
     public IncidenciasPasosSPDTO obtenerPorID(@PathVariable Long id) {
         try {
@@ -147,6 +148,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -163,10 +166,12 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
-    private void recuperarDatosClienteAbonadoDireccion(IncidenciasPasosSPDTO i) throws BusinessException, RuleException {
+    private void recuperarDatosClienteAbonadoDireccion(IncidenciasPasosSPDTO i) throws BusinessException, RuleException, ApiException {
         if (i != null && i.getIncidencia() != null && i.getIncidencia().getCliente() != null && i.getIncidencia().getCliente().getId() != null) {
             i.getIncidencia().setCliente(clienteCCBusiness.clienteBasicoPorID(i.getIncidencia().getCliente()));
             if (i.getIncidencia().getAbonado() != null && //
@@ -210,6 +215,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
     //
@@ -267,6 +274,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
         return list;
     }
@@ -280,6 +289,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -302,6 +313,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
 
     }
@@ -315,6 +328,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -365,6 +380,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
         return is;
     }
@@ -469,6 +486,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

@@ -217,7 +217,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         return payDTO;
     }
 
-    private String findReferencia(CarteraCODTO cartera) throws BusinessException, RuleException {
+    private String findReferencia(CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         FormaPagoCODTO formaPago = null;
         ClienteCCDTO cliente = null;
 

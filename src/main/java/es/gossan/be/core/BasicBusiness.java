@@ -41,6 +41,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
     /**
      * {@inheritDoc}
      */
+    @Override
     public E create(E dto) throws BusinessException, RuleException, ApiException {
         E create = null;
 
@@ -70,6 +71,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      * 
      * @throws ApiException
      */
+    @Override
     public void delete(E dto) throws BusinessException, RuleException, ApiException {
         securityDelete(dto);
         beforeDelete(dto);
@@ -86,6 +88,7 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
     /**
      * {@inheritDoc}
      */
+    @Override
     public E modify(E dto) throws BusinessException, RuleException, ApiException {
         E modify = null;
 
@@ -105,8 +108,11 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
 
     /**
      * {@inheritDoc}
+     * 
+     * @throws ApiException
      */
-    public E findById(E dto) throws BusinessException, RuleException {
+    @Override
+    public E findById(E dto) throws BusinessException, RuleException, ApiException {
         E find = null;
 
         beforeFindById(dto);
@@ -125,8 +131,11 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
 
     /**
      * {@inheritDoc}
+     * 
+     * @throws ApiException
      */
-    public List<E> findAll(E dto) throws BusinessException, RuleException {
+    @Override
+    public List<E> findAll(E dto) throws BusinessException, RuleException, ApiException {
         List<E> find = null;
 
         securityFindAll(dto);
@@ -143,8 +152,11 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
 
     /**
      * {@inheritDoc}
+     * 
+     * @throws ApiException
      */
-    public List<E> find(E dto) throws BusinessException, RuleException {
+    @Override
+    public List<E> find(E dto) throws BusinessException, RuleException, ApiException {
         List<E> find = null;
 
         securityFind(dto);
@@ -427,8 +439,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void beforeFindById(E dto) throws RuleException, BusinessException;
+    protected abstract void beforeFindById(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer despues de buscar por id.
@@ -437,8 +450,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void afterFindById(E dto) throws RuleException, BusinessException;
+    protected abstract void afterFindById(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer antes de buscar todos.
@@ -467,8 +481,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract E beforeFind(E dto) throws RuleException, BusinessException;
+    protected abstract E beforeFind(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * implementa las operaciones a realizar hacer despues de buscar.

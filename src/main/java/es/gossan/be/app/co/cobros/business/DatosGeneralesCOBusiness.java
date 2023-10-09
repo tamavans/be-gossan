@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cobros.mapper.DatosGeneralesCOMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -35,7 +36,7 @@ public class DatosGeneralesCOBusiness extends AdapterBasicBusiness<DatosGenerale
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public DatosGeneralesCODTO obtenerDatos() throws BusinessException {
+    public DatosGeneralesCODTO obtenerDatos() throws BusinessException, ApiException {
         try {
             List<DatosGeneralesCODTO> l = this.find(null);
             if (l != null && !l.isEmpty()) {

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -39,7 +40,7 @@ public class AbonadoServicioCalcularFecha {
         }
     }
 
-    public Optional<Date> obtenerFecha(Date initDate, PaqueteServicioMKDTO identificadorServicio) throws BusinessException {
+    public Optional<Date> obtenerFecha(Date initDate, PaqueteServicioMKDTO identificadorServicio) throws BusinessException, ApiException {
 
         List<PaqueteServicioMKDTO> listaServicio;
         try {

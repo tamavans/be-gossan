@@ -9,5 +9,5 @@ public interface IHoradadaBusiness {
 
     void contratarInternetPorDia(ContratarInternetPorDiaDTO dto) throws RuleException, BusinessException, ApiException;
 
-    void activarInternetPorDia() throws RuleException, BusinessException;
+    void activarInternetPorDia() throws RuleException, BusinessException, ApiException;
 }

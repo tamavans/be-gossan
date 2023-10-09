@@ -61,7 +61,7 @@ public interface ICollectionCOBusiness {
      */
     Integer vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
-    Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException;
+    Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException, ApiException;
 
     Double amortizar(CollectionsCODTO dtoCO) throws BusinessException;
 }

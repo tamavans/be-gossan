@@ -49,7 +49,8 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
     @Autowired
     private IClienteMailBusiness clienteMailBusiness;
 
-    public void chargesCreditCard(CobroCODTO cobro) throws BusinessException, RuleException {
+    @Override
+    public void chargesCreditCard(CobroCODTO cobro) throws BusinessException, RuleException, ApiException {
         List<ResponseCobroCODTO> listErrorChargeCreditCard = new ArrayList<>();
         List<FormaPagoCODTO> listFormaPago = null;
         List<CarteraCODTO> listCartera = null;

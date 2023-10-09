@@ -17,6 +17,7 @@ import es.gossan.be.app.re.informes.business.IInformesREBusiness;
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingException;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -50,6 +51,8 @@ public class ControllerREReporting {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
         if (infoDTO != null) {
             dto.setIstream(new ByteArrayInputStream(infoDTO.getInforme().getBytes(Charset.forName("UTF-8"))));
@@ -71,6 +74,8 @@ public class ControllerREReporting {
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
                 throw new InternalErrorException();
+            } catch (ApiException ae) {
+                throw new UnprocessableEntity(ae.getMessage(), ae);
             }
         } else {
             throw new NotFoundRequestException();
@@ -86,6 +91,8 @@ public class ControllerREReporting {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
 
     }
@@ -99,6 +106,8 @@ public class ControllerREReporting {
         } catch (BusinessException | ReportingException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -111,6 +120,8 @@ public class ControllerREReporting {
         } catch (BusinessException | ReportingException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }

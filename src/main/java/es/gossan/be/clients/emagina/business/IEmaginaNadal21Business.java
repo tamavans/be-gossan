@@ -8,6 +8,6 @@ public interface IEmaginaNadal21Business {
 
     void contratarEmaginaTvNadal21(Long codCliente) throws RuleException, BusinessException, ApiException;
 
-    String controlEmaginaTvNadal21(Integer meses, Integer dias) throws BusinessException, RuleException;
+    String controlEmaginaTvNadal21(Integer meses, Integer dias) throws BusinessException, RuleException, ApiException;
 
 }

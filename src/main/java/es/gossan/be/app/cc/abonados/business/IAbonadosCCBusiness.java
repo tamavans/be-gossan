@@ -133,7 +133,7 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
 
-    AbonadosCCDTO findByIdWithServices(AbonadosCCDTO abonado) throws RuleException, BusinessException;
+    AbonadosCCDTO findByIdWithServices(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
 
     void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 

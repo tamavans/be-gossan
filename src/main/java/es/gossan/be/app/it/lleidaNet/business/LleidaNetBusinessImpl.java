@@ -229,7 +229,8 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
 
     }
 
-    private SignatureDTO generateSignature(Integer configId, StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException {
+    private SignatureDTO generateSignature(Integer configId, StreamDTO streamContrato, Long codCliente)
+            throws BusinessException, RuleException, ApiException {
         SignatureDTO signature = new SignatureDTO();
         ClienteCCDTO cliente = null;
         SignatoryDTO signatory = null;

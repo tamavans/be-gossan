@@ -20,6 +20,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -107,7 +108,7 @@ public class MigrationAvatelAteneaBusinessValidationTest {
     }
 
     @Test
-    public void shouldThrowRuleWhen_SubscriberIsDismiss() throws RuleException, BusinessException {
+    public void shouldThrowRuleWhen_SubscriberIsDismiss() throws RuleException, BusinessException, ApiException {
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
         migrationSubscriber.setCustomerId(1l);
@@ -130,7 +131,7 @@ public class MigrationAvatelAteneaBusinessValidationTest {
     }
 
     @Test
-    public void shouldThrowRuleWhen_SubscriberIsNotInstall() throws RuleException, BusinessException {
+    public void shouldThrowRuleWhen_SubscriberIsNotInstall() throws RuleException, BusinessException, ApiException {
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
         migrationSubscriber.setCustomerId(1l);
@@ -154,7 +155,7 @@ public class MigrationAvatelAteneaBusinessValidationTest {
     }
 
     @Test
-    public void shouldThrowRuleWhen_SubscriberInstallAndOperationDateIsEqualBefore() throws RuleException, BusinessException {
+    public void shouldThrowRuleWhen_SubscriberInstallAndOperationDateIsEqualBefore() throws RuleException, BusinessException, ApiException {
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
         migrationSubscriber.setCustomerId(1l);
@@ -186,7 +187,7 @@ public class MigrationAvatelAteneaBusinessValidationTest {
     }
 
     @Test
-    public void shouldThrowRuleWhen_OptionalServicesNotExistsInSelectedPackage() throws RuleException, BusinessException {
+    public void shouldThrowRuleWhen_OptionalServicesNotExistsInSelectedPackage() throws RuleException, BusinessException, ApiException {
         // given
         final MigrationSubscriber migrationSubscriber = new MigrationSubscriber();
         migrationSubscriber.setCustomerId(1l);

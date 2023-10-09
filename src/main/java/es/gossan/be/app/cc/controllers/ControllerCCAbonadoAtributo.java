@@ -43,6 +43,8 @@ public class ControllerCCAbonadoAtributo {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
         return list;
     }
@@ -61,6 +63,8 @@ public class ControllerCCAbonadoAtributo {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -73,6 +77,8 @@ public class ControllerCCAbonadoAtributo {
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

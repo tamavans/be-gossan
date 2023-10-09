@@ -5,11 +5,12 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.core.BasicDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 
 /**
@@ -60,8 +61,8 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeCreate(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
         }
     }
 
@@ -72,8 +73,8 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeDelete(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
         }
     }
 
@@ -83,17 +84,13 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
 
     @Override
     protected void beforeModify(E dto) throws RuleException, BusinessException, ApiException {
-        // if (dto == null || dto.getId() == null || dto.getId().intValue() <= 0) {
-        if (dto == null || dto.getId() == null) {
-            String explain = "";
-            if (dto == null) {
-                explain = " # El dto es nulo";
-            }
-            if (dto != null && dto.getId() == null) {
-                explain += " # el id del dto es nulo ";
-            }
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName() + "Desc: " + explain);
+        if (dto == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+        }
+        if (dto.getId() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), "id"),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
         }
     }
 
@@ -102,18 +99,20 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     }
 
     @Override
-    protected void beforeFindById(E dto) throws RuleException, BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
-        }
+    protected void beforeFindById(E dto) throws RuleException, BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+        if (dto.getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), "id"),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Override
-    protected void afterFindById(E dto) throws RuleException, BusinessException {
-        if (dto == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
-        }
+    protected void afterFindById(E dto) throws RuleException, BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0004.getCode()));
     }
 
     @Override
@@ -125,11 +124,10 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     }
 
     @Override
-    protected E beforeFind(E dto) throws RuleException, BusinessException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
-        }
+    protected E beforeFind(E dto) throws RuleException, BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
         return dto;
     }
 

@@ -2,6 +2,7 @@ package es.gossan.be.app.co.cobros.business;
 
 import es.gossan.be.app.co.cobros.mapper.DatosGeneralesCOMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.co.cobros.DatosGeneralesCODTO;
 
@@ -12,5 +13,5 @@ import es.gossan.common.dto.app.co.cobros.DatosGeneralesCODTO;
  */
 public interface IDatosGeneralesCOBusiness extends IBasicBusiness<DatosGeneralesCODTO, DatosGeneralesCOMapper> {
 
-    DatosGeneralesCODTO obtenerDatos() throws BusinessException;
+    DatosGeneralesCODTO obtenerDatos() throws BusinessException, ApiException;
 }

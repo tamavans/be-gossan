@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -95,9 +96,11 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     /**
      * El formato para el número de una refinanciación sera "Refinanciación 10004. Pago 3 de 3. "
+     * 
+     * @throws ApiException
      */
     private void conceptosRefinanciacion(String numRefinanciacionOrigen, String numRefinanciacion, List<InvoiceConceptDTO> listInvoiceConcept)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
         InvoiceConceptDTO invoiceConcept = null;
         IntroCarteraCODTO introCartera = null;
         List<IntroCarteraCODTO> listIntroCarteraDTO = null;
@@ -125,7 +128,8 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
         }
     }
 
-    private Long buscarCodIntroCarteraOriginalDeuda(Long codCliente, String numFactura, Long numFactInterno) throws BusinessException, RuleException {
+    private Long buscarCodIntroCarteraOriginalDeuda(Long codCliente, String numFactura, Long numFactInterno)
+            throws BusinessException, RuleException, ApiException {
         IntroCarteraCODTO introCartera = new IntroCarteraCODTO();
         List<IntroCarteraCODTO> listIntroCartera = null;
 
@@ -150,7 +154,7 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
     }
 
     @Override
-    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
+    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         ErroresRecepcionCSBDTO error = null;
         InvoiceRequestDTO invoiceRequest = new InvoiceRequestDTO();
         InvoiceDTO invoice = new InvoiceDTO();

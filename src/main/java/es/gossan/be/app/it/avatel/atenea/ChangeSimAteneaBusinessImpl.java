@@ -108,7 +108,7 @@ public class ChangeSimAteneaBusinessImpl implements ChangeSimAteneaBusiness {
         cargosBIBusiness.create(cargo);
     }
 
-    private Optional<ConceptosBIDTO> obtenerConceptoCargo() throws BusinessException, RuleException {
+    private Optional<ConceptosBIDTO> obtenerConceptoCargo() throws BusinessException, RuleException, ApiException {
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COD_CONCEPTO_ATENEA_CAMBIO_SIM);
 
@@ -122,7 +122,7 @@ public class ChangeSimAteneaBusinessImpl implements ChangeSimAteneaBusiness {
         return Optional.empty();
     }
 
-    private PeriodosBIDTO obtenerPeriodoActual(Long customerId) throws BusinessException, RuleException {
+    private PeriodosBIDTO obtenerPeriodoActual(Long customerId) throws BusinessException, RuleException, ApiException {
         PeriodosBIDTO filtroPeriodoCliente = new PeriodosBIDTO();
         filtroPeriodoCliente.setCodCliente(customerId);
         PeriodosBIDTO periodoActual = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(filtroPeriodoCliente);

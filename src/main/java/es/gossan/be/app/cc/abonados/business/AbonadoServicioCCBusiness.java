@@ -152,7 +152,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         dto.setFecHasta(getDefaultFecHasta(dto));
     }
 
-    public Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException {
+    @Override
+    public Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException, ApiException {
 
         if (dto.getAbonado().getFecInstalacion() != null && dto.getAbonado().getPaquete() != null && dto.getAbonado().getPaquete().getId() != null
                 && dto.getFecHasta() == null) {
@@ -171,7 +172,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         return dto.getFecHasta();
     }
 
-    private void configuracionServicioFacturacionIncial(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+    private void configuracionServicioFacturacionIncial(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
         ServiciosMKDTO servicio = serviciosMKBusiness.findById(dto.getServicio());
 
         if (servicio != null && servicio.getIndFacturacion() != null
@@ -184,7 +185,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    private void configurarValoresDefectoServicioPaquete(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+    private void configurarValoresDefectoServicioPaquete(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (StringUtils.isBlank(dto.getTxtConcepto()) || dto.getImpPrecio() == null) {
             PaqueteServicioMKDTO idPaqueteServicio = new PaqueteServicioMKDTO();
             idPaqueteServicio.setServicio(new ServiciosMKDTO(dto.getServicio().getId()));
@@ -279,6 +280,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     /**
      * {@inheritDoc}
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoServicioCCDTO> obtenerServiciosVigentesAbonados(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
         List<AbonadoServicioCCDTO> list = null;
@@ -428,6 +430,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     /**
      * {@inheritDoc}
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         try {
@@ -494,6 +497,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoServicioCCDTO> findBasic(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null) {
@@ -582,6 +586,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     /**
      * {@inheritDoc}
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         try {
@@ -648,6 +653,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     /**
      * {@inheritDoc}
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoServicioCCDTO> buscarSuspension(AbonadoServicioCCDTO dto) throws BusinessException {
         try {

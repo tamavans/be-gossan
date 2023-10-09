@@ -31,7 +31,7 @@ public class ServicioOpencablePRBusinessTest {
     @Mock
     private IUtilsMessages UtilsMessagesEnum;
 
-    @Test(expected = BusinessException.class)
+    @Test(expected = ApiException.class)
     public void shouldNotBeMissingParameter() throws BusinessException, RuleException, ApiException {
         // when
         servicioOpencablePRBusiness.create(null);

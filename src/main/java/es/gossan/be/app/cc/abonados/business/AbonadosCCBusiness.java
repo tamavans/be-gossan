@@ -979,7 +979,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private String getBodyMessage(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessException, RuleException {
+    private String getBodyMessage(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessException, RuleException, ApiException {
         try {
             MessageAbonadoDTO messageAbonado = new MessageAbonadoDTO();
 
@@ -1560,7 +1560,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    protected void beforeFindById(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeFindById(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeFindById(dto);
 
         if (dto.getCliente() == null) {
@@ -1574,7 +1574,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    protected void afterFindById(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    protected void afterFindById(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
         List<PenalizacionAbonadoCCDTO> penalizaciones = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
         if (penalizaciones != null && !penalizaciones.isEmpty()) {
@@ -1920,7 +1920,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private IVStocksAtributosCCDTO recuperarDelAlmacen(AbonadoArticuloCCDTO dto, boolean filtrarAbonado) throws RuleException, BusinessException {
+    private IVStocksAtributosCCDTO recuperarDelAlmacen(AbonadoArticuloCCDTO dto, boolean filtrarAbonado)
+            throws RuleException, BusinessException, ApiException {
 
         IVStocksAtributosCCDTO item = new IVStocksAtributosCCDTO();
         item.setCodAtributo(1l);
@@ -3114,7 +3115,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public AbonadosCCDTO findByIdWithServices(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    public AbonadosCCDTO findByIdWithServices(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO subscriber = this.findById(dto);
         subscriber.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(dto)));
         return subscriber;
@@ -3319,8 +3320,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * Compara el DTO pasado por parámetro con los datos existentenes en la BD. <br>
      * No se utiliza el DTO con el que se está trabajando ya que no siempre vienen todos los servicios.
      * </p>
+     * 
+     * @throws ApiException
      */
-    private boolean hayCambioServicio(AbonadosCCDTO original) throws BusinessException, RuleException {
+    private boolean hayCambioServicio(AbonadosCCDTO original) throws BusinessException, RuleException, ApiException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 
         List<AbonadoServicioCCDTO> serviciosActuales = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId())));

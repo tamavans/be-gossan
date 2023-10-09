@@ -53,7 +53,7 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
     private Map<Long, String> indfiscalMap = new HashMap<>();
 
     @Override
-    public void controlMigracionGestionDocumental(Long codCliente) throws RuleException, BusinessException {
+    public void controlMigracionGestionDocumental(Long codCliente) throws RuleException, BusinessException, ApiException {
         List<GestionDocumentalCCDTO> documentList;
 
         if (codCliente == null) {

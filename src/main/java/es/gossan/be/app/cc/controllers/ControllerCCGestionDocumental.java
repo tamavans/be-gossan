@@ -109,6 +109,8 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

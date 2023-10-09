@@ -156,6 +156,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         super.setDao(clienteCCDAO);
     }
 
+    @Override
     public void init() {
     }
 
@@ -282,7 +283,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         userIntranetBusiness.create(new UserIntranetDTO(created.getTxtUsuarioWeb()));
     }
 
-    private void createBICliente(ClienteCCDTO dto) throws BusinessException, RuleException {
+    private void createBICliente(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
         // cliente
         ClientesBIDTO bicliente = toBIDTO(dto);
         try {
@@ -321,7 +322,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
-    private ClientesBIDTO toBIDTO(final ClienteCCDTO dto) throws BusinessException, RuleException {
+    private ClientesBIDTO toBIDTO(final ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
         Long vNumDiasVenc;
 
         ClientesBIDTO cliBI = new ClientesBIDTO();
@@ -377,6 +378,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         cliBI.setLocalidad(dto.getDireccion().getLocalidad());
         // ojo tipo calle no tiene xq venir actualizadooo buscar en bbdd y listo.
         dto.getDireccion().setTipoCalle(tipoCalleCCBusiness.findById(dto.getDireccion().getTipoCalle()));
+
         cliBI.setTxtCalle(StringUtils.trim(
                 DireccionFormatter.generarCalle(dto.getDireccion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_NUM),
                         utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_BLQ),
@@ -678,7 +680,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void afterFindById(ClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void afterFindById(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
 
         if (dto.getId() != null) {
@@ -721,7 +723,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void beforeFindById(ClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeFindById(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeFindById(dto);
 
     }
@@ -754,6 +756,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         userIntranetBusiness.delete(new UserIntranetDTO(dto.getTxtUsuarioWeb()));
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long siguienteCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
@@ -772,6 +775,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long anteriorCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
@@ -941,7 +945,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException {
+    public void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.REHABILITAR_CLIENTE)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
@@ -1025,6 +1029,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
+    @Override
     public boolean validarCodigo(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null || dto.getId().longValue() <= 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_CLIENTE_COD_NO_VALIDO));
@@ -1456,7 +1461,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    public boolean esClientePotencial(ClienteCCDTO cliente) throws BusinessException, RuleException {
+    public boolean esClientePotencial(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
 
         if (cliente == null || cliente.getId() == null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));

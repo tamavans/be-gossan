@@ -22,6 +22,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.it.sage.ISageBusiness;
@@ -85,7 +86,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
     private String notificacionError = null;
 
-    public void gestionarImpagados() {
+    @Override
+    public void gestionarImpagados() throws ApiException {
 
         List<Long> formasPago = null;
         List<String> errores = new ArrayList<String>();
@@ -135,6 +137,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         }
     }
 
+    @Override
     public void gestionarImpagadosNoSage() {
 
         ParamGSDTO param = null;
@@ -225,7 +228,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     }
 
     private void avanzarIncidencia(long avisoImpago, long avisoSuspension, long impago, int dias, boolean notificar, List<Long> formasPago,
-            List<String> errores) {
+            List<String> errores) throws ApiException {
 
         List<IncidenciasPasosSPDTO> incidencias;
         IncidenciasPasosSPDTO incidencia;
@@ -297,7 +300,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
      * 
      * @param i
      */
-    private void notificarPorCertificado(IncidenciasPasosSPDTO i, FacturaBIDTO factura, String locale) throws BusinessException, RuleException {
+    private void notificarPorCertificado(IncidenciasPasosSPDTO i, FacturaBIDTO factura, String locale)
+            throws BusinessException, RuleException, ApiException {
         // i.getIncidencia().getCliente()
         i.getIncidencia().setCliente(clienteCCBusiness.findById(i.getIncidencia().getCliente()));
         List<String> mails = new ArrayList<String>();

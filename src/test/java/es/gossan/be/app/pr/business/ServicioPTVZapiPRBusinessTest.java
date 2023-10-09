@@ -86,7 +86,7 @@ public class ServicioPTVZapiPRBusinessTest {
     }
 
     @Test
-    public void shouldListWhenGetAll() throws RuleException, BusinessException, GossanMapperException, SQLException {
+    public void shouldListWhenGetAll() throws RuleException, BusinessException, GossanMapperException, SQLException, ApiException {
 
         // given
         final ServicioPTVZapiPRDTO servicioZapi = new ServicioPTVZapiPRDTO(6548l, "TV_SERVICE");
@@ -102,7 +102,7 @@ public class ServicioPTVZapiPRBusinessTest {
     }
 
     @Test
-    public void shouldListWhenFindField() throws RuleException, BusinessException, GossanMapperException, SQLException {
+    public void shouldListWhenFindField() throws RuleException, BusinessException, GossanMapperException, SQLException, ApiException {
 
         // given
         final ServicioPTVZapiPRDTO filter = new ServicioPTVZapiPRDTO(null, "TV_SERVICE");

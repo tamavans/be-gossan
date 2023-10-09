@@ -74,6 +74,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
      * @param dto
      * @return
      */
+    @Override
     public String generaRefRemesa(ReferenciasRemesaCODTO dto) {
         return (new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date())) + new DecimalFormat("0000000000").format(dto.getCodCliente());
     }
@@ -90,6 +91,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
     protected void afterFindById(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarCuenta(ReferenciasRemesaCODTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null || StringUtils.isBlank(dto.getTxtCtaAct())) {
@@ -103,6 +105,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public int tipoCliente(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
@@ -116,6 +119,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCodCliente() == null || StringUtils.isBlank(dto.getTxtCtaAct())) {
@@ -129,8 +133,9 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
+    public void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El parámetro dto es obligatorio");
         }
@@ -163,6 +168,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
      * 
      * @throws ApiException
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void establecerMandato(ReferenciasRemesaCODTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null) {

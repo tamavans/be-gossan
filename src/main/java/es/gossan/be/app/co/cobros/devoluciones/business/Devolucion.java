@@ -74,7 +74,7 @@ public class Devolucion implements IDevolucionesBancarias {
         return error;
     }
 
-    private IntroCarteraCODTO obtenerMovimientoPago(DevolucionDTO dto) throws BusinessException, RuleException {
+    private IntroCarteraCODTO obtenerMovimientoPago(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         List<IntroCarteraCODTO> elist = null;
         IntroCarteraCODTO intro = null;
         try {

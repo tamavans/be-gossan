@@ -86,6 +86,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
     @Autowired
     private IUtilsMessages utilsMessages;
 
+    @Override
     public String send(Long codCliente, Long codAbonado) throws RuleException, BusinessException, ApiException {
 
         ClienteCCDTO customer = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
@@ -134,7 +135,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
     }
 
-    private CreateSubscriberLine createAteneaLine(ClienteCCDTO customer, AbonadosCCDTO subscriber) throws RuleException {
+    private CreateSubscriberLine createAteneaLine(ClienteCCDTO customer, AbonadosCCDTO subscriber) throws RuleException, ApiException {
         CreateLine createLine = new CreateLine();
 
         Customer ateneaCustomer = addCustomer(customer);
@@ -147,7 +148,8 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return createLine;
     }
 
-    private CreateAdditionalLine createAdditional(ClienteCCDTO customer, AbonadosCCDTO subscriber, String fatherMsisdn) throws RuleException {
+    private CreateAdditionalLine createAdditional(ClienteCCDTO customer, AbonadosCCDTO subscriber, String fatherMsisdn)
+            throws RuleException, ApiException {
         CreateAdditionalLine createLine = new CreateAdditionalLine();
         createLine.setCustomer(addCustomer(customer));
 
@@ -158,7 +160,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return createLine;
     }
 
-    private Customer addCustomer(ClienteCCDTO customer) {
+    private Customer addCustomer(ClienteCCDTO customer) throws ApiException {
         Customer ateneaCustomer = new Customer();
 
         ateneaCustomer.setCustomerId(String.valueOf(customer.getId()));
@@ -190,7 +192,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return ateneaCustomer;
     }
 
-    private SubscriberLine addPrincipalLine(AbonadosCCDTO subscriber) throws RuleException {
+    private SubscriberLine addPrincipalLine(AbonadosCCDTO subscriber) throws RuleException, ApiException {
         SubscriberLine principalLine = new SubscriberLine();
         principalLine.setMsisdn(subscriber.getTxtTerminal());
 
@@ -208,7 +210,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return principalLine;
     }
 
-    private void configureOfferId(Line line, Long gossanOfferId, List<AbonadoServicioCCDTO> abonadoServicios) throws RuleException {
+    private void configureOfferId(Line line, Long gossanOfferId, List<AbonadoServicioCCDTO> abonadoServicios) throws RuleException, ApiException {
         try {
             Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(gossanOfferId);
 
@@ -246,7 +248,8 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return bonus;
     }
 
-    private Optional<Long> getAteneaProduct(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct, Long gossanOfferId) throws RuleException {
+    private Optional<Long> getAteneaProduct(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct, Long gossanOfferId)
+            throws RuleException, ApiException {
         try {
             ServiciosAteneaPRDTO serviceAtenea = null;
             List<PaqueteServicioMKDTO> packServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(gossanOfferId)));
@@ -263,7 +266,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return Optional.empty();
     }
 
-    private void setupPortability(Line line, Map<Long, String> attributes) throws RuleException {
+    private void setupPortability(Line line, Map<Long, String> attributes) throws RuleException, ApiException {
         if (attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_TIPO_ALTA, "").equals(Constantes.Provision.TIPO_ALTA_MOVIL_PORTABILIDAD)) {
             line.setPortability(new Portability());
             line.getPortability().setIccid(attributes.get(Constantes.Atributos.Telefonia.MOVIL_ICCID_DONANTE));
@@ -351,7 +354,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
                 attributes.getOrDefault(Constantes.Atributos.Telefonia.MOVIL_MAILBOX_TZ, String.valueOf(AteneaTimeZone.PENINSULAR.value()))));
     }
 
-    private void addAddtionalLine(SubscriberLine principalLine, AbonadosCCDTO subscriber) throws RuleException {
+    private void addAddtionalLine(SubscriberLine principalLine, AbonadosCCDTO subscriber) throws RuleException, ApiException {
 
         if (subscriber.getSubscribersChild() != null) {
 

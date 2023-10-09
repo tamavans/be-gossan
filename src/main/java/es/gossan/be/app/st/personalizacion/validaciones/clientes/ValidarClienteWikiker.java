@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.ra.process.controller.EnvioAlarmasRADE;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -35,7 +36,7 @@ public class ValidarClienteWikiker extends ValidarClienteImpl implements Validar
     private static Logger logger = Logger.getLogger(ValidarClienteWikiker.class);
 
     @Override
-    public void validar(ClienteCCDTO cliente) throws RuleException, BusinessException {
+    public void validar(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException {
         super.validar(cliente);
 
         boolean esClientePotencial = false;

@@ -35,6 +35,7 @@ import es.gossan.be.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.be.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -148,9 +149,11 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
     /**
      * primero busca el flujo en dto.istream si es null busca el fichero e intentar cargarlo.
+     * 
+     * @throws ApiException
      */
     @Override
-    public ReportingDTO obtenerParametros(ReportingDTO dto) throws BusinessException {
+    public ReportingDTO obtenerParametros(ReportingDTO dto) throws BusinessException, ApiException {
         InputStream is = null;
         File file = null;
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
@@ -503,7 +506,8 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
         return query;
     }
 
-    public StreamDTO generarInforme(ReportingDTO dto) throws BusinessException, RuleException {
+    @Override
+    public StreamDTO generarInforme(ReportingDTO dto) throws BusinessException, RuleException, ApiException {
         StreamDTO stream = null;
         ReportingDTO data = null;
         if (dto != null && !StringUtils.isBlank(dto.getName())) {
@@ -678,7 +682,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     }
 
     @Override
-    public StreamDTO generarRecibo(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
+    public StreamDTO generarRecibo(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException, ApiException {
         if (externalFunctionsBusiness.isActive()) {
             return externalFunctionsBusiness.generarRecibo(numFactInterno, numFactura);
         } else {
@@ -695,8 +699,10 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
      * @throws ReportingException
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    private StreamDTO generarReciboInforme(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
+    private StreamDTO generarReciboInforme(Long numFactInterno, String numFactura)
+            throws ReportingException, RuleException, BusinessException, ApiException {
         ReportingDTO repoDto = new ReportingDTO();
         StreamDTO recibo = null;
 

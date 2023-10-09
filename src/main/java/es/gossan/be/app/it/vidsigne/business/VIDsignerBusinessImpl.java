@@ -496,7 +496,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         }
     }
 
-    private String getIssuerName(ClienteCCDTO cliente) throws BusinessException, RuleException {
+    private String getIssuerName(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
         if (cliente.getNumSerie() != null && cliente.getNumSerie().getId() != null) {
             EmpresaBIDTO empresa = empresaBIBusiness.findById(numSerieBIBusiness.findById(cliente.getNumSerie()).getEmpresa());
 

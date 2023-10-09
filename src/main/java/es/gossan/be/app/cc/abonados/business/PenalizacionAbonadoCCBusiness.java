@@ -96,7 +96,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    protected void beforeFindById(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeFindById(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeFindById(dto);
     }
 
@@ -139,7 +139,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
 
     @Override
     @Transactional(rollbackFor = BusinessException.class)
-    public Double calcularImportePenalizacion(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException {
+    public Double calcularImportePenalizacion(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException, ApiException {
 
         Double importe = null;
 
@@ -156,13 +156,13 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
             }
 
             if (impuesto != null && impuesto.doubleValue() > 0) {
-                importe = penalizacion.getNumImporte() * (1 + ((double) impuesto.doubleValue() / 100));
+                importe = penalizacion.getNumImporte() * (1 + (impuesto.doubleValue() / 100));
             } else {
                 importe = penalizacion.getNumImporte();
             }
 
             if (dto.getIndTipo().intValue() == PenalizacionAbonadoCCDTO.IMP_PRORRATEO) {
-                importe = ((double) importe / diasTotalesPenalizacion(dto)) * diasRestantePenalizacion(dto, fechaBaja);
+                importe = (importe / diasTotalesPenalizacion(dto)) * diasRestantePenalizacion(dto, fechaBaja);
             }
         }
         return importe;
@@ -170,7 +170,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
 
     @Override
     @Transactional(rollbackFor = BusinessException.class)
-    public Double calcularImportePenalizacionSinImpuestos(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException {
+    public Double calcularImportePenalizacionSinImpuestos(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException, ApiException {
 
         Double importe = null;
 
@@ -185,7 +185,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
             importe = penalizacion.getNumImporte();
 
             if (dto.getIndTipo().intValue() == PenalizacionAbonadoCCDTO.IMP_PRORRATEO) {
-                importe = ((double) importe / diasTotalesPenalizacion(dto)) * diasRestantePenalizacion(dto, fechaBaja);
+                importe = (importe / diasTotalesPenalizacion(dto)) * diasRestantePenalizacion(dto, fechaBaja);
             }
         }
         return importe;

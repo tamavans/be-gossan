@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -34,7 +35,7 @@ public class FixDescriptionsDevolucion implements IDevolucionesBancarias {
     }
 
     @Override
-    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException {
+    public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
 
         ErroresRecepcionCSBDTO error = null;
         List<IntroCarteraCODTO> elist = null;

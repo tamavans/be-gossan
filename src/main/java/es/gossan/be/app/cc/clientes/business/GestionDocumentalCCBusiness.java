@@ -150,6 +150,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         logCCBusiness.create(log);
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void modificarEstado(GestionDocumentalCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getId() == null || dto.getIndEstado() == null) {
@@ -246,7 +247,8 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         return null;
     }
 
-    public void sendFile(GestionDocumentalMailDTO mailRequest) throws RuleException {
+    @Override
+    public void sendFile(GestionDocumentalMailDTO mailRequest) throws RuleException, ApiException {
         StreamDTO stream = null;
 
         if (StringUtils.isBlank(mailRequest.getSubject()) || StringUtils.isBlank(mailRequest.getBody()) || StringUtils.isBlank(mailRequest.getMail())

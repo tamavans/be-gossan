@@ -471,7 +471,7 @@ public class ProcesoEnvioFacturacion {
         }
     }
 
-    private Locale findLocale(Long pCodCliente) throws BusinessException, RuleException {
+    private Locale findLocale(Long pCodCliente) throws BusinessException, RuleException, ApiException {
         ParamGSDTO vParam = null;
         String[] vLanguageCountry = null;
         ClienteAtributoCCDTO vClienteAtributo = null;

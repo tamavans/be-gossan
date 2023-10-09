@@ -75,7 +75,7 @@ public class AbonadoGolixVoipCCBusiness extends AdapterBasicBusiness<AbonadoGoli
     }
 
     @Override
-    protected void beforeFindById(AbonadoGolixVoipCCDTO dto) throws RuleException, BusinessException {
+    protected void beforeFindById(AbonadoGolixVoipCCDTO dto) throws RuleException, BusinessException, ApiException {
         validarAbonado(dto);
 
         dto.setId(dto.getAbonado().getId());
@@ -118,7 +118,7 @@ public class AbonadoGolixVoipCCBusiness extends AdapterBasicBusiness<AbonadoGoli
     }
 
     @Override
-    public void abonadosCCBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void abonadosCCBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
             dto.setAbonadoGolixVoip(new AbonadoGolixVoipCCDTO());
             dto.getAbonadoGolixVoip().setAbonado(new AbonadosCCDTO(dto.getId()));

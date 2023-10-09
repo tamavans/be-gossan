@@ -135,8 +135,9 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
     /**
      * @param dto
      * @throws RuleException
+     * @throws ApiException
      */
-    private void validateModifyAlarm(AlarmasRADTO dto) throws RuleException, BusinessException {
+    private void validateModifyAlarm(AlarmasRADTO dto) throws RuleException, BusinessException, ApiException {
         validateCreateAlarm(dto);
 
         AlarmasRADTO original = findById(new AlarmasRADTO().addId(dto.getId()));

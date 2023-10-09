@@ -576,7 +576,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException {
+    public Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException, ApiException {
         Long codIntroCartera = null;
         if (dtoCO != null && dtoCO.getImporte() != null) {
 
@@ -1146,7 +1146,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return resultado;
     }
 
-    private void paymefy(CollectionsCODTO dto, CarteraCODTO cartera) throws BusinessException, RuleException {
+    private void paymefy(CollectionsCODTO dto, CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         InvoiceUpdateRequestDTO invoiceUpdateRequest;
 
         ErrorDTO err;
@@ -1548,7 +1548,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return intro;
     }
 
-    private void avanzarIncidencia(CarteraCODTO cartera) throws BusinessException, RuleException {
+    private void avanzarIncidencia(CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         if (cartera.getFactura() != null && cartera.getFactura().getId() != null) {
             String codigoTrabajosIncidenciaCerrar = null;
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_DEUDA_CERRAR_INCIDENCIA_EN_COD_TRABAJOS);
@@ -1579,7 +1579,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
-    private Long findCabeceraCajaYControlBloqueo() throws BusinessException, RuleException {
+    private Long findCabeceraCajaYControlBloqueo() throws BusinessException, RuleException, ApiException {
         CabecerasCajaCODTO cabeceraCaja = cabecerasCajaCOBusiness.findCabeceraActiva();
 
         if (cabeceraCaja != null) {

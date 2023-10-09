@@ -242,7 +242,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         return numAvisos;
     }
 
-    private String obtenerTxtSMSCliente(ClienteCCDTO cliente) throws BusinessException, RuleException {
+    private String obtenerTxtSMSCliente(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
         ClienteAtributoCCDTO clienteAtributo = new ClienteAtributoCCDTO();
         List<ClienteAtributoCCDTO> clienteAtributoList;
 
@@ -258,7 +258,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
     }
 
-    private String obtenerTxtSMSGsParam(String txtParam) throws RuleException, BusinessException {
+    private String obtenerTxtSMSGsParam(String txtParam) throws RuleException, BusinessException, ApiException {
         ParamGSDTO param = null;
         String txtSMS = null;
 
@@ -284,7 +284,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         return txtSMS;
     }
 
-    private String obtenerTxtSMS(ClienteCCDTO cliente) throws BusinessException, RuleException {
+    private String obtenerTxtSMS(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
         String txtSMS = null;
 
         txtSMS = obtenerTxtSMSCliente(cliente);

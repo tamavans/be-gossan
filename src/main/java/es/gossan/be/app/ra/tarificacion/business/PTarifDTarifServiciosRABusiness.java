@@ -37,7 +37,7 @@ public class PTarifDTarifServiciosRABusiness extends AdapterBasicBusiness<PTarif
     public void init() {
     }
 
-    private void validarObligatorios(PTarifDTarifServiciosRADTO dto) throws RuleException, BusinessException {
+    private void validarObligatorios(PTarifDTarifServiciosRADTO dto) throws RuleException, BusinessException, ApiException {
         List<PTarifDTarifServiciosRADTO> listDTO;
 
         if (dto.getPaqueteMKDTO().getId() == null) {

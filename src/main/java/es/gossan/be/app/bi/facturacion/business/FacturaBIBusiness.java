@@ -656,7 +656,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     }
 
-    private void validarAbono(FacturaBIDTO dto) throws BusinessException, RuleException {
+    private void validarAbono(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         int abonar = 0;
 
         if (dto.getId() == null) {
@@ -693,7 +693,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         validarAbonoImporte(dto);
     }
 
-    private void validarAbonoImporte(FacturaBIDTO dto) throws BusinessException, RuleException {
+    private void validarAbonoImporte(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         double cantidadAbonada = 0d;
 
         // Calculo la cantidad ya abonado por abonos realizados previamente asociado a esta factura
@@ -2694,6 +2694,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public FacturaBIDTO totalesFacturas(FacturaBIDTO dto) throws BusinessException {
         try {
@@ -2703,6 +2704,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean facturacionCiclica(FacturaBIDTO factura, boolean simulacion) throws BusinessException, ApiException {
         synchronized (FacturaBIBusiness.class) {
@@ -2884,6 +2886,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public byte[] imprime(FacturaBIDTO factura, int origenPeticion) throws BusinessException, RuleException {
 
@@ -2954,12 +2957,14 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         return facturaElectronica;
     }
 
+    @Override
     public boolean isActiveProcFacturacion() {
         synchronized (lockProcesosFacturacionActivos) {
             return PROCESO_FACTURACION_ON;
         }
     }
 
+    @Override
     public boolean isActiveProcCobro() {
         synchronized (lockProcesosPasoCobrosActivos) {
             return PROCESO_PASO_COBROS_ON;
@@ -2976,7 +2981,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Override
-    protected void afterFindById(FacturaBIDTO dto) throws RuleException, BusinessException {
+    protected void afterFindById(FacturaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
 
         if (bonoSocialBIBusiness.isActive()) {

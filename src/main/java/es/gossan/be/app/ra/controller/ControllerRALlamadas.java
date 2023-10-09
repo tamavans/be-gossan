@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.ra.alarmas.legacy.LlamadasLegRABusiness;
 import es.gossan.be.app.ra.llamadas.business.ILlamadaRABusiness;
 import es.gossan.be.app.ra.llamadas.business.ITipLlamadaRABusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -47,6 +48,8 @@ public class ControllerRALlamadas {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -76,6 +79,8 @@ public class ControllerRALlamadas {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -113,6 +118,8 @@ public class ControllerRALlamadas {
         } catch (BusinessException be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -126,6 +133,8 @@ public class ControllerRALlamadas {
         } catch (BusinessException be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

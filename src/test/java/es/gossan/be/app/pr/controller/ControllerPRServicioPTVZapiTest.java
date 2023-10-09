@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.pr.business.IServicioPTVZapiPRBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.pr.ServicioPTVZapiPRDTO;
@@ -28,7 +29,7 @@ public class ControllerPRServicioPTVZapiTest {
     private IServicioPTVZapiPRBusiness servicioPTVZapiPRBusiness;
 
     @Test
-    public void shouldListZapiTemplateWhenGetAll() throws BusinessException, RuleException {
+    public void shouldListZapiTemplateWhenGetAll() throws BusinessException, RuleException, ApiException {
         // given
         final ServicioPTVZapiPRDTO serviceZapi = new ServicioPTVZapiPRDTO(9l, "TV_SERVICE");
         given(servicioPTVZapiPRBusiness.findAll(null)).willReturn(Collections.singletonList(serviceZapi));

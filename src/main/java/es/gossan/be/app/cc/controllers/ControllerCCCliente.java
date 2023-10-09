@@ -60,6 +60,8 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -150,6 +152,8 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -381,6 +385,8 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         } catch (BusinessException ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 
@@ -400,6 +406,7 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
     // }
 
     // Se necesita conocer la información del cliente para poder tomar deciones, por ejemplo borrar el usuario web en la intranet
+    @Override
     @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
     public void delete(@PathVariable Long id) {
         try {

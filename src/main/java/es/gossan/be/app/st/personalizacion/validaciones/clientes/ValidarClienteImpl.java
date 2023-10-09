@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -40,7 +41,7 @@ public class ValidarClienteImpl implements ValidarEntidades<ClienteCCDTO> {
     private IParamGSBusiness paramGSBusiness;
 
     @Override
-    public void validar(ClienteCCDTO cliente) throws RuleException, BusinessException {
+    public void validar(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException {
         if (cliente != null) {
 
             generarUsuarioAreaCliente(cliente);

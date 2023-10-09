@@ -10,7 +10,7 @@ import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 
 public interface ILuceneIncidenceBusiness {
 
-    void indexAll() throws BusinessException, RuleException;
+    void indexAll() throws BusinessException, RuleException, ApiException;
 
     void createDocument(IncidenciasPasosSPDTO incidenciasPasos);
 

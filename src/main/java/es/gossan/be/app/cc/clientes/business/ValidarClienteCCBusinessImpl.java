@@ -18,6 +18,7 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -78,7 +79,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
     private ClienteCCMapper clienteCCDAO;
 
     @Override
-    public void checkForNew(ClienteCCDTO dto) throws RuleException, BusinessException {
+    public void checkForNew(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (Boolean.TRUE.equals(dto.getModoCodigoCliente())) {
             if (dto.getId() == null || dto.getId().longValue() < 0) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_COD_OBLIGATORIO));
@@ -118,7 +119,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
     }
 
     @Override
-    public void checkForUpdate(ClienteCCDTO dto, ClienteCCDTO entityOriginal) throws RuleException, BusinessException {
+    public void checkForUpdate(ClienteCCDTO dto, ClienteCCDTO entityOriginal) throws RuleException, BusinessException, ApiException {
         if (entityOriginal == null) {
             throw new RuleException("El cliente no existe");
         }
@@ -146,7 +147,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
         userIntranetBusiness.checkForUpdate(new UserIntranetDTO(entityOriginal.getTxtUsuarioWeb()), new UserIntranetDTO(dto.getTxtUsuarioWeb()));
     }
 
-    public void checkCliente(ClienteCCDTO dto) throws RuleException, BusinessException {
+    public void checkCliente(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (StringUtils.isBlank(dto.getName())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_NOMBRE));

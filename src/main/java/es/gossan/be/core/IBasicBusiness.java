@@ -25,9 +25,9 @@ public interface IBasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterf
 
     E modify(E entity) throws BusinessException, RuleException, ApiException;
 
-    E findById(E dto) throws BusinessException, RuleException;
+    E findById(E dto) throws BusinessException, RuleException, ApiException;
 
-    List<E> findAll(E dto) throws BusinessException, RuleException;
+    List<E> findAll(E dto) throws BusinessException, RuleException, ApiException;
 
-    List<E> find(E dto) throws BusinessException, RuleException;
+    List<E> find(E dto) throws BusinessException, RuleException, ApiException;
 }

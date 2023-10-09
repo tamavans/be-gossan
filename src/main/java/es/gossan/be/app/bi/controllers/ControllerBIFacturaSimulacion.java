@@ -15,6 +15,7 @@ import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIB
 import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -103,6 +104,8 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
         } catch (BusinessException e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 

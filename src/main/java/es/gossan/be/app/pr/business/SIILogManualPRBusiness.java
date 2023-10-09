@@ -66,7 +66,8 @@ public class SIILogManualPRBusiness extends AdapterBasicBusiness<SIILogManualPRD
 
     }
 
-    public StreamDTO recoverFile(SIILogManualPRDTO dto) throws RuleException, BusinessException {
+    @Override
+    public StreamDTO recoverFile(SIILogManualPRDTO dto) throws RuleException, BusinessException, ApiException {
 
         StringBuilder pathFile = new StringBuilder();
         SIILogManualPRDTO log = findById(dto);

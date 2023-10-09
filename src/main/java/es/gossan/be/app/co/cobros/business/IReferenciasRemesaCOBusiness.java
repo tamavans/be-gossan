@@ -24,5 +24,5 @@ public interface IReferenciasRemesaCOBusiness extends IBasicBusiness<Referencias
 
     void establecerMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException, ApiException;
 
-    void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException;
+    void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException, ApiException;
 }

@@ -105,7 +105,7 @@ public class ContractAdditionalBonusBusinessImpl implements ContractAdditionalBo
         }
     }
 
-    private List<ConceptosBIDTO> loadBonus() throws BusinessException, RuleException {
+    private List<ConceptosBIDTO> loadBonus() throws BusinessException, RuleException, ApiException {
         ConceptosBIDTO filtro = new ConceptosBIDTO();
         filtro.setProducto(new ProductoGEDTO(Constantes.Product.ATENEA_MOVIL_BONO));
         return conceptosBIBusiness.find(filtro);
@@ -131,7 +131,7 @@ public class ContractAdditionalBonusBusinessImpl implements ContractAdditionalBo
         return cargo;
     }
 
-    private PeriodosBIDTO obtenerPeriodoActual(Long customerId) throws BusinessException, RuleException {
+    private PeriodosBIDTO obtenerPeriodoActual(Long customerId) throws BusinessException, RuleException, ApiException {
         PeriodosBIDTO periodoActual = null;
 
         PeriodosBIDTO filtroPeriodoCliente = new PeriodosBIDTO();
@@ -152,7 +152,7 @@ public class ContractAdditionalBonusBusinessImpl implements ContractAdditionalBo
         return periodoActual;
     }
 
-    private Map<Long, String> loadMatchConceptosAtenea() throws BusinessException, RuleException {
+    private Map<Long, String> loadMatchConceptosAtenea() throws BusinessException, RuleException, ApiException {
         Map<Long, String> mapConceptosAtenea = new HashMap<>();
         List<ConceptoAteneaPRDTO> list = conceptosAteneaPRBusiness.findAll(null);
         if (list != null && !list.isEmpty()) {

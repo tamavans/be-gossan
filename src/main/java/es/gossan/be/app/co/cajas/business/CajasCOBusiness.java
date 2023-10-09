@@ -151,6 +151,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     /**
      * {@inheritDoc}
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean operacionesEnCurso(CajasCODTO dto) throws BusinessException {
         Long value = 0l;
@@ -167,7 +168,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     }
 
     @Override
-    public CajasCODTO cajaActiva() throws BusinessException, RuleException {
+    public CajasCODTO cajaActiva() throws BusinessException, RuleException, ApiException {
         CajasCODTO caja = null;
         GosUserDTO user = contextApp.getUser();
         if (user != null) {

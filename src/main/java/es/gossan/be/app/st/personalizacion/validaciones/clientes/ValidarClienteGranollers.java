@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -30,7 +31,7 @@ public class ValidarClienteGranollers extends ValidarClienteImpl {
 
     // será obligatorio usar el getDAo por probleams de dependencias circular;
     @Override
-    public void validar(ClienteCCDTO dto) throws RuleException, BusinessException {
+    public void validar(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (StringUtils.isBlank(dto.getTxtPasswordWeb())) {
             dto.setTxtPasswordWeb(UtilsEnum.instance.generarCadenaAleatoria(8));
         }

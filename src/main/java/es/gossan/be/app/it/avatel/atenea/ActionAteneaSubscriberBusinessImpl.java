@@ -84,7 +84,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
 
     }
 
-    private void checkDismiss(AbonadosCCDTO subscriber, String orderId) throws BusinessException, RuleException {
+    private void checkDismiss(AbonadosCCDTO subscriber, String orderId) throws BusinessException, RuleException, ApiException {
         List<AbonadosCCDTO> list = abonadosCCBusiness.getChilds(subscriber);
         if (list != null && !list.isEmpty()) {
             AbonadoAtributoCCDTO childOrderId = null;
@@ -111,7 +111,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         return service.get();
     }
 
-    private AbonadoAtributoCCDTO getOrder(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
+    private AbonadoAtributoCCDTO getOrder(AbonadosCCDTO subscriber) throws BusinessException, RuleException, ApiException {
         return abonadoAtributoCCBusiness.findById(
                 new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
     }

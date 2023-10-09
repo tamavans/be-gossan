@@ -478,6 +478,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
 
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<ServiciosMKDTO> servicios) throws RuleException, BusinessException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
@@ -487,6 +488,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
@@ -501,13 +503,8 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    protected void afterFindById(ServiciosMKDTO dto) throws RuleException, BusinessException {
+    protected void afterFindById(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
-        // if (dto != null) {
-        // if (dto.getConceptoCargo() != null && dto.getConceptoCargo().getId() != null) {
-        // dto.setConceptoCargo(conceptosBIBusiness.findById(dto.getConceptoCargo()));
-        // }
-        // }
     }
 
     @Override

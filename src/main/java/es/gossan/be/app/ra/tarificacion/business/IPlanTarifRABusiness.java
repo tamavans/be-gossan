@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.app.re.informes.PlanTarifExportDTO;
@@ -16,7 +17,7 @@ import es.gossan.common.dto.core.StreamDTO;
  */
 public interface IPlanTarifRABusiness extends IBasicBusiness<PlanTarifRADTO, PlanTarifRAMapper> {
 
-    StreamDTO exportarPlanTarifarioCSV(PlanTarifRADTO dto) throws BusinessException;
+    StreamDTO exportarPlanTarifarioCSV(PlanTarifRADTO dto) throws BusinessException, ApiException;
 
-    List<PlanTarifExportDTO> exportarPlanTarifario(PlanTarifRADTO dto) throws BusinessException;
+    List<PlanTarifExportDTO> exportarPlanTarifario(PlanTarifRADTO dto) throws BusinessException, ApiException;
 }

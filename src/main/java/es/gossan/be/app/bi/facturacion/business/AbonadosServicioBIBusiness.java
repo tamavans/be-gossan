@@ -114,7 +114,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
         }
     }
 
-    private Date getDefaultFecHasta(AbonadosServicioBIDTO dto) throws BusinessException {
+    private Date getDefaultFecHasta(AbonadosServicioBIDTO dto) throws BusinessException, ApiException {
         try {
 
             AbonadosBIDTO abonado = abonadosBIDAO.getById(new AbonadosBIDTO(dto.getCodAbonado()));

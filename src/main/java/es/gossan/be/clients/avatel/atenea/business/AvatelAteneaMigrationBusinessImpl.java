@@ -41,6 +41,7 @@ public class AvatelAteneaMigrationBusinessImpl implements AvatelAteneaMigrationB
     @Autowired
     private IUtilsMessages utilsMessages;
 
+    @Override
     public void packageChange(MigrationSubscriber migrationData) throws RuleException, BusinessException, ApiException {
 
         validateDataMigration(migrationData);
@@ -114,7 +115,7 @@ public class AvatelAteneaMigrationBusinessImpl implements AvatelAteneaMigrationB
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_OP_REJECTED_INSTALL_EQUAL_AFTER_OPERATION));
     }
 
-    private Map<Long, PaqueteServicioMKDTO> getOptionalServices(Long packageId) throws BusinessException, RuleException {
+    private Map<Long, PaqueteServicioMKDTO> getOptionalServices(Long packageId) throws BusinessException, RuleException, ApiException {
         Map<Long, PaqueteServicioMKDTO> optionalServices = new TreeMap<>();
 
         List<PaqueteServicioMKDTO> allServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(packageId)));

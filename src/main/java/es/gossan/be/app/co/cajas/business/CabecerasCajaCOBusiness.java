@@ -159,7 +159,7 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     }
 
     @Override
-    public CabecerasCajaCODTO findCabeceraActiva() throws BusinessException, RuleException {
+    public CabecerasCajaCODTO findCabeceraActiva() throws BusinessException, RuleException, ApiException {
         CabecerasCajaCODTO cabeceraCaja = null;
 
         GosUserDTO user = contextApp.getUser();

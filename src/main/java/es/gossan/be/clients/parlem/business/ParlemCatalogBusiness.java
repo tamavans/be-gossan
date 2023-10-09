@@ -19,6 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.be.clients.parlem.dto.catalog.CatalogDTO;
 import es.gossan.be.clients.parlem.dto.controller.CatalogConfigResponseDTO;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -57,7 +58,7 @@ public class ParlemCatalogBusiness implements IParlemCatalogBusiness {
     }
 
     @Override
-    public CatalogConfigResponseDTO configuracion(String pimBusinessKey) throws BusinessException, RuleException {
+    public CatalogConfigResponseDTO configuracion(String pimBusinessKey) throws BusinessException, RuleException, ApiException {
         CatalogConfigResponseDTO catalogConfigResponse = null;
 
         ParlemCatalogPRDTO parlemCatalog = new ParlemCatalogPRDTO();

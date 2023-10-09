@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -83,8 +84,9 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         return StringUtils.replace(siiNumberFormat.format(number), ",", ".");
     }
 
+    @Override
     public SuministroLRFacturasEmitidas generar(ClaveTipoComunicacionType tipoComunicacion, EmpresaBIDTO empresa, int idFicheroSii,
-            List<FacturaBIDTO> facturas) throws BusinessException {
+            List<FacturaBIDTO> facturas) throws BusinessException, ApiException {
 
         SuministroLRFacturasEmitidas suministro = crearCabecera(tipoComunicacion, empresa);
 
@@ -229,7 +231,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         facturaXML.getFacturaExpedida().getContraparte().setNombreRazon(f.getClienteDTO().getNameReverse());
     }
 
-    private void incluirDetalleImpuestos(LRfacturasEmitidasType facturaXML, FacturaBIDTO facturaGossan) throws BusinessException {
+    private void incluirDetalleImpuestos(LRfacturasEmitidasType facturaXML, FacturaBIDTO facturaGossan) throws BusinessException, ApiException {
 
         SujetaType sujeta = siiObjectFactory.createSujetaType();
 
@@ -274,7 +276,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         actualizarImporteTotalFactura(facturaGossan, facturaXML);
     }
 
-    private List<FacturaConceptoBIDTO> obtenerImpuestosFactura(Long facturaId) throws BusinessException {
+    private List<FacturaConceptoBIDTO> obtenerImpuestosFactura(Long facturaId) throws BusinessException, ApiException {
         try {
             return facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaId));
         } catch (RuleException e) {

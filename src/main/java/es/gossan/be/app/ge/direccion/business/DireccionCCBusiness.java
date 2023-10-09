@@ -191,7 +191,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DireccionCCDTO.codPostal"));
     }
 
-    private void validarOtros(DireccionCCDTO dto) throws RuleException, BusinessException {
+    private void validarOtros(DireccionCCDTO dto) throws RuleException, BusinessException, ApiException {
         dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
         for (int i = dto.getCodPostal().length(); i < 5; i++) {
             dto.setCodPostal("0" + dto.getCodPostal());

@@ -97,6 +97,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
 
+    @Override
     public void subscriberConfirm(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
 
@@ -180,7 +181,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         }
     }
 
-    private CargosBIDTO getCargo(AbonadosCCDTO subscriber, long conceptoNumeracion) throws BusinessException, RuleException {
+    private CargosBIDTO getCargo(AbonadosCCDTO subscriber, long conceptoNumeracion) throws BusinessException, RuleException, ApiException {
 
         CargosBIDTO cargo = new CargosBIDTO();
         cargo.setCodAbonado(subscriber.getId());
@@ -222,7 +223,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
     }
 
-    private Optional<Long> getPackageMigration(Long subscriberId) throws BusinessException, RuleException {
+    private Optional<Long> getPackageMigration(Long subscriberId) throws BusinessException, RuleException, ApiException {
         AbonadoAtributoCCDTO packageMigration = abonadoAtributoCCBusiness.findById(
                 new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriberId), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_OFFER_ID)));
         if (packageMigration != null)
@@ -230,7 +231,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return Optional.empty();
     }
 
-    private Optional<Long> getFatherMigration(Long subscriberId) throws BusinessException, RuleException {
+    private Optional<Long> getFatherMigration(Long subscriberId) throws BusinessException, RuleException, ApiException {
         AbonadoAtributoCCDTO fatherMigration = abonadoAtributoCCBusiness.findById(
                 new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriberId), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_MIGRATED_FATHER_ID)));
         if (fatherMigration != null)
@@ -238,7 +239,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return Optional.empty();
     }
 
-    private List<MigrationService> getOptionalService(Long subscriberId, Long packageId) throws BusinessException, RuleException {
+    private List<MigrationService> getOptionalService(Long subscriberId, Long packageId) throws BusinessException, RuleException, ApiException {
 
         List<PaqueteServicioMKDTO> servicios = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(packageId)));
 
@@ -276,7 +277,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return Collections.emptySet();
     }
 
-    public PeriodosBIDTO obtenerPeriodoActual(Long codCliente) throws BusinessException, RuleException {
+    public PeriodosBIDTO obtenerPeriodoActual(Long codCliente) throws BusinessException, RuleException, ApiException {
         PeriodosBIDTO periodoActual = null;
         PeriodosBIDTO filtroPeriodoCliente = new PeriodosBIDTO();
         filtroPeriodoCliente.setCodCliente(codCliente);
@@ -310,6 +311,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         return Optional.empty();
     }
 
+    @Override
     public void subscriberDismiss(PhoneTransactionInfo phoneTransaction) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO filtroTxtTerminalCliente = new AbonadosCCDTO();
         filtroTxtTerminalCliente.setCliente(new ClienteCCDTO(phoneTransaction.getCustomerId()));

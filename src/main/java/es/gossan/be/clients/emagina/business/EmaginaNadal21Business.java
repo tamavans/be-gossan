@@ -188,7 +188,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
     }
 
     private AbonadoServicioCCDTO createAbonadoServicio(AbonadosCCDTO abonado, Date fecDesde, long codPaquete, long codServicio)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
         PaqueteServicioMKDTO ps = new PaqueteServicioMKDTO(new ServiciosMKDTO(codServicio, null));
         ps.setPaquete(new PaquetesMKDTO(codPaquete));
         ps = paqueteServicioMKBusiness.findById(ps);
@@ -276,7 +276,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
         tvplusBusiness.updateUser(userTvPlus);
     }
 
-    private void enviarCorreo(long codAbonado, String template, String subject) throws BusinessException, RuleException {
+    private void enviarCorreo(long codAbonado, String template, String subject) throws BusinessException, RuleException, ApiException {
         try {
             AbonadosCCDTO abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
             abonado.setAtributos(abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado))));
@@ -358,7 +358,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
     }
 
     @Override
-    public String controlEmaginaTvNadal21(Integer meses, Integer dias) throws BusinessException, RuleException {
+    public String controlEmaginaTvNadal21(Integer meses, Integer dias) throws BusinessException, RuleException, ApiException {
         AbonadoServicioCCDTO abonadoServicioFind = new AbonadoServicioCCDTO();
         abonadoServicioFind.setServicio(new ServiciosMKDTO(Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO));
         List<AbonadoServicioCCDTO> listAbonadoServicioEmaginaTvPremiumPromo = abonadoServicioCCBusiness.find(abonadoServicioFind);

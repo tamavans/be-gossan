@@ -104,7 +104,8 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
     @Autowired
     private IClientesBIBusiness clientesBIBusiness;
 
-    public void actualizarContratacionDiaria() throws RuleException, BusinessException {
+    @Override
+    public void actualizarContratacionDiaria() throws RuleException, BusinessException, ApiException {
         ContratacionDiaria dispositivoContratacionDiaria = null;
         List<String> errores = new LinkedList<>();
 
@@ -364,7 +365,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
     }
 
     private List<AccionesProgramadasPRDTO> recuperarAcciones(TipoAccionProgramada tipoAccion, boolean filtroNoEjecutada)
-            throws BusinessException, RuleException {
+            throws BusinessException, RuleException, ApiException {
         AccionesProgramadasPRDTO filtro = new AccionesProgramadasPRDTO();
         filtro.setCodProvision(AbonadoCodProvision.FELIX.value());
         filtro.setFecEjecucion(UtilsEnum.instance.limpiarFecha(new Date()));
@@ -392,6 +393,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         return null;
     }
 
+    @Override
     public void contratacionServicioDiario(InfoContratacion info) throws RuleException, BusinessException, ApiException {
         SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
 
@@ -549,6 +551,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         }
     }
 
+    @Override
     public void anularDiasContratados(InfoContratacion info) throws RuleException, BusinessException, ApiException {
         // comprobar para los dias contratos si el
         if (info.getDias() == null || info.getDias().isEmpty())
@@ -616,7 +619,8 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
     }
 
-    public List<InfoContratacion> recuperarInformacionPaquete(ClienteCCDTO cliente) throws RuleException, BusinessException {
+    @Override
+    public List<InfoContratacion> recuperarInformacionPaquete(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException {
         /*
          * Devuelve el precio de la activación diaría junto con el total de días activos y el limite máximo a partir del cual sería gratuito.
          */

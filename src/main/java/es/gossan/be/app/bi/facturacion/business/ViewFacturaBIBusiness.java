@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.mapper.ViewFacturaBIMapper;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -51,7 +52,8 @@ public class ViewFacturaBIBusiness extends AdapterBasicBusiness<ViewFacturaBIDTO
         }
     }
 
-    public List<ViewFacturaBIDTO> findFacturasByCliente(ViewFacturaBIDTO dto) throws BusinessException, RuleException {
+    @Override
+    public List<ViewFacturaBIDTO> findFacturasByCliente(ViewFacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         List<ViewFacturaBIDTO> list = null;
         List<CarteraCODTO> carteraList = null;
 

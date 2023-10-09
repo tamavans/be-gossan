@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -19,7 +20,7 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 public class ValidarClienteFiberPlus extends ValidarClienteImpl implements ValidarEntidades<ClienteCCDTO> {
 
     @Override
-    public void validar(ClienteCCDTO cliente) throws RuleException, BusinessException {
+    public void validar(ClienteCCDTO cliente) throws RuleException, BusinessException, ApiException {
         super.validar(cliente);
 
         if (cliente != null) {

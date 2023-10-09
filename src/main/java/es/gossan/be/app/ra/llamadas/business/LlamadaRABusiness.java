@@ -23,6 +23,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.ra.llamadas.mapper.LlamadaRAMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -78,6 +79,7 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
         }
     }
 
+    @Override
     public List<LlamadaRADTO> llamadasDeAyerPorOperador(LlamadaRADTO dto) throws BusinessException {
         try {
             return getDao().llamadasDeAyerPorOperador(dto);
@@ -86,6 +88,7 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
         }
     }
 
+    @Override
     public List<LlamadaRADTO> llamadasTotalesMesPorOperador(LlamadaRADTO dto) throws BusinessException {
         try {
             return getDao().llamadasTotalesMesPorOperador(dto);
@@ -181,7 +184,7 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
 
                 // 2 calculamos la media y nos quedamos con el 20%
                 for (Entry<Long, Double> entry : minimo.entrySet()) {
-                    media.put(entry.getKey(), (double) entry.getValue() / totales.get(entry.getKey()) * 0.2d);
+                    media.put(entry.getKey(), entry.getValue() / totales.get(entry.getKey()) * 0.2d);
                 }
 
                 // 3 recuperamos valores sin contar a aquellos por debajo del 20%
@@ -202,7 +205,7 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
 
                 // 4 calculo de la media y nos volvemos a quedar con el 20%
                 for (Entry<Long, Double> entry : minimo.entrySet()) {
-                    media.put(entry.getKey(), (double) entry.getValue() / totales.get(entry.getKey()) * 0.2d);
+                    media.put(entry.getKey(), entry.getValue() / totales.get(entry.getKey()) * 0.2d);
                 }
                 totales = null;
                 minimo = null;
@@ -313,7 +316,7 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
     }
 
     @Override
-    protected LlamadaRADTO beforeFind(LlamadaRADTO dto) throws RuleException, BusinessException {
+    protected LlamadaRADTO beforeFind(LlamadaRADTO dto) throws RuleException, BusinessException, ApiException {
         dto = super.beforeFind(dto);
 
         if (dto.getFecInillamada() != null || dto.getFecHastallam() != null) {

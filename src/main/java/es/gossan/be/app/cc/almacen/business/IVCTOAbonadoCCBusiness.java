@@ -142,7 +142,7 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
         }
     }
 
-    private void required2Save(IVCTOAbonadoCCDTO item) throws BusinessException, RuleException {
+    private void required2Save(IVCTOAbonadoCCDTO item) throws BusinessException, RuleException, ApiException {
         IVCTOAbonadoCCDTO old = null;
         if (item.getCto() == null || item.getCto().getId() == null || item.getEstado() == null
                 || EstadosPuertosCTOEnum.inverse(item.getEstado().intValue()) == null || item.getPuerto() == null)

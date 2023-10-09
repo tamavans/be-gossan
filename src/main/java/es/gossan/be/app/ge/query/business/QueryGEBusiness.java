@@ -246,14 +246,14 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     }
 
     @Override
-    public ResultadosQuery executeQuery(Long id) throws BusinessException, RuleException {
+    public ResultadosQuery executeQuery(Long id) throws BusinessException, RuleException, ApiException {
         List<FieldItemDTO> filtros = new ArrayList<>();
 
         return executeQuery(filtros, id);
     }
 
     @Override
-    public ResultadosQuery executeQuery(Long id, Long periodo) throws BusinessException, RuleException {
+    public ResultadosQuery executeQuery(Long id, Long periodo) throws BusinessException, RuleException, ApiException {
         List<FieldItemDTO> filtros = new ArrayList<>();
         FieldItemDTO fieldItem = new FieldItemDTO();
         fieldItem.setName(Constantes.App.PARAMETRO_COD_PERIODO);
@@ -264,7 +264,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     }
 
     @Override
-    public byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException {
+    public byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException, ApiException {
 
         ResultadosQuery results = executeQuery(filtros, id);
 
@@ -277,7 +277,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     }
 
     @Override
-    public ResultadosQuery executeQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException {
+    public ResultadosQuery executeQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException, ApiException {
         ResultadosQuery rsQuery = new ResultadosQuery();
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVAR_LOG_INFORMES);
@@ -355,8 +355,10 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
      * 
      * <br>
      * 2.- Texto separado por coma
+     * 
+     * @throws ApiException
      */
-    public List<FieldItemDTO> params(QueryGEDTO query) throws BusinessException {
+    public List<FieldItemDTO> params(QueryGEDTO query) throws BusinessException, ApiException {
         ReportingDTO reporting;
         StringBuilder informe;
         FieldItemDTO fieldItem;
@@ -391,7 +393,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     }
 
     @Override
-    public List<FieldItemDTO> params(Long id) throws BusinessException, RuleException {
+    public List<FieldItemDTO> params(Long id) throws BusinessException, RuleException, ApiException {
         QueryGEDTO query;
 
         query = findById(new QueryGEDTO(id));

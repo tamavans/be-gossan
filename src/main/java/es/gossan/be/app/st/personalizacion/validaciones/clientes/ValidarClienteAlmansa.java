@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -19,7 +20,7 @@ public class ValidarClienteAlmansa extends ValidarClienteImpl {
 
     // será obligatorio usar el getDAo por probleams de dependencias circular;
     @Override
-    public void validar(ClienteCCDTO dto) throws RuleException, BusinessException {
+    public void validar(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.validar(dto);
 
         if (StringUtils.isBlank(dto.getTxtPasswordWeb())) {

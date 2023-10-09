@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -35,7 +36,7 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
     private IParamGSBusiness paramGSBusiness;
 
     @Override
-    public ILecturaDevolucionesTemplate crearLector(TipoFicheroDevolucion tipo) throws BusinessException {
+    public ILecturaDevolucionesTemplate crearLector(TipoFicheroDevolucion tipo) throws BusinessException, ApiException {
         ILecturaDevolucionesTemplate lector = null;
 
         if (tipo == null)
@@ -59,12 +60,12 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
         return lector;
     }
 
-    private ILecturaDevolucionesTemplate crearLecturaSEPAXML() throws BusinessException {
+    private ILecturaDevolucionesTemplate crearLecturaSEPAXML() throws BusinessException, ApiException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
         return new LecturaSEPATemplate(tokensNFactura, utilsMessages, getPrefixRemesa());
     }
 
-    private ILecturaDevolucionesTemplate crearLecturaSEPAX9D() throws BusinessException {
+    private ILecturaDevolucionesTemplate crearLecturaSEPAX9D() throws BusinessException, ApiException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
         return new LecturaSEPAX9DTemplate(tokensNFactura, utilsMessages, getPrefixRemesa());
     }
@@ -80,7 +81,7 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
         return null;
     }
 
-    private List<WrapperDTO<String, String>> recuperarNFacturaTemplates() throws BusinessException {
+    private List<WrapperDTO<String, String>> recuperarNFacturaTemplates() throws BusinessException, ApiException {
         List<WrapperDTO<String, String>> tokensNFactura = new ArrayList<>();
         FormaPagoCODTO filtro = new FormaPagoCODTO();
         filtro.setFiltroN19(Boolean.TRUE);

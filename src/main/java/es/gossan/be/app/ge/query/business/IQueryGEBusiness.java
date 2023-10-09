@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
@@ -18,13 +19,13 @@ import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 public interface IQueryGEBusiness extends IBasicBusiness<QueryGEDTO, QueryGEMapper> {
     List<String> permisosQuerys() throws BusinessException;
 
-    ResultadosQuery executeQuery(Long id) throws BusinessException, RuleException;
+    ResultadosQuery executeQuery(Long id) throws BusinessException, RuleException, ApiException;
 
-    ResultadosQuery executeQuery(Long id, Long periodo) throws BusinessException, RuleException;
+    ResultadosQuery executeQuery(Long id, Long periodo) throws BusinessException, RuleException, ApiException;
 
-    ResultadosQuery executeQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException;
+    ResultadosQuery executeQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException, ApiException;
 
-    byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException;
+    byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException, ApiException;
 
-    List<FieldItemDTO> params(Long id) throws BusinessException, RuleException;
+    List<FieldItemDTO> params(Long id) throws BusinessException, RuleException, ApiException;
 }

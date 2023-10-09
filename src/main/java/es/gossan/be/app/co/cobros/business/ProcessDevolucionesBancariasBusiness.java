@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.co.cobros.devoluciones.business.IDevolucionesBancariasBussines;
 import es.gossan.be.app.co.cobros.devoluciones.business.ILecturaDevolucionesFactoryMethod;
 import es.gossan.be.app.co.cobros.devoluciones.business.ILecturaDevolucionesTemplate;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
@@ -34,7 +35,8 @@ public class ProcessDevolucionesBancariasBusiness implements IProcessDevolucione
     @Autowired
     private IDevolucionesBancariasBussines devolucionesBancariasBusiness;
 
-    public List<ErroresRecepcionCSBDTO> loadFromFile(GenCSBSEPADTO dto) throws RuleException, BusinessException {
+    @Override
+    public List<ErroresRecepcionCSBDTO> loadFromFile(GenCSBSEPADTO dto) throws RuleException, BusinessException, ApiException {
         List<ErroresRecepcionCSBDTO> errores = new ArrayList<>();
         ErroresRecepcionCSBDTO err = null;
         TipoFicheroDevolucion tipoFichero = null;

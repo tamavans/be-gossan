@@ -6,6 +6,7 @@ import java.util.List;
 
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -53,19 +54,19 @@ public interface IIncidenciasPasosSPBusiness extends IBasicBusiness<IncidenciasP
 
     Long obtenerCodSecMax(IncidenciasPasosSPDTO dto) throws BusinessException;
 
-    void lanzarNotificaciones(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException;
+    void lanzarNotificaciones(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException, ApiException;
 
-    void lanzarNotificaciones(IncidenciasPasosSPDTO dto, String preSubject) throws BusinessException, RuleException;
+    void lanzarNotificaciones(IncidenciasPasosSPDTO dto, String preSubject) throws BusinessException, RuleException, ApiException;
 
     void loadExtraData(List<IncidenciasPasosSPDTO> list, int ini, int max) throws BusinessException;
 
-    byte[] generarParteConFirma(Long codIncidencia, byte[] firma) throws BusinessException, RuleException;
+    byte[] generarParteConFirma(Long codIncidencia, byte[] firma) throws BusinessException, RuleException, ApiException;
 
-    byte[] generarInforme(String informe, Long codIncidencia) throws BusinessException, RuleException;
+    byte[] generarInforme(String informe, Long codIncidencia) throws BusinessException, RuleException, ApiException;
 
     Long incidenciasAbiertasImpagados(IncidenciasPasosSPDTO dto) throws BusinessException;
 
-    List<IncidenciasPasosSPDTO> searchTech(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException;
+    List<IncidenciasPasosSPDTO> searchTech(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException;
 
     Date maxFecIntroduccion() throws GossanMapperException, SQLException;
 

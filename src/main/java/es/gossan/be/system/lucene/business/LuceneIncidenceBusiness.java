@@ -133,7 +133,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
     }
 
     @Override
-    public void indexAll() throws BusinessException, RuleException {
+    public void indexAll() throws BusinessException, RuleException, ApiException {
         if (!activeLucene) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
         }
@@ -240,6 +240,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
         return pathDirectory;
     }
 
+    @Override
     public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidenciasPasos) throws RuleException, BusinessException, ApiException {
         if (incidenciasPasos == null) {
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));

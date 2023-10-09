@@ -56,7 +56,7 @@ public class CodigoPostalGEBusiness extends AdapterBasicBusiness<CodigoPostalGED
         validate(dto);
     }
 
-    private void validate(CodigoPostalGEDTO dto) throws RuleException, BusinessException {
+    private void validate(CodigoPostalGEDTO dto) throws RuleException, BusinessException, ApiException {
         if (StringUtils.isBlank(dto.getCodPostal())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_POSTAL_VAL_COD_POSTAL));
         }

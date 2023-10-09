@@ -108,6 +108,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         }
     }
 
+    @Override
     public List<WrapperDTO<String, String>> obtenerPeriodos() {
         List<WrapperDTO<String, String>> listaPeriodos = new ArrayList<>(12);
         listaPeriodos.add(new WrapperDTO<>("01", utilsMessages.getMessage(FinalKeyPropertiesEnum.MONTH_ + "0")));
@@ -126,6 +127,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         return listaPeriodos;
     }
 
+    @Override
     public List<WrapperDTO<String, String>> obtenerTiposComunicacion() {
         ClaveTipoComunicacionType[] listc = ClaveTipoComunicacionType.values();
         List<WrapperDTO<String, String>> list = new ArrayList<>(listc.length);
@@ -137,6 +139,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         return list;
     }
 
+    @Override
     public AEATSIIResponse send(SIILogManualPRDTO file, String passwdCert) throws BusinessException, RuleException, ApiException {
 
         List<String> facturasEstados = Collections.emptyList();
@@ -170,7 +173,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         return xml;
     }
 
-    private EnvelopeSII loadSupplyFile(Long id) throws BusinessException, RuleException {
+    private EnvelopeSII loadSupplyFile(Long id) throws BusinessException, RuleException, ApiException {
         SIILogManualPRDTO genFile = siiLogManualPRBusiness.findById(new SIILogManualPRDTO(id));
         Path path = Paths.get(siiPath + AEATSIIBusiness.GEN_DIR + genFile.getFichero());
         try (InputStream reader = Files.newInputStream(path)) {
@@ -248,7 +251,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         return registroFicheroSii;
     }
 
-    private EmpresaBIDTO recuperarEmpresa(Long numSerie) throws BusinessException, RuleException {
+    private EmpresaBIDTO recuperarEmpresa(Long numSerie) throws BusinessException, RuleException, ApiException {
         if (numSerie != null) {
             EmpresaBIDTO filtroEmpresa = new EmpresaBIDTO();
             filtroEmpresa.setNumSerie(numSerie);

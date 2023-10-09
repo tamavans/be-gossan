@@ -63,7 +63,7 @@ public class AvatelBusiness implements IAvatelBusiness {
 
     @Transactional(propagation = Propagation.NEVER)
     @Override
-    public void controlImpagosEfectivo(int diasAntiguedad, String txtFechaLimite) throws RuleException, BusinessException {
+    public void controlImpagosEfectivo(int diasAntiguedad, String txtFechaLimite) throws RuleException, BusinessException, ApiException {
         List<Long> listCodigosFormaPagoEfectivo = codigosFormaPagoEfectivo();
         Calendar fechaDiasAntiguedad = GregorianCalendar.getInstance();
         fechaDiasAntiguedad.add(Calendar.DAY_OF_MONTH, -1 * diasAntiguedad);
@@ -208,7 +208,7 @@ public class AvatelBusiness implements IAvatelBusiness {
         introCarteraCOBusiness.updateIncidencia(introCartera);
     }
 
-    private List<Long> codigosFormaPagoEfectivo() throws BusinessException, RuleException {
+    private List<Long> codigosFormaPagoEfectivo() throws BusinessException, RuleException, ApiException {
         List<Long> listCodigosFormaPagoEfectivo = new ArrayList<>();
 
         FormaPagoCODTO formaPago = new FormaPagoCODTO();

@@ -18,6 +18,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.ra.llamadas.business.ICarrierRABusiness;
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -67,7 +68,7 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public StreamDTO exportarPlanTarifarioCSV(PlanTarifRADTO dto) throws BusinessException {
+    public StreamDTO exportarPlanTarifarioCSV(PlanTarifRADTO dto) throws BusinessException, ApiException {
         String[] listCodigos = null;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PrintWriter pwriter = new PrintWriter(baos);
@@ -155,7 +156,8 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
 
             // transformamos en inputstream, todo lo escrito con pwriter
             if (baos != null) {
-                stdto = new StreamDTO(baos.toByteArray(), TipoReportingEnum.CSV.getContentType(), utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PLAN_TARIFARIO_NAME));
+                stdto = new StreamDTO(baos.toByteArray(), TipoReportingEnum.CSV.getContentType(),
+                        utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PLAN_TARIFARIO_NAME));
             }
         }
 
@@ -269,7 +271,7 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<PlanTarifExportDTO> exportarPlanTarifario(PlanTarifRADTO dto) throws BusinessException {
+    public List<PlanTarifExportDTO> exportarPlanTarifario(PlanTarifRADTO dto) throws BusinessException, ApiException {
         String[] listCodigos = null;
         List<PlanTarifExportDTO> response = new ArrayList<>();
 

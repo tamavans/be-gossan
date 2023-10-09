@@ -195,7 +195,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         }
     }
 
-    private void validaIncidencia(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    private void validaIncidencia(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         if (!StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.INC_VAL_ASIGNACION_TECNICO))
                 && (dto.getAsignaciones() == null || dto.getAsignaciones().isEmpty())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_ASIGNACIONES));
@@ -328,7 +328,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         logCCBusiness.create(log);
     }
 
-    private void enviarNotificacionesAlGuardarIncidencia(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException {
+    private void enviarNotificacionesAlGuardarIncidencia(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getEnvioNotificacion() != null && Boolean.TRUE.equals(dto.getEnvioNotificacion().getActive())) {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVAR_NOTIF_INCIDENCIA);
             if (param != null && !StringUtils.isEmpty(param.getValor())) {
@@ -371,7 +371,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected IncidenciasPasosSPDTO beforeFind(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected IncidenciasPasosSPDTO beforeFind(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         dto = super.beforeFind(dto);
 
         if (dto.getIncidencia() == null) {
@@ -392,14 +392,14 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void lanzarNotificaciones(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException {
+    public void lanzarNotificaciones(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException, ApiException {
         lanzarNotificaciones(dto, "");
     }
 
     // no debería ser transactional, no debe tirar la transacción el no poder notificar
     // @Transactional(rollbackFor = BusinessInternalException.class)
     @Override
-    public void lanzarNotificaciones(IncidenciasPasosSPDTO dto, String preSubject) throws BusinessException, RuleException {
+    public void lanzarNotificaciones(IncidenciasPasosSPDTO dto, String preSubject) throws BusinessException, RuleException, ApiException {
         ParamGSDTO param = null;
         String parteTrabajo = null;
         String envioServiceTonic = null;
@@ -647,7 +647,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         }
     }
 
-    public byte[] generarInforme(String informe, Long codIncidencia) throws BusinessException, RuleException {
+    @Override
+    public byte[] generarInforme(String informe, Long codIncidencia) throws BusinessException, RuleException, ApiException {
         byte[] result = null;
         InformesREDTO dto = null;
         ReportingDTO repoDto = new ReportingDTO();
@@ -667,7 +668,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         return result;
     }
 
-    public byte[] generarParteConFirma(Long codIncidencia, byte[] firma) throws BusinessException, RuleException {
+    @Override
+    public byte[] generarParteConFirma(Long codIncidencia, byte[] firma) throws BusinessException, RuleException, ApiException {
         byte[] result = null;
         InformesREDTO dto = null;
         ReportingDTO repoDto = new ReportingDTO();
@@ -689,7 +691,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void beforeModify(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                     "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
@@ -942,6 +944,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     /**
      * {@inheritDoc}
      */
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IncidenciasPasosSPDTO> calendarioIncidencias(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getIniCal() != null && dto.getFinCal() != null) {
@@ -1248,7 +1251,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<IncidenciasPasosSPDTO> searchTech(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    public List<IncidenciasPasosSPDTO> searchTech(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_TEC_INCIDENCIAS_SEARCH);
         // null o 1
         if (param == null || StringUtils.isBlank(param.getValor()) || "1".equalsIgnoreCase(param.getValor())) {

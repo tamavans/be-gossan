@@ -100,6 +100,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
     @Autowired
     private IUtilsMessages utilsMessages;
 
+    @Override
     @Transactional(propagation = Propagation.NEVER)
     public void contratarInternetPorDia(ContratarInternetPorDiaDTO dto) throws RuleException, BusinessException, ApiException {
         ClienteCCDTO cliente = null;
@@ -420,8 +421,9 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         return incidenciasPasosSPBusiness.create(dto);
     }
 
+    @Override
     @Transactional(propagation = Propagation.NEVER)
-    public void activarInternetPorDia() throws RuleException, BusinessException {
+    public void activarInternetPorDia() throws RuleException, BusinessException, ApiException {
         ParamGSDTO param = null;
         // Recuperar el listado de operaciones
         AccionesProgramadasPRDTO filter = new AccionesProgramadasPRDTO();

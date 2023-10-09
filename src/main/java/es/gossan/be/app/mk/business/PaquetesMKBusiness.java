@@ -173,7 +173,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected PaquetesMKDTO beforeFind(PaquetesMKDTO dto) throws RuleException, BusinessException {
+    protected PaquetesMKDTO beforeFind(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeFind(dto);
 
         GosUserDTO user = contextApp.getUser();
@@ -185,7 +185,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    public List<PaquetesMKDTO> findAll(PaquetesMKDTO dto) throws BusinessException, RuleException {
+    public List<PaquetesMKDTO> findAll(PaquetesMKDTO dto) throws BusinessException, RuleException, ApiException {
         PaquetesMKDTO vDto = new PaquetesMKDTO();
 
         GosUserDTO user = contextApp.getUser();
@@ -196,7 +196,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     }
 
     @Override
-    protected void beforeFindById(PaquetesMKDTO dto) throws RuleException, BusinessException {
+    protected void beforeFindById(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeFindById(dto);
 
         GosUserDTO user = contextApp.getUser();

@@ -65,8 +65,9 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
      * 
      * @param dto
      * @throws BusinessException
+     * @throws ApiException
      */
-    void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException;
+    void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     // indica si el nombre es unico o no,
     @Deprecated
@@ -125,7 +126,7 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
 
     List<ClienteCCDTO> buscarClienteIPD(ClienteCCDTO cliente) throws BusinessException;
 
-    boolean esClientePotencial(ClienteCCDTO cliente) throws BusinessException, RuleException;
+    boolean esClientePotencial(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException;
 
     List<ClienteCCDTO> findBasic(ClienteCCDTO cliente) throws BusinessException;
 

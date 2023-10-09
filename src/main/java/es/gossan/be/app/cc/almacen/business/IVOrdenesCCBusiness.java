@@ -71,7 +71,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     }
 
     @Override
-    protected void afterFindById(IVOrdenesCCDTO dto) throws RuleException, BusinessException {
+    protected void afterFindById(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         IVOrdenListaCCDTO filtro = null;
         super.afterFindById(dto);
 

@@ -4,6 +4,7 @@ import java.util.Date;
 
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
@@ -17,9 +18,9 @@ public interface IPenalizacionAbonadoCCBusiness extends IBasicBusiness<Penalizac
 
     boolean exists(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException;
 
-    Double calcularImportePenalizacion(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException;
+    Double calcularImportePenalizacion(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException, ApiException;
 
-    Double calcularImportePenalizacionSinImpuestos(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException;
+    Double calcularImportePenalizacionSinImpuestos(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException, ApiException;
 
     Date calcularFechaFinPenalizacion(PenalizacionAbonadoCCDTO dto) throws BusinessException;
 

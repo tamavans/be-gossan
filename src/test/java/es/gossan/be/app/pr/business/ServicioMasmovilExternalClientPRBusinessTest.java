@@ -34,7 +34,7 @@ public class ServicioMasmovilExternalClientPRBusinessTest {
     // @Mock
     // private IUtilsMessages UtilsMessagesEnum;
 
-    @Test(expected = BusinessException.class)
+    @Test(expected = ApiException.class)
     public void shouldNotBeMissingParameter() throws BusinessException, RuleException, ApiException {
         // when
         servicioMasmovilExternalClientExternalClientPRBusiness.create(null);

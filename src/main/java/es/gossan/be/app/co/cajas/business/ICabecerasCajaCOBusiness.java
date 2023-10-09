@@ -47,6 +47,6 @@ public interface ICabecerasCajaCOBusiness extends IBasicBusiness<CabecerasCajaCO
      */
     boolean estaCabCajaCerrada(CabecerasCajaCODTO dto) throws BusinessException;
 
-    CabecerasCajaCODTO findCabeceraActiva() throws BusinessException, RuleException;
+    CabecerasCajaCODTO findCabeceraActiva() throws BusinessException, RuleException, ApiException;
 
 }

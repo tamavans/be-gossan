@@ -272,7 +272,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
         }
     }
 
-    private void send(ContratosREMailDTO mailRequest) throws RuleException, BusinessException {
+    private void send(ContratosREMailDTO mailRequest) throws RuleException, BusinessException, ApiException {
 
         if (StringUtils.isBlank(mailRequest.getSubject()) || StringUtils.isBlank(mailRequest.getBody()) || StringUtils.isBlank(mailRequest.getMail())
                 || mailRequest.getStream() == null) {

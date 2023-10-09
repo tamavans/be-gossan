@@ -11,6 +11,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -43,7 +44,7 @@ public class IncidenciasAtributosSPBusiness extends AdapterBasicBusiness<Inciden
     }
 
     @Override
-    protected void beforeCreate(IncidenciasAtributosSPDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(IncidenciasAtributosSPDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null || dto.getIncidencia() == null || dto.getIncidencia().getId() == null || dto.getAtributo() == null
                 || dto.getAtributo().getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

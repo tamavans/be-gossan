@@ -96,6 +96,6 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
 
     List<AbonadoServicioCCDTO> findRequiredServices(AbonadoServicioCCDTO dto) throws BusinessException;
 
-    Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException;
+    Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException, ApiException;
 
 }

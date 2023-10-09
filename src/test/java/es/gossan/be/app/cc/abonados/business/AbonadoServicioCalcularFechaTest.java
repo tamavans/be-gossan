@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
@@ -32,7 +33,7 @@ public class AbonadoServicioCalcularFechaTest {
     private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
 
     @Test
-    public void calcularFechaPorDias() throws BusinessException, RuleException {
+    public void calcularFechaPorDias() throws BusinessException, RuleException, ApiException {
 
         final int unit = 10;
 
@@ -65,7 +66,7 @@ public class AbonadoServicioCalcularFechaTest {
     }
 
     @Test
-    public void calcularFechaPorMes() throws BusinessException, RuleException {
+    public void calcularFechaPorMes() throws BusinessException, RuleException, ApiException {
 
         final int unit = 10;
 

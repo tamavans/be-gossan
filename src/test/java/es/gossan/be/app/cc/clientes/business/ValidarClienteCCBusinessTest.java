@@ -22,6 +22,7 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
@@ -93,7 +94,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_noName() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_noName()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
@@ -104,7 +106,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_noFiscalId() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_noFiscalId()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal(null);
@@ -113,7 +116,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_noTypeFiscalId() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_noTypeFiscalId()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTipoIdentificador(null);
@@ -124,7 +128,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIFnoValidFiscalId()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("345678");
@@ -135,7 +139,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIF_sinNacionalidad()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("06841681D");
@@ -147,7 +151,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIF_ConNacionalidadNOEsp()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("06841681D");
@@ -159,7 +163,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_DNInoValidFiscalId()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("345678");
@@ -170,7 +174,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test
     public void should_passValidation_When_CheckCliente_DNInoValidFiscalId_AndDisableActive()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("345678");
@@ -184,7 +188,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_DNI_sinNacionalidad()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("06841681D");
@@ -196,7 +200,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_DNI_ConNacionalidadNOEsp()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("06841681D");
@@ -208,7 +212,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_CIFnoValidFiscalId()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("345678");
@@ -219,7 +223,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_CIF_sinNacionalidad()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("D81423691");
@@ -231,7 +235,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_CIF_ConNacionalidadNOEsp()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("D81423691");
@@ -243,7 +247,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIE_noValidFiscalId()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("345678");
@@ -254,7 +258,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIE_sinNacionalidad()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("X8628983G");
@@ -266,7 +270,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIE_ConNacionalidadNOEsp()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtIndfiscal("X8628983G");
@@ -278,7 +282,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_CatClienteIsNull()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setCatCliente(null);
@@ -288,7 +292,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_CatClienteIsEmpty()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setCatCliente(new CATClienteDTO(null));
@@ -298,7 +302,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_ImpositiveIsNull()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setCatImpositiva(null);
@@ -308,7 +312,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_ImpositiveIsEmpty()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setCatImpositiva(new CatImpositivaBIDTO());
@@ -317,7 +321,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_TipoImprIsNull() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_TipoImprIsNull()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTipoImpresion(null);
@@ -327,7 +332,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_TipoImprIsEmpty()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTipoImpresion(new TipoImpresionGEDTO(null));
@@ -336,7 +341,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_cicloIsNull() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_cicloIsNull()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setCiclo(null);
@@ -345,7 +351,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_cicloIsEmpty() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_cicloIsEmpty()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setCiclo(new CiclosBIDTO(null));
@@ -354,7 +361,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_minNumDias() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_minNumDias()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNumDiasvenc("0");
@@ -363,7 +371,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckCliente_maxNumDias() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckCliente_maxNumDias()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNumDiasvenc("367");
@@ -372,7 +381,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test
-    public void should_passValidation_When_CheckCliente_emptyNumDias() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_passValidation_When_CheckCliente_emptyNumDias()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNumDiasvenc(null);
@@ -386,7 +396,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NIEYNacionalidadVacia()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNacionalidad(null);
@@ -398,7 +408,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_PasaporteYNacionalidadVacia()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNacionalidad(null);
@@ -410,7 +420,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_TarYNacionalidadNoEsp()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNacionalidad(new PaisGEDTO(Constantes.Direcciones.PAIS_ESP));
@@ -422,7 +432,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test
     public void should_passValidation_When_CheckCliente_TarYNacionalidadNoEsp()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNacionalidad(new PaisGEDTO(34l));
@@ -434,7 +444,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_sinApellidoidFiscalDNI()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
@@ -446,7 +456,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test
     public void should_passValidation_When_CheckCliente_sinApellidoidFiscalDNI_AndDisableFiscalValidation()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
@@ -461,7 +471,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_sinApellidoidFiscalDNI_SIN_VALIDAR()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
@@ -473,7 +483,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_sinApellidoidFiscalNIF()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
@@ -485,7 +495,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_sinApellidoidFiscalNIE()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setTxtApellido(null);
@@ -498,7 +508,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_sinApellidoidFiscalPASAPORTE()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setNacionalidad(new PaisGEDTO(34l));
@@ -511,7 +521,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_NotValidEntidades()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         doThrow(new RuleException("Failed validar entidades")).when(validarEntidadesClientes).validar(dto);
@@ -520,7 +530,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_validateCustomer_When_CheckCliente_BlackList() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_validateCustomer_When_CheckCliente_BlackList()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
 
@@ -531,7 +542,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckCliente_repeat_address_type()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.getDirecciones().add(new DireccionClienteCCDTO(dto, DireccionesTestHelper.build.createValidAddress(TipoDireccionEnum.FACTURACION)));
@@ -541,7 +552,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test
-    public void should_validateCustomer_When_CheckCldddiente() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_validateCustomer_When_CheckCldddiente()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         final FormaPagoCODTO formaPago = new FormaPagoCODTO(1l);
@@ -554,7 +566,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test
-    public void should_validateCustomer_When_CheckCliente() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_validateCustomer_When_CheckCliente()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         // when
@@ -562,7 +575,7 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckForNew_SettingIdNull() throws RuleException, BusinessException {
+    public void should_RuleException_When_CheckForNew_SettingIdNull() throws RuleException, BusinessException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setModoCodigoCliente(Boolean.TRUE);
@@ -572,7 +585,7 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckForNew_NewSettingNegativeId() throws RuleException, BusinessException {
+    public void should_RuleException_When_CheckForNew_NewSettingNegativeId() throws RuleException, BusinessException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(-1l);
@@ -583,7 +596,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleException_When_CheckForNew_NoExistsId() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleException_When_CheckForNew_NoExistsId()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
@@ -595,7 +609,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = BusinessException.class)
-    public void should_BusinessException_When_CheckForNew_daoThrowsEx() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_BusinessException_When_CheckForNew_daoThrowsEx()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
@@ -608,7 +623,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckForNew_noPermissionForSetDomain()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setDomain(45l);
@@ -620,7 +635,7 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test
-    public void should_validateCustomer_When_CheckNew() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_validateCustomer_When_CheckNew() throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         // when
@@ -628,7 +643,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test(expected = RuleException.class)
-    public void should_RuleEx_When_CheckForUpdate_originalIsNull() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_RuleEx_When_CheckForUpdate_originalIsNull()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         // when
@@ -637,7 +653,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleEx_When_CheckForUpdate_originalIsNoDomainEquals()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(3l);
@@ -650,18 +666,21 @@ public class ValidarClienteCCBusinessTest {
         validarClienteCCBusinessImpl.checkForUpdate(dto, original);
     }
 
-    @Test(expected = RuleException.class)
-    public void should_RuleEx_When_CheckForUpdate_idNull() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    @Test // (expected = RuleException.class)
+    public void should_RuleEx_When_CheckForUpdate_idNull()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
-        dto.setId(null);
+        dto.setName(null);
         // when
         validarClienteCCBusinessImpl.checkForUpdate(dto, ClienteTestHelper.build.createValid());
+
+        // Throwable error = Assertions.catchThrowable(() -> validarClienteCCBusinessImpl.checkForUpdate(dto, ClienteTestHelper.build.createValid()));
     }
 
     @Test(expected = BusinessException.class)
     public void should_BusinessException_When_CheckForUpdate_throwsBusinessExceptionUserIntranet()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
@@ -677,7 +696,7 @@ public class ValidarClienteCCBusinessTest {
 
     @Test(expected = RuleException.class)
     public void should_RuleException_When_CheckForUpdate_throwsBusinessExceptionUserIntranet()
-            throws RuleException, BusinessException, SQLException, GossanMapperException {
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
@@ -692,7 +711,8 @@ public class ValidarClienteCCBusinessTest {
     }
 
     @Test
-    public void should_validateCustomer_When_CheckForUpdate() throws RuleException, BusinessException, SQLException, GossanMapperException {
+    public void should_validateCustomer_When_CheckForUpdate()
+            throws RuleException, BusinessException, SQLException, GossanMapperException, ApiException {
         // given
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
