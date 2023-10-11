@@ -185,7 +185,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
 
     protected abstract Logger getLogger();
 
-    @ApiOperation(value = "Aplica modificaciones parciales a la entidad correspondiente al ID indicado", notes = "En las modificaciones de miembros se tendrá en cuenta las siguientes consideraciones:<br />- Si la entiedad contiene el miembro, el valor se reemplaza<br />- Los valores nulos indican que los valores existentes en la entidad deben eliminarse<br />- El valor de los miembros no informados de la entidad no se modificarán")
+    @ApiOperation(value = "Aplica modificaciones parciales a la entidad correspondiente al ID indicado", notes = "En las modificaciones de miembros se tendrá en cuenta las siguientes consideraciones:<br />- Si la entidad contiene el miembro, el valor se reemplaza<br />- Los valores nulos indican que los valores existentes en la entidad deben eliminarse<br />- El valor de los miembros no informados de la entidad no se modificarán")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //

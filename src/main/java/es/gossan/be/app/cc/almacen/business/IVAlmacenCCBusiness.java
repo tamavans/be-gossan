@@ -99,10 +99,13 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     }
 
     @Override
-    public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO criteria) throws BusinessException {
-        if (criteria == null || criteria.getCodArticulo() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+    public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO criteria) throws BusinessException, ApiException {
+        if (criteria == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+        if (criteria.getCodArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
 
         try {
             return getDao().obtenerAlmacenesPorAticulo(criteria);
