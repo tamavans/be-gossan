@@ -26,6 +26,9 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
@@ -49,11 +52,16 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
     private static final int MAX_TXT_CONCEPTO = 100;
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -3278420746598357556L;
     private static final Logger logger = Logger.getLogger(IVArticulosCCBusiness.class);
+
+    private static final String ID = "id";
+    private static final String TXT_MARCA = "txtMarca";
+    private static final String TXT_MODELO = "txtModelo";
+    private static final String NAME = "name";
+    private static final String COD_GRUPO_SERVICIO = "codGrupoServicio";
+    private static final String COD_PRODUCTO = "codProducto";
+    private static final String CONCEPTO = "concepto";
 
     @Autowired
     private GosSecurity gosSecurity;
@@ -115,44 +123,20 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         }
     }
 
-    @Override
-    protected void beforeModify(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
-        super.beforeModify(dto);
-        dto.setFecActualizacion(new Date());
-        validateCC(dto);
-
-        modificarConceptos(dto);
-
-        if (dto.getNumAtributos() == null) {
-            dto.setNumAtributos(1l);
-        }
-    }
-
-    @Override
-    protected void beforeDelete(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
-        super.beforeDelete(dto);
-        try {
-            if (getDao().enUso(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_DELETE));
-            }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
-    }
-
-    private void validateCC(IVArticulosCCDTO dto) throws RuleException, BusinessException {
+    private void validateCC(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (StringUtils.isBlank(dto.getTxtMarca())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_MARCA));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_MARCA),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (StringUtils.isBlank(dto.getTxtModelo())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_MODELO));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_MODELO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_NAME));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         try {
@@ -175,104 +159,16 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         }
     }
 
-    public List<IVArticulosCCDTO> getComboArticulosCC() throws RuleException, BusinessException {
-        List<IVArticulosCCDTO> result = null;
-        try {
-            result = getDao().getComboAll();
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
-        return result;
-    }
-
-    @Override
-    public IVArticulosCCDTO buscarPorConcepto(IVArticulosCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getConcepto() == null || dto.getConcepto().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-        try {
-            return getDao().buscarPorConcepto(dto);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-    }
-
-    @Override
-    public List<IVArticulosCCDTO> findArticuloMarcaModelo(IVArticulosCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getName() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-        try {
-            return getDao().findArticuloMarcaModelo(dto);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-    }
-
-    @Override
-    public IVArticulosCCDTO findByIdMin(IVArticulosCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-        try {
-            return getDao().getByIdMin(dto);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-    }
-
-    private String generarNombreConceptoCargo(IVArticulosCCDTO dto) {
-        String nombre = "";
-
-        if (StringUtils.isBlank(dto.getConcepto().getName())) {
-            if (!StringUtils.isBlank(dto.getName())) {
-                nombre = dto.getName();
-            }
-            if (!StringUtils.isBlank(dto.getTxtMarca())) {
-                nombre += " " + StringUtils.trim(dto.getTxtMarca());
-            }
-            if (!StringUtils.isBlank(dto.getTxtModelo())) {
-                nombre += " " + StringUtils.trim(dto.getTxtModelo());
-            }
-            nombre = StringUtils.substring(nombre, 0, MAX_TXT_CONCEPTO);
-        } else {
-            nombre = dto.getConcepto().getName();
-        }
-
-        return nombre.trim();
-    }
-
-    private String generarNombreConceptoCargoDevolucion(String nombre) {
-        nombre = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DEVOLUCION_CARGO, nombre);
-        if (nombre.length() > MAX_TXT_CONCEPTO) {
-            nombre = nombre.substring(0, MAX_TXT_CONCEPTO - 1);
-        }
-        return nombre;
-    }
-
-    private String generarNombreConceptoDescuento(String nombre) {
-        nombre = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO, nombre);
-        if (nombre.length() > MAX_TXT_CONCEPTO) {
-            nombre = nombre.substring(0, MAX_TXT_CONCEPTO - 1);
-        }
-        return nombre;
-    }
-
-    private String generarNombreConceptoDescuentoDevolucion(String nombre) {
-        nombre = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO_DEV, nombre);
-        if (nombre.length() > MAX_TXT_CONCEPTO) {
-            nombre = nombre.substring(0, MAX_TXT_CONCEPTO - 1);
-        }
-        return nombre;
-    }
-
     private void crearConceptos(IVArticulosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getConcepto() == null || dto.getConcepto().getId() == null) {
             // Validar que se informa grpServicio.
             if (dto.getCodGrupoServicio() == null) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_IV_ARTICULO_VAL_GRP_SERVICIO));
+                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_GRUPO_SERVICIO),
+                        String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+            }
+            if (dto.getCodProducto() == null) {
+                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_PRODUCTO),
+                        String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
             }
 
             // obtener datos generales
@@ -284,6 +180,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             List<ConceptosBIDTO> list = new ArrayList<>();
 
             concepto = new ConceptosBIDTO();
+            dto.setConcepto(concepto);
 
             // nombre del concepto
             String name = generarNombreConceptoCargo(dto);
@@ -428,7 +325,54 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         }
     }
 
+    private String generarNombreConceptoCargo(IVArticulosCCDTO dto) {
+        String nombre = "";
+
+        if (StringUtils.isBlank(dto.getConcepto().getName())) {
+            if (!StringUtils.isBlank(dto.getName())) {
+                nombre = dto.getName();
+            }
+            if (!StringUtils.isBlank(dto.getTxtMarca())) {
+                nombre += " " + StringUtils.trim(dto.getTxtMarca());
+            }
+            if (!StringUtils.isBlank(dto.getTxtModelo())) {
+                nombre += " " + StringUtils.trim(dto.getTxtModelo());
+            }
+            nombre = StringUtils.substring(nombre, 0, MAX_TXT_CONCEPTO);
+        } else {
+            nombre = dto.getConcepto().getName();
+        }
+
+        return nombre.trim();
+    }
+
+    private String generarNombreConceptoCargoDevolucion(String nombre) {
+        nombre = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DEVOLUCION_CARGO, nombre);
+        if (nombre.length() > MAX_TXT_CONCEPTO) {
+            nombre = nombre.substring(0, MAX_TXT_CONCEPTO - 1);
+        }
+        return nombre;
+    }
+
+    @Override
+    protected void beforeModify(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
+        super.beforeModify(dto);
+        dto.setFecActualizacion(new Date());
+        validateCC(dto);
+
+        modificarConceptos(dto);
+
+        if (dto.getNumAtributos() == null) {
+            dto.setNumAtributos(1l);
+        }
+    }
+
     private void modificarConceptos(IVArticulosCCDTO dto) throws BusinessException, RuleException, ApiException {
+        if (dto.getConcepto() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), CONCEPTO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+        }
+
         ConceptosBIDTO conceptoCargo = conceptosBIBusiness.findById(dto.getConcepto());
 
         GRPServicioConceptoDTO grpServicioConceptoFind = new GRPServicioConceptoDTO();
@@ -461,6 +405,85 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
             conceptoLoop.setImporte(conceptoCargo.getImporte());
             conceptosBIBusiness.modify(conceptoLoop);
+        }
+    }
+
+    private String generarNombreConceptoDescuento(String nombre) {
+        nombre = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO, nombre);
+        if (nombre.length() > MAX_TXT_CONCEPTO) {
+            nombre = nombre.substring(0, MAX_TXT_CONCEPTO - 1);
+        }
+        return nombre;
+    }
+
+    private String generarNombreConceptoDescuentoDevolucion(String nombre) {
+        nombre = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO_DEV, nombre);
+        if (nombre.length() > MAX_TXT_CONCEPTO) {
+            nombre = nombre.substring(0, MAX_TXT_CONCEPTO - 1);
+        }
+        return nombre;
+    }
+
+    @Override
+    protected void beforeDelete(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
+        super.beforeDelete(dto);
+        try {
+            if (getDao().enUso(dto) > 0) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_DELETE));
+            }
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+    }
+
+    @Override
+    public List<IVArticulosCCDTO> getComboArticulosCC() throws RuleException, BusinessException {
+        List<IVArticulosCCDTO> result = null;
+        try {
+            result = getDao().getComboAll();
+        } catch (GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        }
+        return result;
+    }
+
+    @Override
+    public IVArticulosCCDTO buscarPorConcepto(IVArticulosCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getConcepto() == null || dto.getConcepto().getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            return getDao().buscarPorConcepto(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public List<IVArticulosCCDTO> findArticuloMarcaModelo(IVArticulosCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getName() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            return getDao().findArticuloMarcaModelo(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public IVArticulosCCDTO findByIdMin(IVArticulosCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            return getDao().getByIdMin(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 }

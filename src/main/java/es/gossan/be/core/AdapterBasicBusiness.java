@@ -27,6 +27,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
      * serial uid
      */
     private static final long serialVersionUID = -2927415315100850308L;
+    private static final String ID = "id";
 
     public AdapterBasicBusiness() {
         // System.out.println("Creando: " + this.getClass().getCanonicalName());
@@ -89,7 +90,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
                     String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
         }
         if (dto.getId() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), "id"),
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID),
                     String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
         }
     }
@@ -104,7 +105,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
                     String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
         if (dto.getId() == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), "id"),
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID),
                     String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
     }
 
