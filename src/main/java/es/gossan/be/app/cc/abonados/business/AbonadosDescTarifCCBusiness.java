@@ -58,19 +58,19 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
 
         if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
 
         if (dto.getAbonado() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         if (dto.getAbonado().getId() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO_ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         if (dto.getAbonado().getFecDesde() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO_FEC_DESDE),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         try {
             return getDao().descuentosPorFechas(dto);
@@ -85,15 +85,15 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
 
         if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
 
         if (dto.getAbonado() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         if (dto.getAbonado().getId() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ABONADO_ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         try {
             return getDao().obtenerDescuentosAbonado(dto);

@@ -5,7 +5,7 @@ public enum GenericErrorEnum {
     ERROR_0001("0001", "El DTO es nulo"), //
     ERROR_0002("0002", "El campo %s es obligatorio"), //
     ERROR_0003("0003", "El campo %s tiene un valor que no existe"), //
-    ERROR_0004("0004", "Recurso no encotrado"); //
+    ERROR_0004("0004", "Recurso %s no encotrado"); //
 
     private final String code;
     private final String description;

@@ -63,7 +63,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     protected void beforeCreate(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
         }
     }
 
@@ -75,7 +75,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     protected void beforeDelete(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
         }
     }
 
@@ -87,11 +87,11 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     protected void beforeModify(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
         }
         if (dto.getId() == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
     }
 
@@ -103,17 +103,17 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     protected void beforeFindById(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
         if (dto.getId() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Override
     protected void afterFindById(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0004.getCode()));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ""),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0004.getCode()));
     }
 
     @Override
@@ -128,7 +128,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     protected E beforeFind(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
         return dto;
     }
 

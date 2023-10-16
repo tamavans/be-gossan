@@ -126,17 +126,17 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     private void validateCC(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (StringUtils.isBlank(dto.getTxtMarca())) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_MARCA),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (StringUtils.isBlank(dto.getTxtModelo())) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_MODELO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (StringUtils.isBlank(dto.getName())) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         try {
@@ -164,11 +164,11 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             // Validar que se informa grpServicio.
             if (dto.getCodGrupoServicio() == null) {
                 throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_GRUPO_SERVICIO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
             }
             if (dto.getCodProducto() == null) {
                 throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_PRODUCTO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
             }
 
             // obtener datos generales
@@ -370,7 +370,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     private void modificarConceptos(IVArticulosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getConcepto() == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), CONCEPTO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         ConceptosBIDTO conceptoCargo = conceptosBIBusiness.findById(dto.getConcepto());

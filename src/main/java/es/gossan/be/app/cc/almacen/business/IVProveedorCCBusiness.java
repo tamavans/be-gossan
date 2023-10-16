@@ -116,7 +116,7 @@ public class IVProveedorCCBusiness extends AdapterBasicBusiness<IVProveedorCCDTO
         if (StringUtils.isBlank(dto.getName())) {
 
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (!StringUtils.isBlank(dto.getTxtCcc())) {
