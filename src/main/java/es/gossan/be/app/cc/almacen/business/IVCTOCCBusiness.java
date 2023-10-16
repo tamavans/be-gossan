@@ -18,6 +18,9 @@ import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
@@ -33,6 +36,16 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
      * 
      */
     private static final long serialVersionUID = -812209852096755955L;
+
+    private static final String TXT_REFERENCIA = "txtReferencia";
+    private static final String MODELO = "modelo";
+    private static final String MODELO_ID = "modelo.id";
+    private static final String DIRECCION = "direccion";
+    private static final String DIRECCION_LOCALIDAD = "direccion.localidad";
+    private static final String DIRECCION_LOCALIDAD_ID = "direccion.localidad.id";
+    private static final String TIPO_INSTALACION = "tipoInstalacion";
+    private static final String TIPO_INSTALACION_ID = "tipoInstalacion.id";
+    private static final String TXT_FIBRA = "txtFibra";
 
     private static final Logger logger = Logger.getLogger(IVCTOCCBusiness.class);
 
@@ -67,7 +80,8 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
 
         IVCTOModeloCCDTO modelo = ivCTOModeloCCBusiness.findById(dto.getModelo());
         if (modelo == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_MODELO_REQ_MODELO));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), MODELO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0004.getCode()));
         }
         IVCTOAbonadoCCDTO ctoAbonado = null;
         for (int i = 1; i <= modelo.getNumPuertos(); i++) {
@@ -111,21 +125,42 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
         }
     }
 
-    private void validar(IVCTOCCDTO dto) throws RuleException {
+    private void validar(IVCTOCCDTO dto) throws RuleException, ApiException {
         if (StringUtils.isBlank(dto.getTxtReferencia())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_MODELO_REQ_REFERENCIA));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_REFERENCIA),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
-        if (dto.getModelo() == null || dto.getModelo().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_MODELO_REQ_MODELO));
+        if (dto.getModelo() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), MODELO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
-        if (dto.getDireccion() == null || dto.getDireccion().getLocalidad() == null || dto.getDireccion().getLocalidad().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_MODELO_REQ_DIRECCION));
+        if (dto.getModelo().getId() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), MODELO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
-        if (dto.getTipoInstalacion() == null || dto.getTipoInstalacion().getId() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_MODELO_REQ_TIPO));
+        if (dto.getDireccion() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), DIRECCION),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+        if (dto.getDireccion().getLocalidad() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), DIRECCION_LOCALIDAD),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+        if (dto.getDireccion().getLocalidad().getId() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), DIRECCION_LOCALIDAD_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+        if (dto.getTipoInstalacion() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TIPO_INSTALACION),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+        if (dto.getTipoInstalacion().getId() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TIPO_INSTALACION_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
         if (StringUtils.isBlank(dto.getTxtFibra())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_MODELO_REQ_FIBRA));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_FIBRA),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         try {
@@ -140,6 +175,7 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
         }
     }
 
+    @Override
     public List<IVCTOCCDTO> findAvailable(IVCTOCCDTO dto) throws BusinessException {
         try {
             return getDao().findAvailable(dto);
