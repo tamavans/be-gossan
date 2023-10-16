@@ -65,7 +65,7 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
                 cliente = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCartera().getCodCliente()));
 
                 // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
-                if (dto.getCartera().getFactura() != null) {
+                if (dto.getCartera().getFactura() != null && dto.getCartera().getFactura().getId() != null) {
                     factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
                     serie = factura.getNumSerieBIDTO();
                 } else {
