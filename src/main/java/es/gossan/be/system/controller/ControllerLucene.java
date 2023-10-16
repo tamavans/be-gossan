@@ -18,13 +18,14 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.lucene.GosLuceneDataDTO;
 import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/system/lucene")
+@RequestMapping(BEURI.SYSTEM.CONTROLLER_LUCENE)
 public class ControllerLucene {
 
-    private static Logger logger = Logger.getLogger(ControllerGSParam.class);
+    private static Logger logger = Logger.getLogger(ControllerLucene.class);
 
     @Autowired(required = true)
     private IGosLuceneBusiness gosLuceneBusiness;

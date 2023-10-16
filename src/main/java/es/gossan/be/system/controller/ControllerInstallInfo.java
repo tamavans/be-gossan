@@ -4,15 +4,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.SystemConfig;
+import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
 
 @RestController
-@RequestMapping("/install-info")
+@Scope("prototype")
+@RequestMapping(BEURI.SYSTEM.CONTROLLER_INSTALLINFO)
 public class ControllerInstallInfo {
 
     @Autowired
