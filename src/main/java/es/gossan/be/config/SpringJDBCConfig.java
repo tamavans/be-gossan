@@ -222,7 +222,6 @@ import es.gossan.common.utils.conn.ConnectionProfile;
 
 @Configuration
 @ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)
-// @ImportResource(value = "c:/home/gossan/resources/db/app-jdbc-config.xml", reader = GossanXmlBeanDefinitionReader.class)
 public class SpringJDBCConfig {
 
     @Autowired

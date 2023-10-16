@@ -1,6 +1,7 @@
 package es.gossan.be.core;
 
-import java.io.IOException;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -10,29 +11,33 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.util.CollectionUtils;
 
+import es.gossan.common.utils.Constantes;
+
 public class SystemConfig {
 
     private static final String CONFIG_FILE = "be_app.properties";
     private static final Logger logger = Logger.getLogger(SystemConfig.class);
 
-    private final Map<String, String> customer = new HashMap<String, String>();
+    private final Map<String, String> customer = new HashMap<>();
 
     public SystemConfig() {
-        InputStream is = null;
-        try {
+        // Cargamos las propiedades definidas en el war
+        try (InputStream is = this.getClass().getResourceAsStream(CONFIG_FILE)) {
             Properties properties = new Properties();
-            is = this.getClass().getResourceAsStream("be_app.properties");
             properties.load(is);
             CollectionUtils.mergePropertiesIntoMap(properties, customer);
         } catch (Exception e) {
-            logger.error("Error al cargar: " + CONFIG_FILE, e);
-        } finally {
-            if (is != null) {
-                try {
-                    is.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+            logger.error(String.format("Error al cargar: %s", CONFIG_FILE), e);
+        }
+
+        // Cargamos las propiedades definidas en el fichero de configuración específico del cliente
+        if (new File(Constantes.App.PATH_CONFIG + CONFIG_FILE).exists()) {
+            try (InputStream is = new FileInputStream(Constantes.App.PATH_CONFIG + CONFIG_FILE)) {
+                Properties properties = new Properties();
+                properties.load(is);
+                CollectionUtils.mergePropertiesIntoMap(properties, customer);
+            } catch (Exception e) {
+                logger.error(String.format("Error al cargar: %s", Constantes.App.PATH_CONFIG + CONFIG_FILE), e);
             }
         }
     }
