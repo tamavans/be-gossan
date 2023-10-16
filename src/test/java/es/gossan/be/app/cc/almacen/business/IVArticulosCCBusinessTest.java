@@ -1,8 +1,5 @@
 package es.gossan.be.app.cc.almacen.business;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.assertj.core.api.Assertions;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -19,9 +16,7 @@ import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
-import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
-import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
 
 @RunWith(MockitoJUnitRunner.class)
 public class IVArticulosCCBusinessTest {
@@ -51,11 +46,6 @@ public class IVArticulosCCBusinessTest {
     private static final String COD_GRUPO_SERVICIO = "codGrupoServicio";
     private static final String COD_PRODUCTO = "codProducto";
     private static final String CONCEPTO = "concepto";
-
-    private ConceptosBIDTO concepto = new ConceptosBIDTO(1L);
-    private GRPServicioConceptoDTO grpServicioConcepto = new GRPServicioConceptoDTO();
-    private List<GRPServicioConceptoDTO> grpServicioConceptoList = new ArrayList<>();
-    // this.concepto.setName(NAME);
 
     // Create
 

@@ -18,6 +18,9 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.IVProveedorCCDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -33,6 +36,8 @@ public class IVProveedorCCBusiness extends AdapterBasicBusiness<IVProveedorCCDTO
      * 
      */
     private static final long serialVersionUID = 6697851450253869643L;
+
+    private static final String NAME = "name";
 
     @Autowired
     private GosSecurity gosSecurity;
@@ -106,20 +111,13 @@ public class IVProveedorCCBusiness extends AdapterBasicBusiness<IVProveedorCCDTO
         }
     }
 
-    private void validate(IVProveedorCCDTO dto) throws RuleException, BusinessException {
+    private void validate(IVProveedorCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_PROVEEDOR_CC_VAL_NAME));
-        }
 
-        // if (!StringUtils.isBlank(dto.getTxtCcc())) {
-        // String nc = StringUtils.replace(StringUtils.replace(dto.getTxtCcc(), "-", ""), " ", "");
-        // if (!ValidateCCCIBAN.instance.validarIBAN(nc)) {
-        // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_PROVEEDOR_CC_VAL_CCC));
-        // } else {
-        // dto.setTxtCcc(nc);
-        // }
-        // }
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002.getCode()));
+        }
 
         if (!StringUtils.isBlank(dto.getTxtCcc())) {
             String ccc = StringUtils.upperCase(StringUtils.replace(StringUtils.replace(dto.getTxtCcc(), " ", ""), "-", ""));
