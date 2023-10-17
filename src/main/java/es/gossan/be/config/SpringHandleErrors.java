@@ -75,8 +75,7 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
                 HttpHeaders httpHeaders = new HttpHeaders();
                 httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
 
-                return handleExceptionInternal(apiException, objectMapper.writeValueAsString(unprocessableEntityReturn), httpHeaders,
-                        HttpStatus.UNPROCESSABLE_ENTITY, request);
+                return handleExceptionInternal(apiException, unprocessableEntityReturn, httpHeaders, HttpStatus.UNPROCESSABLE_ENTITY, request);
 
             } else if (runtimeException.getCause() != null) {
 
@@ -87,8 +86,7 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
                 HttpHeaders httpHeaders = new HttpHeaders();
                 httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
 
-                return handleExceptionInternal(runtimeException, objectMapper.writeValueAsString(unprocessableEntityReturn), httpHeaders,
-                        HttpStatus.UNPROCESSABLE_ENTITY, request);
+                return handleExceptionInternal(runtimeException, unprocessableEntityReturn, httpHeaders, HttpStatus.UNPROCESSABLE_ENTITY, request);
 
             } else {
                 return handleExceptionInternal(runtimeException, runtimeException.getMessage(), new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY,
