@@ -4,7 +4,7 @@ public enum ClassIdEnum {
 
     CLASS_0000("0000", "genericErrors"), //
     CLASS_0001("0001", "es.gossan.be.app.cc.abonados.business.AbonadosDescTarifCCBusiness"), //
-    CLASS_0002("0002", "es.gossan.be.app.cc.almacen.business.IVAlmacenCCBusiness"); //
+    CLASS_0002("0002", "es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness"); //
 
     private final String code;
     private final String name;

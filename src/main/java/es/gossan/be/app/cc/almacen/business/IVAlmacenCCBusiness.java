@@ -33,8 +33,6 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
 
     private static final long serialVersionUID = -1030342053236753280L;
 
-    private ClassIdEnum classId = ClassIdEnum.CLASS_0002;
-
     private static final String NAME = "name";
     private static final String COD_ARTICULO = "codArticulo";
 

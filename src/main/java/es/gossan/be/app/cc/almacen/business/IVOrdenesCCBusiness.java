@@ -17,10 +17,12 @@ import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
@@ -44,6 +46,39 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
      * 
      */
     private static final long serialVersionUID = -3395353042601164445L;
+
+    private ClassIdEnum classId = ClassIdEnum.CLASS_0002;
+
+    public enum ClassErrorEnum {
+
+        ERROR_0001("0001", "No se puede crear la orden sin informar la Fecha Fin en todos los art\\u00EDculos"), //
+        ERROR_0002("0002", "La orden est\\u00E1 cerrada y no puede modificarse."), //
+        ERROR_0003("0003", "No se puede crear una orden vac\\u00EDa. Debe agregar Art\\\\u00EDculos a la orden"); //
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
+
+    private static final String NAME = "name";
+    private static final String IND_ORDEN = "indOrden";
 
     @Autowired
     private GosSecurity gosSecurity;
@@ -143,17 +178,20 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
         super.beforeCreate(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_NAME));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (dto.getIndOrden() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception("Indicador de orden a NULO!"));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), IND_ORDEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (dto.getIndOrden() != null && dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_ALMACEN.getValue()) {
             for (IVOrdenListaCCDTO item : dto.getArticulos()) {
                 if (item.getFecFin() == null) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_FECH_FIN));
+                    throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription()),
+                            String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
                 }
             }
 
@@ -226,22 +264,18 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     @Override
     protected void afterCreate(IVOrdenesCCDTO dto, IVOrdenesCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
-        // boolean guardarArticulo = false;
 
         if (dto.getArticulos() == null || dto.getArticulos().isEmpty()) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_LIST));
+            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0003.getDescription()),
+                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0003.getCode()));
         } else {
             for (IVOrdenListaCCDTO item : dto.getArticulos()) {
                 if (item.getArticulo() != null && item.getArticulo().getId() != null && item.getArticulo().getId().longValue() > 0l) {
                     item.setCodOrden(dto.getId());
                     item.setOrden(dto);
                     ivOrdenListaCCBusiness.create(item);
-                    // guardarArticulo = true;
                 }
             }
-            // if (!guardarArticulo) {
-            // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_LIST));
-            // }
         }
 
         dto.setFecOrden(new Date());
@@ -252,15 +286,18 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
         super.beforeModify(dto);
 
         if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_NAME));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (dto.getIndOrden() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception("Indicador de orden a NULO!"));
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), IND_ORDEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (dto.getFecFin() != null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ORDEN_VAL_CLOSE));
+            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0002.getDescription()),
+                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0002.getCode()));
         } else {
             eliminarArticulosNoRef(dto);
             this.cerrarOrden(dto);
