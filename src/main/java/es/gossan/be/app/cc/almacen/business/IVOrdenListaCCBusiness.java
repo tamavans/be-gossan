@@ -11,10 +11,12 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenListaCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.ErrorManagement;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenListaCCDTO;
@@ -35,6 +37,10 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
      */
     private static final long serialVersionUID = 3955340266769502083L;
 
+    private static final String ARTICULO = "articulo";
+    private static final String ARTICULO_ID = "articulo.id";
+    private static final String COD_SEQ = "CodSeq";
+
     @Autowired
     private IIVStocksCCBusiness ivStocksCCBusiness;
 
@@ -52,9 +58,14 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     protected void beforeCreate(IVOrdenListaCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
-        if (dto.getArticulo() == null || dto.getArticulo().getId() == null) {
-            // el articulo es obligatorio, revise el listado del articulos
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_ARTICULO));
+        if (dto.getArticulo() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+
+        if (dto.getArticulo().getId() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (dto.getNumUnidades() == null || dto.getNumUnidades().doubleValue() <= 0) {
@@ -86,9 +97,14 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     @Override
     protected void beforeModify(IVOrdenListaCCDTO dto) throws RuleException, BusinessException, ApiException {
         IVOrdenListaCCDTO old = null;
-        if (dto == null || dto.getCodSeq() == null || dto.getCodSeq().intValue() <= 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
+        if (dto == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+        }
+
+        if (dto.getCodSeq() == null || dto.getCodSeq().intValue() <= 0) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
         if (dto.getEstado() == null || dto.getEstado().getId() == null) {
