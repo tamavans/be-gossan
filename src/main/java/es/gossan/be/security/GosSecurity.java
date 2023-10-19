@@ -50,6 +50,38 @@ public class GosSecurity {
         return false;
     }
 
+    /**
+     * Devuelve true si el usuario tiene al menos uno de los permisos indicados
+     * 
+     * @param permissions
+     * @return
+     */
+    public boolean areAnyGranted(GosPermisosEnum... permissions) {
+        for (GosPermisosEnum permission : permissions) {
+            if (tienePermiso(permission.name())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Devuelve true si el usuario tiene todos los permisos indicados
+     * 
+     * @param permissions
+     * @return
+     */
+    public boolean areAllGranted(GosPermisosEnum... permissions) {
+        for (GosPermisosEnum permission : permissions) {
+            if (!tienePermiso(permission.name())) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public ContextApp getContextApp() {
         return contextApp;
     }
