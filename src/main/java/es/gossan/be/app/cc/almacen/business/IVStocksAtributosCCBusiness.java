@@ -3,6 +3,7 @@ package es.gossan.be.app.cc.almacen.business;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,9 +39,6 @@ import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAtributosCCDTO, IVStocksAtributosCCMapper>
         implements IIVStocksAtributosCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 8131969425316323442L;
 
     private static final String STOCK = "stock";
@@ -51,6 +49,35 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     private static final String NEW_COD_ALMACEN = "newCodAlmacen";
     private static final String NEW_COD_SEQ = "newCodSeq";
     private static final String COD_SEQ = "CodSeq";
+    private static final String COD_ABONADO = "codAbonado";
+    private static final String COD_ATRIBUTO = "codAtributo";
+    private static final String TXT_ATRIBUTO = "txtAtributo";
+
+    public enum ClassErrorEnum {
+
+        ERROR_0001("0001", "Ya existe un campo %s con valor '%s' en un registro de la tabla con ese codArticulo"); //
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
 
     /*
      * Usamos un dao externo para evitar un ciclo de inyecciones. No es codigo ejemplar: Evitar estas situaciones.
@@ -71,7 +98,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    protected void beforeModify(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
+    protected void beforeFindById(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
@@ -79,11 +106,130 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    protected void beforeFindById(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
-        if (dto == null) {
+    protected void beforeCreate(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
+        super.beforeCreate(dto);
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodSeq() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodAtributo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ATRIBUTO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodAtributo() != null) {
+            IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
+            filtro.setStock(dto.getStock());
+            filtro.setCodAtributo(dto.getCodAtributo());
+            List<IVStocksAtributosCCDTO> result = this.find(filtro);
+            if (!result.isEmpty())
+                throw new ApiException(
+                        ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription(), COD_ATRIBUTO, dto.getCodAtributo().toString()),
+                        String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
+        }
+
+        if (dto.getTxtAtributo() != null) {
+            IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
+            filtro.setStock(dto.getStock());
+            filtro.setCodAtributo(dto.getCodAtributo());
+            filtro.setTxtAtributo(dto.getTxtAtributo());
+            List<IVStocksAtributosCCDTO> result = this.find(filtro);
+            if (!result.isEmpty()) {
+                for (IVStocksAtributosCCDTO atributo : result) {
+                    if (Objects.equals(atributo.getStock().getArticulo().getId(), dto.getStock().getArticulo().getId())
+                            && Objects.equals(atributo.getTxtAtributo(), dto.getTxtAtributo())) {
+                        throw new ApiException(
+                                ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription(), TXT_ATRIBUTO, dto.getTxtAtributo()),
+                                String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void beforeModify(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
+
+        if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-        }
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodSeq() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodAtributo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ATRIBUTO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+    }
+
+    @Override
+    protected void beforeDelete(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
+        super.beforeDelete(dto);
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodSeq() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Override
@@ -94,22 +240,18 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         try {
             if (entities != null && !entities.isEmpty()) {
                 for (IVStocksAtributosCCDTO dto : entities) {
-                    if (validarStockAtrib(dto)) {
-                        if (!dto.isFlagDel()) {
-                            dto.setTxtAtributo(StringUtils.trim(dto.getTxtAtributo()));
-                            doModify(dto);
-                        } else {
-                            // Solo contamos la de referencia
-                            if (dto.getCodAtributo().longValue() == 1l) {
-                                numUnid++;
-                            }
-                            doDelete(dto);
-                            delItem = dto; // me da igual quedarme con el último por que todos tienen la misma referencia al almacen y articulo.
-                        }
+                    if (!dto.isFlagDel()) {
+                        dto.setTxtAtributo(StringUtils.trim(dto.getTxtAtributo()));
+                        modify(dto);
                     } else {
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
-                                new Exception("No cumple la validación de Stock Atributos"));
+                        // Solo contamos la de referencia
+                        if (dto.getCodAtributo().longValue() == 1l) {
+                            numUnid++;
+                        }
+                        delete(dto);
+                        delItem = dto; // me da igual quedarme con el último por que todos tienen la misma referencia al almacen y articulo.
                     }
+
                 }
 
                 // comprobamos si se han borrado lineas
@@ -206,44 +348,29 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         return articulo;
     }
 
-    /**
-     * valida que los parametros obligatorios estén informados.
-     * 
-     * @param item
-     * @return true correcto, false en caso contrario
-     */
-    private boolean validarStockAtrib(IVStocksAtributosCCDTO item) {
-        return item != null && item.getStock() != null && item.getStock().getArticulo() != null && item.getStock().getArticulo().getId() != null
-                && item.getStock().getAlmacen() != null && item.getStock().getAlmacen().getId() != null && item.getCodSeq() != null
-                && item.getCodAtributo() != null;
-    }
-
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IVStocksAtributosCCDTO> findByArticulo(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
         List<IVStocksAtributosCCDTO> listado = null;
 
         try {
-            if (dto == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-            }
-
-            if (dto.getStock() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-
-            if (dto.getStock().getArticulo() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-
-            if (dto.getStock().getArticulo().getId() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
             listado = getDao().findByArticulo(dto);
         } catch (GossanMapperException e) {
             throw new BusinessException(e.getMessage(), e);
@@ -258,79 +385,78 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarAlmacen2Almacen(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+
+        if (dto.getNewCodAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NEW_COD_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getNewCodSeq() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NEW_COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getCodSeq() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
         try {
-            if (dto == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-            }
-            if (dto.getNewCodAlmacen() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NEW_COD_ALMACEN),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getNewCodSeq() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NEW_COD_SEQ),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getCodSeq() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getAlmacen() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getAlmacen().getId() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getArticulo() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getArticulo().getId() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
             getDao().updateAlmacenAlmacen(dto);
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(e.getMessage(), e);
         }
-
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IVStocksAtributosCCDTO> findWithAbonado(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
+        if (dto == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
         try {
-            if (dto == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-            }
-            if (dto.getStock() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getAlmacen() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getAlmacen().getId() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getArticulo() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
-            if (dto.getStock().getArticulo().getId() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-            }
             return getDao().findWithAbonado(dto);
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(e.getMessage(), e);
@@ -339,22 +465,23 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
 
     @Override
     public List<IVStocksAtributosCCDTO> obtenerTelefonos(IVStocksAtributosCCDTO dto) throws BusinessException, ApiException {
-        if (dto == null) {
+
+        if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-        }
-        if (dto.getStock() == null) {
+
+        if (dto.getStock() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-        }
-        if (dto.getStock().getArticulo() == null) {
+
+        if (dto.getStock().getArticulo() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-        }
-        if (dto.getStock().getArticulo().getId() == null) {
+
+        if (dto.getStock().getArticulo().getId() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-        }
+
         try {
             dto.setStock(new IVStocksCCDTO(null, dto.getStock().getArticulo().getId()));
             return getDao().obtenerTelefonos(dto);
@@ -365,13 +492,81 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
 
     @Override
     public List<IVStocksAtributosCCDTO> findReferencia(IVStocksAtributosCCDTO dto) throws BusinessException, ApiException {
-        if (dto == null) {
+
+        if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-        }
+
         try {
             return getDao().findReferencia(dto);
         } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public List<IVStocksAtributosCCDTO> updateCodAbonado(IVStocksAtributosCCDTO filtro, Long codAbonado) throws BusinessException, ApiException {
+
+        if (codAbonado == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ABONADO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        try {
+            List<IVStocksAtributosCCDTO> result = this.find(filtro);
+
+            if (!result.isEmpty()) {
+                for (IVStocksAtributosCCDTO atributo : result) {
+                    atributo.setCodAbonado(codAbonado);
+                    this.modify(atributo);
+                }
+
+            }
+
+            return this.find(filtro);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public IVStocksAtributosCCDTO updateTxtAtributo(IVStocksAtributosCCDTO filtro, String txtAtributo)
+            throws BusinessException, ApiException, RuleException {
+
+        if (txtAtributo == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_ATRIBUTO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        try {
+            List<IVStocksAtributosCCDTO> result = this.find(filtro);
+
+            if (result.isEmpty()) {
+                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ""),
+                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0004.getCode()));
+            }
+
+            if (result.size() > 1) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                        "Se ha encontrado más de un registro para el siguiente filtro" + filtro.toString());
+            }
+
+            IVStocksAtributosCCDTO dto = result.get(0);
+            dto.setTxtAtributo(txtAtributo);
+
+            List<IVStocksAtributosCCDTO> search = this.find(filtro);
+            if (!result.isEmpty()) {
+                for (IVStocksAtributosCCDTO attr : search) {
+                    if (Objects.equals(attr.getStock().getArticulo().getId(), dto.getStock().getArticulo().getId())
+                            && Objects.equals(attr.getTxtAtributo(), dto.getTxtAtributo())) {
+                        throw new ApiException(
+                                ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription(), TXT_ATRIBUTO, dto.getTxtAtributo()),
+                                String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
+                    }
+                }
+            }
+
+            return this.modify(dto);
+
+        } catch (BusinessException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }

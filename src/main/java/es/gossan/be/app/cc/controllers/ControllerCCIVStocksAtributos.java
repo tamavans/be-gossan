@@ -13,10 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.dto.api.cc.almacen.IVStocksAtributosUpdateCodAbonadoDTO;
+import es.gossan.common.dto.api.cc.almacen.IVStocksAtributosUpdateTxtAtributoDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksAtributosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksCCDTO;
 import es.gossan.common.utils.BEURI;
@@ -39,11 +40,11 @@ public class ControllerCCIVStocksAtributos {
             list = ivStocksAtributosCCBusiness.findAll(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }
@@ -54,40 +55,46 @@ public class ControllerCCIVStocksAtributos {
             return ivStocksAtributosCCBusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.POST)
-    public IVStocksAtributosCCDTO create(@RequestBody IVStocksAtributosCCDTO newParam) {
+    @RequestMapping(path = "/{almacen}/{articulo}/{codSec}", method = RequestMethod.PATCH)
+    public List<IVStocksAtributosCCDTO> updateCodAbonado(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
+            @RequestBody IVStocksAtributosUpdateCodAbonadoDTO codAbonadoDTO) {
         try {
-            return ivStocksAtributosCCBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
+            filtro.setStock(new IVStocksCCDTO(almacen, articulo));
+            filtro.setCodSeq(codSec);
+            return ivStocksAtributosCCBusiness.updateCodAbonado(filtro, codAbonadoDTO.getCodAbonado());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.PUT)
-    public IVStocksAtributosCCDTO update(@RequestBody IVStocksAtributosCCDTO modifyParam) {
-
+    @RequestMapping(path = "/{almacen}/{articulo}/{codSec}/{codAtributo}", method = RequestMethod.PATCH)
+    public IVStocksAtributosCCDTO updateTxtAtributo(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
+            @PathVariable Long codAtributo, @RequestBody IVStocksAtributosUpdateTxtAtributoDTO txtAtributoDTO) {
         try {
-            return ivStocksAtributosCCBusiness.modify(modifyParam);
+            IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
+            filtro.setStock(new IVStocksCCDTO(almacen, articulo));
+            filtro.setCodSeq(codSec);
+            filtro.setCodAtributo(codAtributo);
+            return ivStocksAtributosCCBusiness.updateTxtAtributo(filtro, txtAtributoDTO.getTxtAtributo());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -100,11 +107,11 @@ public class ControllerCCIVStocksAtributos {
             ivStocksAtributosCCBusiness.delete(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -115,7 +122,7 @@ public class ControllerCCIVStocksAtributos {
             ivStocksAtributosCCBusiness.modifyAll(list);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -129,11 +136,11 @@ public class ControllerCCIVStocksAtributos {
             return ivStocksAtributosCCBusiness.findByArticulo(filtro);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -143,11 +150,11 @@ public class ControllerCCIVStocksAtributos {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
             return ivStocksAtributosCCBusiness.obtenerTelefonos(filtro);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -158,23 +165,11 @@ public class ControllerCCIVStocksAtributos {
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
             filtro.setCodAbonado(codAbonado);
             return ivStocksAtributosCCBusiness.obtenerTelefonos(filtro);
-        } catch (BusinessException ex) {
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        }
-    }
-
-    @RequestMapping(path = "/findReferencia", method = RequestMethod.POST)
-    public List<IVStocksAtributosCCDTO> findReferencia(@RequestBody IVStocksAtributosCCDTO dto) {
-        try {
-            return ivStocksAtributosCCBusiness.findReferencia(dto);
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
 }
