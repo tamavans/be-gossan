@@ -1108,6 +1108,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             }
         }
 
+        // Eliminamos la posible entrada que haya en subIncidencia, suponiendo de que la incidencia que estamos borrando es una subincidencia.
+        SubIncidenciaSPDTO subIncidenciaFilterDelete = new SubIncidenciaSPDTO();
+        subIncidenciaFilterDelete.setCodSubIncidencia(dto.getIncidencia().getId());
+        subIncidenciaSPBusiness.delete(subIncidenciaFilterDelete);
+
         // No hacemos nada con CO_CARTERA, ya que en el save no se asinga valor.
 
         // No hacemos nada con PR_IPD_LOG, ya que se trata de un log.

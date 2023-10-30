@@ -19,16 +19,18 @@
     <delete id="delete" parameterType="SubIncidenciaSPDTO">
         DELETE FROM SP_SUBINCIDENCIAS
         WHERE 
-         <choose>
+        <choose>
+            <when test="codIncidencia != null ">
+                COD_INCIDENCIA = #{codIncidencia}
+            </when>
             <when test="codSubIncidencia != null ">
-                COD_INCIDENCIA  = #{codIncidencia}
-                AND COD_SUBINCIDENCIA  = #{codSubIncidencia}
-            </when> 
+                COD_SUBINCIDENCIA = #{codSubIncidencia}
+            </when>
             <otherwise>
-                COD_INCIDENCIA  = #{codIncidencia}
+                    COD_INCIDENCIA = #{codIncidencia}
+                AND COD_SUBINCIDENCIA = #{codSubIncidencia}
             </otherwise>
         </choose>
-
     </delete>
 
     <select id="find"  parameterType="SubIncidenciaSPDTO" resultMap="mapSubIncidencias">
