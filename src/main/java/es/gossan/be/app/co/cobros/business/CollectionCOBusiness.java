@@ -1145,6 +1145,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return resultado;
     }
 
+    /**
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
     private void paymefy(CollectionsCODTO dto, CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         InvoiceUpdateRequestDTO invoiceUpdateRequest;
 

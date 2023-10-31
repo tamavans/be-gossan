@@ -34,6 +34,10 @@ import es.gossan.common.dto.app.it.paymefy.InvoiceRequestDTO;
 import es.gossan.common.dto.app.it.paymefy.PayerDTO;
 import es.gossan.common.dto.app.it.paymefy.PaymefyConstantes;
 
+/**
+ * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+ */
+@Deprecated
 @Component("paymefyDevolucionDecorator")
 @Scope("prototype")
 public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
