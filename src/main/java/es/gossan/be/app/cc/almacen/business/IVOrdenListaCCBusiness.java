@@ -24,22 +24,48 @@ import es.gossan.common.dto.app.cc.almacen.IVStocksAtributosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksCCDTO;
 import es.gossan.common.dto.app.cc.almacen.TipoOrdenesEnum;
 import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.formatters.ArticulosFormatter;
 
 @Component("ivOrdenListaCCBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCDTO, IVOrdenListaCCMapper> implements IIVOrdenListaCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 3955340266769502083L;
 
     private static final String ARTICULO = "articulo";
     private static final String ARTICULO_ID = "articulo.id";
-    private static final String COD_SEQ = "CodSeq";
+    private static final String COD_SEQ = "codSeq";
+    private static final String COD_ORDEN = "codOrden";
+    private static final String NUM_UNIDADES = "numUnidades";
+
+    private ClassIdEnum classId = ClassIdEnum.CLASS_0004;
+
+    public enum ClassErrorEnum {
+
+        ERROR_0001("0001",
+                "Este artículo controla su stock en base a un atributo asociado, por lo que el número de unidades no puede ser un valor decimal"); //
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
 
     @Autowired
     private IIVStocksCCBusiness ivStocksCCBusiness;
@@ -68,15 +94,40 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
-        if (dto.getNumUnidades() == null || dto.getNumUnidades().doubleValue() <= 0) {
-            // el número de artículs, debe ser superior a 0, revise el listado de artículos
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_NUM_UNIDADES));
-        } else {
-            if (dto.getArticulo().getNumAtributos() != null && dto.getArticulo().getNumAtributos() > 0
-                    && (dto.getNumUnidades().doubleValue() % 1d != 0)) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_NUM_UNIDADES_ARTICULO,
-                        ArticulosFormatter.asString(dto.getArticulo())));
-            }
+        if (dto.getNumUnidades() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NUM_UNIDADES),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+
+        if (dto.getNumUnidades().doubleValue() <= 0) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), NUM_UNIDADES),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
+        }
+
+        if (dto.getArticulo().getNumAtributos() != null && dto.getArticulo().getNumAtributos() > 0
+                && (dto.getNumUnidades().doubleValue() % 1d != 0)) {
+            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
+        }
+
+        if (dto.getCodSeq() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+
+        if (dto.getCodSeq().intValue() <= 0) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
+        }
+
+        if (dto.getCodOrden() == null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ORDEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+
+        if (dto.getCodOrden().intValue() <= 0) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_ORDEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
         }
 
         if (dto.getEstado() == null || dto.getEstado().getId() == null) {
@@ -102,9 +153,14 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
         }
 
-        if (dto.getCodSeq() == null || dto.getCodSeq().intValue() <= 0) {
+        if (dto.getCodSeq() == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        }
+
+        if (dto.getCodSeq().intValue() <= 0) {
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_SEQ),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
         }
 
         if (dto.getEstado() == null || dto.getEstado().getId() == null) {
