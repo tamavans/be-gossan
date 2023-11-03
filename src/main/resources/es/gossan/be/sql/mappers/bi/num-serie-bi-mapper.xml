@@ -5,16 +5,23 @@
 
 <mapper namespace="es.gossan.be.app.bi.facturacion.mapper.NumSerieBIMapper">
 
-
-    
     <insert id="save" parameterType="NumSerieBIDTO">
         <selectKey keyProperty="id" resultType="Long" order="BEFORE">
-            select BI_SEQ_NUM_SERIE.nextval as id from dual
+            SELECT BI_SEQ_NUM_SERIE.NEXTVAL AS ID FROM DUAL
         </selectKey>
-        INSERT INTO BI_NUM_SERIE(ID, TXT_NAME, COD_EMPRESA, IND_VISIBLE, IND_INMEDIATA_VISIBLE) 
-        VALUES (#{id}, #{name}, #{empresa.id}, #{indVisible}, #{indInmediataVisible})
+        INSERT INTO BI_NUM_SERIE (ID,
+                                  TXT_NAME,
+                                  COD_EMPRESA,
+                                  IND_VISIBLE,
+                                  IND_INMEDIATA_VISIBLE,
+                                  ALIAS_PAYMEFY) 
+                          VALUES (#{id},
+                                  #{name},
+                                  #{empresa.id},
+                                  #{indVisible},
+                                  #{indInmediataVisible},
+                                  #{aliasPymefy})
     </insert>
-    
 
     <update id="update" parameterType="NumSerieBIDTO">
         UPDATE BI_NUM_SERIE
@@ -22,7 +29,8 @@
              TXT_NAME = #{name},
              COD_EMPRESA = #{empresa.id},
              IND_VISIBLE = #{indVisible},
-			 IND_INMEDIATA_VISIBLE = #{indInmediataVisible}
+             IND_INMEDIATA_VISIBLE = #{indInmediataVisible},
+             ALIAS_PAYMEFY = #{aliasPaymefy}
         </set>
         WHERE ID = #{id}
     </update>
@@ -33,20 +41,35 @@
     </delete>
     
     <select id="getById" parameterType="NumSerieBIDTO" resultMap="mapperDTO">
-        SELECT ID, TXT_NAME , COD_EMPRESA, IND_VISIBLE, IND_INMEDIATA_VISIBLE
-        FROM BI_NUM_SERIE 
-        WHERE ID = #{id}
+        SELECT ID,
+               TXT_NAME,
+               COD_EMPRESA,
+               IND_VISIBLE,
+               IND_INMEDIATA_VISIBLE,
+               ALIAS_PAYMEFY
+          FROM BI_NUM_SERIE 
+         WHERE ID = #{id}
     </select>
     
     <select id="getAll" resultMap="mapperDTO">
-        SELECT ID, TXT_NAME , COD_EMPRESA, IND_VISIBLE, IND_INMEDIATA_VISIBLE
-        FROM BI_NUM_SERIE
-        ORDER BY TXT_NAME
+        SELECT ID,
+               TXT_NAME,
+               COD_EMPRESA,
+               IND_VISIBLE,
+               IND_INMEDIATA_VISIBLE,
+               ALIAS_PAYMEFY
+          FROM BI_NUM_SERIE 
+      ORDER BY TXT_NAME
     </select>
     
     <select id="find"  parameterType="NumSerieBIDTO" resultMap="mapperDTO">
-        SELECT ID, TXT_NAME , COD_EMPRESA, IND_VISIBLE
-        FROM BI_NUM_SERIE 
+        SELECT ID,
+               TXT_NAME,
+               COD_EMPRESA,
+               IND_VISIBLE,
+               IND_INMEDIATA_VISIBLE,
+               ALIAS_PAYMEFY
+          FROM BI_NUM_SERIE 
         <where>
             <if test="name != null">
                 TXT_NAME like #{name}
@@ -69,7 +92,6 @@
         </if>
     </select>
     
-    
     <select id="erasable" parameterType="NumSerieBIDTO" resultType="long">
         SELECT count (1)
         FROM (
@@ -89,6 +111,7 @@
         <result column="TXT_NAME"           	property="name"             	javaType="String"/>
         <result column="IND_VISIBLE"            property="indVisible"           javaType="Integer"/>
         <result column="IND_INMEDIATA_VISIBLE"  property="indInmediataVisible"  javaType="Integer"/>
+        <result column="ALIAS_PAYMEFY"          property="aliasPaymefy"         javaType="String"/>
         
         <association property="empresa" javaType="EmpresaBIDTO">
             <id property="id" column="COD_EMPRESA" />
