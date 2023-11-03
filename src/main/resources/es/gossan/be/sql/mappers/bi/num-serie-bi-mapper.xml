@@ -20,7 +20,7 @@
                                   #{empresa.id},
                                   #{indVisible},
                                   #{indInmediataVisible},
-                                  #{aliasPymefy})
+                                  #{aliasPaymefy, javaType=String, jdbcType=VARCHAR})
     </insert>
 
     <update id="update" parameterType="NumSerieBIDTO">
@@ -30,7 +30,7 @@
              COD_EMPRESA = #{empresa.id},
              IND_VISIBLE = #{indVisible},
              IND_INMEDIATA_VISIBLE = #{indInmediataVisible},
-             ALIAS_PAYMEFY = #{aliasPaymefy}
+             ALIAS_PAYMEFY = #{aliasPaymefy, javaType=String, jdbcType=VARCHAR}
         </set>
         WHERE ID = #{id}
     </update>
