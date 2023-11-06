@@ -38,7 +38,7 @@ public class SpringWebConfig extends WebMvcConfigurationSupport {
             builder.serializationInclusion(Include.NON_NULL);
             builder.serializationInclusion(Include.NON_EMPTY);
             builder.failOnUnknownProperties(false);
-            builder.dateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ"));
+            builder.dateFormat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX"));
             converters.add(new MappingJackson2HttpMessageConverter(builder.build()));
         }
 
