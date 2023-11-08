@@ -590,7 +590,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 pago.setFecCargo(dto.getFechaCobro());
                                 pago.setFecIntro(new Date());
                                 pago.setRealizaPago(3);
-                                Integer codIntro = collectionCOBusiness.vfnPagos(pago);
+                                Long codIntro = collectionCOBusiness.vfnPagos(pago);
                                 if (codIntro == null) {
                                     logger.error(String.format("Error al remesar  Cliente %s Deuda %s ", String.valueOf(cartera.getCodCliente()),
                                             String.valueOf(cartera.getId())));

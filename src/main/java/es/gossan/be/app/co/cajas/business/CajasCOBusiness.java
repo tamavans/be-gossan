@@ -53,6 +53,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -101,21 +102,8 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
 
         List<CajasUsuariosCODTO> clist = null;
         List<CabecerasCajaCODTO> list = null;
-        // Long operaciones = null;
         CabecerasCajaCODTO filtro = null;
         CajasUsuariosCODTO filtroCaja = null;
-
-        // // Validar operaciones en curso;
-        // try {
-        // // Valida si tiene operaciones asignadas la cabecera no cerrada.
-        // operaciones = getDao().operacionesEnCurso(dto);
-        // } catch (Exception e) {
-        // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        // }
-        // if (operaciones != null && operaciones.longValue() > 0) {
-        // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CAJA_CO_VALIDA_OPERACIONES));
-        // }
-        // operaciones = null; // liberamos la referencia
 
         filtro = new CabecerasCajaCODTO();
         filtro.setCaja(dto);
@@ -144,8 +132,6 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
                 cajasUsuariosCOBusiness.delete(item);
             }
         }
-        clist = null;
-
     }
 
     /**
@@ -154,10 +140,9 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean operacionesEnCurso(CajasCODTO dto) throws BusinessException {
-        Long value = 0l;
         if (dto != null && dto.getId() != null) {
             try {
-                value = getDao().operacionesEnCurso(dto);
+                Long value = getDao().operacionesEnCurso(dto);
                 return value != null && value.longValue() > 0;
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);

@@ -2,6 +2,7 @@ package es.gossan.be.app.co.cobros.business;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -21,7 +22,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cajas.business.IOperacionesCajaCOBusiness;
@@ -124,6 +124,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     private ICajasCOBusiness cajasCOBusiness;
 
     public void init() {
+        // No hacemos nada
     }
 
     /**
@@ -240,11 +241,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     /**
      * Si la caja ya se cerró el pago hay que mantenerlo, pero si la caja está abierta hay que eliminarlo
-     * 
-     * @param intro
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
      */
     private void desaplicarPagoActualizarCaja(IntroCarteraCODTO intro) throws BusinessException, RuleException, ApiException {
         Long codCabeceraCaja = findCabeceraCajaYControlBloqueo();
@@ -282,28 +278,20 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         introCarteraCOBusiness.updateIntroCarteraDesplicar(intro);
     }
 
-    /**
-     * 
-     * @param codto
-     * @return Long
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
-     */
-    private Long desaplicarPago(final CollectionsCODTO codto) throws BusinessException, RuleException, ApiException {
+    private Long desaplicarPago(final CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
-        Long rst = 0l;
+        Long resultadoReturn = 0l;
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.DESAPLICAR_FACTURA)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        if (codto != null && codto.getCodIntroCartera() != null) {
+        if (dto != null && dto.getCodIntroCartera() != null) {
 
-            rst = despSync.execute(codto.getCodIntroCartera(), codto, (dto) -> {
+            resultadoReturn = despSync.execute(dto.getCodIntroCartera(), dto, dtoSync -> {
 
                 IntroCarteraCODTO intro = new IntroCarteraCODTO();
-                intro.setCodIntroCartera(dto.getCodIntroCartera());
+                intro.setCodIntroCartera(dtoSync.getCodIntroCartera());
                 intro = introCarteraCOBusiness.findById(intro);
 
                 // Recuperamos el cliente
@@ -311,7 +299,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 cliente = clienteCCBusiness.findById(cliente);
 
                 // check: obtenemos los datos del cliente y validamos que tenga permisos
-                if (Boolean.TRUE.equals(dto.getCheckBloqueaoCliente())
+                if (Boolean.TRUE.equals(dtoSync.getCheckBloqueaoCliente())
                         && clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(intro.getCodCliente())) > 0) {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_BARRAS_CLIENTE_BLOQUEADO,
                             String.valueOf((intro.getFactura() == null ? null : intro.getFactura().getId())), String.valueOf(intro.getCodCliente())));
@@ -324,23 +312,21 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     desaplicarPagoActualizarCaja(intro);
 
-                    desaplicarPagoIntroCartera(dto);
+                    desaplicarPagoIntroCartera(dtoSync);
 
                     return resultado;
                 } else {
                     // check: esta en deuda
                     Long indDesaplicado = introCarteraCOBusiness
-                            .obtenerIndDesaplicado(new IntroCarteraCODTO().setCodIntroCarteraObject(dto.getCodIntroCartera()));
+                            .obtenerIndDesaplicado(new IntroCarteraCODTO().setCodIntroCarteraObject(dtoSync.getCodIntroCartera()));
+
                     if (indDesaplicado != null && indDesaplicado.longValue() == 0) {
 
                         List<CanceladoCODTO> list = null;
                         CarteraCODTO cartera = null;
                         CanceladoCODTO deudaCancelada = null;
 
-                        // de los dos movimientos que hay en co_cancelado, lo que ha seleccionado el
-                        // cliente es pago (lo selec de co_intro_cartera pero se
-                        // corresponde con el pago).
-                        list = canceladoCOBusiness.obtenerDeudaCancelada(new CanceladoCODTO(dto.getCodIntroCartera()));
+                        list = canceladoCOBusiness.obtenerDeudaCancelada(new CanceladoCODTO(dtoSync.getCodIntroCartera()));
 
                         // check: existen los dos movimientos de pago
                         if (list != null && list.size() == 2) {
@@ -389,7 +375,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                         cartera.setImpHaber(0d);
                                         cartera.setImpDebe(cartera.getImpDebe() + deudaCancelada.getImpHaber());
                                     }
-
                                 }
 
                                 cartera.setImpSaldo(Math.abs((cartera.getImpDebe() != null ? cartera.getImpDebe() : 0d)
@@ -407,6 +392,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                 cartera.setTipDocum(deudaCancelada.getTipDocum());
                                 cartera.setCodCentremi(deudaCancelada.getCodCentremi());
                                 cartera.setCodConcepto(deudaCancelada.getCodConcepto());
+
                                 if (deudaCancelada.getTipDocum() != null
                                         && deudaCancelada.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
                                     cartera.setImpDebe(0d);
@@ -417,18 +403,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                     cartera.setImpHaber(0d);
                                     cartera.setImpSaldo(deudaCancelada.getImpDebe());
                                 }
-                                cartera.setFecEfectividad(deudaCancelada.getFecEfectividad());
-                                cartera.setFecAntiguedad(dto.getFecDesaplicacion() != null ? dto.getFecDesaplicacion() : new Date());
-                                cartera.setFecVencimiento(deudaCancelada.getFecVencimiento());
 
+                                cartera.setFecEfectividad(deudaCancelada.getFecEfectividad());
+                                cartera.setFecAntiguedad(dtoSync.getFecDesaplicacion() != null ? dtoSync.getFecDesaplicacion() : new Date());
+                                cartera.setFecVencimiento(deudaCancelada.getFecVencimiento());
                                 cartera.setFecGeneracion(null);
                                 cartera.setIndRefinanciacion(deudaCancelada.getIndRefinanciacion());
 
                                 IntroCarteraCODTO movPago = new IntroCarteraCODTO();
-                                movPago.setCodIntroCartera(dto.getCodIntroCartera());
+                                movPago.setCodIntroCartera(dtoSync.getCodIntroCartera());
                                 movPago = introCarteraCOBusiness.findById(movPago);
 
                                 String titular = titular(cliente);
+
                                 if (movPago != null && !StringUtils.isBlank(movPago.getTxtNumformatopago())) {
                                     cartera.setTxtTitular(StringUtils.isBlank(movPago.getTxtTitular()) ? titular : movPago.getTxtTitular());
                                     cartera.setTxtNumformatopago(movPago.getTxtNumformatopago());
@@ -456,24 +443,22 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                         || abonoCancelado.getCodConcepto().longValue() != ConceptoCobroEnum.ABONO.getValue()) {
                                     abonoCancelado = list.get(1);
                                 }
-                                cartera = null;
-                                // buscamos el abono en cartera.
 
+                                // buscamos el abono en cartera.
                                 cartera = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(abonoCancelado.getCodIntroCartera()));
                                 if (cartera == null) {
                                     if (intro.getCodRefCartera() != null) {
                                         cartera = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(intro.getCodRefCartera()));
                                     }
-                                    if (cartera == null) {
-                                        if (abonoCancelado.getNumFacInterno() != null && abonoCancelado.getNumFacInterno() != 0) {
-                                            List<CarteraCODTO> tmpList = carteraCOBusiness
-                                                    .find(new CarteraCODTO(new FacturaBIDTO(abonoCancelado.getNumFacInterno())));
-                                            if (tmpList != null && !tmpList.isEmpty()) {
-                                                cartera = tmpList.get(0);
-                                            }
+                                    if (cartera == null && abonoCancelado.getNumFacInterno() != null && abonoCancelado.getNumFacInterno() != 0) {
+                                        List<CarteraCODTO> tmpList = carteraCOBusiness
+                                                .find(new CarteraCODTO(new FacturaBIDTO(abonoCancelado.getNumFacInterno())));
+                                        if (tmpList != null && !tmpList.isEmpty()) {
+                                            cartera = tmpList.get(0);
                                         }
                                     }
                                 }
+
                                 if (cartera != null) {
                                     cartera.setImpDebe(0d);
                                     cartera.setImpHaber(cartera.getImpHaber() + abonoCancelado.getImpHaber());
@@ -503,9 +488,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                     cartera.setFecEfectividad(abonoCancelado.getFecEfectividad());
                                     cartera.setFecAntiguedad(abonoCancelado.getFecAntiguedad());
                                     cartera.setFecVencimiento(abonoCancelado.getFecVencimiento());
-
-                                    // GregorianCalendar gc = new GregorianCalendar();
-                                    // gc.add(GregorianCalendar.DAY_OF_YEAR, -1);
                                     cartera.setFecGeneracion(null);
 
                                     if (intro != null && !StringUtils.isBlank(intro.getTxtNumformatopago())) {
@@ -519,43 +501,45 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                             cartera.setTxtNumformatopago(cliente.getTxtNumformatopago());
                                         }
                                     }
-                                    carteraCOBusiness.create(cartera);
 
+                                    carteraCOBusiness.create(cartera);
                                 }
                             }
                             // fin caso amortización
 
-                            // gestion de cajas...
+                            // gestion de cajas
                             desaplicarPagoActualizarCaja(intro);
 
-                            desaplicarPagoIntroCartera(dto);
+                            desaplicarPagoIntroCartera(dtoSync);
 
                             resultado = cartera.getId();
-
                         } else {
                             // no se puede desaplicar
                             resultado = -1l;
                         }
 
                         LogCCDTO log = new LogCCDTO();
+
                         log.setClass(CollectionCOBusiness.class);
+
                         if (cartera != null && cartera.getCodCliente() != null) {
                             log.setCodCliente(String.valueOf(cartera.getCodCliente()));
                         } else {
-                            log.setCodCliente(String.valueOf(dto.getCodCliente()));
+                            log.setCodCliente(String.valueOf(dtoSync.getCodCliente()));
                         }
-                        log.setTxtOperacion(LogCCBusiness.OPERACION.DESAPLICAR.name());
-                        log.setDescription(
-                                "[c intro cartera: " + String.valueOf(dto.getCodIntroCartera()) + "] RESULTADO:  " + String.valueOf(resultado));
+
+                        log.setTxtOperacion(ILogCCBusiness.OPERACION.DESAPLICAR.name());
+                        log.setDescription("[c intro cartera: " + dtoSync.getCodIntroCartera() + "] RESULTADO:  " + resultado);
+
                         logCCBusiness.create(log);
                     }
+
                     return resultado;
                 }
             });
-
         }
 
-        return rst;
+        return resultadoReturn;
     }
 
     private String titular(ClienteCCDTO cliente) {
@@ -576,82 +560,54 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException, ApiException {
-        Long codIntroCartera = null;
-        if (dtoCO != null && dtoCO.getImporte() != null) {
+    public Long ingresoACuenta(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
+        Long codCartera = null;
+        if (dto != null && dto.getImporte() != null) {
 
-            // finalmente preparamos la nueva deuda.
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
+
             intro.setCodAbonado(null);
-            intro.setCodCabeceraCaja(null);
-            intro.setCodCliente(dtoCO.getCodCliente());
+            intro.setCodCliente(dto.getCodCliente());
             intro.setCodIncidencia(null);
             intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.INGRESO_A_CUENTA.getId());
 
-            if (dtoCO.getCodProcesoSubtipo() == null) {
-                if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+            if (dto.getCodProcesoSubtipo() == null) {
+                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TARJETA.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TRANSFERENCIA.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_CHEQUE.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.STRIPE.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getId());
-                } else if (dtoCO.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getId());
                 }
             } else {
-                intro.setCodOrigenIntroSubtipo((long) dtoCO.getCodProcesoSubtipo());
+                intro.setCodOrigenIntroSubtipo((long) dto.getCodProcesoSubtipo());
             }
 
             intro.setCodRemesa(null);
-            intro.setFactura(new FacturaBIDTO());
-            intro.getFactura().setId(-9999999999l);
+            intro.setFactura(new FacturaBIDTO(0l));
+            intro.getFactura().setNumFactura(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_ERROR_AMORTIZAR_OP));
             intro.setFecDesaplicacion(null);
             intro.setFecIntro(new Date());
             intro.setTipDocum(TipoDocumentoEnum.ABONO.getId());
             intro.setImpDebe(0d);
-            intro.setImpHaber(Math.abs(dtoCO.getImporte()));
+            intro.setImpHaber(Math.abs(dto.getImporte()));
             intro.setImpImporte(intro.getImpHaber());
-
             intro.setIndContable(null);
             intro.setIndDesaplicado(0l);
-            intro.setIndFormapago(dtoCO.getCodFormaPago());
-            intro.setTxtNumformatopago(dtoCO.getTxtFormaPago());
+            intro.setIndFormapago(dto.getCodFormaPago());
+            intro.setTxtNumformatopago(dto.getTxtFormaPago());
             intro.setIndRefinanciacion(0l);
             intro.setTxtFicheroConta(null);
-            intro.setTxtObservaciones(dtoCO.getTxtObservaciones());
-
-            CarteraCODTO cartera = new CarteraCODTO();
-
-            cartera.setCodCliente(dtoCO.getCodCliente());
-            cartera.setCodAbonado(null);
-            // compartimos la referencia con intro_cartera
-            cartera.setFactura(intro.getFactura());
-
-            cartera.setTipDocum(intro.getTipDocum());
-            cartera.setCodCentremi(null);
-            cartera.setCodConcepto(ConceptoCobroEnum.CARGO.getValue());
-            cartera.setImpDebe(0d);
-            cartera.setImpHaber(intro.getImpHaber());
-            cartera.setImpSaldo(intro.getImpHaber());
-
-            cartera.setFecAntiguedad(new Date());
-            cartera.setFecGeneracion(new Date());
-
-            cartera.setTxtTitular(dtoCO.getTitular());
-
-            cartera.setIndFormapago(dtoCO.getCodFormaPago());
-            cartera.setTxtNumformatopago(dtoCO.getTxtFormaPago());
-
-            intro.setFecIntro(new Date());
-            cartera.setFecEfectividad(intro.getFecIntro());
-            cartera.setFecGeneracion(intro.getFecIntro());
-            cartera.setFecVencimiento(intro.getFecIntro());
+            intro.setTxtObservaciones(dto.getTxtObservaciones());
+            intro.setTxtTitular(dto.getTitular());
 
             if (intro.getCodOrigenIntroSubtipo().intValue() == CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId()) {
                 intro.setCodCabeceraCaja(findCabeceraCajaYControlBloqueo());
@@ -659,31 +615,44 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 intro.setCodCabeceraCaja(null);
             }
 
-            try {
-                intro.getFactura().setNumFactura("");
-                intro.getFactura().setId(0l);
+            CarteraCODTO cartera = new CarteraCODTO();
 
+            cartera.setCodCliente(dto.getCodCliente());
+            cartera.setCodAbonado(null);
+            cartera.setFactura(intro.getFactura());
+            cartera.setTipDocum(intro.getTipDocum());
+            cartera.setCodCentremi(null);
+            cartera.setCodConcepto(ConceptoCobroEnum.CARGO.getValue());
+            cartera.setImpDebe(0d);
+            cartera.setImpHaber(intro.getImpHaber());
+            cartera.setImpSaldo(intro.getImpHaber());
+            cartera.setFecAntiguedad(new Date());
+            cartera.setTxtTitular(dto.getTitular());
+            cartera.setIndFormapago(dto.getCodFormaPago());
+            cartera.setTxtNumformatopago(dto.getTxtFormaPago());
+            cartera.setFecEfectividad(intro.getFecIntro());
+            cartera.setFecVencimiento(intro.getFecIntro());
+
+            try {
                 introCarteraCOBusiness.create(intro);
                 cartera.setId(intro.getCodIntroCartera());
-                cartera.getFactura().setNumFactura(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_ERROR_AMORTIZAR_OP));
                 carteraCOBusiness.create(cartera);
-                codIntroCartera = cartera.getId();
+                codCartera = cartera.getId();
             } catch (RuleException | ApiException re) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
             }
 
             LogCCDTO log = new LogCCDTO();
+
             log.setClass(CollectionCOBusiness.class);
-            log.setCodCliente(String.valueOf(dtoCO.getCodCliente()));
-            log.setTxtOperacion(LogCCBusiness.OPERACION.INGRESO_A_CUENTA.name());
-            log.setDescription("Ingreso a Cuenta [ codIntro: " + String.valueOf(cartera.getId()) + "] ");
-            try {
-                logCCBusiness.create(log);
-            } catch (Exception e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-            }
+            log.setCodCliente(String.valueOf(dto.getCodCliente()));
+            log.setTxtOperacion(ILogCCBusiness.OPERACION.INGRESO_A_CUENTA.name());
+            log.setDescription("Ingreso a Cuenta [ codIntro: " + cartera.getId() + "] ");
+
+            logCCBusiness.create(log);
         }
-        return codIntroCartera;
+
+        return codCartera;
     }
 
     /**
@@ -693,19 +662,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * 
      * Las amortizaciones no van a caja.
      * 
-     * @param dtoCO
+     * @param dto
      *            {codIntroCartera, codCliente, ?numfactinterno, ?numFact, ?soloAbonoFactura, ?tipDocum, ?txtObservaciones)
      * @return Double Devuelve el importe amortizado
      * @throws BusinessException
      */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Double amortizar(CollectionsCODTO dtoCO) throws BusinessException {
+    public Double amortizar(CollectionsCODTO dto) throws BusinessException {
         Double importeAmortizado = 0d;
 
         try {
-            if (dtoCO != null && dtoCO.getCodIntroCartera() != null) {
-                importeAmortizado = amortizaSync.execute(dtoCO.getCodIntroCartera(), dtoCO, (noUse) -> {
+            if (dto != null && dto.getCodIntroCartera() != null) {
+                importeAmortizado = amortizaSync.execute(dto.getCodIntroCartera(), dto, noUse -> {
                     IntroCarteraCODTO intro = null;
                     StringBuilder sbuild = new StringBuilder();
                     Double impDeuda = null;
@@ -713,9 +682,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     CarteraCODTO deudaOriginal = null;
                     Double impDeudaInicial = null;
 
-                    dtoCO.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getId());
+                    dto.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getId());
 
-                    deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
+                    deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dto.getCodIntroCartera()));
 
                     // comprobar que es un deuda en cartera
                     if (deuda != null && deuda.getImpDebe() != null && deuda.getImpDebe() > 0) {
@@ -743,7 +712,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         // importe abono es sufuciente
                         if (impDeuda == 0) {
                             // 2 Insertamos en co_intro
-                            intro = genIntroCarteraAmortizar(dtoCO, abonoDeuda);
+                            intro = genIntroCarteraAmortizar(dto, abonoDeuda);
                             introCarteraCOBusiness.create(intro);
                             carteraCOBusiness.deleteByIntroCartera(abonoDeuda);
                             carteraCOBusiness.deleteByIntroCartera(deuda);
@@ -762,7 +731,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                 abonoDeuda.setImpDebe(0d);
                                 abonoDeuda.setImpHaber(deuda.getImpDebe());
                                 abonoDeuda.setImpSaldo(deuda.getImpDebe());
-                                intro = genIntroCarteraAmortizar(dtoCO, abonoDeuda);
+                                intro = genIntroCarteraAmortizar(dto, abonoDeuda);
                                 introCarteraCOBusiness.create(intro);
 
                                 // preparamos para cancelado
@@ -778,7 +747,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                     // carteraCOBusiness.delete(deuda); --> no se borrará de cartera hasta que impDeuda sea 0<=
                                     listAbonos.remove(abonoDeuda);
 
-                                    intro = genIntroCarteraAmortizar(dtoCO, abonoDeuda);
+                                    intro = genIntroCarteraAmortizar(dto, abonoDeuda);
                                     introCarteraCOBusiness.create(intro);
 
                                     Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
@@ -788,16 +757,16 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                     canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
                                 }
 
-                                if (!Boolean.TRUE.equals(dtoCO.getSoloAbonoFactura())) {
+                                if (!Boolean.TRUE.equals(dto.getSoloAbonoFactura())) {
                                     List<CarteraCODTO> abonos;
 
-                                    if (dtoCO.getTipDocum() != null
-                                            && TipoDocumentoEnum.OTRA_LINEA_FACTURACION.getId() == dtoCO.getTipDocum().longValue()) {
+                                    if (dto.getTipDocum() != null
+                                            && TipoDocumentoEnum.OTRA_LINEA_FACTURACION.getId() == dto.getTipDocum().longValue()) {
                                         abonos = carteraCOBusiness
-                                                .obtenerDarkSideCarteraPorCliente(new CarteraCODTO().setCodClienteObject(dtoCO.getCodCliente()));
+                                                .obtenerDarkSideCarteraPorCliente(new CarteraCODTO().setCodClienteObject(dto.getCodCliente()));
                                     } else {
                                         abonos = carteraCOBusiness
-                                                .obtenerAbonoCarteraPorCliente(new CarteraCODTO().setCodClienteObject(dtoCO.getCodCliente()));
+                                                .obtenerAbonoCarteraPorCliente(new CarteraCODTO().setCodClienteObject(dto.getCodCliente()));
                                     }
 
                                     if (listAbonos != null && !listAbonos.isEmpty())
@@ -811,7 +780,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                 // paga la deuda justo
                                                 carteraCOBusiness.deleteByIntroCartera(item);
 
-                                                intro = genIntroCarteraAmortizar(dtoCO, item);
+                                                intro = genIntroCarteraAmortizar(dto, item);
                                                 introCarteraCOBusiness.create(intro);
 
                                                 Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
@@ -826,7 +795,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     // falta mas importe por abonar
                                                     carteraCOBusiness.deleteByIntroCartera(item);
 
-                                                    intro = genIntroCarteraAmortizar(dtoCO, item);
+                                                    intro = genIntroCarteraAmortizar(dto, item);
                                                     introCarteraCOBusiness.create(intro);
 
                                                     Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
@@ -846,7 +815,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     // preparamos para introcartera
                                                     item.setImpHaber(impDeuda);
                                                     item.setImpDebe(0d);
-                                                    intro = genIntroCarteraAmortizar(dtoCO, item);
+                                                    intro = genIntroCarteraAmortizar(dto, item);
                                                     introCarteraCOBusiness.create(intro);
 
                                                     Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
@@ -873,11 +842,12 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         }
 
                         LogCCDTO log = new LogCCDTO();
+
                         log.setClass(CollectionCOBusiness.class);
-                        log.setCodCliente(String.valueOf(dtoCO.getCodCliente()));
-                        log.setTxtOperacion(LogCCBusiness.OPERACION.AMORTIZAR.name());
-                        log.setDescription("[ cliente: " + dtoCO.getCodCliente() + "; cic:" + dtoCO.getCodIntroCartera() + "; nf:"
-                                + dtoCO.getNumfactinterno() + "] ");
+                        log.setCodCliente(String.valueOf(dto.getCodCliente()));
+                        log.setTxtOperacion(ILogCCBusiness.OPERACION.AMORTIZAR.name());
+                        log.setDescription(
+                                "[ cliente: " + dto.getCodCliente() + "; cic:" + dto.getCodIntroCartera() + "; nf:" + dto.getNumfactinterno() + "] ");
 
                         logCCBusiness.create(log);
                     }
@@ -893,8 +863,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     }
 
                     if (impAmortizado > 0) {
-                        dtoCO.setImporte(impAmortizado);
-                        createMessagePago(dtoCO, deudaOriginal);
+                        dto.setImporte(impAmortizado);
+                        createMessagePago(dto, deudaOriginal);
                     }
 
                     return impAmortizado;
@@ -910,11 +880,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     /**
-     * @param dtoCO
+     * @param dto
      * @param cartera
      * @return
      */
-    private IntroCarteraCODTO genIntroCarteraAmortizar(CollectionsCODTO dtoCO, CarteraCODTO cartera) {
+    private IntroCarteraCODTO genIntroCarteraAmortizar(CollectionsCODTO dto, CarteraCODTO cartera) {
         IntroCarteraCODTO intro = new IntroCarteraCODTO();
 
         intro.setCodCliente(cartera.getCodCliente() != null ? cartera.getCodCliente() : 0l);
@@ -938,8 +908,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         intro.setIndDesaplicado(0l);
         intro.setIndRefinanciacion(0l);
 
-        intro.setTxtObservaciones(dtoCO.getTxtObservaciones());
-        intro.setNumFacturaAbonada(!StringUtils.isBlank(dtoCO.getNumFact()) ? dtoCO.getNumFact() : "");
+        intro.setTxtObservaciones(dto.getTxtObservaciones());
+        intro.setNumFacturaAbonada(!StringUtils.isBlank(dto.getNumFact()) ? dto.getNumFact() : "");
 
         GosUserDTO user = contextApp.getUser();
         if (user != null) {
@@ -1005,9 +975,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     public Double refinanciarDeuda(CollectionsCODTO dto) throws BusinessException, RuleException {
         Double resultado = null;
         try {
-            synchronized (this.getClass()) {
+            if (dto != null && dto.getDeuda() != null && !dto.getDeuda().isEmpty() && dto.getNumMeses() != null) {
 
-                if (dto != null && dto.getDeuda() != null && !dto.getDeuda().isEmpty() && dto.getNumMeses() != null) {
+                synchronized (CollectionCOBusiness.class) {
 
                     FormaPagoCODTO formapago = formaPagoCOBusiness.findById(new FormaPagoCODTO(dto.getCodFormaPago()));
                     if (formapago == null) {
@@ -1023,11 +993,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     Double total = 0.0;
                     StringBuilder sbuild = new StringBuilder();
 
-                    // SELECT CO_SEQ_REFINANCIACION.NEXTVAL INTO co_seq FROM dual
                     Long codigoRefinanciacion = carteraCOBusiness.obtenerIdentificadorRefinanciacion();
 
                     for (CarteraCODTO c : dto.getDeuda()) {
-                        // recuperar el importe
                         c = carteraCOBusiness.findById(c);
                         if (c == null)
                             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL));
@@ -1043,6 +1011,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     // finalmente preparamos la nueva deuda.
                     IntroCarteraCODTO intro = new IntroCarteraCODTO();
+
                     intro.setCodAbonado(null);
                     intro.setCodCabeceraCaja(null);
                     intro.setCodCliente(dto.getCodCliente());
@@ -1056,7 +1025,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     intro.setImpDebe((double) Math.round((total / dto.getNumMeses()) * 100) / 100);
                     intro.setImpHaber(0d);
                     intro.setImpImporte(intro.getImpDebe());
-
                     intro.setIndContable(null);
                     intro.setIndDesaplicado(0l);
                     intro.setIndFormapago(dto.getCodFormaPago());
@@ -1069,7 +1037,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     cartera.setCodCliente(dto.getCodCliente());
                     cartera.setCodAbonado(null);
-                    // compartimos la referencia con intro_cartera
                     cartera.setFactura(intro.getFactura());
                     cartera.setTipDocum(intro.getTipDocum());
                     cartera.setCodCentremi(null);
@@ -1077,12 +1044,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     cartera.setImpDebe(intro.getImpDebe());
                     cartera.setImpHaber(0d);
                     cartera.setImpSaldo(cartera.getImpDebe());
-
                     cartera.setFecAntiguedad(new Date());
                     cartera.setFecGeneracion(new Date());
-
                     cartera.setTxtTitular(dto.getTitular());
-
                     cartera.setIndFormapago(dto.getCodFormaPago());
                     cartera.setTxtNumformatopago(dto.getTxtFormaPago());
                     cartera.setIndRefinanciacion(codigoRefinanciacion);
@@ -1090,8 +1054,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     GregorianCalendar gc = new GregorianCalendar();
                     gc.setTime(dto.getFecIni());
                     for (int i = 0; i < dto.getNumMeses(); i++) {
-                        // factura id <= SELECT bi_seq_num_factinterno.NEXTVAL INTO v_factinterno FROM
-                        // dual;
 
                         if (i == dto.getNumMeses() - 1) {
                             intro.setImpDebe((double) Math.round((total - (intro.getImpDebe() * (dto.getNumMeses() - 1))) * 100) / 100);
@@ -1101,7 +1063,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         }
 
                         if (i > 0) {
-                            gc.add(GregorianCalendar.MONTH, +1);
+                            gc.add(Calendar.MONTH, +1);
                         }
                         intro.setFecIntro(UtilsEnum.instance.limpiarFecha(gc.getTime()));
                         cartera.setFecEfectividad(intro.getFecIntro());
@@ -1115,27 +1077,20 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         cartera.setId(intro.getCodIntroCartera());
                         carteraCOBusiness.create(cartera);
                     }
-                    intro = null;
-                    cartera = null;
-                    gc = null;
 
                     LogCCDTO log = new LogCCDTO();
+
                     log.setClass(CollectionCOBusiness.class);
                     log.setCodCliente(String.valueOf(dto.getCodCliente()));
-                    log.setTxtOperacion(LogCCBusiness.OPERACION.REFINANCIAR.name());
+                    log.setTxtOperacion(ILogCCBusiness.OPERACION.REFINANCIAR.name());
                     log.setDescription("Refinanciar [ nf: " + sbuild.toString() + "; fpago:"
                             + (dto.getCodFormaPago() != null ? String.valueOf(dto.getCodFormaPago()) : "null") + "; ccc:"
                             + (StringUtils.isBlank(dto.getTxtFormaPago()) ? dto.getTxtFormaPago() : "null") + "] ");
-                    try {
-                        logCCBusiness.create(log);
-                    } catch (Exception e) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                    }
+
+                    logCCBusiness.create(log);
                 }
             }
-        } catch (RuleException e) {
-            throw e;
-        } catch (BusinessException e) {
+        } catch (RuleException | BusinessException e) {
             throw e;
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
@@ -1234,7 +1189,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
             err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
 
-            if (err.getError()) {
+            if (err.getError().booleanValue()) {
                 // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
                 // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
                 if (dto.getNumfactinterno() != null) {
@@ -1245,7 +1200,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                         err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
 
-                        if (err.getError()) {
+                        if (err.getError().booleanValue()) {
                             throw new RuleException(err.sumary());
                         }
                     } else {
@@ -1258,125 +1213,109 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
-    /**
-     * 1- PAso Cobros 2 - Ajustes Interno 3 - Pagos manuales 4 - pago bancario 5 - pago por tarjeta
-     * 
-     * @throws ApiException
-     */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Integer vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
+    public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
-        // REVISAR LA DESAPLICACIÓN CUANDO AMORTICEMOS CON LA FUNCION DEL PAGO!!!!!
-        // IMPORTANTE, AL DESPLICAR TENEMSO QUE TENER ENE CUENTA LOS CASOS EN
-        // LOS QUE SE HALLA AMORTIZADO
-        IntroCarteraCODTO introCartera = null;
-
-        // si no se indica por defecto check bloqueo cliente
-        if (dto.getCheckBloqueaoCliente() == null) {
-            dto.setCheckBloqueaoCliente(Boolean.TRUE);
-        }
-
-        // if (dto.getCodProceso().intValue() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId() &&
-        // !gosSecurity.tienePermiso(GosPermisosEnum.PASARELA_PAGO))
-        // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        IntroCarteraCODTO introCarteraReturn = null;
 
         logger.info("Inicio PAGO ##################################################################################### ");
+
         if (dto != null && dto.getCodIntroCartera() != null && dto.getImporte() != null) {
-            logger.info("COD PAGO [" + String.valueOf(dto.getCodIntroCartera()) + "]");
-            logger.info("### validaciones....");
 
-            if (Boolean.TRUE.equals(dto.getCheckBloqueaoCliente())) {
-                if (dto.getCodCliente() != null) {
-                    if (clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getCodCliente())) > 0) {
-                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_BARRAS_CLIENTE_BLOQUEADO,
-                                dto.getNumfactinterno() != null ? String.valueOf(dto.getNumfactinterno()) : "null",
-                                String.valueOf(dto.getCodCliente())));
-                    }
-                } else {
-                    logger.warn("No se puede validar el bloqueo cliente, codigo de cliente a null......... NUM FACT INTERNO: "
-                            + dto.getNumfactinterno() != null ? String.valueOf(dto.getNumfactinterno()) : "null");
-                }
+            if (dto.getCheckBloqueaoCliente() == null) {
+                dto.setCheckBloqueaoCliente(Boolean.TRUE);
             }
 
-            if (dto.getRealizaPago() != null && dto.getRealizaPago().intValue() == 3) {// realizar pago
-                if (dto.getCodtipdocum() != null && TipoDocumentoEnum.ABONO.getId() == dto.getCodtipdocum().longValue()) {
-                    if (dto.getImporte() == null || dto.getImporte().doubleValue() > 0) {
-                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_IMPORTE_NEGATIVO));
-                    }
-                } else {
-                    if (dto.getImporte() == null || dto.getImporte().doubleValue() <= 0) {
-                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_IMPORTE_POSTIVO));
-                    }
-                }
-            }
+            logger.info("COD PAGO [" + dto.getCodIntroCartera() + "]");
 
-            logger.info("Validaciones [OK]");
-            logger.info("### Buscando deuda...");
+            introCarteraReturn = pagoSync.execute(dto.getCodIntroCartera(), dto, dtoSync -> {
 
-            introCartera = pagoSync.execute(dto.getCodIntroCartera(), dto, (dt) -> {
-                IntroCarteraCODTO intro = null;
-                CarteraCODTO cartera = carteraCOBusiness.findById(new CarteraCODTO().setIdObject(dt.getCodIntroCartera()));
+                IntroCarteraCODTO introCartera = null;
+
+                logger.info("### Buscando deuda...");
+                CarteraCODTO cartera = carteraCOBusiness.findById(new CarteraCODTO().setIdObject(dtoSync.getCodIntroCartera()));
+
                 if (cartera != null) {
 
-                    this.paymefy(dto, cartera);
+                    logger.info("### validaciones....");
 
-                    this.createMessagePago(dto, cartera);
+                    if (Boolean.TRUE.equals(dtoSync.getCheckBloqueaoCliente()) //
+                            && cartera.getCodCliente() != null //
+                            && clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cartera.getCodCliente())) > 0) {
+
+                        throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_BARRAS_CLIENTE_BLOQUEADO,
+                                (cartera.getFactura() != null && cartera.getFactura().getId() != null) ? String.valueOf(cartera.getFactura().getId())
+                                        : "null",
+                                String.valueOf(cartera.getCodCliente())));
+                    }
+
+                    if (dtoSync.getRealizaPago() == null || dtoSync.getRealizaPago().intValue() == 3) {
+                        if (cartera.getTipDocum() != null && TipoDocumentoEnum.ABONO.getId() == cartera.getTipDocum().longValue()) {
+                            if (dtoSync.getImporte() == null || dtoSync.getImporte().doubleValue() > 0) {
+                                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_IMPORTE_NEGATIVO));
+                            }
+                        } else {
+                            if (dtoSync.getImporte() == null || dtoSync.getImporte().doubleValue() <= 0) {
+                                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_IMPORTE_POSTIVO));
+                            }
+                        }
+                    }
+
+                    logger.info("Validaciones [OK]");
+
+                    this.paymefy(dtoSync, cartera);
+
+                    this.createMessagePago(dtoSync, cartera);
 
                     double sobrante = 0;
 
-                    // 1 Actualizamos Cartera...
-                    dt.setImporte((double) Math.round(Math.abs(dt.getImporte()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
+                    // 1 Actualizamos Cartera
+                    dtoSync.setImporte((double) Math.round(Math.abs(dtoSync.getImporte()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
                             / GosFormatter.Numerics.Redondeo.DOS_DECIMALES);
                     cartera.setImpSaldo((double) Math.round(Math.abs(
                             (cartera.getImpDebe() != null ? cartera.getImpDebe() : 0d) - (cartera.getImpHaber() != null ? cartera.getImpHaber() : 0d))
                             * GosFormatter.Numerics.Redondeo.DOS_DECIMALES) / GosFormatter.Numerics.Redondeo.DOS_DECIMALES);
 
-                    if (dt.getImporte() > cartera.getImpSaldo()) {
-                        sobrante = (double) Math.round((dt.getImporte() - cartera.getImpSaldo()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
+                    if (dtoSync.getImporte() > cartera.getImpSaldo()) {
+                        sobrante = (double) Math.round((dtoSync.getImporte() - cartera.getImpSaldo()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
                                 / GosFormatter.Numerics.Redondeo.DOS_DECIMALES;
-                        dt.setImporte(cartera.getImpSaldo());
+                        dtoSync.setImporte(cartera.getImpSaldo());
                     }
 
                     if (cartera.getTipDocum() != null && cartera.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()
                             || (cartera.getCodConcepto() != null && cartera.getCodConcepto().longValue() == ConceptoCobroEnum.ABONO.getValue())) {
-                        if (cartera.getImpSaldo() > dt.getImporte()) {
-                            // EXEC SQL update co_cartera set imp_debe=imp_debe-:dTotFactura where
-                            // cod_intro_cartera= :lCodIntroCartera;
-                            cartera.setImpHaber(cartera.getImpSaldo() - dt.getImporte());
-                            // cartera.setImpHaber((double) Math.round(cartera.getImpHaber() * 100) / 100);
+                        if (cartera.getImpSaldo() > dtoSync.getImporte()) {
+                            cartera.setImpHaber(cartera.getImpSaldo() - dtoSync.getImporte());
                             cartera.setImpDebe(0d);
                             cartera.setImpSaldo(cartera.getImpHaber());
                             carteraCOBusiness.updateImporte(cartera);
                         } else {
-                            // EXEC SQL delete co_cartera where cod_intro_cartera= :lCodIntroCartera;
                             carteraCOBusiness.deleteByIntroCartera(cartera);
                         }
                     } else {
-                        if (cartera.getImpSaldo() > dt.getImporte()) {
-                            // EXEC SQL update co_cartera set imp_debe=imp_debe-:dTotFactura where
-                            // cod_intro_cartera= :lCodIntroCartera;
-                            cartera.setImpDebe(cartera.getImpSaldo() - dt.getImporte());
-                            // cartera.setImpDebe((double) Math.round(cartera.getImpDebe() * 100) / 100);
+                        if (cartera.getImpSaldo() > dtoSync.getImporte()) {
+                            cartera.setImpDebe(cartera.getImpSaldo() - dtoSync.getImporte());
                             cartera.setImpHaber(0d);
                             cartera.setImpSaldo(cartera.getImpDebe());
                             carteraCOBusiness.updateImporte(cartera);
                         } else {
-                            // EXEC SQL delete co_cartera where cod_intro_cartera= :lCodIntroCartera;
                             carteraCOBusiness.deleteByIntroCartera(cartera);
                         }
                     }
 
                     // 2 Insertamos en co_intro
-                    intro = vfnPagosCreateIntroCartera(cartera, dto, false);
-                    vfnPagosCreateIntroCartera(cartera, dto, true);
+                    introCartera = vfnPagosCreateIntroCartera(cartera, dtoSync, false);
+
+                    // 2.1 Insertamos en co_intro el importe adicional
+                    vfnPagosCreateIntroCartera(cartera, dtoSync, true);
 
                     // 3 Insertamos en co_cancelado
-                    // EXEC SQL SELECT CO_SEQ_NUM_EJECUCION.NEXTVAL INTO :lNumEjecucionCO FROM DUAL;
-                    CanceladoCODTO cancelado = new CanceladoCODTO(intro.getCodIntroCartera());
+                    CanceladoCODTO cancelado = new CanceladoCODTO(introCartera.getCodIntroCartera());
                     cancelado.setId(canceladoCOBusiness.obtenerNumEjecucion());
                     cancelado.setCodCliente(cartera.getCodCliente());
                     cancelado.setCodAbonado(cartera.getCodAbonado());
+
                     if (cartera.getFactura() != null) {
                         cancelado.setNumFacInterno(cartera.getFactura().getId());
                         cancelado.setNumFactura(cartera.getFactura().getNumFactura());
@@ -1384,10 +1323,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         cancelado.setNumFacInterno(null);
                         cancelado.setNumFactura(null);
                     }
+
                     cancelado.setTipDocum(cartera.getTipDocum());
                     cancelado.setCodConcepto(ConceptoCobroEnum.ABONO.getValue());
-                    cancelado.setImpDebe(dt.getImporte());
-                    cancelado.setImpHaber(dt.getImporte());
+                    cancelado.setImpDebe(dtoSync.getImporte());
+                    cancelado.setImpHaber(dtoSync.getImporte());
                     cancelado.setImpSaldo(0d);
                     cancelado.setFecEfectividad(new Date());
                     cancelado.setFecAntiguedad(new Date());
@@ -1395,100 +1335,130 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     cancelado.setFecPago(new Date());
                     canceladoCOBusiness.create(cancelado);
 
-                    cancelado.setCodIntroCartera(dt.getCodIntroCartera());
+                    cancelado.setCodIntroCartera(dtoSync.getCodIntroCartera());
                     cancelado.setCodConcepto(ConceptoCobroEnum.CARGO.getValue());
                     cancelado.setIndRefinanciacion(cartera.getIndRefinanciacion());
                     canceladoCOBusiness.create(cancelado);
 
                     if (sobrante > 0) {
-                        // si sobra hacemos un ingreso a cuenta.
-                        dt.setImporte(sobrante);
-                        ingresoACuenta(dt);
-                    }
+                        CollectionsCODTO collectionIngresoACuenta = new CollectionsCODTO();
 
-                    // 4 avanzar incidencias;
-                    avanzarIncidencia(cartera);
+                        collectionIngresoACuenta.setCodCliente(cartera.getCodCliente());
+                        collectionIngresoACuenta.setCodFormaPago(cartera.getIndFormapago());
+                        collectionIngresoACuenta.setCodProceso(dtoSync.getCodProceso());
+                        collectionIngresoACuenta.setImporte(sobrante);
+                        collectionIngresoACuenta.setTitular(cartera.getTxtTitular());
+                        collectionIngresoACuenta.setTxtFormaPago(cartera.getTxtNumformatopago());
+                        collectionIngresoACuenta.setTxtObservaciones(dtoSync.getTxtObservaciones());
 
-                    if (dt.getCodProceso() != null //
-                            && dt.getCodProceso().intValue() != CodigoProcesoPagoEnum.PASO_COBROS.getId()//
-                            && dt.getCodProceso().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getId()//
-                            && dt.getCodProceso().intValue() != CodigoProcesoPagoEnum.NO_ESPECIFICADO.getId()) {
-
-                        comunicacionesBusiness.notificarPago(cartera);
+                        ingresoACuenta(collectionIngresoACuenta);
                     }
 
                     logger.info("Pago realizado.");
 
+                    // 4 avanzar incidencias
+                    avanzarIncidencia(cartera);
+
+                    if (dtoSync.getCodProceso() != null //
+                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.PASO_COBROS.getId()//
+                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getId()//
+                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.NO_ESPECIFICADO.getId()) {
+
+                        comunicacionesBusiness.notificarPago(cartera);
+                    }
+
                     LogCCDTO log = new LogCCDTO();
                     log.setClass(CollectionCOBusiness.class);
-                    log.setCodCliente(String.valueOf(dt.getCodCliente()));
-                    // 1- PAso Cobros 2 - Ajustes Interno 3 - Pagos manuales 4 - pago bancario 5 -
-                    // pago por tarjeta
-                    if (dt.getCodProceso() != null) {
+                    log.setCodCliente(String.valueOf(cartera.getCodCliente()));
 
-                        switch (CodigoProcesoPagoEnum.inverser(dt.getCodProceso().intValue())) {
+                    if (dtoSync.getCodProceso() != null) {
+
+                        switch (CodigoProcesoPagoEnum.inverser(dtoSync.getCodProceso())) {
                             case PASO_COBROS:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PASO_COBRO.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PASO_COBRO.name());
                                 break;
                             case AJUSTE_INTERNO:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.AJUSTE_INTERNO.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.AJUSTE_INTERNO.name());
                                 break;
                             case PAGO_MANUAL:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_MANUAL.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_MANUAL.name());
                                 break;
                             case PAGO_BANCARIO:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_BANCARIO.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_BANCARIO.name());
                                 break;
                             case PAGO_TARJETA:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_TARJETA.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_TARJETA.name());
                                 break;
                             case REFINANCIACION:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.REFINANCIAR.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.REFINANCIAR.name());
                                 break;
                             case PREPAGO_TELEFONICO:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PREPAGO_TELEFONICO.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PREPAGO_TELEFONICO.name());
                                 break;
                             case PAGO_TRANSFERENCIA:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_TRANSFERENCIA.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_TRANSFERENCIA.name());
                                 break;
                             case PAGO_CHEQUE:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_CHEQUE.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_CHEQUE.name());
                                 break;
                             default:
-                                log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_SIN_ESPECIFICAR.name());
+                                log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_SIN_ESPECIFICAR.name());
                                 break;
                         }
                     } else {
-                        log.setTxtOperacion(LogCCBusiness.OPERACION.PAGO_SIN_ESPECIFICAR.name());
+                        log.setTxtOperacion(ILogCCBusiness.OPERACION.PAGO_SIN_ESPECIFICAR.name());
                     }
-                    log.setDescription("[nf: " + dto.getNumfactinterno() != null ? String.valueOf(dto.getNumfactinterno())
-                            : "null" + "; importe: " + String.valueOf(dt.getImporte()) + "] ");
+
+                    log.setDescription("[nf: "
+                            + ((cartera.getFactura() != null && cartera.getFactura().getId() != null) ? String.valueOf(dtoSync.getNumfactinterno())
+                                    : "null")
+                            + "; importe: " + dtoSync.getImporte() + "] ");
+
                     logCCBusiness.create(log);
                 }
 
-                return intro;
+                return introCartera;
             });
-
         }
+
         logger.info(">>> FIN PAGO ##################################################################################### ");
 
-        return introCartera != null && introCartera.getCodIntroCartera() != null ? introCartera.getCodIntroCartera().intValue() : null;
+        return introCarteraReturn != null && introCarteraReturn.getCodIntroCartera() != null ? introCarteraReturn.getCodIntroCartera() : null;
     }
 
     /**
-     * 
      * @param cartera
-     * @param dt
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>[codAbonado]</li>
+     *            <li>[codCliente]</li>
+     *            <li>[codConcepto] --> ConceptoCobroEnum</li>
+     *            <li>[factura]</li>
+     *            <li>indFormapago</li>
+     *            <li>tipDocum --> TipoDocumentoEnum</li>
+     *            <li>txtTitular</li>
+     *            <li>txtNumformatopago</li>
+     *            </ul>
+     * @param dto
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>[codCtaPago]</li>
+     *            <li>codProceso --> CodigoProcesoPagoEnum</li>
+     *            <li>[codRemesa]</li>
+     *            <li>fecCargo</li>
+     *            <li>[importe] - Opcional si paraImporteAdicional = true</li>
+     *            <li>[importeAdicional] - Opcional si paraImporteAdicional = true</li>
+     *            <li>[txtObservaciones] - Opcional si paraImporteAdicional = false</li>
+     *            <li>[txtObservacionesImporteAdicional] - Opcional si paraImporteAdicional = false</li>
+     *            </ul>
      * @param paraImporteAdicional
-     *            - Si es valor el true genera la entrada en cartera tomando la información del importe adicioanl
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
+     *            Si el valor es true genera la entrada en cartera tomando la información del importe adicional
+     * @return IntroCartera generado
      */
-    private IntroCarteraCODTO vfnPagosCreateIntroCartera(CarteraCODTO cartera, CollectionsCODTO dt, boolean paraImporteAdicional)
+    private IntroCarteraCODTO vfnPagosCreateIntroCartera(CarteraCODTO cartera, CollectionsCODTO dto, boolean paraImporteAdicional)
             throws BusinessException, RuleException, ApiException {
 
-        if (paraImporteAdicional && (dt.getImporteAdicional() == null || dt.getImporteAdicional() <= 0))
+        if (paraImporteAdicional && (dto.getImporteAdicional() == null || dto.getImporteAdicional() <= 0))
             return null;
 
         IntroCarteraCODTO intro = new IntroCarteraCODTO();
@@ -1503,45 +1473,44 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.getFactura().setNumFactura(null);
         }
 
-        intro.setCodOrigenIntro(dt.getCodProceso().longValue());
+        intro.setCodOrigenIntro(dto.getCodProceso().longValue());
         intro.setTipDocum(cartera.getTipDocum());
         if (cartera.getTipDocum() != null && cartera.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()
                 || (cartera.getCodConcepto() != null && cartera.getCodConcepto().longValue() == ConceptoCobroEnum.ABONO.getValue())) {
-            intro.setImpDebe(paraImporteAdicional ? dt.getImporteAdicional() : dt.getImporte());
+            intro.setImpDebe(paraImporteAdicional ? dto.getImporteAdicional() : dto.getImporte());
             intro.setImpHaber(0d);
         } else {
             intro.setImpDebe(0d);
-            intro.setImpHaber(paraImporteAdicional ? dt.getImporteAdicional() : dt.getImporte());
+            intro.setImpHaber(paraImporteAdicional ? dto.getImporteAdicional() : dto.getImporte());
         }
-        intro.setImpImporte(paraImporteAdicional ? dt.getImporteAdicional() : dt.getImporte());
+        intro.setImpImporte(paraImporteAdicional ? dto.getImporteAdicional() : dto.getImporte());
         intro.setIndDesaplicado(0l);
         intro.setIndRefinanciacion(0l);
 
-        intro.setTxtObservaciones(paraImporteAdicional ? dt.getTxtObservacionesImporteAdicional() : dt.getTxtObservaciones());
+        intro.setTxtObservaciones(paraImporteAdicional ? dto.getTxtObservacionesImporteAdicional() : dto.getTxtObservaciones());
 
         GosUserDTO user = contextApp.getUser();
         if (user != null) {
             intro.setUsuario(user.getUsername());
         }
 
-        if (dt.getFecCargo() != null && UtilsEnum.instance.compararFechas(dt.getFecCargo(), new Date()) != 0) {
-            intro.setFecIntro(dt.getFecCargo());
+        if (dto.getFecCargo() != null && UtilsEnum.instance.compararFechas(dto.getFecCargo(), new Date()) != 0) {
+            intro.setFecIntro(dto.getFecCargo());
         } else {
             intro.setFecIntro(new Date());
         }
 
-        if (dt.getCodProceso() != null && dt.getCodProceso().intValue() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+        if (dto.getCodProceso() != null && dto.getCodProceso().intValue() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
             intro.setCodCabeceraCaja(findCabeceraCajaYControlBloqueo());
         } else {
             intro.setCodCabeceraCaja(null);
         }
 
-        intro.setCodCtaCaja(dt.getCodCtaPago());
+        intro.setCodCtaCaja(dto.getCodCtaPago());
         intro.setTxtNumformatopago(cartera.getTxtNumformatopago());
         intro.setIndFormapago(cartera.getIndFormapago());
         intro.setTxtTitular(cartera.getTxtTitular());
-        intro.setCodRemesa(dt.getCodRemesa());
-        intro.setUsuario(dt.getUser());
+        intro.setCodRemesa(dto.getCodRemesa());
 
         if (paraImporteAdicional)
             intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.IMPORTE_COBRO_ADICIONAL.getId());
@@ -1568,12 +1537,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness.findById(new IncidenciasPasosSPDTO(item.getCodIncidencia()));
 
-                    if (codigoTrabajosIncidenciaCerrar != null) {
-                        if (incidenciasPasos.getEstado().getId() == EstadosSPEnum.FINAL.getValue()//
-                                || !Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaCerrar))
-                                        .contains(incidenciasPasos.getTrabajo().getId().toString())) {
-                            break;
-                        }
+                    if (codigoTrabajosIncidenciaCerrar != null && //
+                            (incidenciasPasos.getEstado().getId() == EstadosSPEnum.FINAL.getValue() //
+                                    || !Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaCerrar))
+                                            .contains(incidenciasPasos.getTrabajo().getId().toString()))) {
+                        break;
                     }
 
                     incidenciasPasosSPBusiness.avanzarIncidencia(incidenciasPasos);
@@ -1595,6 +1563,14 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
+    /**
+     * @param collections
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>[codProceso] --> CodigoProcesoPagoEnum</li>
+     *            </ul>
+     * @param cartera
+     */
     private void createMessagePago(CollectionsCODTO collections, CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         try {
             boolean create;

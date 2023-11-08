@@ -6,62 +6,56 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
 import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface ICollectionCOBusiness {
 
-    /**
-     * Desaplica un pago.
-     * 
-     * @param dto
-     * @return
-     * @throws RuleException
-     *             , BusinessException
-     * @throws ApiException
-     */
     Integer bfnDesAplicarPago(final CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
     Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException, ApiException;
 
-    /**
-     * traducción del pl bfnDesAplicarPagoDevolucion(v_cod_intro_cartera IN NUMBER, v_cod_causa IN NUMBER, v_nom_fichero in varchar2, v_nom_fecha in
-     * varchar2)
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
-     */
     int desaplicarPagoDevolucion(IntroCarteraCODTO dto, Double cargoPorDevolucion) throws BusinessException;
 
     void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
     Integer desaplicarFacturaAbono(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
-    /**
-     * Refinancia la deuda
-     * 
-     * @param dto
-     * @return
-     * @throws RuleException
-     *             , BusinessException
-     */
     Double refinanciarDeuda(final CollectionsCODTO dto) throws BusinessException, RuleException;
 
     /**
-     * Ajuste interno o pago manual
-     * 
      * @param dto
-     * @return
-     * @throws RuleException
-     *             , BusinessException
-     * @throws ApiException
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>[CheckBloqueaoCliente] Verifica si el cliente está en bloqueo</li>
+     *            <li>[codCtaPago]</li>
+     *            <li>[codRemesa]</li>
+     *            <li>codIntroCartera</li>
+     *            <li>codProceso --> CodigoProcesoPagoEnum</li>
+     *            <li>fecCargo</li>
+     *            <li>importe</li>
+     *            <li>[importeAdicional]</li>
+     *            <li>[txtObservaciones]</li>
+     *            <li>[txtObservacionesImporteAdicional]</li>
+     *            <li>[realizaPago]</li>
+     *            </ul>
+     * @return Identificador de IntroCartera generado
      */
-    Integer vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
+    Long vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
-    Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException, RuleException, ApiException;
+    /**
+     * @param dto
+     *            Propiedades utilizada:
+     *            <ul>
+     *            <li>codCliente</li>
+     *            <li>codFormaPago</li>
+     *            <li>codProceso</li>
+     *            <li>[codProcesoSubtipo]</li>
+     *            <li>importe</li>
+     *            <li>[titular]</li>
+     *            <li>[txtFormaPago]</li>
+     *            <li>[txtObservaciones]</li>
+     *            </ul>
+     * @return Identificador de cartera generado
+     */
+    Long ingresoACuenta(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
-    Double amortizar(CollectionsCODTO dtoCO) throws BusinessException;
+    Double amortizar(CollectionsCODTO dto) throws BusinessException;
 }

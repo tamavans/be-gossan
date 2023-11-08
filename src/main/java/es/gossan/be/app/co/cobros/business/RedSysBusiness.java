@@ -601,7 +601,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         pago.setCodIntroCartera(cartera.getId());
         pago.setCheckBloqueaoCliente(Boolean.FALSE);
 
-        Integer i = collectionCOBusiness.vfnPagos(pago);
+        Long i = collectionCOBusiness.vfnPagos(pago);
         if (i == null || i.intValue() < 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_REDSYS_PAGO_NO_REALIZADO));
         }

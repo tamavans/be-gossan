@@ -42,10 +42,9 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     @Autowired
     private ICajasUsuariosCOBusiness cajasUsuariosCOBusiness;
 
-    // private Logger logger = Logger.getLogger(CabecerasCajaCOBusiness.class);
-
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override

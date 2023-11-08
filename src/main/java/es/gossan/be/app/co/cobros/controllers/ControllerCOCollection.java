@@ -61,7 +61,7 @@ public class ControllerCOCollection {
     }
 
     @RequestMapping(path = "/pagar-deuda", method = RequestMethod.POST)
-    public Integer vfnPagos(@RequestBody CollectionsCODTO dto) {
+    public Long vfnPagos(@RequestBody CollectionsCODTO dto) {
         try {
             return collectionCOBusiness.vfnPagos(dto);
         } catch (RuleException re) {

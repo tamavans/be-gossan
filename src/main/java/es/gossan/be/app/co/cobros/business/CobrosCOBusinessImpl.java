@@ -98,7 +98,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
 
     private void payDebt(CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
         CollectionsCODTO collections = null;
-        Integer codIntroCartera = null;
+        Long codIntroCartera = null;
 
         collections = new CollectionsCODTO();
         collections.setCodIntroCartera(cartera.getId());
