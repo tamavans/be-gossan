@@ -18,4 +18,22 @@ public class ErrorManagement {
 
         return String.format(error, field, value);
     }
+
+    public static final String exceptionMessage(IClassErrorEnum classError) {
+        return classError.getDescription();
+    }
+
+    public static final String exceptionMessage(IClassErrorEnum classError, String field) {
+
+        return String.format(classError.getDescription(), field);
+    }
+
+    public static final String exceptionMessage(IClassErrorEnum classError, String field, String value) {
+
+        return String.format(classError.getDescription(), field, value);
+    }
+
+    public static final String exceptionCode(ClassIdEnum classId, IClassErrorEnum classError) {
+        return String.format("%s%s", classId.getCode(), classError.getCode());
+    }
 }

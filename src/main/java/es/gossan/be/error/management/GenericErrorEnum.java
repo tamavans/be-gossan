@@ -1,11 +1,26 @@
 package es.gossan.be.error.management;
 
-public enum GenericErrorEnum {
+public enum GenericErrorEnum implements IClassErrorEnum {
 
+    /**
+     * Description: El DTO es nulo
+     */
     ERROR_0001("0001", "El DTO es nulo"), //
+    /**
+     * Description: El campo %s es obligatorio
+     */
     ERROR_0002("0002", "El campo %s es obligatorio"), //
+    /**
+     * Description: El campo %s tiene un valor que no existe
+     */
     ERROR_0003("0003", "El campo %s tiene un valor que no existe"), //
-    ERROR_0004("0004", "Recurso %s no encotrado"), //
+    /**
+     * Description: Recurso %s no encontrado
+     */
+    ERROR_0004("0004", "Recurso %s no encontrado"), //
+    /**
+     * Description: El valor del campo %s no puede ser menor que 1
+     */
     ERROR_0005("0005", "El valor del campo %s no puede ser menor que 1"); //
 
     private final String code;
