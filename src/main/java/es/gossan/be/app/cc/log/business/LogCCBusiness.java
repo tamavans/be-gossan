@@ -71,6 +71,15 @@ public class LogCCBusiness extends AdapterBasicBusiness<LogCCDTO, LogCCMapper> i
         return log;
     }
 
+    /**
+     * @param dto
+     *            <ul>
+     *            <li>id</li>
+     *            <li>[cliente]</li>
+     *            <li>[codSec]</li>
+     *            </ul>
+     * @return
+     */
     public static final LogCCDTO getAbonadoASLogCCBusiness(AbonadosCCDTO dto) {
         LogCCDTO log = new LogCCDTO();
         log.setCodAbonado(String.valueOf(dto.getId()));
