@@ -10,7 +10,21 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 
 public interface CambiaAbonadosCCBusiness extends Serializable {
 
+    /**
+     * @param dto
+     *            <ul>
+     *            <li>id - Identificador de abonado a cambiar de cliente</li>
+     *            <li>cliente.id - Identificador de cliente destino del abonado</li>
+     *            </ul>
+     */
     void cambiarAbonadoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
-    void cambiarAbonadoCliente(List<AbonadosCCDTO> listaCambios) throws BusinessException, RuleException, ApiException;
+    /**
+     * @param listDto
+     *            <ul>
+     *            <li>item.id - Identificador de abonado a cambiar de cliente</li>
+     *            <li>item.cliente.id - Identificador de cliente al que se cambiará el abonado</li>
+     *            </ul>
+     */
+    void cambiarAbonadoCliente(List<AbonadosCCDTO> listDto) throws BusinessException, RuleException, ApiException;
 }

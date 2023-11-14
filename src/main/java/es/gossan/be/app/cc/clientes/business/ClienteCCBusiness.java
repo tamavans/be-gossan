@@ -43,6 +43,9 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.be.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
@@ -94,11 +97,43 @@ import es.gossan.it.atenea.AteneaServiceFactory;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, ClienteCCMapper> implements IClienteCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 7362407214554325098L;
+
     private static final Logger logger = Logger.getLogger(ClienteCCBusiness.class);
+
+    private enum ClassErrorEnum implements IClassErrorEnum {
+
+        /**
+         * Description: El cliente no está en baja
+         */
+        ERROR_0001("0001", "El cliente no está en baja"),
+
+        ;
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
+
+    private static final String ID = "id";
+
     private static final FSync<Long, ClienteCCDTO, ClienteCCDTO> modifySync = new FSync<>();
 
     @Autowired
@@ -270,7 +305,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
         logDTO.setClass(ClienteCCBusiness.class);
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name());
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name());
         logCCBusiness.create(logDTO);
 
         gosLuceneBusiness.indexarCliente(dto);
@@ -611,7 +646,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
         logDTO.setClass(ClienteCCBusiness.class);
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name());
         logCCBusiness.create(logDTO);
 
         gosLuceneBusiness.indexarClienteModificado(dto);
@@ -746,7 +781,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         super.afterDelete(dto);
 
         LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name());
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR.name());
         logDTO.setClass(ClienteCCBusiness.class);
         logCCBusiness.create(logDTO);
 
@@ -934,7 +969,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
             logDTO.setClass(ClienteCCBusiness.class);
-            logDTO.setTxtOperacion(LogCCBusiness.OPERACION.BAJA_LOGICA.name());
+            logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.BAJA_LOGICA.name());
             logCCBusiness.create(logDTO);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
@@ -943,6 +978,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.BAJA_CLIENTE);
     }
 
+    /**
+     * @param dto
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>id</li>
+     *            </ul>
+     */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -951,21 +993,21 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002, ID);
+
         dto = findById(dto);
 
-        if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0004, ID);
 
-        // TODO: Verificar que los abonados esten en baja.
+        if (dto.getFecBaja() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_0001);
 
         try {
-
-            Long totalAbonadosActivos = getDao().contarAbonadosActivos(dto);
-            if (totalAbonadosActivos != null && totalAbonadosActivos.longValue() > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_FAIL_BAJA_LOGICA));
-            }
-
             if (dto.getCodClienteP() != null) {
                 getDao().updatePadreRehabilitar(dto);
             }
@@ -974,15 +1016,14 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             dto.setFecDesde(UtilsEnum.instance.limpiarFecha(new Date()));
             dto.setFecHasta(null);
             dto.setCodSec(dto.getCodSec() + 1); // el insert ya lo calcula, actualizamos el objeto para que esté sinc con la bbdd.
+            dto.setCodPassTokenSave(System.currentTimeMillis());
 
             FormaPagoCODTO fpago = formaPagoCOBusiness.findById(dto.getFormapago());
-            if (!StringUtils.isBlank(dto.getTxtNumformatopago())) {
-                if (fpago != null && fpago.getCodN19() != null && fpago.getCodN19() > 0) {
-                    String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
+            if (!StringUtils.isBlank(dto.getTxtNumformatopago()) && fpago != null && fpago.getCodN19() != null && fpago.getCodN19() > 0) {
+                String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
 
-                    if (ValidateCCCIBAN.instance.validarCCCC(ccc)) {
-                        dto.setTxtNumformatopago(ValidateCCCIBAN.instance.getIBAN(ccc));
-                    }
+                if (ValidateCCCIBAN.instance.validarCCCC(ccc)) {
+                    dto.setTxtNumformatopago(ValidateCCCIBAN.instance.getIBAN(ccc));
                 }
             }
 
@@ -991,10 +1032,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
             logDTO.setClass(ClienteCCBusiness.class);
-            logDTO.setTxtOperacion(LogCCBusiness.OPERACION.REHABILITAR.name());
+            logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.REHABILITAR.name());
             logCCBusiness.create(logDTO);
-        } catch (RuleException re) {
-            throw re;
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

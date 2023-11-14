@@ -2,11 +2,30 @@ package es.gossan.be.error.management;
 
 public enum ClassIdEnum {
 
+    /**
+     * Class: genericErrors
+     */
     CLASS_0000("0000", "genericErrors"), //
+    /**
+     * Class: es.gossan.be.app.cc.abonados.business.AbonadosDescTarifCCBusiness
+     */
     CLASS_0001("0001", "es.gossan.be.app.cc.abonados.business.AbonadosDescTarifCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness
+     */
     CLASS_0002("0002", "es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness
+     */
     CLASS_0003("0003", "es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness"), //
-    CLASS_0004("0004", "es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness"); //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness
+     */
+    CLASS_0004("0004", "es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness"), //
+    /**
+     * Class: es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness
+     */
+    CLASS_0005("0005", "es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness"); //
 
     private final String code;
     private final String name;

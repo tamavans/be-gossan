@@ -1192,11 +1192,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             if (err.getError().booleanValue()) {
                 // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
                 // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
-                if (dto.getNumfactinterno() != null) {
+                if (cartera.getFactura() != null && cartera.getFactura().getId() != null) {
                     param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY);
-                    if (param != null && !StringUtils.isBlank(param.getValor()) && dto.getNumfactinterno() > Long.parseLong(param.getValor())) {
+                    if (param != null && !StringUtils.isBlank(param.getValor()) && cartera.getFactura().getId() > Long.parseLong(param.getValor())) {
 
-                        invoiceUpdateRequest.setInvoiceId(dto.getNumfactinterno());
+                        invoiceUpdateRequest.setInvoiceId(cartera.getFactura().getId());
 
                         err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
 

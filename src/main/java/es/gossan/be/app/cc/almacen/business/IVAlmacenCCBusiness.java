@@ -47,6 +47,7 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
