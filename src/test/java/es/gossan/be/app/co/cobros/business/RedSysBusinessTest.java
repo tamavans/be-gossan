@@ -59,7 +59,7 @@ public class RedSysBusinessTest {
         carteraResponse.setId(1l);
         given(carteraCOBusiness.findById(new CarteraCODTO(1l))).willReturn(carteraResponse);
 
-        given(collectionCOBusiness.vfnPagos(any(CollectionsCODTO.class))).willReturn(0);
+        given(collectionCOBusiness.vfnPagos(any(CollectionsCODTO.class))).willReturn((long) 0);
 
         CarteraCODTO cartera = redSysBusiness.processPaySign(redSysResponse);
 

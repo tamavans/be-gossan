@@ -51,9 +51,9 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
 
     public enum ClassErrorEnum {
 
-        ERROR_0001("0001", "No se puede crear la orden sin informar la Fecha Fin en todos los art\u00EDculos"), //
-        ERROR_0002("0002", "La orden est\u00E1 cerrada y no puede modificarse."), //
-        ERROR_0003("0003", "No se puede crear una orden vac\u00EDa. Debe agregar Art\u00EDculos al listado de Art\u00EDculos la orden"); //
+        ERROR_0001("0001", "La orden est\u00E1 cerrada y no puede modificarse."), //
+        ERROR_0002("0002", "No se puede crear una orden vac\u00EDa. Debe agregar Art\u00EDculos al listado de Art\u00EDculos la orden"), //
+        ERROR_0003("0003", "Solo pueden editarse órdenes que estén abiertas y sean de tipo PROVEEDOR a ALMACÉN"); //
 
         private final String code;
         private final String description;
@@ -184,6 +184,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     protected void beforeCreate(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
+        dto.setFecFin(null);
+
         if (StringUtils.isBlank(dto.getName()))
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
@@ -205,8 +207,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         if (dto.getArticulos().isEmpty())
-            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0003.getDescription()),
-                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0003.getCode()));
+            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0002.getDescription()),
+                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0002.getCode()));
 
         if (dto.getIndOrden().intValue() == TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue()) {
 
@@ -237,20 +239,14 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                 throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN),
                         String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0004.getCode()));
 
-            for (IVOrdenListaCCDTO item : dto.getArticulos()) {
-
-                if (item.getFecFin() == null)
-                    throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription()),
-                            String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
-
-            }
-
             // comprobar: No se pueden mover más articulos de los disponibles en el almacen origen.
             // MAP articulo - cantidad
             Map<Long, Double> map = new HashMap<Long, Double>();
             Double total = null;
 
             for (IVOrdenListaCCDTO item : dto.getArticulos()) {
+
+                item.setFecFin(new Date());
 
                 if (map.containsKey(item.getArticulo().getId())) {
                     total = map.get(item.getArticulo().getId());
@@ -388,8 +384,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         if (dto.getArticulos().isEmpty())
-            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0003.getDescription()),
-                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0003.getCode()));
+            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0002.getDescription()),
+                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0002.getCode()));
 
         for (IVOrdenListaCCDTO item : dto.getArticulos()) {
             if (item.getArticulo() != null && item.getArticulo().getId() != null && item.getArticulo().getId().longValue() > 0l) {
@@ -406,6 +402,14 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     protected void beforeModify(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
 
+        IVOrdenesCCDTO old = findById(dto);
+        dto.setFecFin(old.getFecFin());
+
+        if (dto.getFecFin() != null) {
+            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription()),
+                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
+        }
+
         if (StringUtils.isBlank(dto.getName())) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
@@ -416,13 +420,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
         }
 
-        if (dto.getFecFin() != null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0002.getDescription()),
-                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0002.getCode()));
-        } else {
-            eliminarArticulosNoRef(dto);
-            this.cerrarOrden(dto);
-        }
+        eliminarArticulosNoRef(dto);
+        this.cerrarOrden(dto);
     }
 
     private void eliminarArticulosNoRef(IVOrdenesCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -451,14 +450,13 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
 
             for (IVOrdenListaCCDTO item : dto.getArticulos()) {
 
-                if (item.getArticulo() != null && item.getArticulo().getId() != null && item.getArticulo().getId().longValue() > 0l) {
+                if (item.getArticulo() != null && item.getArticulo().getId() != null) {
 
                     item.setOrden(dto);
-
-                    if (item.getCodOrden() != null && item.getCodOrden().longValue() > 0l) {
+                    item.setCodOrden(dto.getId());
+                    if (item.getCodSeq() != null) {
                         ivOrdenListaCCBusiness.modify(item);
                     } else {
-                        item.setCodOrden(dto.getId());
                         ivOrdenListaCCBusiness.create(item);
                     }
                 }

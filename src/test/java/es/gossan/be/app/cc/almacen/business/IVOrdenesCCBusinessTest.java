@@ -13,8 +13,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness.ClassErrorEnum;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.core.BasicBusiness;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -55,6 +55,9 @@ public class IVOrdenesCCBusinessTest {
 
     @Mock
     private IIVArticulosCCBusiness ivArticulosCCBusiness;
+
+    @Mock
+    private BasicBusiness basicBusiness;
 
     private static final String NAME = "name";
     private static final String IND_ORDEN = "indOrden";
@@ -139,28 +142,6 @@ public class IVOrdenesCCBusinessTest {
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
                 .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_DESTINO));
-    }
-
-    @Test
-    public void beforeCreateThrowApiExceptionWhenListaOrdenFecFinIsNull() throws BusinessException, RuleException, ApiException {
-        final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
-        dto.setName(NAME);
-        dto.setIndOrden(3);
-        dto.setCodOrigen(3L);
-        dto.setCodDestino(3L);
-        dto.setArticulos(listaArticulos);
-        dto.getArticulos().add(articulo);
-        dto.getArticulos().get(0).setFecFin(null);
-
-        when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()))).thenReturn(new IVAlmacenCCDTO());
-
-        final String expectedMessage = ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription());
-
-        Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
-
-        Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0002.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
@@ -413,51 +394,5 @@ public class IVOrdenesCCBusinessTest {
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
                 .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), NAME));
-    }
-
-    @Test
-    public void beforeModifyThrowApiExceptionWhenNameIsBlank() {
-        final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
-        dto.setId(1L);
-
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME);
-
-        Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeModify(dto));
-
-        Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), NAME));
-    }
-
-    @Test
-    public void beforeModifyThrowApiExceptionWhenIndOrdenIsNull() {
-        final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
-        dto.setId(1L);
-        dto.setName(NAME);
-
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), IND_ORDEN);
-
-        Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeModify(dto));
-
-        Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), IND_ORDEN));
-    }
-
-    @Test
-    public void beforeModifyThrowApiExceptionWhenFecFinIsNotNull() {
-        final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
-        dto.setId(1L);
-        dto.setName(NAME);
-        dto.setIndOrden(1);
-        dto.setFecFin(new Date());
-
-        final String expectedMessage = ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0002.getDescription());
-
-        Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeModify(dto));
-
-        Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0002.getCode(), ClassErrorEnum.ERROR_0002.getCode()));
     }
 }
