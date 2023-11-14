@@ -2,6 +2,7 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
+import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -21,6 +22,9 @@ import es.gossan.common.dto.api.cc.almacen.IVStocksAtributosUpdateTxtAtributoDTO
 import es.gossan.common.dto.app.cc.almacen.IVStocksAtributosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksCCDTO;
 import es.gossan.common.utils.BEURI;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 
 @RestController
 @Scope("prototype")
@@ -32,6 +36,13 @@ public class ControllerCCIVStocksAtributos {
     @Autowired
     private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
 
+    @ApiOperation(value = "Devuelve un listado con todas las entidades")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public List<IVStocksAtributosCCDTO> obtenerTodos() {
 
@@ -49,6 +60,13 @@ public class ControllerCCIVStocksAtributos {
         return list;
     }
 
+    @ApiOperation(value = "Devuelve un listado de entidades según un criterio de búsqueda")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @RequestMapping(path = "/search", method = RequestMethod.POST)
     public List<IVStocksAtributosCCDTO> search(@RequestBody IVStocksAtributosCCDTO dto) {
         try {
@@ -63,6 +81,14 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
+    @ApiOperation(value = "Devuelve una entidad correspondiente a los IDs indicados")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @RequestMapping(path = "/{almacen}/{articulo}/{codSec}", method = RequestMethod.PATCH)
     public List<IVStocksAtributosCCDTO> updateCodAbonado(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
             @RequestBody IVStocksAtributosUpdateCodAbonadoDTO codAbonadoDTO) {
@@ -98,6 +124,14 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
+    @ApiOperation(value = "Elimina la entidad correspondiente al ID indicado")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @RequestMapping(path = "/{almacen}/{articulo}/{codSec}", method = RequestMethod.DELETE)
     public void delete(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec) {
         try {
@@ -115,8 +149,16 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
+    @ApiOperation(value = "Elimina la entidad correspondiente al ID indicado")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @RequestMapping(path = "/modifyAll", method = RequestMethod.PUT)
-    public void updateAll(@RequestBody List<IVStocksAtributosCCDTO> list) {
+    public void modifyAll(@RequestBody List<IVStocksAtributosCCDTO> list) {
 
         try {
             ivStocksAtributosCCBusiness.modifyAll(list);

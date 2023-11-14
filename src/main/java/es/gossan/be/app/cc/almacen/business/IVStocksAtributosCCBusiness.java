@@ -25,6 +25,7 @@ import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
+import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenListaCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksAtributosCCDTO;
@@ -223,13 +224,12 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         if (dto.getCodSeq().intValue() <= 0)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_SEQ),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
+
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<IVStocksAtributosCCDTO> entities) throws BusinessException, RuleException {
-        long numUnid = 0; // numero de unidades borradas
-        IVStocksAtributosCCDTO delItem = null;
         try {
             if (entities != null && !entities.isEmpty()) {
                 for (IVStocksAtributosCCDTO dto : entities) {
@@ -237,33 +237,48 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
                         dto.setTxtAtributo(StringUtils.trim(dto.getTxtAtributo()));
                         modify(dto);
                     } else {
-                        // Solo contamos la de referencia
                         if (dto.getCodAtributo().longValue() == 1l) {
-                            numUnid++;
+                            delete(dto);
                         }
-                        delete(dto);
-                        delItem = dto; // me da igual quedarme con el último por que todos tienen la misma referencia al almacen y articulo.
                     }
-
-                }
-
-                // comprobamos si se han borrado lineas
-                if (numUnid != 0) {
-                    borrarEquipos(numUnid, delItem);
                 }
             }
-        } catch (BusinessInternalException | GossanMapperException | SQLException e) {
+        } catch (BusinessInternalException e) {
             throw new BusinessException(e.getMessage(), e);
         }
     }
 
-    /**
-     * @param numUnid
-     * @param delItem
-     * @throws GossanMapperException
-     * @throws SQLException
-     */
-    private void borrarEquipos(long numUnid, IVStocksAtributosCCDTO delItem) throws GossanMapperException, SQLException {
+    @Override
+    protected void afterDelete(IVStocksAtributosCCDTO dto) throws RuleException, BusinessException, ApiException {
+        super.afterDelete(dto);
+
+        if (dto.getStock() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getArticulo().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ARTICULO_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+
+        if (dto.getStock().getAlmacen().getId() == null)
+            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), STOCK_ALMACEN_ID),
+                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+        try {
+            updateOrCreateTrashOrder(dto.getStock().getArticulo().getId(), dto.getStock().getAlmacen().getId());
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(e.getMessage(), e);
+        }
+    }
+
+    private void updateOrCreateTrashOrder(Long codArticulo, Long codAlmacen) throws GossanMapperException, SQLException {
         IVOrdenesCCDTO criteria = new IVOrdenesCCDTO();
         IVOrdenesCCDTO element = null;
         List<IVOrdenesCCDTO> referencias = null;
@@ -271,7 +286,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         IVOrdenListaCCDTO articulo = null;
         long pos = 0;
 
-        criteria.setCodOrigen(delItem.getStock().getAlmacen().getId());
+        criteria.setCodOrigen(codAlmacen);
         criteria.setIndOrden(TipoOrdenesEnum.ALMACEN_BASURA.getValue());
 
         referencias = ivOrdenesCCDAO.find(criteria);
@@ -287,7 +302,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
             if (oList != null && !oList.isEmpty()) {
                 pos = oList.size();
                 for (IVOrdenListaCCDTO ele : oList) {
-                    if (ele.getArticulo().getId().equals(delItem.getStock().getArticulo().getId())) {
+                    if (ele.getArticulo().getId().equals(codArticulo)) {
                         articulo = ele;
                         break;
                     }
@@ -295,10 +310,10 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
 
                 if (articulo != null) {
                     articulo.setCodSeq(articulo.getCodSeq());
-                    articulo.setNumUnidades(articulo.getNumUnidades() + numUnid);
+                    articulo.setNumUnidades(articulo.getNumUnidades() + 1L);
                     ivOrdenListaCCDAO.update(articulo);
                 } else {
-                    articulo = crearArticuloOrden(numUnid, delItem, element, pos + 1);
+                    articulo = crearArticuloOrden(codArticulo, element, pos + 1);
                     ivOrdenListaCCDAO.save(articulo);
                 }
             }
@@ -306,7 +321,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         } else {
             // no existe la orden basura donde anotamos los elementos eliminados.
             element = new IVOrdenesCCDTO();
-            element.setCodOrigen(delItem.getStock().getAlmacen().getId());
+            element.setCodOrigen(codAlmacen);
             element.setDescription("Orden vacía sólo para elementos eliminados");
             element.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
             element.setFecOrden(new Date());
@@ -315,27 +330,21 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
             element.setName("Orden vacía sólo para elementos eliminados");
             ivOrdenesCCDAO.save(element);
 
-            articulo = crearArticuloOrden(numUnid, delItem, element, 1l);
+            articulo = crearArticuloOrden(codArticulo, element, 1l);
             ivOrdenListaCCDAO.save(articulo);
         }
     }
 
-    /**
-     * @param numUnid
-     * @param delItem
-     * @param element
-     * @param pos
-     * @return
-     */
-    private IVOrdenListaCCDTO crearArticuloOrden(double numUnid, IVStocksAtributosCCDTO delItem, IVOrdenesCCDTO element, long pos) {
+    private IVOrdenListaCCDTO crearArticuloOrden(Long codArticulo, IVOrdenesCCDTO element, long pos) {
         IVOrdenListaCCDTO articulo;
         articulo = new IVOrdenListaCCDTO();
-        articulo.setArticulo(delItem.getStock().getArticulo());
+        articulo.setArticulo(new IVArticulosCCDTO());
+        articulo.getArticulo().setId(codArticulo);
         articulo.setCodOrden(element.getId());
         articulo.setCodSeq(pos);
         articulo.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
         articulo.setFacturado(false);
-        articulo.setNumUnidades(numUnid);
+        articulo.setNumUnidades((double) 1);
         articulo.setFecFin(new Date());
         articulo.setOrden(element);
         return articulo;
