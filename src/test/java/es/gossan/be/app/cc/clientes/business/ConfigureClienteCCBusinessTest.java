@@ -35,7 +35,6 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.security.GosPermisosEnum;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConfigureClienteCCBusinessTest {
@@ -57,7 +56,6 @@ public class ConfigureClienteCCBusinessTest {
     @Mock
     private IParamGSBusiness paramGSBusiness;
 
-    
     @Before
     public void setUp() {
         when(contextApp.getUser()).thenReturn(UserTestHelper.build.user());
@@ -97,7 +95,7 @@ public class ConfigureClienteCCBusinessTest {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setNacionalidad(null);
-        
+
         given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
@@ -123,7 +121,7 @@ public class ConfigureClienteCCBusinessTest {
     public void should_throwBusiness_When_setupNewWithDaoSQLException() throws BusinessException, SQLException, GossanMapperException {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
-        
+
         // when
         when(clienteCCDAO.nextId()).thenThrow(new SQLException());
 
@@ -175,9 +173,10 @@ public class ConfigureClienteCCBusinessTest {
         Assertions.assertThat(dto.getId()).isEqualTo(CUSTOMER_ID);
 
     }
-    
+
     @Test
-    public void should_setSecuenceId_When_setupNewWithIdModoCodeOffAndSecuenceIsActive() throws BusinessException, SQLException, GossanMapperException {
+    public void should_setSecuenceId_When_setupNewWithIdModoCodeOffAndSecuenceIsActive()
+            throws BusinessException, SQLException, GossanMapperException {
         // given
         final long id = 34l;
         final ClienteCCDTO dto = new ClienteCCDTO(id);
@@ -302,9 +301,6 @@ public class ConfigureClienteCCBusinessTest {
 
     @Test
     public void should_cleanField_When_setupUpdateWithSpaces() throws BusinessException, SQLException, GossanMapperException {
-        // given
-        given(gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)).willReturn(true);
-
         final String badField = "      ";
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setTxtNombre(badField);
@@ -327,9 +323,6 @@ public class ConfigureClienteCCBusinessTest {
 
     @Test
     public void should_cleanNumFormaPago_When_setupUpdateWithDashN19() throws BusinessException, SQLException, GossanMapperException {
-        // given
-        given(gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)).willReturn(true);
-
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setId(CUSTOMER_ID);
         dto.setFormapago(new FormaPagoCODTO());
@@ -346,9 +339,6 @@ public class ConfigureClienteCCBusinessTest {
 
     @Test
     public void should_invoiceAddress_When_setupUpdateWithAddress() throws BusinessException, SQLException, GossanMapperException {
-        // given
-        given(gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)).willReturn(true);
-
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setId(CUSTOMER_ID);
         final DireccionCCDTO dirFacturacion = new DireccionCCDTO(56l);
@@ -372,8 +362,6 @@ public class ConfigureClienteCCBusinessTest {
         dto.setId(CUSTOMER_ID);
         dto.setCodTipcliente(null);
 
-        given(gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)).willReturn(true);
-
         final ClienteCCDTO entity = new ClienteCCDTO();
         entity.setCodTipcliente(1l);
 
@@ -388,7 +376,6 @@ public class ConfigureClienteCCBusinessTest {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setId(CUSTOMER_ID);
-        given(gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)).willReturn(false);
 
         final ClienteCCDTO entity = new ClienteCCDTO();
         entity.setTxtNumformatopago("ES7515581212017108622711");

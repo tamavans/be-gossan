@@ -252,7 +252,6 @@ public class SpringWebSecureConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.PUT,
                         new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_CLIENTE).append("/eliminarReferenciasSEPA/*").toString())
                 .hasAuthority(GosPermisosEnum.BORRAR_REFERENCIAS_SEPA.name())
-                // QUE HACER CON VER_CCC Sólo presentación o incluirlo en be??
                 .antMatchers(HttpMethod.PUT,
                         new StringBuilder(BEURI.API).append(BEURI.CC.CONTROLLER_CC_CLIENTE).append("/deshacerJerarquia/*").toString())
                 .hasAuthority(GosPermisosEnum.EDITAR_CLIENTE.name())

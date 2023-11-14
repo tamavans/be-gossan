@@ -566,7 +566,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
                     // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
                     if (aux != null) {
-                        if (!StringUtils.equals(aux.getName(), atrib.getName())
+                        if (!StringUtils.equals(aux.getValue(), atrib.getValue())
                                 || (aux.getFecValor() != null && !aux.getFecValor().equals(atrib.getFecValor()))
                                 || aux.getFecValor() == null && atrib.getFecValor() != null) {
                             atrib.setCliente(new ClienteCCDTO(dto.getId()));
@@ -718,33 +718,15 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void afterFindById(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
 
-        if (dto.getId() != null) {
-            List<DireccionClienteCCDTO> list = null;
-            DireccionClienteCCDTO filtro = new DireccionClienteCCDTO();
-            filtro.setCliente(dto);
-            list = direccionClienteCCBusiness.find(filtro);
-
-            dto.setDirecciones(list);
-
-        }
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)) {
-            dto.setTxtNumformatopago(StringUtils.EMPTY);
+        if (dto != null && dto.getId() != null) {
+            dto.setDirecciones(direccionClienteCCBusiness.find(new DireccionClienteCCDTO(dto, null)));
+            dto.setAtributos(clienteAtributoCCBusiness.obtenerAtributosCliente(new ClienteAtributoCCDTO().setClienteObject(dto)));
         }
     }
 
     @Override
     protected void afterFind(List<ClienteCCDTO> list, ClienteCCDTO dto) throws RuleException, BusinessException {
-        // DireccionClienteCCDTO filtro = null;
-
-        // if (dto != null && !dto.isEmpty()) {
-        //
-        // for (ClienteCCDTO cliente : dto) {
-        // filtro = new DireccionClienteCCDTO();
-        // filtro.setCliente(cliente);
-        // cliente.setDirecciones(direccionClienteCCBusiness.find(filtro));
-        // }
-        //
-        // }
+        super.afterFind(list, dto);
 
         if (Boolean.TRUE.equals(dto.getRecuperarAtributos()) || Boolean.TRUE.equals(dto.getRecuperarPaquete())) {
             for (ClienteCCDTO c : list) {
@@ -754,13 +736,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                     c.setAbonados(obtenerAbonadosPaquetesBuscador(c));
             }
         }
-
-    }
-
-    @Override
-    protected void beforeFindById(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
-        super.beforeFindById(dto);
-
     }
 
     @Override
@@ -770,9 +745,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             dto.setListadoDominio(gu.getDominios());
         }
 
-        if (gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)) {
-            dto.setMostrarCCC(Boolean.TRUE);
-        }
         return dto;
     }
 
@@ -1513,7 +1485,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             ClienteAtributoCCDTO atributoClientePotencial = atributos.get(0);
 
             for (String afirmacion : Constantes.Values.CONFIRMACION_POSITIVA) {
-                if (StringUtils.equalsIgnoreCase(afirmacion, atributoClientePotencial.getName()))
+                if (StringUtils.equalsIgnoreCase(afirmacion, atributoClientePotencial.getValue()))
                     return true;
             }
         }
