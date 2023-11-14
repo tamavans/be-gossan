@@ -106,7 +106,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         /**
          * Description: El cliente no está en baja
          */
-        ERROR_0001("0001", "El cliente no está en baja"),
+        ERROR_1001("1001", "El cliente no está en baja"),
 
         ;
 
@@ -966,18 +966,18 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
 
         if (dto == null)
-            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0001);
 
         if (dto.getId() == null)
-            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002, ID);
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
         dto = findById(dto);
 
         if (dto == null)
-            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0004, ID);
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0004, ID);
 
         if (dto.getFecBaja() == null)
-            throw new ApiException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_0001);
+            throw new ApiException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_1001);
 
         try {
             if (dto.getCodClienteP() != null) {
