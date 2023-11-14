@@ -1,6 +1,7 @@
 package es.gossan.be.app.cc.almacen.business;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -84,6 +85,8 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     protected void beforeCreate(IVOrdenListaCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
+        dto.setCodSeq(checkIfOrderExistAndAssignCodSeq(dto.getCodOrden()));
+
         if (dto.getArticulo() == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ARTICULO),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
@@ -110,16 +113,6 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
                     String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
         }
 
-        if (dto.getCodSeq() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
-        }
-
-        if (dto.getCodSeq().intValue() <= 0) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_SEQ),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
-        }
-
         if (dto.getCodOrden() == null) {
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ORDEN),
                     String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
@@ -143,6 +136,21 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
             // if tipo de orden Almacen -> almacne hay que hacer un update si tiene atritutos el articulos si no inser en stock
             // en otro caso insert
         }
+    }
+
+    private Long checkIfOrderExistAndAssignCodSeq(Long codOrden) throws BusinessException, RuleException, ApiException {
+        Long codSeq = 1L;
+        IVOrdenListaCCDTO filter = new IVOrdenListaCCDTO();
+        filter.setCodOrden(codOrden);
+        List<IVOrdenListaCCDTO> result = this.find(filter);
+        if (!result.isEmpty()) {
+            for (IVOrdenListaCCDTO item : result) {
+                if (item.getCodSeq() > codSeq)
+                    codSeq = item.getCodSeq();
+            }
+            codSeq++;
+        }
+        return codSeq;
     }
 
     @Override
