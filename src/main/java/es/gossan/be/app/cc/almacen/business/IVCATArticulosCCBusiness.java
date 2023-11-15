@@ -15,7 +15,6 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.almacen.IVCATArticulosCCDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -25,15 +24,13 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class IVCATArticulosCCBusiness extends AdapterBasicBusiness<IVCATArticulosCCDTO, IVCATArticulosCCMapper> implements IIVCATArticulosCCBusiness {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -6996513674855617247L;
 
     private static final String NAME = "name";
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -56,8 +53,7 @@ public class IVCATArticulosCCBusiness extends AdapterBasicBusiness<IVCATArticulo
 
     private void validar(IVCATArticulosCCDTO dto) throws ApiException, RuleException, BusinessException {
         if (StringUtils.isBlank(dto.getName())) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0008, GenericErrorEnum.ERROR_0002, NAME);
         }
 
         Long count = null;

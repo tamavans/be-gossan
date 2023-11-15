@@ -30,6 +30,22 @@ public enum ClassIdEnum {
      * Class: es.gossan.be.app.cc.almacen.business.IVAlmacenCCBusiness
      */
     CLASS_0006("0006", "es.gossan.gosbilling.clientes.cc.business.IVAlmacenCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVArticulosCCBusiness
+     */
+    CLASS_0007("0007", "es.gossan.be.app.cc.almacen.business.IVArticulosCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVCATArticulosCCBusiness
+     */
+    CLASS_0008("0008", "es.gossan.be.app.cc.almacen.business.IVCATArticulosCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVProveedorCCBusiness
+     */
+    CLASS_0009("0009", "es.gossan.be.app.cc.almacen.business.IVProveedorCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness
+     */
+    CLASS_0010("0010", "es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness"), //
 
     ;
 
