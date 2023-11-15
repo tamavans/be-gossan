@@ -9,11 +9,14 @@ import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,7 +29,6 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
 import es.gossan.common.dto.app.cc.almacen.TipoOrdenesEnum;
 import io.swagger.annotations.ApiOperation;
@@ -54,7 +56,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<IVOrdenesCCDTO> obtenerTodos() {
 
         List<IVOrdenesCCDTO> list = null;
@@ -80,7 +82,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}")
     public IVOrdenesCCDTO obtenerPorID(@PathVariable Long id) {
         try {
             return ivOrdenesCCBusiness.findById(new IVOrdenesCCDTO(id));
@@ -102,7 +104,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<IVOrdenesCCDTO> search(@RequestBody IVOrdenesCCDTO dto) {
         try {
             return ivOrdenesCCBusiness.find(dto);
@@ -125,7 +127,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         try {
             ivOrdenesCCBusiness.delete(new IVOrdenesCCDTO(id));
@@ -147,7 +149,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/createAlmacenAlmacen", method = RequestMethod.POST)
+    @PostMapping(path = "/createAlmacenAlmacen")
     public IVOrdenesCCDTO createAlmacenAlmacen(@RequestBody IVOrdenesCCDTO dto) {
         dto.setIndOrden(TipoOrdenesEnum.ALMACEN_ALMACEN.getValue());
         try {
@@ -170,7 +172,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/createProveedorAlmacen", method = RequestMethod.POST)
+    @PostMapping(path = "/createProveedorAlmacen")
     public IVOrdenesCCDTO createProveedorAlmacen(@RequestBody IVOrdenesCCDTO dto) {
         dto.setIndOrden(TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue());
         try {
@@ -194,13 +196,12 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/updateProveedorAlmacen", method = RequestMethod.PUT)
+    @PutMapping(path = "/updateProveedorAlmacen")
     public IVOrdenesCCDTO updateProveedorAlmacen(@RequestBody IVOrdenesCCDTO dto) {
 
         try {
             if (dto.getIndOrden().intValue() != TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue())
-                throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0003.getDescription()),
-                        String.format("%s%s", ClassIdEnum.CLASS_0002.getCode(), ClassErrorEnum.ERROR_0003.getCode()));
+                throw new ApiException(ClassIdEnum.CLASS_0002, ClassErrorEnum.ERROR_1003);
 
             return ivOrdenesCCBusiness.modify(dto);
         } catch (RuleException re) {
@@ -230,8 +231,7 @@ public class ControllerCCIVOrdenes {
             IVOrdenesCCDTO dto = ivOrdenesCCBusiness.findById(new IVOrdenesCCDTO(id));
 
             if (dto.getIndOrden().intValue() != TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue())
-                throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0003.getDescription()),
-                        String.format("%s%s", ClassIdEnum.CLASS_0002.getCode(), ClassErrorEnum.ERROR_0003.getCode()));
+                throw new ApiException(ClassIdEnum.CLASS_0002, ClassErrorEnum.ERROR_1003);
 
             dto = mergePatch(jsonMerge, dto);
             return ivOrdenesCCBusiness.modify(dto);
