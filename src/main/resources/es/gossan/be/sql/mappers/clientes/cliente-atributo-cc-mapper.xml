@@ -19,7 +19,7 @@
             #{cliente.id},
             #{atributo.id},
             #{id},
-            #{name, javaType=String, jdbcType=VARCHAR},
+            #{value, javaType=String, jdbcType=VARCHAR},
             #{fecValor, javaType=Date, jdbcType=TIMESTAMP},
             #{fecSistema},
             #{username, javaType=String, jdbcType=VARCHAR}
@@ -29,7 +29,7 @@
     <update id="update" parameterType="ClienteAtributoCCDTO">
         UPDATE CC_CLIENTE_ATRIBUTO
         <set>
-            TXT_VALOR = #{name, javaType=String, jdbcType=VARCHAR},
+            TXT_VALOR = #{value, javaType=String, jdbcType=VARCHAR},
             FEC_VALOR = #{fecValor, javaType=Date, jdbcType=TIMESTAMP},
             FEC_SISTEMA = #{fecSistema},
             NOM_USUARORA = #{username, javaType=String, jdbcType=VARCHAR}
@@ -117,8 +117,8 @@
         FROM CC_CLIENTE_ATRIBUTO c
              INNER JOIN CC_ATRIBUTOS a ON (c.COD_ATRIBUTO = a.COD_ATRIBUTO)
         <where>
-            <if test="name != null">
-               c.TXT_VALOR like #{name}
+            <if test="value != null">
+               c.TXT_VALOR like #{value}
             </if>
             <if test="cliente != null and cliente.id != null">
                AND c.COD_CLIENTE = #{cliente.id}
@@ -133,8 +133,8 @@
         SELECT MAX (TXT_VALOR)
         FROM CC_CLIENTE_ATRIBUTO c
         <where>
-            <if test="name != null">
-               c.TXT_VALOR like #{name}
+            <if test="value != null">
+               c.TXT_VALOR like #{value}
             </if>
             <if test="cliente != null and cliente.id != null">
                AND c.COD_CLIENTE = #{cliente.id}
@@ -210,7 +210,7 @@
         <id column="COD_CLIENTE"/>
         
         <result column="COD_SEC"        property="id"           javaType="long" />
-        <result column="TXT_VALOR"      property="name"         javaType="String" />
+        <result column="TXT_VALOR"      property="value"         javaType="String" />
         <result column="FEC_VALOR"      property="fecValor"     javaType="Date" />
         <result column="FEC_SISTEMA"    property="fecSistema"   javaType="Date" />
         <result column="NOM_USUARORA"   property="username"     javaType="String" />

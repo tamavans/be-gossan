@@ -26,7 +26,6 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.security.GosPermisosEnum;
 
 @Component
 @RequestScope
@@ -129,11 +128,6 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
     public void setUpForUpdate(ClienteCCDTO dto, ClienteCCDTO entityOriginal) throws BusinessException {
 
         setUpCommon(dto);
-
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.VER_CCC)) {
-            dto.setTxtNumformatopago(entityOriginal.getTxtNumformatopago());
-            dto.setFecHastaNumFormatoPago(entityOriginal.getFecHastaNumFormatoPago());
-        }
 
         if (dto.getCodTipcliente() == null || dto.getCodTipcliente().longValue() < 0)
             dto.setCodTipcliente(entityOriginal.getCodTipcliente());
