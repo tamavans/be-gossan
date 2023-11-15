@@ -16,8 +16,8 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.be.error.management.IClassErrorEnum;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenListaCCDTO;
@@ -39,12 +39,12 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     private static final String COD_ORDEN = "codOrden";
     private static final String NUM_UNIDADES = "numUnidades";
 
-    private ClassIdEnum classId = ClassIdEnum.CLASS_0004;
+    public enum ClassErrorEnum implements IClassErrorEnum {
 
-    public enum ClassErrorEnum {
+        ERROR_1001("1001",
+                "Este artículo controla su stock en base a un atributo asociado, por lo que el número de unidades no puede ser un valor decimal"), //
 
-        ERROR_0001("0001",
-                "Este artículo controla su stock en base a un atributo asociado, por lo que el número de unidades no puede ser un valor decimal"); //
+        ;
 
         private final String code;
         private final String description;
@@ -54,10 +54,12 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
             this.description = description;
         }
 
+        @Override
         public String getDescription() {
             return description;
         }
 
+        @Override
         public String getCode() {
             return code;
         }
@@ -79,6 +81,7 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -88,39 +91,32 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
         dto.setCodSeq(checkIfOrderExistAndAssignCodSeq(dto.getCodOrden()));
 
         if (dto.getArticulo() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ARTICULO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0002, ARTICULO);
         }
 
         if (dto.getArticulo().getId() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ARTICULO_ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0002, ARTICULO_ID);
         }
 
         if (dto.getNumUnidades() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NUM_UNIDADES),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0002, NUM_UNIDADES);
         }
 
         if (dto.getNumUnidades().doubleValue() <= 0) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), NUM_UNIDADES),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0005, NUM_UNIDADES);
         }
 
         if (dto.getArticulo().getNumAtributos() != null && dto.getArticulo().getNumAtributos() > 0
                 && (dto.getNumUnidades().doubleValue() % 1d != 0)) {
-            throw new ApiException(ErrorManagement.exceptionMessage(ClassErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", classId.getCode(), ClassErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, ClassErrorEnum.ERROR_1001);
         }
 
         if (dto.getCodOrden() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ORDEN),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0002, COD_ORDEN);
         }
 
         if (dto.getCodOrden().intValue() <= 0) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_ORDEN),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0005, COD_ORDEN);
         }
 
         if (dto.getEstado() == null || dto.getEstado().getId() == null) {
@@ -130,11 +126,6 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
         if (dto.getFecFin() != null) {
             dto.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
             insertarStock(dto);
-            // if (dto.getOrden().getIndOrden() != null && TipoOrdenesEnum.ALMACEN_ALMACEN.getValue() == dto.getOrden().getIndOrden().intValue()) {
-            //
-            // }
-            // if tipo de orden Almacen -> almacne hay que hacer un update si tiene atritutos el articulos si no inser en stock
-            // en otro caso insert
         }
     }
 
@@ -157,18 +148,15 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     protected void beforeModify(IVOrdenListaCCDTO dto) throws RuleException, BusinessException, ApiException {
         IVOrdenListaCCDTO old = null;
         if (dto == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0001);
         }
 
         if (dto.getCodSeq() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_SEQ),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0002, COD_SEQ);
         }
 
         if (dto.getCodSeq().intValue() <= 0) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0005.getDescription(), COD_SEQ),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0005.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0004, GenericErrorEnum.ERROR_0005, COD_SEQ);
         }
 
         if (dto.getEstado() == null || dto.getEstado().getId() == null) {
@@ -186,18 +174,15 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
 
     @Override
     protected void beforeFindById(IVOrdenListaCCDTO dto) throws RuleException, BusinessException {
+        // No hacemos nada
     }
 
-    /**
-     * @param dto
-     * @throws ApiException
-     */
     private void insertarStock(IVOrdenListaCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getOrden().getIndOrden() != null && dto.getOrden().getIndOrden().intValue() == TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue()) {
             IVStocksCCDTO stock = new IVStocksCCDTO();
             stock.setArticulo(dto.getArticulo());
             stock.setAlmacen(new IVAlmacenCCDTO(dto.getOrden().getCodDestino(), null, null));
-            stock.setUnidades(dto.getNumUnidades().doubleValue());
+            stock.setUnidades(dto.getNumUnidades());
             stock.setCodOrden(dto.getCodOrden());
             ivStocksCCBusiness.create(stock);
         }
@@ -206,12 +191,12 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
             IVStocksCCDTO stock = new IVStocksCCDTO();
             stock.setArticulo(dto.getArticulo());
             stock.setAlmacen(new IVAlmacenCCDTO(dto.getOrden().getCodDestino(), null, null));
-            stock.setUnidades(dto.getNumUnidades().doubleValue());
+            stock.setUnidades(dto.getNumUnidades());
 
             // solo para movimiento con atributos.
             if (dto.getArticulo().getNumAtributos() != null && dto.getArticulo().getNumAtributos() >= 1 && dto.getAtributosSeleccionados() != null
                     && !dto.getAtributosSeleccionados().isEmpty()) {
-                stock.setAtributos(new ArrayList<IVStocksAtributosCCDTO>());
+                stock.setAtributos(new ArrayList<>());
                 for (IVStocksAtributosCCDTO item : dto.getAtributosSeleccionados()) {
                     item.setNewCodAlmacen(stock.getAlmacen().getId());
                     stock.getAtributos().add(item);

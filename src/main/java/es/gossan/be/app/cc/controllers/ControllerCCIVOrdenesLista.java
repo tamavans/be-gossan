@@ -6,10 +6,11 @@ import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.almacen.business.IIVOrdenListaCCBusiness;
@@ -39,7 +40,7 @@ public class ControllerCCIVOrdenesLista {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<IVOrdenListaCCDTO> obtenerTodos() {
 
         List<IVOrdenListaCCDTO> list = null;
@@ -63,7 +64,7 @@ public class ControllerCCIVOrdenesLista {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<IVOrdenListaCCDTO> search(@RequestBody IVOrdenListaCCDTO dto) {
         try {
             return ivOrdenListaCCBusiness.find(dto);
@@ -85,7 +86,7 @@ public class ControllerCCIVOrdenesLista {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{codOrden}/{codSeq}", method = RequestMethod.GET)
+    @GetMapping(path = "/{codOrden}/{codSeq}")
     public IVOrdenListaCCDTO obtenerPorOrdenCodSeq(@PathVariable Long codOrden, @PathVariable Long codSeq) {
         try {
             return ivOrdenListaCCBusiness.findById(new IVOrdenListaCCDTO(codOrden, codSeq));

@@ -8,29 +8,19 @@ import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.common.utils.IUtilsMessages;
 
-/**
- * @author jmsanchezmartagon
- * 
- */
 public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterface<E>> extends BasicBusiness<E, DAO> {
 
     @Autowired(required = true)
     protected IUtilsMessages utilsMessages;
-    // Validación de permisos
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -2927415315100850308L;
     private static final String ID = "id";
 
-    public AdapterBasicBusiness() {
-        // System.out.println("Creando: " + this.getClass().getCanonicalName());
+    protected AdapterBasicBusiness() {
     }
 
     @Override
@@ -62,8 +52,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeCreate(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
         }
     }
 
@@ -74,8 +63,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeDelete(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
         }
     }
 
@@ -86,12 +74,10 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeModify(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
         }
         if (dto.getId() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002, ID);
         }
     }
 
@@ -102,18 +88,15 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeFindById(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
         if (dto.getId() == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0002, ID);
     }
 
     @Override
     protected void afterFindById(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ""),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0004.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0004, "");
     }
 
     @Override
@@ -127,8 +110,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected E beforeFind(E dto) throws RuleException, BusinessException, ApiException {
         if (dto == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0000, GenericErrorEnum.ERROR_0001);
         return dto;
     }
 
