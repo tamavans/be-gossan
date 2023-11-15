@@ -7,11 +7,6 @@ import es.gossan.be.core.IBasicBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IIVCTOCCBusiness extends IBasicBusiness<IVCTOCCDTO, IVCTOCCMapper> {
 
     Integer equiposDisponibles() throws BusinessException;

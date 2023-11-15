@@ -19,7 +19,6 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
@@ -32,9 +31,6 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMapper> implements IIVCTOCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -812209852096755955L;
 
     private static final String TXT_REFERENCIA = "txtReferencia";
@@ -64,6 +60,7 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
 
     @Override
     public void init() {
+        // NO hacemos nada
     }
 
     @Override
@@ -80,8 +77,7 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
 
         IVCTOModeloCCDTO modelo = ivCTOModeloCCBusiness.findById(dto.getModelo());
         if (modelo == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), MODELO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0004.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0004, MODELO);
         }
         IVCTOAbonadoCCDTO ctoAbonado = null;
         for (int i = 1; i <= modelo.getNumPuertos(); i++) {
@@ -91,7 +87,6 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
             ctoAbonado.setAbonado(new AbonadosCCDTO());
             ivCTOAbonadoCCBusiness.create(ctoAbonado);
         }
-        ctoAbonado = null;
     }
 
     @Override
@@ -127,40 +122,31 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
 
     private void validar(IVCTOCCDTO dto) throws RuleException, ApiException {
         if (StringUtils.isBlank(dto.getTxtReferencia())) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_REFERENCIA),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, TXT_REFERENCIA);
         }
         if (dto.getModelo() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), MODELO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, MODELO);
         }
         if (dto.getModelo().getId() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), MODELO_ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, MODELO_ID);
         }
         if (dto.getDireccion() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), DIRECCION),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, DIRECCION);
         }
         if (dto.getDireccion().getLocalidad() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), DIRECCION_LOCALIDAD),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, DIRECCION_LOCALIDAD);
         }
         if (dto.getDireccion().getLocalidad().getId() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), DIRECCION_LOCALIDAD_ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, DIRECCION_LOCALIDAD_ID);
         }
         if (dto.getTipoInstalacion() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TIPO_INSTALACION),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, TIPO_INSTALACION);
         }
         if (dto.getTipoInstalacion().getId() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TIPO_INSTALACION_ID),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, TIPO_INSTALACION_ID);
         }
         if (StringUtils.isBlank(dto.getTxtFibra())) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_FIBRA),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0010, GenericErrorEnum.ERROR_0002, TXT_FIBRA);
         }
 
         try {

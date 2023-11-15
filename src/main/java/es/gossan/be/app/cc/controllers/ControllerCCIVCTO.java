@@ -5,9 +5,9 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.almacen.business.IIVCTOCCBusiness;
@@ -39,7 +39,7 @@ public class ControllerCCIVCTO extends BasicController<IVCTOCCDTO, IVCTOCCMapper
         return logger;
     }
 
-    @RequestMapping(path = "/equiposDisponibles", method = RequestMethod.GET)
+    @GetMapping(path = "/equiposDisponibles")
     public Integer equiposDisponibles() {
         try {
             return getBusiness().equiposDisponibles();
@@ -49,7 +49,7 @@ public class ControllerCCIVCTO extends BasicController<IVCTOCCDTO, IVCTOCCMapper
         }
     }
 
-    @RequestMapping(path = "/findAvailable/{referencia}", method = RequestMethod.GET)
+    @GetMapping(path = "/findAvailable/{referencia}")
     public List<IVCTOCCDTO> findAvailable(@PathVariable String referencia) {
         try {
             return getBusiness().findAvailable(new IVCTOCCDTO().setTxtReferenciaObj(referencia));
