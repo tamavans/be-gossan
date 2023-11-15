@@ -19,7 +19,7 @@
             #{abonado.id},
             #{atributo.id},
             #{id},
-            #{name, javaType=String, jdbcType=VARCHAR},
+            #{value, javaType=String, jdbcType=VARCHAR},
             #{fecValor, javaType=Date, jdbcType=TIMESTAMP},
             #{username, javaType=String, jdbcType=VARCHAR},
             #{fecSistema, javaType=Date, jdbcType=TIMESTAMP}
@@ -29,7 +29,7 @@
     <update id="update" parameterType="AbonadoAtributoCCDTO">
         UPDATE CC_ABONADO_ATRIBUTO
         <set>
-            TXT_VALOR = #{name, javaType=String, jdbcType=VARCHAR},
+            TXT_VALOR = #{value, javaType=String, jdbcType=VARCHAR},
             FEC_VALOR = #{fecValor, javaType=Date, jdbcType=TIMESTAMP},
             NOM_USUARORA = #{username, javaType=String, jdbcType=VARCHAR},
             FEC_SISTEMA = #{fecSistema, javaType=Date, jdbcType=TIMESTAMP}
@@ -118,8 +118,8 @@
         FROM CC_ABONADO_ATRIBUTO c
              INNER JOIN CC_ATRIBUTOS a ON (c.COD_ATRIBUTO = a.COD_ATRIBUTO)
         <where>
-            <if test="name != null">
-               c.TXT_VALOR like #{name}
+            <if test="value != null">
+               c.TXT_VALOR like #{value}
             </if>
             <if test="abonado != null and abonado.id != null">
                AND c.COD_ABONADO = #{abonado.id}
@@ -206,7 +206,7 @@
         <id column="COD_ATRIBUTO" />
         
         <result column="COD_SEC" property="id" javaType="long" />
-        <result column="TXT_VALOR" property="name" javaType="String" />
+        <result column="TXT_VALOR" property="value" javaType="String" />
         <result column="FEC_VALOR" property="fecValor" javaType="Date" />
         <result column="FEC_SISTEMA" property="fecSistema" javaType="Date" />
         <result column="NOM_USUARORA" property="username" javaType="String" />

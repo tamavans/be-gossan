@@ -1577,24 +1577,29 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     protected void afterFindById(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
-        List<PenalizacionAbonadoCCDTO> penalizaciones = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
-        if (penalizaciones != null && !penalizaciones.isEmpty()) {
-            dto.setPenalizacion(penalizaciones.get(0));
-        }
 
-        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
-        if (param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim())) {
-            AbonadosDescTarifCCDTO descuento = new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), dto.getDescuentoTarifario());
-            dto.setDescuentosTarif(new ArrayList<>());
-            dto.getDescuentosTarif().add(descuento);
-        } else {
-            if (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
-                dto.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), null)));
+        if (dto != null && dto.getId() != null) {
+            List<PenalizacionAbonadoCCDTO> penalizaciones = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
+            if (penalizaciones != null && !penalizaciones.isEmpty()) {
+                dto.setPenalizacion(penalizaciones.get(0));
             }
-        }
 
-        abonadoGolixCCBusiness.abonadosCCBusinessAfterFindById(dto);
-        abonadoGolixVoipCCBusiness.abonadosCCBusinessAfterFindById(dto);
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
+            if (param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim())) {
+                AbonadosDescTarifCCDTO descuento = new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), dto.getDescuentoTarifario());
+                dto.setDescuentosTarif(new ArrayList<>());
+                dto.getDescuentosTarif().add(descuento);
+            } else {
+                if (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
+                    dto.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), null)));
+                }
+            }
+
+            dto.setAtributos(abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(dto)));
+
+            abonadoGolixCCBusiness.abonadosCCBusinessAfterFindById(dto);
+            abonadoGolixVoipCCBusiness.abonadosCCBusinessAfterFindById(dto);
+        }
     }
 
     /**
