@@ -19,7 +19,6 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
@@ -83,8 +82,7 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     private void validateCC(IVAlmacenCCDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (StringUtils.isBlank(dto.getName()))
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
-                    String.format("%s%s", ClassIdEnum.CLASS_0006.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0006, GenericErrorEnum.ERROR_0002, NAME);
 
         try {
             if (getDao().exists(dto) > 0) {
@@ -100,11 +98,9 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     @Override
     public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO dto) throws BusinessException, ApiException {
         if (dto == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0006.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0006, GenericErrorEnum.ERROR_0001);
         if (dto.getCodArticulo() == null)
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ARTICULO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0006.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0006, GenericErrorEnum.ERROR_0002, COD_ARTICULO);
 
         try {
             return getDao().obtenerAlmacenesPorAticulo(dto);

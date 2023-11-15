@@ -8,7 +8,6 @@ import java.util.GregorianCalendar;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -27,7 +26,6 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -53,7 +51,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     private static final int MAX_TXT_CONCEPTO = 100;
 
     private static final long serialVersionUID = -3278420746598357556L;
-    private static final Logger logger = Logger.getLogger(IVArticulosCCBusiness.class);
 
     private static final String ID = "id";
     private static final String TXT_MARCA = "txtMarca";
@@ -82,6 +79,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -125,18 +123,15 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
     private void validateCC(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (StringUtils.isBlank(dto.getTxtMarca())) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_MARCA),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, TXT_MARCA);
         }
 
         if (StringUtils.isBlank(dto.getTxtModelo())) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), TXT_MODELO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, TXT_MODELO);
         }
 
         if (StringUtils.isBlank(dto.getName())) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, NAME);
         }
 
         try {
@@ -151,7 +146,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_EXISTS));
                 }
             }
-            param = null;
         } catch (GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         } catch (SQLException sql) {
@@ -163,12 +157,10 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         if (dto.getConcepto() == null || dto.getConcepto().getId() == null) {
             // Validar que se informa grpServicio.
             if (dto.getCodGrupoServicio() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_GRUPO_SERVICIO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+                throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, COD_GRUPO_SERVICIO);
             }
             if (dto.getCodProducto() == null) {
-                throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_PRODUCTO),
-                        String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+                throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, COD_PRODUCTO);
             }
 
             // obtener datos generales
@@ -226,7 +218,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setCodCtacontable(dto.getCodCtacontable());
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
-            // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
             concepto.setIndAdelantado(1l); // modo cobro
             concepto.setImporte(dto.getImpVenta());
             concepto.setConceptoCobros(
@@ -256,7 +247,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
             concepto.setImporte(dto.getImpVenta());
-            // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
             concepto.setIndAdelantado(1l); // modo cobro
             concepto.setConceptoCobros(
                     new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
@@ -287,7 +277,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
             concepto.setImporte(dto.getImpVenta());
-            // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
             concepto.setIndAdelantado(1l); // modo cobro
             concepto.setConceptoCobros(
                     new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
@@ -369,8 +358,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
     private void modificarConceptos(IVArticulosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getConcepto() == null) {
-            throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), CONCEPTO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, CONCEPTO);
         }
 
         ConceptosBIDTO conceptoCargo = conceptosBIBusiness.findById(dto.getConcepto());
@@ -464,10 +452,14 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     }
 
     @Override
-    public List<IVArticulosCCDTO> findArticuloMarcaModelo(IVArticulosCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getName() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+    public List<IVArticulosCCDTO> findArticuloMarcaModelo(IVArticulosCCDTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getName() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, NAME);
+
         try {
             return getDao().findArticuloMarcaModelo(dto);
         } catch (Exception e) {
@@ -476,10 +468,14 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     }
 
     @Override
-    public IVArticulosCCDTO findByIdMin(IVArticulosCCDTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+    public IVArticulosCCDTO findByIdMin(IVArticulosCCDTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getName() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, ID);
+
         try {
             return getDao().getByIdMin(dto);
         } catch (Exception e) {
