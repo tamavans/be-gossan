@@ -84,7 +84,7 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
 
         if (StringUtils.isBlank(dto.getName()))
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0006.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         try {
             if (getDao().exists(dto) > 0) {
@@ -98,16 +98,16 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     }
 
     @Override
-    public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO criteria) throws BusinessException, ApiException {
-        if (criteria == null)
+    public List<IVAlmacenCCDTO> obtenerAlmacenesPorAticulo(IVAlmacenCCDTO dto) throws BusinessException, ApiException {
+        if (dto == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription()),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-        if (criteria.getCodArticulo() == null)
+                    String.format("%s%s", ClassIdEnum.CLASS_0006.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+        if (dto.getCodArticulo() == null)
             throw new ApiException(ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ARTICULO),
-                    String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+                    String.format("%s%s", ClassIdEnum.CLASS_0006.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
 
         try {
-            return getDao().obtenerAlmacenesPorAticulo(criteria);
+            return getDao().obtenerAlmacenesPorAticulo(dto);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
