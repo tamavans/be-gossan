@@ -40,16 +40,6 @@
         FROM CO_REMESAS
         WHERE COD_REMESA = #{id}
     </select>
-
-    <update id="updateRemesaTratada" parameterType="RemesaCODTO">
-	    UPDATE CO_REMESAS
-	    <set>
-	    REM_TRATADA = #{tratado, javaType=Integer, jdbcType=NUMERIC} 
-	    </set>
-	    
-	    WHERE COD_REMESA = #{id}
-   
-    </update>
     
     <select id="find"  parameterType="RemesaCODTO" resultMap="mapper">
         SELECT 
@@ -68,11 +58,6 @@
                 </if>
                 )
             </if>
-            
-            <if test="tratado != null and tratado == 5">
-                AND REM_TRATADA is null
-            </if>
-            
         </where>
         ORDER BY FEC_REMESA DESC
     </select>
