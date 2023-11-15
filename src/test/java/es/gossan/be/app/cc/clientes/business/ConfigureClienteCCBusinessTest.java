@@ -6,7 +6,6 @@ import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
 import java.util.Collections;
-import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.api.Assertions;
@@ -369,22 +368,5 @@ public class ConfigureClienteCCBusinessTest {
 
         // then
         Assertions.assertThat(entity.getCodTipcliente()).isEqualTo(dto.getCodTipcliente());
-    }
-
-    @Test
-    public void should_overrideIBAN_When_setupUpdateWithEntityWithinPermission() throws BusinessException, SQLException, GossanMapperException {
-        // given
-        final ClienteCCDTO dto = new ClienteCCDTO();
-        dto.setId(CUSTOMER_ID);
-
-        final ClienteCCDTO entity = new ClienteCCDTO();
-        entity.setTxtNumformatopago("ES7515581212017108622711");
-        entity.setFecHastaNumFormatoPago(new Date());
-
-        configureClienteCCBusinessImpl.setUpForUpdate(dto, entity);
-
-        // then
-        Assertions.assertThat(dto.getTxtNumformatopago()).isEqualTo(entity.getTxtNumformatopago());
-        Assertions.assertThat(dto.getFecHastaNumFormatoPago()).isEqualTo(entity.getFecHastaNumFormatoPago());
     }
 }

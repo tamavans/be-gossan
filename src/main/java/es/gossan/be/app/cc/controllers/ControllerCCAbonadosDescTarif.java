@@ -5,10 +5,11 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosDescTarifCCBusiness;
@@ -32,7 +33,7 @@ public class ControllerCCAbonadosDescTarif {
     @Autowired
     private IAbonadosDescTarifCCBusiness abonadosDescTarifCCBusiness;
 
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<AbonadosDescTarifCCDTO> search(@RequestBody AbonadosDescTarifCCDTO dto) {
         try {
             return abonadosDescTarifCCBusiness.find(dto);
@@ -46,7 +47,7 @@ public class ControllerCCAbonadosDescTarif {
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.POST)
+    @PostMapping(path = "/")
     public AbonadosDescTarifCCDTO create(@RequestBody AbonadosDescTarifCCDTO newParam) {
         try {
             return abonadosDescTarifCCBusiness.create(newParam);
@@ -60,7 +61,7 @@ public class ControllerCCAbonadosDescTarif {
         }
     }
 
-    @RequestMapping(path = "/{codAbonado}/{codSec}/{codDescuento}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{codAbonado}/{codSec}/{codDescuento}")
     public void delete(@PathVariable Long codAbonado, @PathVariable Long codSec, @PathVariable Long codDescuento) {
         try {
             AbonadosDescTarifCCDTO dto = new AbonadosDescTarifCCDTO();
@@ -78,7 +79,7 @@ public class ControllerCCAbonadosDescTarif {
         }
     }
 
-    @RequestMapping(path = "/descuentosPorFechas", method = RequestMethod.POST)
+    @PostMapping(path = "/descuentosPorFechas")
     public List<Long> descuentosPorFechas(@RequestBody AbonadosDescTarifCCDTO dto) {
         try {
             return abonadosDescTarifCCBusiness.descuentosPorFechas(dto);
