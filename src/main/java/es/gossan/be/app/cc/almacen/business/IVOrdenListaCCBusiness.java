@@ -40,7 +40,9 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
     private static final String NUM_UNIDADES = "numUnidades";
 
     public enum ClassErrorEnum implements IClassErrorEnum {
-
+        /**
+         * Description: Este artículo controla su stock en base a un atributo asociado, por lo que el número de unidades no puede ser un valor decimal
+         */
         ERROR_1001("1001",
                 "Este artículo controla su stock en base a un atributo asociado, por lo que el número de unidades no puede ser un valor decimal"), //
 

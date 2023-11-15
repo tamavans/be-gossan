@@ -6,10 +6,14 @@ import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
@@ -43,7 +47,7 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<IVStocksAtributosCCDTO> obtenerTodos() {
 
         List<IVStocksAtributosCCDTO> list = null;
@@ -67,7 +71,7 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<IVStocksAtributosCCDTO> search(@RequestBody IVStocksAtributosCCDTO dto) {
         try {
             return ivStocksAtributosCCBusiness.find(dto);
@@ -89,7 +93,7 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{almacen}/{articulo}/{codSec}", method = RequestMethod.PATCH)
+    @PatchMapping(path = "/{almacen}/{articulo}/{codSec}")
     public List<IVStocksAtributosCCDTO> updateCodAbonado(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
             @RequestBody IVStocksAtributosUpdateCodAbonadoDTO codAbonadoDTO) {
         try {
@@ -105,7 +109,7 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
-    @RequestMapping(path = "/{almacen}/{articulo}/{codSec}/{codAtributo}", method = RequestMethod.PATCH)
+    @PatchMapping(path = "/{almacen}/{articulo}/{codSec}/{codAtributo}")
     public IVStocksAtributosCCDTO updateTxtAtributo(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
             @PathVariable Long codAtributo, @RequestBody IVStocksAtributosUpdateTxtAtributoDTO txtAtributoDTO) {
         try {
@@ -132,7 +136,7 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{almacen}/{articulo}/{codSec}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{almacen}/{articulo}/{codSec}")
     public void delete(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec) {
         try {
             IVStocksAtributosCCDTO dto = new IVStocksAtributosCCDTO();
@@ -157,7 +161,7 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/modifyAll", method = RequestMethod.PUT)
+    @PutMapping(path = "/modifyAll")
     public void modifyAll(@RequestBody List<IVStocksAtributosCCDTO> list) {
 
         try {
@@ -170,7 +174,7 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
-    @RequestMapping(path = "/findByArticulo/{codArticulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/findByArticulo/{codArticulo}")
     public List<IVStocksAtributosCCDTO> findByArticulo(@PathVariable Long codArticulo) {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
@@ -186,7 +190,7 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
-    @RequestMapping(path = "/obtenerTelefonos/{codArticulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerTelefonos/{codArticulo}")
     public List<IVStocksAtributosCCDTO> obtenerTelefonos(@PathVariable Long codArticulo) {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
@@ -200,7 +204,7 @@ public class ControllerCCIVStocksAtributos {
         }
     }
 
-    @RequestMapping(path = "/obtenerTelefonos/{codArticulo}/{codAbonado}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerTelefonos/{codArticulo}/{codAbonado}")
     public List<IVStocksAtributosCCDTO> obtenerTelefonos(@PathVariable Long codArticulo, @PathVariable Long codAbonado) {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();

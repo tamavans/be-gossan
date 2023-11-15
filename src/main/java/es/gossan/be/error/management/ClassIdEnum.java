@@ -3,7 +3,7 @@ package es.gossan.be.error.management;
 public enum ClassIdEnum {
 
     /**
-     * Class: genericErrors
+     * Class: genericErrors AdapterBasicBusiness
      */
     CLASS_0000("0000", "genericErrors"), //
     /**
@@ -25,7 +25,13 @@ public enum ClassIdEnum {
     /**
      * Class: es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness
      */
-    CLASS_0005("0005", "es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness"); //
+    CLASS_0005("0005", "es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.almacen.business.IVAlmacenCCBusiness
+     */
+    CLASS_0006("0006", "es.gossan.gosbilling.clientes.cc.business.IVAlmacenCCBusiness"), //
+
+    ;
 
     private final String code;
     private final String name;

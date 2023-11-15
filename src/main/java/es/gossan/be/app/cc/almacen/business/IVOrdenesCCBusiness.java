@@ -47,8 +47,17 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
 
     public enum ClassErrorEnum implements IClassErrorEnum {
 
-        ERROR_1001("1001", "La orden está cerrada y no puede modificarse."), //
+        /**
+         * Description: La orden está cerrada y no puede modificarse
+         */
+        ERROR_1001("1001", "La orden está cerrada y no puede modificarse"), //
+        /**
+         * Description: No se puede crear una orden vacía. Debe agregar artículos al listado de artículos la orden
+         */
         ERROR_1002("1002", "No se puede crear una orden vacía. Debe agregar artículos al listado de artículos la orden"), //
+        /**
+         * Description: Solo pueden modificarse órdenes que estén abiertas y sean de tipo PROVEEDOR a ALMACÉN
+         */
         ERROR_1003("1003", "Solo pueden modificarse órdenes que estén abiertas y sean de tipo PROVEEDOR a ALMACÉN"), //
 
         ;

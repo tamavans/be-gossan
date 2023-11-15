@@ -60,7 +60,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     // Create
@@ -86,7 +86,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -99,7 +99,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -113,7 +113,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     @Test
@@ -128,7 +128,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
     }
 
     @Test
@@ -144,7 +144,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
     }
 
     @Test
@@ -162,7 +162,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
     }
 
     @Test
@@ -181,7 +181,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_ATRIBUTO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_ATRIBUTO));
     }
 
     // Modify
@@ -195,7 +195,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
@@ -207,7 +207,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -220,7 +220,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -234,7 +234,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     @Test
@@ -249,7 +249,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
     }
 
     @Test
@@ -265,7 +265,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
     }
 
     @Test
@@ -283,7 +283,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
     }
 
     @Test
@@ -302,7 +302,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_ATRIBUTO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_ATRIBUTO));
     }
 
     // Delete
@@ -328,7 +328,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -341,7 +341,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -355,7 +355,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     @Test
@@ -370,7 +370,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
     }
 
     @Test
@@ -386,7 +386,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
     }
 
     @Test
@@ -404,7 +404,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
     }
 
     // FindByArticulo
@@ -418,7 +418,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
@@ -430,7 +430,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -443,7 +443,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -457,7 +457,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     // ActualizarAlmacen2Almacen
@@ -471,7 +471,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
@@ -483,7 +483,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), NEW_COD_ALMACEN));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), NEW_COD_ALMACEN));
     }
 
     @Test
@@ -496,7 +496,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), NEW_COD_SEQ));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), NEW_COD_SEQ));
     }
 
     @Test
@@ -511,7 +511,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_SEQ));
     }
 
     @Test
@@ -527,7 +527,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -543,7 +543,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
     }
 
     @Test
@@ -560,7 +560,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
     }
 
     @Test
@@ -578,7 +578,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -597,7 +597,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     // FindWithAbonado
@@ -611,7 +611,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
@@ -623,7 +623,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -636,7 +636,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN));
     }
 
     @Test
@@ -650,7 +650,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ALMACEN_ID));
     }
 
     @Test
@@ -665,7 +665,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -681,7 +681,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     // ObtenerTelefonos
@@ -695,7 +695,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     @Test
@@ -707,7 +707,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK));
     }
 
     @Test
@@ -720,7 +720,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO));
     }
 
     @Test
@@ -734,7 +734,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
     // findReferencia
@@ -748,7 +748,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
     }
 
     // updateCodAbonado
@@ -769,7 +769,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_ABONADO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), COD_ABONADO));
     }
 
     // updateTxtAtributo
@@ -791,7 +791,7 @@ public class IVStocksAtributosCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode(), TXT_ATRIBUTO));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), TXT_ATRIBUTO));
     }
 
 }
