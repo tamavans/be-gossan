@@ -46,6 +46,10 @@ public enum ClassIdEnum {
      * Class: es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness
      */
     CLASS_0010("0010", "es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness"), //
+    /**
+     * Class: es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness
+     */
+    CLASS_0011("0011", "es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness"), //
 
     ;
 
