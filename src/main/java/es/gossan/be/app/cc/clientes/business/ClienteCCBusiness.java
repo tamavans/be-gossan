@@ -118,10 +118,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             this.description = description;
         }
 
+        @Override
         public String getDescription() {
             return description;
         }
 
+        @Override
         public String getCode() {
             return code;
         }
@@ -917,17 +919,26 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
+    /**
+     * @param dto
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>id</li>
+     *            </ul>
+     */
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void bajaLogicaCliente(ClienteCCDTO dto) throws BusinessException, RuleException {
+    public void bajaLogicaCliente(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.BAJA_CLIENTE)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
         try {
 
