@@ -57,8 +57,9 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
      * 
      * @param dto
      * @throws BusinessException
+     * @throws ApiException
      */
-    void bajaLogicaCliente(ClienteCCDTO dto) throws BusinessException, RuleException;
+    void bajaLogicaCliente(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * Rehabilita al cliente.
