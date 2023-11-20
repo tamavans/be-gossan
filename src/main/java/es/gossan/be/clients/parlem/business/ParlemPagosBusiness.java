@@ -52,7 +52,6 @@ import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.messages.MessageDevolucionDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 
 @Component("parlemPagosBusiness")
@@ -91,35 +90,13 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
     @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
 
-    /**
-     * id podrá ser el numFactInterno de una factura o el codIntroCartera de una deuda
-     * 
-     * @throws ApiException
-     */
     public void pagarDeudaFactura(Long id, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException, ApiException {
-        FacturaBIDTO factura = null;
         CarteraCODTO cartera = null;
 
-        factura = facturaBIBusiness.findHeader(new FacturaBIDTO(id));
         cartera = carteraCOBusiness.findById(new CarteraCODTO(id));
-
-        if (factura != null && cartera != null) {
-            if (carteraCOBusiness.existeEnCarteraPorNumFactInterno(new CarteraCODTO(factura)) > 0) {
-                throw new RuleException(
-                        utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PARLEM_PAGOS_ENCONTRADA_FACTURA_Y_DEUDA_CON_ID, String.valueOf(id)));
-            } else {
-                factura = null;
-            }
-        }
-
         if (cartera != null) {
             pagarDeuda(cartera, modoPago);
         }
-
-        if (factura != null) {
-            facturaBIBusiness.pagar(factura, modoPago, StringUtils.EMPTY);
-        }
-
     }
 
     private void pagarDeuda(CarteraCODTO cartera, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException, ApiException {

@@ -69,7 +69,7 @@ public class ControllerParlem {
     }
 
     @RequestMapping(path = "/pagar-deuda-factura/{id}/{type}", method = RequestMethod.POST)
-    public void pagar(@PathVariable Long id, @PathVariable String type) {
+    public void pagarDeudaFactura(@PathVariable Long id, @PathVariable String type) {
         try {
             parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.inverseLiteral(type));
         } catch (RuleException re) {
