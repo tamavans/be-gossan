@@ -97,39 +97,10 @@
                 AND sat.cod_seq =  #{codSeq}
             </if>
             <if test="txtAtributo != null">
-                AND sat.TXT_ATRIBUTO =  #{txtAtributo}
+                AND sat.TXT_ATRIBUTO LIKE  #{txtAtributo}
             </if>
         </where>
         ORDER BY sat.COD_SEQ
-    </select>
-    
-    <select id="findReferencia" parameterType="IVStocksAtributosCCDTO" resultMap="basicStockAtribCC">
-         SELECT
-                SA.COD_ARTICULO,
-                SA.COD_ALMACEN,
-                SA.COD_SEQ,
-                SA.COD_ATRIBUTO,
-                SA.TXT_ATRIBUTO,
-                SA.COD_ABONADO
-        FROM  CC_IV_STOCKS_ATRIBUTOS SA
-        <where>
-            <if test="stock != null and stock.articulo != null and stock.articulo.id != null and stock.articulo.id > 0">
-                SA.COD_ARTICULO = #{stock.articulo.id}
-            </if>
-            <if test="stock != null and stock.almacen != null and stock.almacen.id != null and stock.almacen.id > 0">
-                AND SA.COD_ALMACEN = #{stock.almacen.id}
-            </if>
-            <if test="libres != null and libres">
-                AND SA.cod_abonado  is null
-            </if>
-            <if test="codAtributo != null">
-                AND SA.cod_atributo =  #{codAtributo}
-            </if>
-            <if test="txtAtributo != null">
-                AND SA.TXT_ATRIBUTO LIKE  #{txtAtributo}
-            </if>
-        </where>
-        ORDER BY SA.COD_SEQ
     </select>
     
     <select id="findWithAbonado" parameterType="IVStocksAtributosCCDTO" resultMap="basicStockAtribCC">

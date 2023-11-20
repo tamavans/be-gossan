@@ -45,6 +45,4 @@ public interface IVStocksAtributosCCMapper extends BaseMapperInterface<IVStocksA
     List<IVStocksAtributosCCDTO> findWithAbonado(IVStocksAtributosCCDTO dto) throws SQLException, GossanMapperException;
 
     List<IVStocksAtributosCCDTO> obtenerTelefonos(IVStocksAtributosCCDTO dto) throws SQLException, GossanMapperException;
-
-    List<IVStocksAtributosCCDTO> findReferencia(IVStocksAtributosCCDTO dto) throws SQLException, GossanMapperException;
 }

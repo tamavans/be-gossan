@@ -737,20 +737,6 @@ public class IVStocksAtributosCCBusinessTest {
                 .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0002.getCode(), STOCK_ARTICULO_ID));
     }
 
-    // findReferencia
-
-    @Test
-    public void findReferenciaThrowApiExceptionWhenDtoIsNull() {
-        final IVStocksAtributosCCDTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
-
-        Throwable error = Assertions.catchThrowable(() -> iVStocksAtributosCCBusiness.findReferencia(dto));
-
-        Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
-        Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0003.getCode(), GenericErrorEnum.ERROR_0001.getCode()));
-    }
-
     // updateCodAbonado
 
     @Test

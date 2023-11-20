@@ -448,19 +448,6 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    public List<IVStocksAtributosCCDTO> findReferencia(IVStocksAtributosCCDTO dto) throws BusinessException, ApiException {
-
-        if (dto == null)
-            throw new ApiException(ClassIdEnum.CLASS_0003, GenericErrorEnum.ERROR_0001);
-
-        try {
-            return getDao().findReferencia(dto);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-    }
-
-    @Override
     public List<IVStocksAtributosCCDTO> updateCodAbonado(IVStocksAtributosCCDTO filtro, Long codAbonado) throws BusinessException, ApiException {
 
         if (codAbonado == null)
