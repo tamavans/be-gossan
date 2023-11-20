@@ -144,7 +144,7 @@ public class SageBusiness implements ISageBusiness {
     @Override
     public int pagarFactura(String factura) throws BusinessException {
         try {
-            return sage.pagarFactura(factura);
+            return sage.pagarFactura(factura, paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_PAGO_BANC));
         } catch (GSException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
         }
