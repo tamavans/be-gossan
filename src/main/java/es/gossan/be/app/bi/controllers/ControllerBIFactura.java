@@ -7,10 +7,13 @@ import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +25,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.core.SystemConfig;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -39,7 +43,9 @@ import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
 
 @RestController
@@ -61,6 +67,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     private IParlemPagosBusiness parlemPagosBusiness;
     @Autowired
     private IFacturaEnvioBIBusiness facturaEnvioBIBusiness;
+    @Autowired
+    private SystemConfig systemConfig;
 
     @Autowired
     @Override
@@ -78,12 +86,13 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         return logger;
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.POST)
+    @Override
+    @PostMapping(path = "/")
     public FacturaBIDTO create(@RequestBody FacturaBIDTO newParam) {
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/actualizarPorDatosActuales", method = RequestMethod.PUT)
+    @PutMapping(path = "/actualizarPorDatosActuales")
     public void actualizarPorDatosActuales(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().actualizarPorDatosActuales(dto);
@@ -93,7 +102,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/modificarFactura", method = RequestMethod.PUT)
+    @PutMapping(path = "/modificarFactura")
     public void modificarFactura(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().modificarFactura(dto);
@@ -107,7 +116,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/modificarDatosFactura", method = RequestMethod.PUT)
+    @PutMapping(path = "/modificarDatosFactura")
     public void modificarDatosFactura(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().modificarDatosFactura(dto);
@@ -121,7 +130,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/pasoACobros", method = RequestMethod.POST)
+    @PostMapping(path = "/pasoACobros")
     public void pasoACobros(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().pasoACobros(dto);
@@ -135,7 +144,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/deshacer-paso-a-cobros", method = RequestMethod.POST)
+    @PostMapping(path = "/deshacer-paso-a-cobros")
     public void deshacerPasoACobros(@RequestBody FacturaBIDTO dto) {
         try {
             if (dto.getId() != null) {
@@ -146,7 +155,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
                     f.setCodPeriodo(dto.getCodPeriodo());
                     f.setIndFormapago(dto.getIndFormapago());
                     List<FacturaBIDTO> list = getBusiness().find(f);
-                    f = null;
                     if (list != null && !list.isEmpty()) {
                         for (FacturaBIDTO fact : list) {
                             getBusiness().deshacerPasoACobro(fact);
@@ -164,7 +172,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/cambioCliente/{id}/{codCliente}", method = RequestMethod.PUT)
+    @PutMapping(path = "/cambioCliente/{id}/{codCliente}")
     public void cambioCliente(@PathVariable long id, @PathVariable long codCliente) {
         try {
             ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
@@ -181,7 +189,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @Override
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         try {
             FacturaBIDTO dto = getBusiness().findHeader(new FacturaBIDTO(id));
@@ -208,7 +216,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/obtenerTipoDocumento/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerTipoDocumento/{id}")
     public Long obtenerTipoDocumento(@PathVariable long id) {
         try {
             return getBusiness().obtenerTipoDocumento(new FacturaBIDTO(id));
@@ -218,7 +226,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/findHeader/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/findHeader/{id}")
     public FacturaBIDTO findHeader(@PathVariable long id) {
         try {
             return getBusiness().findHeader(new FacturaBIDTO(id));
@@ -228,7 +236,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/findSearch", method = RequestMethod.POST)
+    @PostMapping(path = "/findSearch")
     public List<FacturaBIDTO> findSearch(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().findSearch(dto);
@@ -238,7 +246,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturasProcesadas", method = RequestMethod.POST)
+    @PostMapping(path = "/facturasProcesadas")
     public Long facturasProcesadas(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().facturasProcesadas(dto);
@@ -248,7 +256,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/obtenerAbonos/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerAbonos/{id}")
     public List<FacturaBIDTO> obtenerAbonos(@PathVariable long id) {
         try {
             FacturaBIDTO f = new FacturaBIDTO();
@@ -260,7 +268,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/obtenerFacturaDelAbono/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerFacturaDelAbono/{id}")
     public FacturaBIDTO obtenerFacturaDelAbono(@PathVariable long id) {
         try {
             return getBusiness().obtenerFacturaDelAbono(new FacturaBIDTO(id));
@@ -270,7 +278,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/validarDescargaFactura/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/validarDescargaFactura/{id}")
     public Boolean validarDescargaFactura(@PathVariable long id) {
         try {
             return getBusiness().validarDescargaFactura(new FacturaBIDTO(id));
@@ -280,7 +288,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturasEnCobroPorPeriodo", method = RequestMethod.POST)
+    @PostMapping(path = "/facturasEnCobroPorPeriodo")
     public Long facturasEnCobroPorPeriodo(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().facturasEnCobroPorPeriodo(dto);
@@ -290,7 +298,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturasEnRemesas", method = RequestMethod.POST)
+    @PostMapping(path = "/facturasEnRemesas")
     public Long facturasEnRemesas(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().facturasEnRemesas(dto);
@@ -300,7 +308,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturasCanceladas", method = RequestMethod.POST)
+    @PostMapping(path = "/facturasCanceladas")
     public Long facturasCanceladas(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().facturasCanceladas(dto);
@@ -310,12 +318,12 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/comprobarEstadoProceso", method = RequestMethod.GET)
+    @GetMapping(path = "/comprobarEstadoProceso")
     public boolean comprobarEstadoProceso() {
         return getBusiness().comprobarEstadoProceso();
     }
 
-    @RequestMapping(path = "/arrancarProceso", method = RequestMethod.GET)
+    @GetMapping(path = "/arrancarProceso")
     public void arrancarProceso() {
         try {
             getBusiness().arrancarProceso();
@@ -324,7 +332,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/pararProceso", method = RequestMethod.GET)
+    @GetMapping(path = "/pararProceso")
     public void pararProcesoFactuacion() {
         try {
             getBusiness().pararProceso();
@@ -333,7 +341,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/crear-abono", method = RequestMethod.POST)
+    @PostMapping(path = "/crear-abono")
     public Long crearAbono(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().crearAbono(dto);
@@ -347,7 +355,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/crearFactura", method = RequestMethod.POST)
+    @PostMapping(path = "/crearFactura")
     public FacturaBIDTO crearFactura(@RequestBody FacturaInmediataBIDTO factura) {
         try {
             ILogCCBusiness.OPERACION op = ILogCCBusiness.OPERACION.CREAR_FACTURA;
@@ -374,7 +382,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/proforma-inmediata/{id}", method = RequestMethod.POST)
+    @PostMapping(path = "/proforma-inmediata/{id}")
     public Long pasoProformaInmediata(@PathVariable Long id) {
         Long numf = null;
         try {
@@ -393,11 +401,18 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         return numf;
     }
 
-    @Deprecated
-    @RequestMapping(path = "/pagar-factura/{id}", method = RequestMethod.POST)
-    public void pagar(@PathVariable Long id) {
+    @PostMapping(path = "/pagar-factura/{id}")
+    public void pagarFactura(@PathVariable Long id) {
         try {
-            parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.PAGO_MANUAL);
+            if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.PARLEM.name())) {
+                parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.PAGO_MANUAL);
+            } else {
+                FacturaBIDTO factura = getBusiness().findById(new FacturaBIDTO(id));
+
+                if (factura != null) {
+                    getBusiness().pagar(factura);
+                }
+            }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
@@ -408,11 +423,18 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @Deprecated
-    @RequestMapping(path = "/pagar-factura/{id}/{type}", method = RequestMethod.POST)
-    public void pagar(@PathVariable Long id, @PathVariable String type) {
+    @PostMapping(path = "/pagar-factura/{id}/{type}")
+    public void pagarFactura(@PathVariable Long id, @PathVariable String type) {
         try {
-            parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.inverseLiteral(type));
+            if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.PARLEM.name())) {
+                parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.inverseLiteral(type));
+            } else {
+                FacturaBIDTO factura = getBusiness().findById(new FacturaBIDTO(id));
+
+                if (factura != null) {
+                    getBusiness().pagar(factura, CodigoProcesoPagoEnum.inverseLiteral(type), StringUtils.EMPTY);
+                }
+            }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (BusinessException e) {
@@ -423,7 +445,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura/{id}", method = RequestMethod.POST)
+    @PostMapping(path = "/imprime-factura/{id}")
     public byte[] imprimeDefault(@PathVariable Long id) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), OrigenPeticionEnum.SERVICIO_REST.getValor());
@@ -435,7 +457,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura/{id}/{modoImpresion}", method = RequestMethod.POST)
+    @PostMapping(path = "/imprime-factura/{id}/{modoImpresion}")
     public byte[] imprime(@PathVariable Long id, @PathVariable Integer modoImpresion) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), (modoImpresion == null) ? OrigenPeticionEnum.SERVICIO_REST.getValor() : modoImpresion);
@@ -447,7 +469,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/imprime-factura-electronica/{id}", method = RequestMethod.POST, produces = MediaType.APPLICATION_XML_VALUE)
+    @PostMapping(path = "/imprime-factura-electronica/{id}", produces = MediaType.APPLICATION_XML_VALUE)
     public byte[] imprimeFacturaElectronica(@PathVariable Long id) {
         try {
             return getBusiness().imprimeElectronica(new FacturaBIDTO(id));
@@ -459,17 +481,17 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/activeProcFacturacion", method = RequestMethod.GET)
+    @GetMapping(path = "/activeProcFacturacion")
     public boolean isActiveProcFacturacion() {
         return getBusiness().isActiveProcFacturacion();
     }
 
-    @RequestMapping(path = "/activeProcCobro", method = RequestMethod.GET)
+    @GetMapping(path = "/activeProcCobro")
     public boolean isActiveProcCobro() {
         return getBusiness().isActiveProcCobro();
     }
 
-    @RequestMapping(path = "/totales-facturas", method = RequestMethod.POST)
+    @PostMapping(path = "/totales-facturas")
     public FacturaBIDTO totalesFacturas(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().totalesFacturas(dto);
@@ -479,7 +501,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturacion-ciclica", method = RequestMethod.POST)
+    @PostMapping(path = "/facturacion-ciclica")
     public void facturacionCiclica(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclica(factura, false);
@@ -491,7 +513,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturacion-ciclica/simulacion", method = RequestMethod.POST)
+    @PostMapping(path = "/facturacion-ciclica/simulacion")
     public void simulacionCiclica(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclica(factura, true);
@@ -503,7 +525,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturacion-ciclica-multiproceso", method = RequestMethod.POST)
+    @PostMapping(path = "/facturacion-ciclica-multiproceso")
     public void facturacionCiclicaMultiProceso(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclicaMultiProceso(factura, false);
@@ -515,7 +537,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/facturacion-ciclica-multiproceso/simulacion", method = RequestMethod.POST)
+    @PostMapping(path = "/facturacion-ciclica-multiproceso/simulacion")
     public void simulacionCiclicaMultiProceso(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclicaMultiProceso(factura, true);
@@ -527,7 +549,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/enviarFactura", method = RequestMethod.POST)
+    @PostMapping(path = "/enviarFactura")
     public void enviarFactura(@RequestBody FacturaBIDTO dto, @RequestParam(value = "mailNotificacion", required = false) String mailNotificacion) {
         try {
             facturaEnvioBIBusiness.enviarFactura(dto, mailNotificacion, gosSecurity.getContextApp().getUser());
@@ -541,7 +563,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @RequestMapping(path = "/envioMasivoFactura", method = RequestMethod.POST)
+    @PostMapping(path = "/envioMasivoFactura")
     public void envioMasivoFactura(@RequestBody FacturaEnvioDTO dto) {
         try {
             facturaEnvioBIBusiness.envioFacturaDesdeFichero(dto, gosSecurity.getContextApp().getUser());
