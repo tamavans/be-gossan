@@ -34,6 +34,9 @@ import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.be.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
@@ -125,6 +128,43 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     public void init() {
         // No hacemos nada
+    }
+
+    private static final String COD_CLIENTE = "codCliente";
+    private static final String COD_FORMA_PAGO = "codFormaPago";
+    private static final String COD_PROCESO = "codProceso";
+    private static final String IMPORTE = "importe";
+
+    public enum ClassErrorEnum implements IClassErrorEnum {
+        /**
+         * Description: Forma de pago no válida
+         */
+        ERROR_1001("1001", "Forma de pago no válida"), //
+
+        ;
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        @Override
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
     }
 
     /**
@@ -562,7 +602,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long ingresoACuenta(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
         Long codCartera = null;
-        if (dto != null && dto.getImporte() != null) {
+        if (dto != null) {
+
+            if (dto.getCodCliente() == null)
+                throw new ApiException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, COD_CLIENTE);
+
+            if (dto.getCodFormaPago() == null)
+                throw new ApiException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, COD_FORMA_PAGO);
+
+            if (dto.getCodProceso() == null)
+                throw new ApiException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, COD_PROCESO);
+
+            if (dto.getImporte() == null)
+                throw new ApiException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, IMPORTE);
 
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
 
@@ -586,6 +638,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getId());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getId());
+                } else {
+                    throw new ApiException(ClassIdEnum.CLASS_0012, ClassErrorEnum.ERROR_1001);
                 }
             } else {
                 intro.setCodOrigenIntroSubtipo((long) dto.getCodProcesoSubtipo());
