@@ -9,16 +9,17 @@ import javax.json.JsonValue;
 import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -41,7 +42,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<DTO> obtenerTodos() {
 
         List<DTO> list = null;
@@ -50,11 +51,11 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         } catch (RuleException re) {
             getLogger().warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
         return list;
     }
@@ -67,18 +68,18 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}")
     public DTO obtenerPorID(@PathVariable Long id) {
         try {
             return business.findById(getObjectFor(id));
         } catch (RuleException re) {
             getLogger().warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            getLogger().error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
@@ -89,18 +90,18 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<DTO> search(@RequestBody DTO dto) {
         try {
             return business.find(dto);
         } catch (RuleException re) {
             getLogger().warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            getLogger().error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
@@ -111,18 +112,18 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.POST)
+    @PostMapping(path = "/")
     public DTO create(@RequestBody DTO newParam) {
         try {
             return business.create(newParam);
         } catch (RuleException re) {
             getLogger().warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            getLogger().error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
@@ -134,7 +135,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.PUT)
+    @PutMapping(path = "/")
     public DTO update(@RequestBody DTO modifyParam) {
 
         try {
@@ -142,11 +143,11 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         } catch (RuleException re) {
             getLogger().warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            getLogger().error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
@@ -158,18 +159,18 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         try {
             business.delete(getObjectFor(id));
         } catch (RuleException re) {
             getLogger().warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            getLogger().error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
