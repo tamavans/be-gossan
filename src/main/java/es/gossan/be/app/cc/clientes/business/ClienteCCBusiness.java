@@ -3,6 +3,7 @@ package es.gossan.be.app.cc.clientes.business;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -106,7 +107,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         /**
          * Description: El cliente no está en baja
          */
-        ERROR_1001("1001", "El cliente no está en baja"),
+        ERROR_1001("1001", "El cliente no está en baja"), //
+
+        /**
+         * Description: El año de nacimiento no puede ser inferior a 1900
+         */
+        ERROR_1002("1002", "El año de nacimiento no puede ser inferior a 1900")
 
         ;
 
@@ -247,10 +253,19 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void beforeCreate(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
 
+        checkBirthDateIsValid(dto.getFecNacimiento());
+
         validarClienteCCBusiness.checkForNew(dto);
 
         configureClienteCCBusiness.setUpForNew(dto);
 
+    }
+
+    private void checkBirthDateIsValid(Date birthDate) throws ApiException {
+        Calendar birthDateLimit = Calendar.getInstance();
+        birthDateLimit.set(1900, 1, 1);
+        if (birthDate.compareTo(birthDateLimit.getTime()) < 0)
+            throw new ApiException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_1002);
     }
 
     @Override
@@ -435,10 +450,10 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public ClienteCCDTO modify(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
         if (cliente == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0001);
 
         if (cliente.getId() == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
+            throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
         return modifySync.execute(cliente.getId(), cliente, dto -> {
             ClienteCCDTO modify;
@@ -471,6 +486,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     private void beforeModify(ClienteCCDTO dto, ClienteCCDTO original) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
+
+        checkBirthDateIsValid(dto.getFecNacimiento());
 
         validarClienteCCBusiness.checkForUpdate(dto, original);
 
