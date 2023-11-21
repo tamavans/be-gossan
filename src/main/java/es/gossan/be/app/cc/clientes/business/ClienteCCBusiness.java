@@ -109,11 +109,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
          */
         ERROR_1001("1001", "El cliente no está en baja"), //
 
-        /**
-         * Description: El año de nacimiento no puede ser inferior a 1900
-         */
-        ERROR_1002("1002", "El año de nacimiento no puede ser inferior a 1900")
-
         ;
 
         private final String code;
@@ -261,11 +256,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     }
 
-    private void checkBirthDateIsValid(Date birthDate) throws ApiException {
-        Calendar birthDateLimit = Calendar.getInstance();
-        birthDateLimit.set(1900, 1, 1);
-        if (birthDate.compareTo(birthDateLimit.getTime()) < 0)
-            throw new ApiException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_1002);
+    private void checkBirthDateIsValid(Date birthDate) throws RuleException {
+        if (birthDate != null) {
+            Calendar birthDateLimit = Calendar.getInstance();
+            birthDateLimit.set(1900, 1, 1);
+            if (birthDate.compareTo(birthDateLimit.getTime()) < 0)
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_BIRTH_DATE));
+        }
     }
 
     @Override
@@ -273,9 +270,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
-                // if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
-                // dto.setDireccion(item.getDireccion());
-                // }
                 item.setCliente(new ClienteCCDTO(created.getId()));
                 direccionClienteCCBusiness.create(item);
             }
