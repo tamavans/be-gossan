@@ -6,11 +6,13 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
@@ -49,7 +51,7 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         return logger;
     }
 
-    @RequestMapping(path = "/{id}/{codSec}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}/{codSec}")
     public ClienteCCDTO obtenerPorID(@PathVariable Long id, @PathVariable Long codSec) {
         try {
             ClienteCCDTO c = new ClienteCCDTO(id);
@@ -57,11 +59,11 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
             return getBusiness().findById(c);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -72,11 +74,11 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
      * @return
      * @throws BusinessException
      */
-    @RequestMapping(path = "/obtenerHistoricoCliente/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerHistoricoCliente/{codCliente}")
     public List<ClienteCCDTO> obtenerHistoricoCliente(@PathVariable Long codCliente) {
         try {
             return getBusiness().obtenerHistoricoCliente(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -90,11 +92,11 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
      * @throws SQLException
      * @throws GossanMapperException
      */
-    @RequestMapping(path = "/obtenerJerarquiaTotal/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerJerarquiaTotal/{codCliente}")
     public List<ClienteCCDTO> obtenerJerarquiaTotal(@PathVariable Long codCliente) {
         try {
             return getBusiness().obtenerJerarquiaTotal(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -108,11 +110,11 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
      * @throws SQLException
      * @throws GossanMapperException
      */
-    @RequestMapping(path = "/obtenerHijos/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerHijos/{codCliente}")
     public List<ClienteCCDTO> obtenerHijos(@PathVariable Long codCliente) {
         try {
             return getBusiness().obtenerHijos(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -124,17 +126,17 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
      * @param dto
      * @throws BusinessException
      */
-    @RequestMapping(path = "/bajaLogicaCliente/{codCliente}", method = RequestMethod.PUT)
+    @PutMapping(path = "/bajaLogicaCliente/{codCliente}")
     public void bajaLogicaCliente(@PathVariable Long codCliente) {
         try {
             getBusiness().bajaLogicaCliente(new ClienteCCDTO(codCliente));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -144,153 +146,158 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
      * @param dto
      * @throws BusinessException
      */
-    @RequestMapping(path = "/rehabilitarClienteEnBaja/{codCliente}", method = RequestMethod.PUT)
+    @PutMapping(path = "/rehabilitarClienteEnBaja/{codCliente}")
     public void rehabilitarClienteEnBaja(@PathVariable Long codCliente) {
         try {
             ClienteCCDTO cliente = getBusiness().clienteBasicoPorID(new ClienteCCDTO(codCliente));
             getBusiness().rehabilitarClienteEnBaja(cliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/validarCodigo/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/validarCodigo/{codCliente}")
     public Boolean validarCodigo(@PathVariable Long codCliente) {
         Boolean response = Boolean.FALSE;
         try {
             response = getBusiness().validarCodigo(new ClienteCCDTO(codCliente));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/siguienteCliente/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/siguienteCliente/{codCliente}")
     public Long siguienteCliente(@PathVariable Long codCliente) throws BusinessException {
         try {
             return getBusiness().siguienteCliente(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/anteriorCliente/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/anteriorCliente/{codCliente}")
     public Long anteriorCliente(@PathVariable Long codCliente) throws BusinessException {
         try {
             return getBusiness().anteriorCliente(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    // metdoso para validar el clientes
-    @RequestMapping(path = "/buscarNombreUnico", method = RequestMethod.POST)
+    /**
+     * Valida el cliente.
+     * 
+     * @param dto
+     * @throws BusinessException
+     */
+    @PostMapping(path = "/buscarNombreUnico")
     public List<Long> buscarNombreUnico(@RequestBody ClienteCCDTO dto) throws BusinessException {
         List<Long> response = null;
         try {
             response = getBusiness().buscarNombreUnico(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/buscarTelefono1Unico", method = RequestMethod.POST)
+    @PostMapping(path = "/buscarTelefono1Unico")
     public List<Long> buscarTelefono1Unico(@RequestBody ClienteCCDTO dto) throws BusinessException {
         List<Long> response = null;
         try {
             response = getBusiness().buscarTelefono1Unico(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/buscarTelefono2Unico", method = RequestMethod.POST)
+    @PostMapping(path = "/buscarTelefono2Unico")
     public List<Long> buscarTelefono2Unico(@RequestBody ClienteCCDTO dto) throws BusinessException {
         List<Long> response = null;
         try {
             response = getBusiness().buscarTelefono2Unico(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/buscarDNIUnico", method = RequestMethod.POST)
+    @PostMapping(path = "/buscarDNIUnico")
     public List<Long> buscarDNIUnico(@RequestBody ClienteCCDTO dto) throws BusinessException {
         List<Long> response = null;
         try {
             response = getBusiness().buscarDNIUnico(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/buscarCCCUnico", method = RequestMethod.POST)
+    @PostMapping(path = "/buscarCCCUnico")
     public List<Long> buscarCCCUnico(@RequestBody ClienteCCDTO dto) throws BusinessException {
         List<Long> response = null;
         try {
             response = getBusiness().buscarCCCUnico(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/buscarMAILUnico", method = RequestMethod.POST)
+    @PostMapping(path = "/buscarMAILUnico")
     public List<Long> buscarMAILUnico(@RequestBody ClienteCCDTO dto) throws BusinessException {
         List<Long> response = null;
         try {
             response = getBusiness().buscarMAILUnico(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/eliminarReferenciasSEPA/{codCliente}", method = RequestMethod.PUT)
+    @PutMapping(path = "/eliminarReferenciasSEPA/{codCliente}")
     public void eliminarReferenciasSEPA(@PathVariable Long codCliente) {
         try {
             getBusiness().eliminarReferenciasSEPA(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerClientesHijos/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerClientesHijos/{codCliente}")
     public List<ClienteCCDTO> obtenerClientesHijos(@PathVariable Long codCliente) {
         List<ClienteCCDTO> response = null;
         try {
             ClienteCCDTO cliente = new ClienteCCDTO();
             cliente.setCodClienteP(codCliente);
             response = getBusiness().obtenerClientesHijos(cliente);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
         return response;
     }
 
-    @RequestMapping(path = "/comprobarDominio/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/comprobarDominio/{codCliente}")
     public Boolean comprobarDominio(@PathVariable Long codCliente) {
         try {
             getBusiness().comprobarDominio(new ClienteCCDTO(codCliente));
@@ -298,136 +305,133 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         } catch (RuleException re) {
             // sin permiso
             return Boolean.FALSE;
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/perteneceAUnaJerarquia/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/perteneceAUnaJerarquia/{codCliente}")
     public Boolean perteneceAUnaJerarquia(@PathVariable Long codCliente) {
         try {
             return getBusiness().perteneceAUnaJerarquia(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/deshacerJerarquia/{codCliente}", method = RequestMethod.PUT)
+    @PutMapping(path = "/deshacerJerarquia/{codCliente}")
     public void deshacerJerarquia(@PathVariable Long codCliente) {
         try {
             getBusiness().deshacerJerarquia(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/existeClientePotencial", method = RequestMethod.POST)
+    @PostMapping(path = "/existeClientePotencial")
     public List<ClienteCCDTO> existeClientePotencial(@RequestBody ClienteCCDTO cliente) {
         try {
             return getBusiness().existeClientePotencial(cliente);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/existeDireccionClientePotencial", method = RequestMethod.POST)
+    @PostMapping(path = "/existeDireccionClientePotencial")
     public List<ClienteCCDTO> existeDireccionClientePotencial(@RequestBody ClienteCCDTO cliente) {
         try {
             return getBusiness().existeDireccionClientePotencial(cliente);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/altaClientePotencial", method = RequestMethod.POST)
+    @PostMapping(path = "/altaClientePotencial")
     public void altaClientePotencial(@RequestBody ClienteCCDTO cliente) {
         try {
             getBusiness().altaClientePotencial(cliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/clienteBasicoPorID/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/clienteBasicoPorID/{codCliente}")
     public ClienteCCDTO clienteBasicoPorID(@PathVariable Long codCliente) {
         try {
             return getBusiness().clienteBasicoPorID(new ClienteCCDTO(codCliente));
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/clienteConPaqueteSeleccionado/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/clienteConPaqueteSeleccionado/{codCliente}")
     public Boolean clienteConPaqueteSeleccionado(@PathVariable Long codCliente) {
         try {
             return getBusiness().clienteConPaqueteSeleccionado(new ClienteCCDTO(codCliente));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/esClientePotencial/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/esClientePotencial/{codCliente}")
     public Boolean esClientePotencial(@PathVariable Long codCliente) {
         try {
             return getBusiness().esClientePotencial(new ClienteCCDTO(codCliente));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerLocale/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerLocale/{codCliente}")
     public String obtenerLocale(@PathVariable Long codCliente) {
         return getBusiness().obtenerLocale(new ClienteCCDTO(codCliente));
     }
 
-    // @RequestMapping(path = "/obtenerAbonadosPaquetesBuscador/{codCliente}", method = RequestMethod.GET)
-    // public List<AbonadosCCDTO> obtenerAbonadosPaquetesBuscador(@PathVariable Long codCliente) {
-    // try {
-    // return getBusiness().obtenerAbonadosPaquetesBuscador(new ClienteCCDTO(codCliente));
-    // } catch (BusinessException be) {
-    // logger.error(be.getMessage(), be);
-    // throw new InternalErrorException();
-    // }
-    // }
-
-    // Se necesita conocer la información del cliente para poder tomar deciones, por ejemplo borrar el usuario web en la intranet
+    /**
+     * Se necesita conocer la información del cliente para poder tomar deciones, por ejemplo borrar el usuario web en la intranet.
+     * 
+     * @param dto
+     * @throws BusinessException
+     * @throws ApiException
+     * @throws Exception
+     */
     @Override
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         try {
             getBusiness().delete(getBusiness().findById(getObjectFor(id)));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/search-basic", method = RequestMethod.POST)
+    @PostMapping(path = "/search-basic")
     public List<ClienteCCDTO> searchBasic(@RequestBody ClienteCCDTO dto) throws BusinessException {
         try {
             return getBusiness().findBasic(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
@@ -437,7 +441,7 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
     public Long minCliente() throws BusinessException {
         try {
             return getBusiness().minCliente();
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -447,7 +451,7 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
     public Long maxCliente() throws BusinessException {
         try {
             return getBusiness().maxCliente();
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -458,7 +462,7 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
         try {
 
             return getBusiness().obtenerDominio(new ClienteCCDTO(codCliente)).orElse(null);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }

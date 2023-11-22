@@ -17,7 +17,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.CC.CONTROLLER_CC_ATRIBUTOS)
 public class ControllerCCAtributos extends BasicController<AtributosDTO, AtributosMapper, IAtributosBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerCCClienteAtributo.class);
+    private static Logger logger = Logger.getLogger(ControllerCCAtributos.class);
 
     @Override
     @Autowired

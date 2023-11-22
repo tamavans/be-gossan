@@ -3,9 +3,9 @@ package es.gossan.be.app.cc.controllers;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
@@ -38,7 +38,7 @@ public class ControllerCCCATCliente extends BasicController<CATClienteDTO, CATCl
         return logger;
     }
 
-    @RequestMapping(path = "/obtenerCatCliente/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerCatCliente/{codCliente}")
     public CATClienteDTO obtenerCatCliente(@PathVariable Long codCliente) {
         try {
             return getBusiness().obtenerCatCliente(new CATClienteDTO(codCliente));
@@ -48,7 +48,7 @@ public class ControllerCCCATCliente extends BasicController<CATClienteDTO, CATCl
         }
     }
 
-    @RequestMapping(path = "/obtenerCatClientePorNumFactInterno/{numFactInterno}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerCatClientePorNumFactInterno/{numFactInterno}")
     public CATClienteDTO obtenerCatClientePorNumFactInterno(@PathVariable Long numFactInterno) {
         try {
             return getBusiness().obtenerCatClientePorNumFactInterno(numFactInterno);
