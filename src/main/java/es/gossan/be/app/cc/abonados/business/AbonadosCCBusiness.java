@@ -70,6 +70,7 @@ import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.be.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
@@ -154,6 +155,48 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private static final long serialVersionUID = -376630386427787719L;
     private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
+
+    private enum ClassErrorEnum implements IClassErrorEnum {
+
+        /**
+         * Description: El paquete asignado al abonado no tiene servicios, por tanto, no se puede asignar servicios opcionales al abonado
+         */
+        ERROR_1001("1001", "El paquete asignado al abonado no tiene servicios, no se puede asignar servicios opcionales al abonado"), //
+        /**
+         * Description: El servicio %s no es un servicio opcional en el paquete asgiando al abonado
+         */
+        ERROR_1002("1002", "El servicio %s no es un servicio opcional en el paquete asgiando al abonado"), //
+        /**
+         * Description: El servicio opcional %s, que desea modificar, no existe en la base de datos
+         */
+        ERROR_1003("1003", "El servicio opcional %s, que desea modificar, no existe en la base de datos"), //
+
+        ;
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        @Override
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
+
     private static final FSync<String, AbonadosCCDTO, AbonadosCCDTO> createSync = new FSync<>();
     private static final FSync<Long, AbonadosCCDTO, AbonadosCCDTO> modifySync = new FSync<>();
 
@@ -3461,6 +3504,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     for (AbonadoServicioCCDTO abonadoServicioLoop : dto.getServicios()) {
                         // Los nuevos servicios que se quieran añadir vendrá con id a null, esos no existen en el map
                         if (abonadoServicioLoop.getId() != null) {
+
+                            if (!mapAbonadoServicioBD.containsKey(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId())) {
+                                throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1003,
+                                        abonadoServicioLoop.getServicio().getId().toString());
+                            }
+
                             mapAbonadoServicioBD.remove(abonadoServicioLoop.getId() + "-" + abonadoServicioLoop.getServicio().getId());
                         }
                     }
@@ -3632,9 +3681,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * 
      * @param listAbonadoServicio
      *            Lista de servicos a asociar al abonado
-     * @throws RuleException
-     * @throws BusinessException
-     * @throws ApiException
      */
     private void validarOpcionalAbonadoServicio(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
 
@@ -3650,14 +3696,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     }
                 }
             } else {
-                throw new ApiException(
-                        "El paquete asignado al abonado no tiene servicios opcionales, por tanto, no se puede asignar servicios opcionales al abonado");
+                throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1001);
             }
 
             for (AbonadoServicioCCDTO abonadoServicioLoop : abonado.getServicios()) {
-                if (!listServiciosOpcionales.contains(abonadoServicioLoop.getServicio().getId())) {
-                    throw new ApiException(String.format("El servicio %d no es un servicio opcional en el paquete asgiando al abonado",
-                            abonadoServicioLoop.getServicio().getId()));
+                if (abonadoServicioLoop.getId() == null && !listServiciosOpcionales.contains(abonadoServicioLoop.getServicio().getId())) {
+                    throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1002, abonadoServicioLoop.getServicio().getId().toString());
                 }
             }
         }
