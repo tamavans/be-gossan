@@ -5,10 +5,11 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
@@ -32,49 +33,49 @@ public class ControllerCCDireccionCliente {
     @Autowired
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
 
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<DireccionClienteCCDTO> search(@RequestBody DireccionClienteCCDTO dto) {
         try {
             return direccionClienteCCBusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.POST)
+    @PostMapping(path = "/")
     public DireccionClienteCCDTO create(@RequestBody DireccionClienteCCDTO newParam) {
         try {
             return direccionClienteCCBusiness.create(newParam);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/{codCliente}/{codDireccion}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{codCliente}/{codDireccion}")
     public void delete(@PathVariable Long codCliente, @PathVariable Long codDireccion) {
         try {
             direccionClienteCCBusiness.delete(new DireccionClienteCCDTO(new ClienteCCDTO(codCliente), new DireccionCCDTO(codDireccion)));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/existeDireccion", method = RequestMethod.POST)
+    @PostMapping(path = "/existeDireccion")
     public List<Long> existeDireccion(@RequestBody DireccionClienteCCDTO dto) {
         try {
             return direccionClienteCCBusiness.existeDireccion(dto);
@@ -85,5 +86,4 @@ public class ControllerCCDireccionCliente {
             throw new InternalErrorException();
         }
     }
-
 }

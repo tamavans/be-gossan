@@ -5,10 +5,12 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
@@ -56,65 +58,65 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
         return logger;
     }
 
-    @RequestMapping(path = "/obtenerComboTipos", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerComboTipos")
     public List<String> obtenerComboTipos() {
         try {
             return getBusiness().obtenerComboTipos(new GestionDocumentalCCDTO());
-        } catch (BusinessException re) {
+        } catch (Exception re) {
             logger.error(re.getMessage(), re);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/cambioCliente/{id}/{codCliente}", method = RequestMethod.POST)
+    @PostMapping(path = "/cambioCliente/{id}/{codCliente}")
     public void cambioCliente(@PathVariable Long id, @PathVariable Long codCliente) {
         try {
             getBusiness().cambioCliente(new GestionDocumentalCCDTO(id).setCodClienteObject(codCliente));
-        } catch (BusinessException re) {
+        } catch (Exception re) {
             logger.error(re.getMessage(), re);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/modificarEstado/{id}/{indEstado}", method = RequestMethod.PUT)
+    @PutMapping(path = "/modificarEstado/{id}/{indEstado}")
     public void modificarEstado(@PathVariable Long id, @PathVariable Integer indEstado) {
         try {
             GestionDocumentalCCDTO dto = new GestionDocumentalCCDTO(id);
             dto.setIndEstado(indEstado);
             getBusiness().modificarEstado(dto);
-        } catch (BusinessException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception re) {
+            logger.error(re.getMessage(), re);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/file/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/file/{id}")
     public StreamDTO getFile(@PathVariable Long id) {
         return getBusiness().getFile(new GestionDocumentalCCDTO(id));
     }
 
-    @RequestMapping(path = "/file/{id}/{name:.+}", method = RequestMethod.GET)
+    @GetMapping(path = "/file/{id}/{name:.+}")
     public StreamDTO getFile(@PathVariable Long id, @PathVariable String name) {
         return getBusiness().getFile(new GestionDocumentalCCDTO(id).setNameDoc(name));
     }
 
-    @RequestMapping(path = "/sendfile", method = RequestMethod.POST)
+    @PostMapping(path = "/sendfile")
     public void sendFile(@RequestBody GestionDocumentalMailDTO dto) throws RuleException {
         try {
             getBusiness().sendFile(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/migraGDrive/{idMin}", method = RequestMethod.POST)
+    @PostMapping(path = "/migraGDrive/{idMin}")
     public void migraDocumentosAGoogleDrive(@PathVariable Long idMin) {
         try {
             MigraGestionDocumentalCCDTO filtroMigracion = new MigraGestionDocumentalCCDTO();
@@ -122,15 +124,15 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             migraGestionDocumental.migra(filtroMigracion);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/migraGDrive/{idMin}/{idMax}", method = RequestMethod.POST)
+    @PostMapping(path = "/migraGDrive/{idMin}/{idMax}")
     public void migraDocumentosAGoogleDrive(@PathVariable Long idMin, @PathVariable Long idMax) {
         try {
             MigraGestionDocumentalCCDTO filtroMigracion = new MigraGestionDocumentalCCDTO();
@@ -139,15 +141,15 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             migraGestionDocumental.migra(filtroMigracion);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/migraGDrive", method = RequestMethod.POST)
+    @PostMapping(path = "/migraGDrive")
     public void migraDocumentosAGoogleDrive() throws RuleException {
         try {
             migraGestionDocumental.migra(new MigraGestionDocumentalCCDTO());
@@ -160,5 +162,4 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             throw new UnprocessableEntity(ae.getMessage(), ae);
         }
     }
-
 }

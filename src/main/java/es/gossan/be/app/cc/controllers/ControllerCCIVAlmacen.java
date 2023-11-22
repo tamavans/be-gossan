@@ -15,7 +15,6 @@ import es.gossan.be.app.cc.almacen.business.IIVAlmacenCCBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVAlmacenCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
@@ -61,11 +60,11 @@ public class ControllerCCIVAlmacen extends BasicController<IVAlmacenCCDTO, IVAlm
             IVAlmacenCCDTO criteria = new IVAlmacenCCDTO();
             criteria.setCodArticulo(codArticulo);
             return getBusiness().obtenerAlmacenesPorAticulo(criteria);
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 }
