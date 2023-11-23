@@ -18,7 +18,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping("/app/co/conceptos-caja")
 public class ControllerCOConceptosCaja extends BasicController<ConceptosCajaCODTO, ConceptosCajaCOMapper, IConceptosCajaCOBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCOCabecerasCaja.class);
+    private static final Logger logger = Logger.getLogger(ControllerCOConceptosCaja.class);
 
     @Autowired
     @Override

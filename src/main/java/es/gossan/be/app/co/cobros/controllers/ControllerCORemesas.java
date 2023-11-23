@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -33,7 +32,7 @@ public class ControllerCORemesas {
             genDebitoBusiness.doRemesa(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -45,7 +44,7 @@ public class ControllerCORemesas {
             genDebitoStripeBusiness.doRemesa(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }

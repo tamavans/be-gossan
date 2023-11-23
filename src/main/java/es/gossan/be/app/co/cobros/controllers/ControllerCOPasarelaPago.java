@@ -6,10 +6,13 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
@@ -17,7 +20,6 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -54,7 +56,7 @@ public class ControllerCOPasarelaPago {
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
 
-    @RequestMapping(path = "/gen-pay-sign/{factura}", method = RequestMethod.GET)
+    @GetMapping(path = "/gen-pay-sign/{factura}")
     public PayDTO genPayWithSign(@PathVariable Long factura) {
         try {
             FacturaBIDTO f = facturaBIBusiness.findHeader(new FacturaBIDTO(factura));
@@ -65,15 +67,15 @@ public class ControllerCOPasarelaPago {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/gen-pay-sign-bizum/{factura}", method = RequestMethod.GET)
+    @GetMapping(path = "/gen-pay-sign-bizum/{factura}")
     public PayDTO genPayWithSignBizum(@PathVariable Long factura) {
         try {
             FacturaBIDTO f = facturaBIBusiness.findHeader(new FacturaBIDTO(factura));
@@ -84,15 +86,15 @@ public class ControllerCOPasarelaPago {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/send-pay-email-sms/{cartera}", method = RequestMethod.POST)
+    @PostMapping(path = "/send-pay-email-sms/{cartera}")
     public void sendPayEmailSms(@PathVariable Long cartera) {
         try {
             CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(cartera));
@@ -103,15 +105,15 @@ public class ControllerCOPasarelaPago {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/send-charge/{cartera}", method = RequestMethod.POST)
+    @PostMapping(path = "/send-charge/{cartera}")
     public void sendCharge(@PathVariable Long cartera) {
         try {
             CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(cartera));
@@ -122,19 +124,20 @@ public class ControllerCOPasarelaPago {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/send-massive-pay-email-sms", method = RequestMethod.PUT)
+    @PutMapping(path = "/send-massive-pay-email-sms")
     public ActionGEResponseDTO sendMassivePayEmailSms(@RequestBody ActionGERequestBodyDTO requestBody) {
         ActionGEResponseDTO response = new ActionGEResponseDTO();
 
         try {
+            // TO-DO Llevarse esta lógica al business en algún momento
             Long delay = null;
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.RED_SYS_PAYGOLD_MASSIVE_DELAY);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -166,26 +169,23 @@ public class ControllerCOPasarelaPago {
         return response;
     }
 
-    @RequestMapping(path = "/process-pay-sign", method = RequestMethod.POST)
+    @PostMapping(path = "/process-pay-sign")
     public void processPaySign(@RequestBody RedSysResponseDTO dto) {
         try {
             redSysBusiness.processPaySign(dto);
         } catch (RuleException re) {
             logger.error(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             logger.error(ae.getMessage(), ae);
             throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            throw e;
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/gen-create-reference-sign/{cliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/gen-create-reference-sign/{cliente}")
     public PayDTO genCreateReferenceWithSign(@PathVariable Long cliente) {
         try {
             ClienteCCDTO c = clienteCCBusiness.findById(new ClienteCCDTO(cliente));
@@ -196,15 +196,15 @@ public class ControllerCOPasarelaPago {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/delete-reference/{cliente}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/delete-reference/{cliente}")
     public void deleteReference(@PathVariable Long cliente) {
         try {
             ClienteCCDTO c = clienteCCBusiness.findById(new ClienteCCDTO(cliente));
@@ -215,11 +215,11 @@ public class ControllerCOPasarelaPago {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 }

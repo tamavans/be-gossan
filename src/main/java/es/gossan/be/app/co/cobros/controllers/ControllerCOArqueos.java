@@ -5,16 +5,18 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.co.cajas.business.IArqueosCOBusiness;
 import es.gossan.be.app.co.cajas.mapper.ArqueosCOMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.ArqueosCODTO;
@@ -44,37 +46,42 @@ public class ControllerCOArqueos extends BasicController<ArqueosCODTO, ArqueosCO
         return logger;
     }
 
+	// TO-DO: NO EXTENDER CONTROLADOR E IMPLEMENTAR SOLO LOS MÉTODOS NECESARIOS EN VEZ DE DEVOLVER ESCEPCIONES
     @Override
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<ArqueosCODTO> obtenerTodos() {
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @Override
+    @GetMapping(path = "/{id}")
     public ArqueosCODTO obtenerPorID(@PathVariable Long id) {
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @Override
+    @PostMapping(path = "/search")
     public List<ArqueosCODTO> search(@RequestBody ArqueosCODTO dto) {
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.PUT)
+    @Override
+    @PutMapping(path = "/")
     public ArqueosCODTO update(@RequestBody ArqueosCODTO modifyParam) {
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    @Override
+    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/obtenerMonedasArqueo", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerMonedasArqueo")
     public List<ArqueosCODTO> obtenerMonedasArqueo() {
         try {
             return getBusiness().obtenerMonedasArqueo();
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
