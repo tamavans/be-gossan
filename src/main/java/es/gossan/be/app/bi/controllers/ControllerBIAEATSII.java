@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.exportar.business.IAEATSIIBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -36,6 +35,7 @@ public class ControllerBIAEATSII {
     private IAEATSIIBusiness aeatSIIBusiness;
 
     public ControllerBIAEATSII() {
+        // No hacemos nada
     }
 
     @GetMapping(path = "/obtener-periodos")
@@ -54,11 +54,11 @@ public class ControllerBIAEATSII {
             return aeatSIIBusiness.send(request.getFile(), request.getPasswdCert());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -69,11 +69,11 @@ public class ControllerBIAEATSII {
             list = aeatSIIBusiness.generarXMLSii(dto.getEjercicio(), dto.getPeriodo(), dto.getNumFactura(), dto.getNumSerie(), dto.getFileName());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }
@@ -83,11 +83,11 @@ public class ControllerBIAEATSII {
         List<String> list = null;
         try {
             list = aeatSIIBusiness.procesarRespuestaXMLSii(dto.getName(), dto.getStream());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }

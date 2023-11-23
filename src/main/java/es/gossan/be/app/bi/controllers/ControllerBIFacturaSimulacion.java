@@ -5,10 +5,13 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIBusiness;
@@ -16,7 +19,6 @@ import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionCon
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
@@ -55,13 +57,13 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
 
     @Override
     @ApiOperation(value = "Simular facturación", notes = "Crea una simualción de factura para el periodo indicado.")
-    @RequestMapping(path = "/", method = RequestMethod.POST)
+    @PostMapping(path = "/")
     public FacturaSimulacionBIDTO create(@RequestBody FacturaSimulacionBIDTO dto) {
         try {
             this.getBusiness().crearFactura(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -70,53 +72,53 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
     }
 
     @Override
-    @RequestMapping(path = "/", method = RequestMethod.PUT)
+    @PutMapping(path = "/")
     public FacturaSimulacionBIDTO update(@RequestBody FacturaSimulacionBIDTO dto) {
+        // TO-DO dejar de extender para evitar métodos no implementados que lanzan excepciones
         throw new BadRequestException();
     }
 
-    @RequestMapping(path = "/findLikeFactura", method = RequestMethod.POST)
+    @PostMapping(path = "/findLikeFactura")
     public List<FacturaBIDTO> searchAsFactura(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().findLikeFactura(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/facturasProcesadas", method = RequestMethod.POST)
+    @PostMapping(path = "/facturasProcesadas")
     public Long facturasProcesadas(@RequestBody FacturaSimulacionBIDTO dto) {
         try {
             return getBusiness().facturasProcesadas(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerConceptos/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerConceptos/{id}")
     public List<FacturaSimulacionConceptoBIDTO> obtenerConceptos(@PathVariable Long id) {
         try {
             return facturaSimulacionConceptoBIBusiness.find(new FacturaSimulacionConceptoBIDTO(id));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/all", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/all")
     public Integer deleteAll() {
         try {
             return getBusiness().borrarTodasSimulaciones();
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
-
 }

@@ -5,15 +5,14 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -43,35 +42,35 @@ public class ControllerBIConcepto extends BasicController<ConceptosBIDTO, Concep
         return logger;
     }
 
-    @RequestMapping(path = "/getComboConceptos", method = RequestMethod.GET)
+    @GetMapping(path = "/getComboConceptos")
     public List<ConceptosBIDTO> getComboConceptos() {
         try {
             return getBusiness().getComboConceptos();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerCtaContables", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerCtaContables")
     public List<Long> obtenerCtaContables() {
         try {
             return getBusiness().obtenerCtaContables(new ConceptosBIDTO());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerConceptosPorTipo/{tipoConcepto}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerConceptosPorTipo/{tipoConcepto}")
     public List<ConceptosBIDTO> obtenerConceptosPorTipo(@PathVariable long tipoConcepto) {
         try {
             ConceptosBIDTO c = new ConceptosBIDTO();
             c.setTipConcepto(tipoConcepto);
             return getBusiness().obtenerConceptosPorTipo(c);
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
