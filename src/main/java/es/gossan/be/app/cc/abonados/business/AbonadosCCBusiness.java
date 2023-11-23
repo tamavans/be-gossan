@@ -3468,7 +3468,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             // Si no se definidos las propiedas Servicios o ServiciosBorrados o están vacías, cargamos los servicios que tenga configurado el abonado.
             //
             if (dto.getId() != null) {
-                dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+                dto.setServicios(abonadoServicioCCBusiness.obtenerTodosPorAbonado(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
             }
         } else {
             // Valido en este punto si los servicios son opcionales, ya que, solo quiero validar los servicios que nos envía.
@@ -3480,7 +3480,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             List<AbonadoServicioCCDTO> listAbonadoServicioBD = null;
 
             if (dto.getId() != null) {
-                listAbonadoServicioBD = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
+                listAbonadoServicioBD = abonadoServicioCCBusiness.obtenerTodosPorAbonado(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
             }
 
             if (listAbonadoServicioBD != null && !listAbonadoServicioBD.isEmpty()) {
@@ -3677,17 +3677,41 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     /**
-     * Valida que los abonados servicios son opcionales
-     * 
-     * @param listAbonadoServicio
-     *            Lista de servicos a asociar al abonado
+     * Valida que los abonados servicios son opcionales en alguno de los paquetes asignados al abonado
      */
     private void validarOpcionalAbonadoServicio(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
 
         if (abonado.getServicios() != null && !abonado.getServicios().isEmpty()) {
             List<Long> listServiciosOpcionales = new ArrayList<>(); // Lista con los servicios opcionales del paquete
+            List<Long> listPaquetesFindPaqueteServicio = new ArrayList<>(); // Almacena los id de los paquetes de los que ya hemos obtenido los
+                                                                            // servicios, la idea es no hacer más de una búsqueda por paquete.
 
+            // Obtengo los servicios del paquete actual del abonado
             List<PaqueteServicioMKDTO> listPaqueteServicio = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(abonado.getPaquete()));
+
+            if (listPaqueteServicio == null)
+                listPaqueteServicio = new ArrayList<>();
+
+            listPaquetesFindPaqueteServicio.add(abonado.getPaquete().getId());
+
+            // Si estamos modificando, obtengo los servicios de los distintos paquetes que ha tenido el abonado mirando el histórico
+            if (abonado.getId() != null) {
+                List<AbonadosCCDTO> listHistoricoAbonado = obtenerHistoricoAbonado(abonado);
+
+                for (AbonadosCCDTO historicoAbonadoLoop : listHistoricoAbonado) {
+
+                    if (!listPaquetesFindPaqueteServicio.contains(historicoAbonadoLoop.getPaquete().getId())) {
+
+                        List<PaqueteServicioMKDTO> listPaqueteServicioTemp = paqueteServicioMKBusiness
+                                .find(new PaqueteServicioMKDTO(historicoAbonadoLoop.getPaquete()));
+
+                        if (listPaqueteServicioTemp != null)
+                            listPaqueteServicio.addAll(listPaqueteServicioTemp);
+
+                        listPaquetesFindPaqueteServicio.add(historicoAbonadoLoop.getPaquete().getId());
+                    }
+                }
+            }
 
             if (listPaqueteServicio != null && !listPaqueteServicio.isEmpty()) {
                 for (PaqueteServicioMKDTO paqueteServicioLoop : listPaqueteServicio) {
