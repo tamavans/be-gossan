@@ -6,15 +6,16 @@ import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.almacen.business.IIVStocksCCBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -41,7 +42,7 @@ public class ControllerCCIVStock {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<IVStocksCCDTO> obtenerTodos() {
 
         List<IVStocksCCDTO> list = null;
@@ -49,11 +50,11 @@ public class ControllerCCIVStock {
             list = ivStocksCCBusiness.findAll(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }
@@ -66,17 +67,17 @@ public class ControllerCCIVStock {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{almacen}/{articulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/{almacen}/{articulo}")
     public IVStocksCCDTO obtenerById(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
             return ivStocksCCBusiness.findById(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -87,17 +88,17 @@ public class ControllerCCIVStock {
             @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<IVStocksCCDTO> search(@RequestBody IVStocksCCDTO dto) {
         try {
             return ivStocksCCBusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -109,25 +110,25 @@ public class ControllerCCIVStock {
             @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @RequestMapping(path = "/{almacen}/{articulo}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{almacen}/{articulo}")
     public void delete(@PathVariable Long articulo, @PathVariable Long almacen) {
         try {
             ivStocksCCBusiness.delete(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/calcularTotal/{almacen}/{articulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/calcularTotal/{almacen}/{articulo}")
     public Double calcularTotal(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
             return ivStocksCCBusiness.calcularTotal(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -139,11 +140,11 @@ public class ControllerCCIVStock {
      * @param dto
      * @return
      */
-    @RequestMapping(path = "/calcularAsignados/{almacen}/{articulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/calcularAsignados/{almacen}/{articulo}")
     public Double calcularAsignados(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
             return ivStocksCCBusiness.calcularAsignados(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -155,11 +156,11 @@ public class ControllerCCIVStock {
      * @param dto
      * @return
      */
-    @RequestMapping(path = "/calcularLibres/{almacen}/{articulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/calcularLibres/{almacen}/{articulo}")
     public Integer calcularLibres(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
             return ivStocksCCBusiness.calcularLibres(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -171,11 +172,11 @@ public class ControllerCCIVStock {
      * @param dto
      * @return
      */
-    @RequestMapping(path = "/calcularSinReferencia/{almacen}/{articulo}", method = RequestMethod.GET)
+    @GetMapping(path = "/calcularSinReferencia/{almacen}/{articulo}")
     public Integer calcularSinReferencia(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
             return ivStocksCCBusiness.calcularSinReferencia(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }

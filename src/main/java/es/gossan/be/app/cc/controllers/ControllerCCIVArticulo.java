@@ -14,7 +14,6 @@ import es.gossan.be.app.cc.almacen.business.IIVArticulosCCBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -51,7 +50,7 @@ public class ControllerCCIVArticulo extends BasicController<IVArticulosCCDTO, IV
             list = getBusiness().getComboArticulosCC();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -64,7 +63,7 @@ public class ControllerCCIVArticulo extends BasicController<IVArticulosCCDTO, IV
             IVArticulosCCDTO dto = new IVArticulosCCDTO();
             dto.setConcepto(new ConceptosBIDTO(id));
             return getBusiness().buscarPorConcepto(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -74,11 +73,11 @@ public class ControllerCCIVArticulo extends BasicController<IVArticulosCCDTO, IV
     public List<IVArticulosCCDTO> findArticuloMarcaModelo(@PathVariable String name) {
         try {
             return getBusiness().findArticuloMarcaModelo(new IVArticulosCCDTO(null, name));
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -86,11 +85,11 @@ public class ControllerCCIVArticulo extends BasicController<IVArticulosCCDTO, IV
     public IVArticulosCCDTO findByIdMin(@PathVariable Long id) {
         try {
             return getBusiness().findByIdMin(new IVArticulosCCDTO(id));
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 

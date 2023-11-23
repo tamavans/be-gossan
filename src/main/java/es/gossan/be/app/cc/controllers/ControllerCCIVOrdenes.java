@@ -24,7 +24,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness.ClassErrorEnum;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -65,11 +64,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
         return list;
     }
@@ -89,11 +88,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            logger.error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
@@ -111,11 +110,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception be) {
+            logger.error(be.getMessage(), be);
+            throw new InternalErrorException();
         }
     }
 
@@ -134,11 +133,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -157,11 +156,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -180,11 +179,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -207,11 +206,11 @@ public class ControllerCCIVOrdenes {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
