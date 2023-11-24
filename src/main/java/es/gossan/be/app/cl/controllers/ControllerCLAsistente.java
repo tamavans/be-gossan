@@ -3,15 +3,14 @@ package es.gossan.be.app.cl.controllers;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cl.business.IAsistenteCLBusiness;
 import es.gossan.be.app.cl.mapper.AsistenteCLMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.AsistenteCLDTO;
 import springfox.documentation.annotations.ApiIgnore;
@@ -40,11 +39,11 @@ public class ControllerCLAsistente extends BasicController<AsistenteCLDTO, Asist
         return logger;
     }
 
-    @RequestMapping(path = "/actualizarPantallaInicio", method = RequestMethod.PUT)
+    @PutMapping(path = "/actualizarPantallaInicio")
     public void actualizarPantallaInicio(@RequestBody AsistenteCLDTO dto) {
         try {
             getBusiness().actualizarPantallaInicio(dto);
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

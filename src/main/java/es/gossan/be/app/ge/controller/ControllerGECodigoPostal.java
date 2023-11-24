@@ -3,16 +3,16 @@ package es.gossan.be.app.ge.controller;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ge.direccion.business.ICodigoPostalGEBusiness;
 import es.gossan.be.app.ge.direccion.mapper.CodigoPostalGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -44,18 +44,19 @@ public class ControllerGECodigoPostal extends BasicController<CodigoPostalGEDTO,
     }
 
     @Override
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}")
+    // TO-DO No extender para evitar lanzar excepciones en métdos no implementados
     public CodigoPostalGEDTO obtenerPorID(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
     @Override
-    @RequestMapping(path = "/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
-    @RequestMapping(path = "/{codPostal}/{codLocalidad}", method = RequestMethod.GET)
+    @GetMapping(path = "/{codPostal}/{codLocalidad}")
     public CodigoPostalGEDTO obtenerPorID(@PathVariable String codPostal, @PathVariable Long codLocalidad) {
         try {
             CodigoPostalGEDTO codigoPostal = new CodigoPostalGEDTO();
@@ -64,15 +65,15 @@ public class ControllerGECodigoPostal extends BasicController<CodigoPostalGEDTO,
             return super.getBusiness().find(codigoPostal).get(0);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/{codPostal}/{codLocalidad}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{codPostal}/{codLocalidad}")
     public void delete(@PathVariable String codPostal, @PathVariable Long codLocalidad) {
         try {
             CodigoPostalGEDTO codigoPostal = new CodigoPostalGEDTO();
@@ -81,11 +82,11 @@ public class ControllerGECodigoPostal extends BasicController<CodigoPostalGEDTO,
             super.getBusiness().delete(codigoPostal);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 }

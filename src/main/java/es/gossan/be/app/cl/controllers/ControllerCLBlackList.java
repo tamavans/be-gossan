@@ -5,15 +5,14 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cl.business.IBlackListCLBusiness;
 import es.gossan.be.app.cl.mapper.BlackListCLMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
 
@@ -40,11 +39,11 @@ public class ControllerCLBlackList extends BasicController<BlackListCLDTO, Black
         return logger;
     }
 
-    @RequestMapping(path = "/findOR", method = RequestMethod.POST)
+    @PostMapping(path = "/findOR")
     public List<BlackListCLDTO> findOR(@RequestBody BlackListCLDTO dto) {
         try {
             return getBusiness().findOR(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }

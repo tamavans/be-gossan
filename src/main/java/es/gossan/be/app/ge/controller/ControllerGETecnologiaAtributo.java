@@ -3,9 +3,9 @@ package es.gossan.be.app.ge.controller;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ge.data.business.ITecnologiaAtributoGEBusiness;
@@ -33,7 +33,9 @@ public class ControllerGETecnologiaAtributo
         return new TecnologiaAtributoGEDTO(id, null); // delete by tecnología
     }
 
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @Override
+    @GetMapping(path = "/{id}")
+    // TO-DO No extender para evitar lanzar excepciones en métdos no implementados
     public TecnologiaAtributoGEDTO obtenerPorID(@PathVariable Long id) {
         throw new BadRequestException(); // no permitido, necesitaría tec + atrib
     }

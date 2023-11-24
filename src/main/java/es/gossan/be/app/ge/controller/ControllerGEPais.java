@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.ge.direccion.business.IPaisGEBusiness;
 import es.gossan.be.app.ge.direccion.mapper.PaisGEMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
 import es.gossan.common.utils.BEURI;
@@ -45,8 +44,8 @@ public class ControllerGEPais extends BasicController<PaisGEDTO, PaisGEMapper, I
     public List<PaisGEDTO> obtenerPaisDefault(@PathVariable String name) {
         try {
             return getBusiness().obtenerPaisDefault();
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }

@@ -3,9 +3,9 @@ package es.gossan.be.app.ge.controller;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
@@ -39,7 +39,7 @@ public class ControllerGEDireccion extends BasicController<DireccionCCDTO, Direc
         return logger;
     }
 
-    @RequestMapping(path = "/obtenerDireccionCliente/{codCliente}/{tipoDireccion}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerDireccionCliente/{codCliente}/{tipoDireccion}")
     public DireccionCCDTO obtenerDireccionCliente(@PathVariable Long codCliente, @PathVariable Long tipoDireccion) {
         try {
             return getBusiness().obtenerDireccionCliente(new ClienteCCDTO(codCliente));
