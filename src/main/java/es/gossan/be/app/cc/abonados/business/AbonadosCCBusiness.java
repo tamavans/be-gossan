@@ -1149,8 +1149,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                 abonadosServicioBIBusiness.create(asbi);
                             } else {
                                 if (asbiOriginal == null)
-                                    throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
-                                            BusinessErrorCode.ERROR_INTERNO.getCode());
+                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                                            "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
 
                                 // comparamso con cc, si ha cambios en cc los aplicamos en bi, en otro caso pasamos...
                                 if (!asccOriginal.equals(ascc)) {
@@ -1210,8 +1210,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                             }
 
                             if (asccOriginal.isbIndFacturable() && asbiOriginal == null)
-                                throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
-                                        BusinessErrorCode.ERROR_INTERNO.getCode());
+                                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                                        "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
 
                             if (asbiOriginal != null) {
                                 if (Boolean.TRUE.equals(dto.getHistorico())) {

@@ -475,8 +475,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
                 sbi.setIndProrrate(0);
                 abonadosServicioBIBusiness.modificarSuspension(sbi);
             } else {
-                throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
-                        BusinessErrorCode.ERROR_INTERNO.getCode());
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                        "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
             }
 
             if (activeAleaOnOff && dto.getAbonado().getCodProvision() != null) {
@@ -611,8 +611,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             if (sbi != null) {
                 abonadosServicioBIBusiness.eliminarSuspension(sbi);
             } else {
-                throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
-                        BusinessErrorCode.ERROR_INTERNO.getCode());
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                        "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
             }
 
             if (activeAleaOnOff && dto.getAbonado().getCodProvision() != null) {
