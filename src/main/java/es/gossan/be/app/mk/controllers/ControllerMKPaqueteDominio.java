@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.mk.business.IPaqueteDominioMKBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -41,11 +40,11 @@ public class ControllerMKPaqueteDominio {
             list = paqueteDominioMKBusiness.findAll(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }
@@ -53,7 +52,6 @@ public class ControllerMKPaqueteDominio {
     @GetMapping(path = "/{codPaquete}/{codDominio}")
     public PaqueteDominioMKDTO obtenerPorID(@PathVariable Long codPaquete, @PathVariable Long codDominio) {
         try {
-
             PaqueteDominioMKDTO pd = new PaqueteDominioMKDTO();
             pd.setPaquete(new PaquetesMKDTO(codPaquete));
             pd.setDominio(codDominio);
@@ -61,11 +59,11 @@ public class ControllerMKPaqueteDominio {
             return paqueteDominioMKBusiness.findById(pd);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -75,11 +73,11 @@ public class ControllerMKPaqueteDominio {
             return paqueteDominioMKBusiness.create(newParam);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -93,11 +91,11 @@ public class ControllerMKPaqueteDominio {
             paqueteDominioMKBusiness.delete(pd);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -110,11 +108,11 @@ public class ControllerMKPaqueteDominio {
             paqueteDominioMKBusiness.delete(pd);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -124,11 +122,11 @@ public class ControllerMKPaqueteDominio {
             return paqueteDominioMKBusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 }

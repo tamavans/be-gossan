@@ -46,7 +46,7 @@ public class ControllerGELocalidad extends BasicController<LocalidadGEDTO, Local
             loc.setName(name);
             return getBusiness().obtenerCombo(loc);
         } catch (Exception e) {
-            logger.error(be.getMessage(), e);
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }

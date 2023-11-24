@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.mk.business.ICuadrantesDescuentoMKBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -39,11 +38,11 @@ public class ControllerMKCuadranteDescuento {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -54,11 +53,11 @@ public class ControllerMKCuadranteDescuento {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -70,11 +69,11 @@ public class ControllerMKCuadranteDescuento {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -83,7 +82,7 @@ public class ControllerMKCuadranteDescuento {
         try {
 
             return this.cuadrantesDescuentoMKBusiness.obtenerPaqueteCuadrante(new CuadrantesDescuentoMKDTO(id));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -93,7 +92,7 @@ public class ControllerMKCuadranteDescuento {
     public List<String> obtenerAgrupacionCuadrante(@PathVariable Long id) {
         try {
             return this.cuadrantesDescuentoMKBusiness.obtenerAgrupacionCuadrante(new CuadrantesDescuentoMKDTO(id));
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -105,7 +104,7 @@ public class ControllerMKCuadranteDescuento {
             CuadrantesDescuentoMKDTO filtro = new CuadrantesDescuentoMKDTO(id);
             filtro.setCodAgrupacion(codAgrupacion);
             return this.cuadrantesDescuentoMKBusiness.obtenerAgrupacionCuadrante(filtro);
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

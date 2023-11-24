@@ -5,15 +5,17 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.mk.business.IPaqueteIncidenciaMKBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -29,7 +31,7 @@ public class ControllerMKPaqueteIncidencia {
     @Autowired
     private IPaqueteIncidenciaMKBusiness paqueteServicioMKBusiness;
 
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<PaqueteIncidenciaMKDTO> obtenerTodos() {
 
         List<PaqueteIncidenciaMKDTO> list = null;
@@ -37,16 +39,16 @@ public class ControllerMKPaqueteIncidencia {
             list = paqueteServicioMKBusiness.findAll(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }
 
-    @RequestMapping(path = "/{codPaquete}", method = RequestMethod.GET)
+    @GetMapping(path = "/{codPaquete}")
     public PaqueteIncidenciaMKDTO obtenerPorID(@PathVariable Long codPaquete) {
         try {
             PaqueteIncidenciaMKDTO paqueteIncidencia = new PaqueteIncidenciaMKDTO();
@@ -54,58 +56,58 @@ public class ControllerMKPaqueteIncidencia {
             return paqueteServicioMKBusiness.findById(paqueteIncidencia);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<PaqueteIncidenciaMKDTO> search(@RequestBody PaqueteIncidenciaMKDTO dto) {
         try {
             return paqueteServicioMKBusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.POST)
+    @PostMapping(path = "/")
     public PaqueteIncidenciaMKDTO create(@RequestBody PaqueteIncidenciaMKDTO newParam) {
         try {
             return paqueteServicioMKBusiness.create(newParam);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/", method = RequestMethod.PUT)
+    @PutMapping(path = "/")
     public PaqueteIncidenciaMKDTO update(@RequestBody PaqueteIncidenciaMKDTO modifyParam) {
 
         try {
             return paqueteServicioMKBusiness.modify(modifyParam);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/{codPaquete}", method = RequestMethod.DELETE)
+    @DeleteMapping(path = "/{codPaquete}")
     public void delete(@PathVariable Long codPaquete) {
         try {
             PaqueteIncidenciaMKDTO paqueteIncidencia = new PaqueteIncidenciaMKDTO();
@@ -113,12 +115,11 @@ public class ControllerMKPaqueteIncidencia {
             paqueteServicioMKBusiness.delete(paqueteIncidencia);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
-
 }
