@@ -257,7 +257,7 @@ public class IVCTOCCBusinessTest {
 
         Assertions.assertThat(error).isInstanceOf(ApiException.class).hasMessage(expectedMessage);
         Assertions.assertThat(((ApiException) error).getCode())
-                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0010.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
+                .isEqualTo(String.format("%s%s", ClassIdEnum.CLASS_0000.getCode(), GenericErrorEnum.ERROR_0002.getCode()));
     }
 
     @Test

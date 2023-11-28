@@ -201,10 +201,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private static final FSync<Long, AbonadosCCDTO, AbonadosCCDTO> modifySync = new FSync<>();
 
     private static final String ID = "id";
-    private static final String COD_SEC = "codSec";
     private static final String FEC_BAJA = "fecBaja";
     private static final String TXT_TERMINAL = "txtTerminal";
-    private static final String CLIENTE = "cliente";
     private static final String CLIENTE_ID = "cliente.id";
     private static final String ABONADO_OBS = "abonadoObs";
     private static final String ABONADO_OBS_FEC_OPERACION = "abonadoObs.fecOperacion";
@@ -2531,17 +2529,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (dto.getId() == null)
             throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, ID);
 
-        if (dto.getCodSec() == null)
-            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, COD_SEC);
-
-        if (dto.getFecBaja() == null)
-            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, FEC_BAJA);
-
-        if (dto.getCliente() == null)
-            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, CLIENTE);
-
-        if (dto.getCliente().getId() == null)
-            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, CLIENTE_ID);
+        dto = findById(dto);
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.BAJA_ABONADO)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
@@ -2594,7 +2582,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         entrada.setTxtOperacion(LogCCBusiness.OPERACION.ANULAR_BAJA_ABONADO.name());
         entrada.setClass(AbonadosCCBusiness.class);
         logCCBusiness.create(entrada);
-        entrada = null;
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ANULAR_BAJA_ABONADO);
 
