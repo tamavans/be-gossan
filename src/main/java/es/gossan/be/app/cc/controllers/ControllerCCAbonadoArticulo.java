@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoArticuloCCBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -132,7 +131,7 @@ public class ControllerCCAbonadoArticulo {
             dto.setAbonado(new AbonadosCCDTO());
             dto.getAbonado().setCliente(new ClienteCCDTO(codCliente));
             list = abonadoArticuloCCBusiness.obtenerMacClientes(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
@@ -143,7 +142,7 @@ public class ControllerCCAbonadoArticulo {
     public List<AbonadoArticuloCCDTO> obtenerArticulosInstalados(@RequestBody AbonadoArticuloCCDTO dto) {
         try {
             return abonadoArticuloCCBusiness.obtenerArticulosInstalados(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }

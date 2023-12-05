@@ -3,14 +3,13 @@ package es.gossan.be.app.sp.controller;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.sp.data.business.NotificacionesSPBusiness;
 import es.gossan.be.app.sp.data.mapper.NotificacionesSPMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
 
@@ -37,11 +36,11 @@ public class ControllerSPNotificaciones extends BasicController<NotificacionesSP
         return logger;
     }
 
-    @RequestMapping(path = "obtenerNotificacion", method = RequestMethod.POST)
+    @PostMapping(path = "obtenerNotificacion")
     public NotificacionesSPDTO obtenerNotificacion(NotificacionesSPDTO dto) {
         try {
             return getBusiness().obtenerNotificacion(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }

@@ -16,11 +16,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
@@ -116,26 +117,13 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         return filter;
     }
 
-    // @Override
-    // protected IncidenciasPasosSPDTO getObjectForDTO(IncidenciasPasosSPDTO dto) {
-    // IncidenciasPasosSPDTO incidencia = new IncidenciasPasosSPDTO();
-    // if (dto.getIncidencia() != null) {
-    // incidencia.setIncidencia(new IncidenciasSPDTO(dto.getIncidencia().getId()));
-    // if (dto.getIncidencia().getCliente() != null)
-    // incidencia.getIncidencia().setCliente(new ClienteCCDTO(dto.getIncidencia().getCliente().getId()));
-    // if (dto.getIncidencia().getAbonado() != null)
-    // incidencia.getIncidencia().setAbonado(new AbonadosCCDTO(dto.getIncidencia().getAbonado().getId()));
-    // }
-    // return incidencia;
-    // }
-
     @Override
     protected Logger getLogger() {
         return logger;
     }
 
     @Override
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}")
     public IncidenciasPasosSPDTO obtenerPorID(@PathVariable Long id) {
         try {
             IncidenciasPasosSPDTO i = getBusiness().findById(new IncidenciasPasosSPDTO(id));
@@ -145,15 +133,15 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/{id}/{codSeq}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}/{codSeq}")
     public IncidenciasPasosSPDTO obtenerPorID(@PathVariable Long id, @PathVariable Long codSeq) {
         try {
             IncidenciasPasosSPDTO ip = new IncidenciasPasosSPDTO(id);
@@ -163,11 +151,11 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             return ip;
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -193,76 +181,62 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
         }
     }
 
-    @RequestMapping(path = "/find4Home", method = RequestMethod.GET)
+    @GetMapping(path = "/find4Home")
     public List<IncidenciasPasosSPDTO> obtenerPorID() {
         try {
             UserDTO user = contextApp.getUser();
             List<AsignacionesSPDTO> asignaciones = null;
             List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness.find(new AsignacionesUsuariosSPDTO(null, user.getUsername()));
             if (asigusu != null && !asigusu.isEmpty()) {
-                asignaciones = new ArrayList<AsignacionesSPDTO>();
+                asignaciones = new ArrayList<>();
                 for (AsignacionesUsuariosSPDTO item : asigusu) {
                     asignaciones.add(item.getAsignacion());
                 }
             }
-            asigusu = null;
-
             IncidenciasPasosSPDTO filtroIPasos = new IncidenciasPasosSPDTO();
             filtroIPasos.setAsignaciones(asignaciones);
             return getBusiness().find4Home(filtroIPasos);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
-    //
-    // @RequestMapping(path = "/findTest", method = RequestMethod.GET)
-    // public List<IncidenciasPasosSPDTO> obtenerTest() {
-    // try {
-    // IncidenciasPasosSPDTO filtroIPasos = new IncidenciasPasosSPDTO();
-    // filtroIPasos.setEstado(new EstadosSPDTO(1l));
-    // return getBusiness().find(filtroIPasos);
-    // } catch (BusinessException | RuleException e) {
-    // getLogger().error(e.getMessage(), e);
-    // throw new InternalErrorException();
-    // }
-    // }
 
-    @RequestMapping(path = "/avanzarIncidencia", method = RequestMethod.PUT)
+    @PutMapping(path = "/avanzarIncidencia")
     public void avanzarIncidencia(@RequestBody IncidenciasPasosSPDTO dto) {
         try {
             getBusiness().avanzarIncidencia(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerHistorico/{codIncidencia}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerHistorico/{codIncidencia}")
     public List<IncidenciasPasosSPDTO> obtenerHistorico(@PathVariable Long codIncidencia) {
         try {
             return getBusiness().obtenerHistorico(new IncidenciasPasosSPDTO(codIncidencia));
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/calendarioIncidencias", method = RequestMethod.POST)
+    @PostMapping(path = "/calendarioIncidencias")
     public List<IncidenciasPasosSPDTO> calendarioIncidencias(@RequestBody IncidenciasPasosSPDTO dto) {
         try {
             return getBusiness().calendarioIncidencias(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/search/info-extra/{size}", method = RequestMethod.POST)
+    @PostMapping(path = "/search/info-extra/{size}")
     public List<IncidenciasPasosSPDTO> search(@RequestBody IncidenciasPasosSPDTO dto, @PathVariable int size) {
         List<IncidenciasPasosSPDTO> list = null;
         try {
@@ -271,97 +245,82 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 getBusiness().loadExtraData(list, 0, size);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
         return list;
     }
 
-    @RequestMapping(path = "/search/tech", method = RequestMethod.POST)
+    @PostMapping(path = "/search/tech")
     public List<IncidenciasPasosSPDTO> searchTech(@RequestBody IncidenciasPasosSPDTO dto) {
         try {
             return getBusiness().searchTech(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/obtenerCodSecMax/{codIncidencia}", method = RequestMethod.GET)
+    @GetMapping(path = "/obtenerCodSecMax/{codIncidencia}")
     public Long obtenerCodSecMax(@PathVariable Long codIncidencia) {
         try {
             return getBusiness().obtenerCodSecMax(new IncidenciasPasosSPDTO(codIncidencia));
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/lanzarNotificaciones", method = RequestMethod.POST)
+    @PostMapping(path = "/lanzarNotificaciones")
     public void lanzarNotificaciones(@RequestBody IncidenciasPasosSPDTO dto) {
         try {
             getBusiness().lanzarNotificaciones(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
 
     }
 
-    @RequestMapping(path = "/lanzarNotificaciones/{preSubject}", method = RequestMethod.POST)
+    @PostMapping(path = "/lanzarNotificaciones/{preSubject}")
     public void lanzarNotificacionesSubject(@RequestBody IncidenciasPasosSPDTO dto, @PathVariable String preSubject) {
         try {
             getBusiness().lanzarNotificaciones(dto, preSubject);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/loadExtraData", method = RequestMethod.POST)
+    @PostMapping(path = "/loadExtraData")
     public List<IncidenciasPasosSPDTO> loadExtraData(@RequestBody List<IncidenciasPasosSPDTO> list) {
         try {
             if (list != null && !list.isEmpty())
                 getBusiness().loadExtraData(list, 0, list.size());
             return list;
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
 
     }
-    //
-    // @RequestMapping(path = "/generarInforme/{informe}/{codIncidencia}", method = RequestMethod.GET)
-    // public InputStream generarInforme(@PathVariable String informe, @PathVariable Long codIncidencia) throws BusinessException, RuleException {
-    // InputStream is = null;
-    // try {
-    // byte[] data = getBusiness().generarInforme(informe, codIncidencia);
-    // if (data != null) {
-    // is = new ByteArrayInputStream(data);
-    // }
-    // } catch (BusinessException e) {
-    // getLogger().error(e.getMessage(), e);
-    // throw new InternalErrorException();
-    // }
-    // return is;
-    // }
 
-    @RequestMapping(path = "/generarInformeNotificacion", method = RequestMethod.POST)
+    @PostMapping(path = "/generarInformeNotificacion")
     public InputStream generarInformeNotificacion(@RequestBody IncidenciasPasosSPDTO dto) {
         InputStream is = null;
         try {
@@ -377,16 +336,16 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return is;
     }
 
-    @RequestMapping(path = "/envioInformeNotificacion", method = RequestMethod.POST)
+    @PostMapping(path = "/envioInformeNotificacion")
     public void envioInformeNotificacion(@RequestBody IncidenciasPasosSPDTO dto) {
         if (dto.getIncidencia() == null || dto.getIncidencia().getCliente() == null
                 || StringUtils.isBlank(dto.getIncidencia().getCliente().getTxtEmail()))
@@ -410,7 +369,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             notif = notificacionesSPBusiness.obtenerNotificacion(notif);
             String locale = clienteCCBusiness.obtenerLocale(dto.getIncidencia().getCliente());
 
-            Map<String, String> map = new HashMap<String, String>();
+            Map<String, String> map = new HashMap<>();
 
             if (notif != null && !StringUtils.isBlank(notif.getAsunto())) {
                 mdto.setSubject(notif.getAsunto());
@@ -483,15 +442,15 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/firmarIncidencia", method = RequestMethod.POST)
+    @PostMapping(path = "/firmarIncidencia")
     public void firmarIncidencia(@RequestBody GestionDocumentalCCDTO dto) {
         if (dto.getBinFichero() == null && dto.getCodIncidencia() == null)
             throw new BadRequestException();
@@ -512,11 +471,11 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             gestionDocumentalCCBusiness.create(item);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -524,7 +483,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
     public void anvanzarIncidenciaTrabajo(@RequestBody IncidenciasPasosSPDTO dto) {
         try {
             getBusiness().anvanzarIncidenciaTrabajo(dto);
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

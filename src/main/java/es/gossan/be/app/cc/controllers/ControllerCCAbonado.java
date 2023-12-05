@@ -139,7 +139,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void actualizarAboandoIPTV(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().actualizarAboandoIPTV(dto);
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

@@ -20,6 +20,7 @@ import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -127,13 +128,13 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
                     getBusiness().cambiarSistemaPago(item);
                 }
             }
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+        } catch (RuleException re) {
+            throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception re) {
-            throw new UnprocessableEntity(re.getMessage());
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 

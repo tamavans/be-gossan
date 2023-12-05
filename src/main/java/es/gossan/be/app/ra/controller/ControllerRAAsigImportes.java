@@ -15,7 +15,6 @@ import es.gossan.be.app.ra.tarificacion.business.IAsigImportesRABusiness;
 import es.gossan.be.app.ra.tarificacion.mapper.AsigImportesRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -49,7 +48,7 @@ public class ControllerRAAsigImportes extends BasicController<AsigImportesRADTO,
     public List<AsigImportesRADTO> findExportar(@RequestBody AsigImportesRADTO dto) {
         try {
             return getBusiness().findExportar(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }

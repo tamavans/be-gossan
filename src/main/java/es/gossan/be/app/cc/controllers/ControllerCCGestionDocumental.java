@@ -18,7 +18,6 @@ import es.gossan.be.app.cc.clientes.business.IMigraGestionDocumental;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -155,11 +154,11 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             migraGestionDocumental.migra(new MigraGestionDocumentalCCDTO());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            getLogger().error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 }

@@ -16,7 +16,6 @@ import es.gossan.be.app.it.lleidaNet.business.LleidaNetBusiness;
 import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
 import es.gossan.be.app.it.vidsigne.business.VIDsignerBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -39,13 +38,14 @@ public class ControllerRESignature {
     private VIDsignerBusiness vIDsignerBusiness;
 
     public ControllerRESignature() {
+        // No hacemos nada
     }
 
     @GetMapping(path = "/lleida-net/config")
     public List<ConfigDTO> lleidaNetGetConfigList() {
         try {
             return lleidaNetBusiness.getConfigList();
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -56,13 +56,13 @@ public class ControllerRESignature {
             @PathVariable(name = "cliente") Long codCliente) {
         try {
             lleidaNetBusiness.sign(configId, streamContrato, codCliente, null);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -71,13 +71,13 @@ public class ControllerRESignature {
             @PathVariable(name = "cliente") Long codCliente, @PathVariable(name = "abonado") Long codAbonado) {
         try {
             lleidaNetBusiness.sign(configId, streamContrato, codCliente, codAbonado);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -85,13 +85,13 @@ public class ControllerRESignature {
     public void lleidaNetNotification(@RequestBody NotificationDTO dto) {
         try {
             lleidaNetBusiness.notification(dto);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException e) {
             throw new UnprocessableEntity(e.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -104,7 +104,7 @@ public class ControllerRESignature {
     public List<ItemDTO<String>> vIDsignerGetDevicesList() {
         try {
             return vIDsignerBusiness.getDevicesList();
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -114,13 +114,13 @@ public class ControllerRESignature {
     public void vIDsignerEmailAndAmsSign(@RequestBody StreamDTO streamContrato, @PathVariable(name = "cliente") Long codCliente) {
         try {
             vIDsignerBusiness.emailAndAmsSign(streamContrato, codCliente);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -129,13 +129,13 @@ public class ControllerRESignature {
             @PathVariable(name = "abonado") Long codAbonado) {
         try {
             vIDsignerBusiness.emailAndAmsSign(streamContrato, codCliente, codAbonado);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -144,13 +144,13 @@ public class ControllerRESignature {
             @PathVariable(name = "cliente") Long codCliente) {
         try {
             vIDsignerBusiness.bioSign(streamContrato, deviceName, codCliente);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -159,13 +159,13 @@ public class ControllerRESignature {
             @PathVariable(name = "cliente") Long codCliente, @PathVariable(name = "abonado") Long codAbonado) {
         try {
             vIDsignerBusiness.bioSign(streamContrato, deviceName, codCliente, codAbonado);
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 }

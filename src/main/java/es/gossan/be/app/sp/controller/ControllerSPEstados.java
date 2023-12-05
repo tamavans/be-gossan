@@ -16,7 +16,7 @@ import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 @RequestMapping("/app/sp/estado")
 public class ControllerSPEstados extends BasicController<EstadosSPDTO, EstadosSPMapper, IEstadosSPBusiness> {
 
-    private static Logger logger = Logger.getLogger(EstadosSPDTO.class);
+    private static Logger logger = Logger.getLogger(ControllerSPEstados.class);
 
     @Override
     @Autowired

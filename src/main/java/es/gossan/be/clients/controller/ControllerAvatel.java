@@ -43,11 +43,11 @@ public class ControllerAvatel {
         } catch (RuleException re) {
             logger.warn(re.getMessage(), re);
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -57,7 +57,7 @@ public class ControllerAvatel {
         try {
             validarDatosEntrada(abonadoDTO);
             return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO);
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

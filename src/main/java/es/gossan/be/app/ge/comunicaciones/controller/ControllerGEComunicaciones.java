@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -40,11 +39,11 @@ public class ControllerGEComunicaciones {
             return comunicacionesBusiness.generarComunicacionesDevoluciones();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
@@ -52,7 +51,7 @@ public class ControllerGEComunicaciones {
     public Long avanzarIncidenciasEnBloque(@RequestBody ComunicacionesDTO dto) {
         try {
             return comunicacionesBusiness.avanzarIncidenciasEnBloque(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
