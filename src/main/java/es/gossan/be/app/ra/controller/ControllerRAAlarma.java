@@ -7,15 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.app.ra.alarmas.mapper.AlarmasRAMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
@@ -50,7 +49,7 @@ public class ControllerRAAlarma extends BasicController<AlarmasRADTO, AlarmasRAM
             AlarmasRADTO dto = new AlarmasRADTO();
             dto.setCliente(new ClienteCCDTO(codCliente));
             return getBusiness().obtenerAlarmasSMS(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
@@ -60,17 +59,17 @@ public class ControllerRAAlarma extends BasicController<AlarmasRADTO, AlarmasRAM
     public List<AlarmasRADTO> obtenerAvisosPendientes() {
         try {
             return getBusiness().obtenerAvisosPendientes();
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/marcarEjecutada", method = RequestMethod.PUT)
+    @PutMapping(path = "/marcarEjecutada")
     public void updateProcesoEnvioAlarmaCliente(@RequestBody AlarmasRADTO dto) {
         try {
             getBusiness().updateProcesoEnvioAlarmaCliente(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }

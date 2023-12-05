@@ -5,10 +5,11 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ra.llamadas.business.IAnomaliaRABusiness;
@@ -26,41 +27,41 @@ public class ControllerRAAnomalias {
     @Autowired
     private IAnomaliaRABusiness anomaliaRABusiness;
 
-    @RequestMapping(path = "/prepararRetasa", method = RequestMethod.POST)
+    @PostMapping(path = "/prepararRetasa")
     public void prepararRetasa(@RequestBody AnomaliaRADTO dto) {
         try {
             anomaliaRABusiness.prepararRetasa(dto);
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/consultaTotalAnomalias/{codAnomalia}", method = RequestMethod.GET)
+    @GetMapping(path = "/consultaTotalAnomalias/{codAnomalia}")
     public Long consultaTotalAnomalias(@PathVariable Long codAnomalia) {
         try {
             return anomaliaRABusiness.consultaTotalAnomalias(new AnomaliaRADTO(codAnomalia, null));
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/consultaTotalAnomalias/{codAnomalia}/{codCarrier}", method = RequestMethod.GET)
+    @GetMapping(path = "/consultaTotalAnomalias/{codAnomalia}/{codCarrier}")
     public Long consultaTotalAnomalias(@PathVariable Long codAnomalia, @PathVariable Long codCarrier) {
         try {
             return anomaliaRABusiness.consultaTotalAnomalias(new AnomaliaRADTO(codAnomalia, codCarrier));
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/consultaAgrupadaAnomalias", method = RequestMethod.GET)
+    @GetMapping(path = "/consultaAgrupadaAnomalias")
     public List<AnomaliaRADTO> consultaAgrupadaAnomalias() throws BusinessException {
         try {
             return anomaliaRABusiness.consultaAgrupadaAnomalias();
-        } catch (BusinessException be) {
+        } catch (Exception be) {
             logger.error(be.getMessage(), be);
             throw new InternalErrorException();
         }

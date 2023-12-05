@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.ra.llamadas.business.ICDRClaseRABusiness;
 import es.gossan.be.app.ra.llamadas.mapper.CDRClaseRAMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.CDRClaseCargarRADTO;
 import es.gossan.common.dto.app.ra.llamadas.CDRClaseRADTO;
@@ -46,7 +45,7 @@ public class ControllerRACdrClase extends BasicController<CDRClaseRADTO, CDRClas
     public List<String> cargar(@RequestBody CDRClaseCargarRADTO dto) {
         try {
             return getBusiness().cargar(dto);
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }

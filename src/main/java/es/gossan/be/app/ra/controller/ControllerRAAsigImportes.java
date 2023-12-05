@@ -61,11 +61,11 @@ public class ControllerRAAsigImportes extends BasicController<AsigImportesRADTO,
             getBusiness().modifyAll(dtoList);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 

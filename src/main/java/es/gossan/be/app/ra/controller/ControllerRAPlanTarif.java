@@ -5,15 +5,15 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -32,7 +32,7 @@ public class ControllerRAPlanTarif {
     @Autowired
     private IPlanTarifRABusiness planTarifRABusiness;
 
-    @RequestMapping(path = "/", method = RequestMethod.GET)
+    @GetMapping(path = "/")
     public List<PlanTarifRADTO> obtenerTodos() {
 
         List<PlanTarifRADTO> list = null;
@@ -40,64 +40,64 @@ public class ControllerRAPlanTarif {
             list = planTarifRABusiness.findAll(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
         return list;
     }
 
-    @RequestMapping(path = "/{id}", method = RequestMethod.GET)
+    @GetMapping(path = "/{id}")
     public PlanTarifRADTO obtenerPorID(@PathVariable String id) {
         try {
             return planTarifRABusiness.findById(new PlanTarifRADTO(id));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<PlanTarifRADTO> search(@RequestBody PlanTarifRADTO dto) {
         try {
             return planTarifRABusiness.find(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/exportarPlanTarifarioCSV", method = RequestMethod.POST)
+    @PostMapping(path = "/exportarPlanTarifarioCSV")
     public StreamDTO exportarPlanTarifarioCSV(@RequestBody PlanTarifRADTO dto) {
         try {
             return planTarifRABusiness.exportarPlanTarifarioCSV(dto);
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/exportarPlanTarifario", method = RequestMethod.POST)
+    @PostMapping(path = "/exportarPlanTarifario")
     public List<PlanTarifExportDTO> exportarPlanTarifario(@RequestBody PlanTarifRADTO dto) {
         try {
             return planTarifRABusiness.exportarPlanTarifario(dto);
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
