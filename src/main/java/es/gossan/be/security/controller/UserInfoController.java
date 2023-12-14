@@ -5,8 +5,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.security.JwtTokenUtil;
@@ -23,7 +22,7 @@ public class UserInfoController {
     @Autowired
     private UserDetailsService userDetailsService;
 
-    @RequestMapping(path = "/user-info", method = RequestMethod.GET)
+    @GetMapping(path = "/user-info")
     @PreAuthorize("isAuthenticated()")
     public UserDTO getAuthenticatedUser(HttpServletRequest request) {
         String token = request.getHeader(Constantes.Header.AUTH);

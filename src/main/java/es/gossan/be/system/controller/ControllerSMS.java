@@ -3,9 +3,10 @@ package es.gossan.be.system.controller;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.exceptions.BusinessException;
@@ -26,13 +27,13 @@ public class ControllerSMS {
     @Autowired
     private ISMSFacade smsFacade;
 
-    @RequestMapping(path = "/enviar", method = RequestMethod.POST)
+    @PostMapping(path = "/enviar")
     public void enviar(@RequestBody SMSDTO smsdto) {
         try {
             smsFacade.enviar(smsdto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
@@ -45,13 +46,13 @@ public class ControllerSMS {
      * @return
      * @throws BusinessException
      */
-    @RequestMapping(path = "/consultar", method = RequestMethod.GET)
+    @GetMapping(path = "/consultar")
     public SMSDTO consulta() {
         try {
             return smsFacade.consulta();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

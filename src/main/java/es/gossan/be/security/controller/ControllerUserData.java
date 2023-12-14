@@ -3,9 +3,9 @@ package es.gossan.be.security.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.config.ContextApp;
@@ -26,12 +26,12 @@ public class ControllerUserData {
     @Autowired
     private GossanUserDetailsBusiness userDetailsService;
 
-    @RequestMapping(path = "/passwd/{oldPasswd}", method = RequestMethod.POST)
+    @PostMapping(path = "/passwd/{oldPasswd}")
     public void updatePasswd(@RequestBody UserDTO user, @PathVariable String oldPasswd) {
         userDetailsService.changePassword(oldPasswd, user.getPassword());
     }
 
-    @RequestMapping(path = "/personalData", method = RequestMethod.POST)
+    @PostMapping(path = "/personalData")
     public void updatePersonalData(@RequestBody UserDTO user) {
         GosUserDTO guser = contextApp.getUser();
         userDetailsService.updatePersonalNameFormUser(guser.getUsername(), user.getPersonalName());

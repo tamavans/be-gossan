@@ -5,13 +5,13 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -31,21 +31,22 @@ public class ControllerLucene {
     private IGosLuceneBusiness gosLuceneBusiness;
 
     public ControllerLucene() {
+        // No hacemos nada
     }
 
-    @RequestMapping(path = "/search/{queryString}", method = RequestMethod.GET)
+    @GetMapping(path = "/search/{queryString}")
     public List<GosLuceneDataDTO> search(@PathVariable String queryString) {
         try {
             return gosLuceneBusiness.search(new GosLuceneQueryDTO(queryString));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/search", method = RequestMethod.POST)
+    @PostMapping(path = "/search")
     public List<GosLuceneDataDTO> search(@RequestBody GosLuceneQueryDTO query) {
         try {
             if (query.getFields() != null && query.getFields().length > 0)
@@ -54,17 +55,17 @@ public class ControllerLucene {
                 return gosLuceneBusiness.search(query);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/index/all", method = RequestMethod.POST)
+    @PostMapping(path = "/index/all")
     public void indexAll() {
         try {
             gosLuceneBusiness.indexar();
-        } catch (BusinessException ex) {
+        } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new InternalErrorException();
         }

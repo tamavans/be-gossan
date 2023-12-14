@@ -10,11 +10,11 @@ import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
@@ -81,7 +81,7 @@ public class ControllerEmagina {
     @Autowired
     private IEmaginaMigracionGDBusiness emaginaMigracionGDBusiness;
 
-    @RequestMapping(path = "/confirmacion-contrato", method = RequestMethod.POST)
+    @PostMapping(path = "/confirmacion-contrato")
     public ConfirmacionContratoDTO procesoInstalacion(@RequestBody RecepcionConfirmacionContrato dto) {
         ConfirmacionContratoDTO response = new ConfirmacionContratoDTO();
         Long idDocumento = null;
@@ -120,32 +120,32 @@ public class ControllerEmagina {
                 response.setCode(HttpStatus.SC_OK);
             } catch (RuleException re) {
                 throw new UnprocessableEntity(re.getMessage());
-            } catch (BusinessException ex) {
-                logger.error(ex.getMessage(), ex);
-                throw new InternalErrorException();
             } catch (ApiException ae) {
                 throw new UnprocessableEntity(ae.getMessage(), ae);
+            } catch (Exception ex) {
+                logger.error(ex.getMessage(), ex);
+                throw new InternalErrorException();
             }
         }
 
         return response;
     }
 
-    @RequestMapping(path = "/tv-up/instalacion/{codCliente}", method = RequestMethod.POST)
+    @PostMapping(path = "/tv-up/instalacion/{codCliente}")
     public void instalacionTVUP(@PathVariable Long codCliente) {
         try {
             emaginaProcessBusiness.instalacionTVUP(codCliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/gen-pay-sign/{factura}", method = RequestMethod.GET)
+    @GetMapping(path = "/gen-pay-sign/{factura}")
     public PayDTO genPayWithSign(@PathVariable Long factura) {
         try {
             FacturaBIDTO f = facturaBIBusiness.findHeader(new FacturaBIDTO(factura));
@@ -167,15 +167,15 @@ public class ControllerEmagina {
             }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/process-pay-sign", method = RequestMethod.POST)
+    @PostMapping(path = "/process-pay-sign")
     public void processPaySign(@RequestBody RedSysResponseDTO dto) {
         String factura = "";
         try {
@@ -186,7 +186,7 @@ public class ControllerEmagina {
                 sageBusiness.pagarFactura(factura);
             }
         } catch (BusinessException | RuleException | ApiException e) {
-            logger.error("PARAMS: " + String.valueOf(dto.getParams()) + " SIGN: " + String.valueOf(dto.getSignature()));
+            logger.error("PARAMS: " + dto.getParams() + " SIGN: " + dto.getSignature());
             logger.error(e.getMessage(), e);
 
             try {
@@ -211,116 +211,119 @@ public class ControllerEmagina {
                 logger.error(ex.getMessage(), ex);
             }
             throw new InternalErrorException();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/impagados/gestion", method = RequestMethod.POST)
+    @PostMapping(path = "/impagados/gestion")
     public void gestionarImpagados() {
         try {
             emaginaImpagadoBusiness.gestionarImpagados();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/impagados/gestion-no-alarmado", method = RequestMethod.POST)
+    @PostMapping(path = "/impagados/gestion-no-alarmado")
     public void gestionarImpagadosNoSage() {
         try {
             emaginaImpagadoBusiness.gestionarImpagadosNoSage();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/fin-de-semana/contratacion-diaria", method = RequestMethod.POST)
+    @PostMapping(path = "/fin-de-semana/contratacion-diaria")
     public void actualizarContratacionDiaria() {
         try {
             emaginaFinesDeSemanaBusiness.actualizarContratacionDiaria();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/fin-de-semana/contratacion-servicio-diario", method = RequestMethod.POST)
+    @PostMapping(path = "/fin-de-semana/contratacion-servicio-diario")
     public void contratacionServicioDiario(@RequestBody InfoContratacion info) {
         try {
             emaginaFinesDeSemanaBusiness.contratacionServicioDiario(info);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/fin-de-semana/anular-contratacion-servicio-diario", method = RequestMethod.POST)
+    @PostMapping(path = "/fin-de-semana/anular-contratacion-servicio-diario")
     public void anularDiasContratados(@RequestBody InfoContratacion info) {
         try {
             emaginaFinesDeSemanaBusiness.anularDiasContratados(info);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/fin-de-semana/informacion-paquete/{codCliente}", method = RequestMethod.GET)
+    @GetMapping(path = "/fin-de-semana/informacion-paquete/{codCliente}")
     public List<InfoContratacion> recuperarInformacionPaquete(@PathVariable Long codCliente) {
         try {
             return emaginaFinesDeSemanaBusiness.recuperarInformacionPaquete(new ClienteCCDTO(codCliente));
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/tv-up/contratar-emagina-tv-nadal-21/{codCliente}", method = RequestMethod.POST)
+    @PostMapping(path = "/tv-up/contratar-emagina-tv-nadal-21/{codCliente}")
     public void contratarEmaginaTvNadal21(@PathVariable Long codCliente) {
         try {
             emaginaNadal21Business.contratarEmaginaTvNadal21(codCliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
-    @RequestMapping(path = "/tv-up/control-emagina-tv-nadal-21/{meses}/{dias}", method = RequestMethod.POST, produces = "text/plain")
+    @PostMapping(path = "/tv-up/control-emagina-tv-nadal-21/{meses}/{dias}", produces = "text/plain")
     public String controlEmaginaTvNadal21(@PathVariable Integer meses, @PathVariable Integer dias) {
         try {
             return emaginaNadal21Business.controlEmaginaTvNadal21(meses, dias);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -330,11 +333,11 @@ public class ControllerEmagina {
             emaginaMigracionGDBusiness.controlMigracionGestionDocumental(null);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 
@@ -344,11 +347,11 @@ public class ControllerEmagina {
             emaginaMigracionGDBusiness.controlMigracionGestionDocumental(codCliente);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new InternalErrorException();
         }
     }
 }

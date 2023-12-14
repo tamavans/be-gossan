@@ -4,9 +4,6 @@ import java.io.Serializable;
 
 public class CatalogConfigResponseDTO implements Serializable {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 7530594677392509358L;
 
     private Long codPaquete;
