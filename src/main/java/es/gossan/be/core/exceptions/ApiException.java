@@ -32,13 +32,8 @@ public class ApiException extends BusinessInternalException {
         this.code = ErrorManagement.exceptionCode(classId, classError);
     }
 
-    public ApiException(ClassIdEnum classId, IClassErrorEnum classError, String field) {
-        super(ErrorManagement.exceptionMessage(classError, field));
-        this.code = ErrorManagement.exceptionCode(classId, classError);
-    }
-
-    public ApiException(ClassIdEnum classId, IClassErrorEnum classError, String field, Object value) {
-        super(ErrorManagement.exceptionMessage(classError, field, value.toString()));
+    public ApiException(ClassIdEnum classId, IClassErrorEnum classError, Object... value) {
+        super(ErrorManagement.exceptionMessage(classError, value));
         this.code = ErrorManagement.exceptionCode(classId, classError);
     }
 

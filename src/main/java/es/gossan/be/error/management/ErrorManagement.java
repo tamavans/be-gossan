@@ -23,14 +23,9 @@ public class ErrorManagement {
         return classError.getDescription();
     }
 
-    public static final String exceptionMessage(IClassErrorEnum classError, String field) {
+    public static final String exceptionMessage(IClassErrorEnum classError, Object... value) {
 
-        return String.format(classError.getDescription(), field);
-    }
-
-    public static final String exceptionMessage(IClassErrorEnum classError, String field, String value) {
-
-        return String.format(classError.getDescription(), field, value);
+        return String.format(classError.getDescription(), value);
     }
 
     public static final String exceptionCode(ClassIdEnum classId, IClassErrorEnum classError) {
