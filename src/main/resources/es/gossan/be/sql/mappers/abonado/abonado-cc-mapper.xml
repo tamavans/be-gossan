@@ -807,7 +807,8 @@
             c.TXT_LAST_APELLIDO as "txtLastApellido",
             c.TXT_EMAIL as "TXT_EMAIL",
             c.TXT_NUMTELF1, 
-            c.TXT_NUMTELF2
+            c.TXT_NUMTELF2,
+            c.COD_NUM_SERIE
         FROM CC_ABONADOS AB INNER JOIN CC_CLIENTES C ON (AB.COD_CLIENTE = C.COD_CLIENTE)
               INNER JOIN CC_DIRECCION dir ON (ab.COD_DIRECCION = dir.COD_DIRECCION)
               INNER JOIN CC_TIPO_DIRECCION tdir ON (dir.cod_tipo_direccion = tdir.cod_tipo_direccion)
@@ -2210,6 +2211,11 @@
         <result column="TXT_EMAIL" property="txtEmail" javaType="String" />
         <result column="TXT_NUMTELF1" property="txtNumtelf1" javaType="String" />
         <result column="TXT_NUMTELF2" property="txtNumtelf2" javaType="String" />
+        
+        
+        <association property="numSerie" javaType="NumSerieBIDTO">
+            <result column="COD_NUM_SERIE" property="id" javaType="long" />
+        </association>
     </resultMap>
 
 

@@ -111,6 +111,9 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException, ApiException;
 
+    /**
+     * Realizada un findFineGranular y devuelve directamente los datos obtenidos del base de datos.
+     */
     List<AbonadosCCDTO> threadFindGranular(AbonadosCCDTO criteria) throws BusinessException;
 
     AbonadosCCDTO getMinimalById(AbonadosCCDTO dto) throws BusinessException;
