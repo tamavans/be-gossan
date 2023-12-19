@@ -21,7 +21,15 @@ public enum GenericErrorEnum implements IClassErrorEnum {
     /**
      * Description: El valor del campo %s no puede ser menor que 1
      */
-    ERROR_0005("0005", "El valor del campo %s no puede ser menor que 1"); //
+    ERROR_0005("0005", "El valor del campo %s no puede ser menor que 1"), //
+    /**
+     * Description: El campo %s debe tener como mínimo %s caracteres
+     */
+    ERROR_0006("0006", "El campo %s debe tener como mínimo %s caracteres"), //
+    /**
+     * Description: El campo %s debe tener como máximo %s caracteres
+     */
+    ERROR_0007("0007", "El campo %s debe tener como máximo %s caracteres"); //
 
     private final String code;
     private final String description;
@@ -31,10 +39,12 @@ public enum GenericErrorEnum implements IClassErrorEnum {
         this.description = description;
     }
 
+    @Override
     public String getDescription() {
         return description;
     }
 
+    @Override
     public String getCode() {
         return code;
     }

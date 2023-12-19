@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -45,6 +46,8 @@ public class ControllerUserManager {
             userDetailsService.createUser(user);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception ex) {
             throw new InternalErrorException();
         }
@@ -52,7 +55,13 @@ public class ControllerUserManager {
 
     @PutMapping(path = "/user/")
     public void updateExtendsUser(@RequestBody UserDTO user) {
-        userDetailsService.updateExtendsUser(GosUserDTO.build(user));
+        try {
+            userDetailsService.updateExtendsUser(GosUserDTO.build(user));
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception ex) {
+            throw new InternalErrorException();
+        }
     }
 
     @GetMapping(path = "/user/find-user-name/{username}")
