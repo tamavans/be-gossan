@@ -667,6 +667,7 @@
         c.TXT_APELLIDO as "txtApellido",
         c.TXT_LAST_APELLIDO as "txtLastApellido",
         c.IND_FORMAPAGO as "indFormapago",
+        c.TXT_NUMFORMATOPAGO as "txtNumformatopago",
         c.FEC_HASTA_NUMFORMATOPAGO,
         c.COD_TIPINDFISCAL as "codTipindfiscal",
         c.TXT_INDFISCAL as "txtIndfiscal",
@@ -737,10 +738,8 @@
         c.TXT_APELLIDO as "txtApellido",
         c.TXT_LAST_APELLIDO as "txtLastApellido",
         c.IND_FORMAPAGO as "indFormapago",
-        <if test="mostrarCCC != null and mostrarCCC">
-            c.TXT_NUMFORMATOPAGO as "txtNumformatopago",
-            c.FEC_HASTA_NUMFORMATOPAGO,
-        </if>
+        c.TXT_NUMFORMATOPAGO as "txtNumformatopago",
+        c.FEC_HASTA_NUMFORMATOPAGO,
         c.COD_TIPINDFISCAL as "codTipindfiscal",
         c.TXT_INDFISCAL as "txtIndfiscal",
         c.COD_CATCLIENTE as "codCatcliente",
