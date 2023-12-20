@@ -14,14 +14,8 @@ import es.gossan.excel.exception.ExcelException;
 @RequestScope
 public class ExcelFacade implements IExcelFacade {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 6245513583993374655L;
 
-    /**
-     * {@inheritDoc}
-     */
     public byte[] exportarExcel(LibroExcelDTO libroExcel) throws ExcelException {
         if (libroExcel == null || CollectionUtils.isEmpty(libroExcel.getListaHojas())) {
             throw new ExcelException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode());
@@ -33,7 +27,6 @@ public class ExcelFacade implements IExcelFacade {
         } catch (IOException e) {
             throw new ExcelException("Error al crear excel ", e);
         }
-
     }
 
 }

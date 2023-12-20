@@ -22,7 +22,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.ApiException;
@@ -58,30 +57,28 @@ import es.gossan.common.utils.validate.EmailValidator;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDocumentalCCDTO, GestionDocumentalCCMapper>
         implements IGestionDocumentalCCBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = 1991198278135954896L;
     private static final Logger logger = Logger.getLogger(GestionDocumentalCCBusiness.class);
 
     @Autowired
     private ILogCCBusiness logCCBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private transient IClienteMailBusiness clienteMailBusiness;
 
     @Autowired
-    private IGestionDocumentalFactory gestionDocumentalFactory;
+    private transient IGestionDocumentalFactory gestionDocumentalFactory;
 
-    private IGestionDocumentalStrategy strategy = null;
+    private transient IGestionDocumentalStrategy strategy = null;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
     @Autowired
-    private IConfigMailBusiness configMailBusiness;
+    private transient IConfigMailBusiness configMailBusiness;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
 
     @Autowired
-    private ContextApp contextApp;
+    private transient ContextApp contextApp;
 
     @Override
     @Autowired(required = true)
@@ -144,8 +141,8 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         LogCCDTO log = new LogCCDTO();
         log.setCodAbonado(null);
         log.setCodCliente(String.valueOf(dto.getId()));
-        log.setDescription("Cliente [ id: " + String.valueOf(dto.getCodCliente()) + "] ");
-        log.setTxtOperacion(LogCCBusiness.OPERACION.BORRAR_DOCUMENTO.name());
+        log.setDescription("Cliente [ id: " + dto.getCodCliente() + "] ");
+        log.setTxtOperacion(ILogCCBusiness.OPERACION.BORRAR_DOCUMENTO.name());
         log.setClass(GestionDocumentalCCBusiness.class);
         logCCBusiness.create(log);
     }
@@ -167,8 +164,8 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
             LogCCDTO log = new LogCCDTO();
             log.setCodAbonado(null);
             log.setCodCliente(String.valueOf(dto.getId()));
-            log.setDescription("Documento [ id:" + String.valueOf(dto.getId()) + " ; estado: " + String.valueOf(dto.getIndEstado()) + " ] ");
-            log.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR_ESTADO_DOCUMENTO.name());
+            log.setDescription("Documento [ id:" + dto.getId() + " ; estado: " + dto.getIndEstado() + " ] ");
+            log.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR_ESTADO_DOCUMENTO.name());
             log.setClass(GestionDocumentalCCBusiness.class);
             logCCBusiness.create(log);
         } catch (RuleException ex) {
@@ -211,10 +208,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
      * @throws BusinessException
      */
     private void validar(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
-        // if (dto.getBinFichero() == null) {
-        // throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_DOCUMENTAL_VAL_DOCUMENTO));
-        // }
-
         if (dto.getCodCliente() == null && dto.getCodCliente().longValue() <= 0) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Falta el código de cliente.");
         }
@@ -259,7 +252,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
             stream = getFile(new GestionDocumentalCCDTO(mailRequest.getDoc().getId()));
             if (stream != null && stream.getStream() != null) {
 
-                Map<String, String> param = new HashMap<String, String>();
+                Map<String, String> param = new HashMap<>();
                 param.put("body", mailRequest.getBody());
 
                 MailDTO mdto = new MailDTO();

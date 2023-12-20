@@ -11,11 +11,6 @@ import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
 import es.gossan.common.dto.core.StreamDTO;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IGestionDocumentalCCBusiness extends IBasicBusiness<GestionDocumentalCCDTO, GestionDocumentalCCMapper> {
 
     List<String> obtenerComboTipos(GestionDocumentalCCDTO dto) throws BusinessException;
