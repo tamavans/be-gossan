@@ -32,6 +32,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.UtilsEnum;
 
 @Component("facturaInmediataDevolucionDecorator")
 @Scope("prototype")
@@ -121,15 +122,14 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
                         fd.setId(numf);
                         fd.setConceptos(c);
                         try {
-                            Thread.sleep(1000);// damos tiempo al binario para el commit;
-
+                            UtilsEnum.instance.sleep(1000);
                             List<DatosGeneralesCODTO> listDatosGenerales = datosGeneralesCOBusiness.findAll(null);
                             if (listDatosGenerales.get(0).getIndRemesarDevN19() == 0) {
                                 facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf), null);
                             } else {
                                 facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf));
                             }
-                        } catch (Exception ex) {// nos comemos la excepción para no llegue arriba y tire la tx por esto.
+                        } catch (Exception ex) {
                             logger.error(ex.getMessage(), ex);
                             error = new ErroresRecepcionCSBDTO();
                             error.setNombre(dto.getNombre());

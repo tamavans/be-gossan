@@ -35,6 +35,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.UtilsEnum;
 
 @RestController
 @Scope("prototype")
@@ -155,7 +156,7 @@ public class ControllerCOPasarelaPago {
                     redSysBusiness.sendPayEmailSms(c);
                     response.addMessage(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS) + ": " + row.get("CARTERA"));
                     if (delay != null)
-                        Thread.sleep(delay);
+                        UtilsEnum.instance.sleep(delay);
                 } else {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
                 }

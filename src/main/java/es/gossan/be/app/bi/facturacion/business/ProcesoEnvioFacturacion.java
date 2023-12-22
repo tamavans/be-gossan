@@ -70,6 +70,11 @@ public class ProcesoEnvioFacturacion {
     private static final String FORMATO_MM_YY = "MM-yy";
     public static final String FLAG_PROCESO_ARRANCADO = "impresionMailProceso";
 
+    public static final String ERROR_SENDING_EMAIL = "Error al Enviar el correo: ";
+    public static final String ERROR_RECOVERING_INVOICE = "Error al recuperar la factura. ";
+    public static final String INVALID_EMAIL_MESSAGE = "La cuenta de correo no es correcta: ";
+    public static final String NOT_HAVE_EMAIL = "No tiene correo. ";
+
     @Autowired
     private IMailBusiness mailBusiness;
     @Autowired
@@ -84,7 +89,7 @@ public class ProcesoEnvioFacturacion {
     private IUtilsMessages utilsMessages;
     @Autowired
     private IFacturaBIBusiness facturaBIBusiness;
-    private String fileLog;
+
     private String tokenInfo = "";
     private String esquema = "";
 
@@ -174,7 +179,7 @@ public class ProcesoEnvioFacturacion {
             }
         }
 
-        fileLog = null;
+        String fileLog = null;
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOG_ENVIO_MAIL);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             try {
@@ -253,7 +258,7 @@ public class ProcesoEnvioFacturacion {
                     pw.println("Usuario: " + userName);
                     pw.println("Esquema: " + esquema);
                     pw.println("Hora de Inicio: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm:SS").format(new Date())));
-                    pw.println("LT: " + String.valueOf(System.currentTimeMillis()));
+                    pw.println("LT: " + System.currentTimeMillis());
                     pw.println(
                             "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
                     pw.println(" ");
@@ -261,6 +266,8 @@ public class ProcesoEnvioFacturacion {
             } catch (IOException e) {
                 file = null;
                 logger.error(e.getMessage(), e);
+            } finally {
+                pw.close();
             }
         }
 
@@ -303,9 +310,9 @@ public class ProcesoEnvioFacturacion {
                                     formatParamFechaEmision = new SimpleDateFormat(FORMATO_MM_YY, locale);
                                 }
                                 if (pw != null) {
-                                    pw.print(" Factura [" + (factura.getCodCliente() != null ? " CLI " + String.valueOf(factura.getCodCliente()) : "")
+                                    pw.print(" Factura [" + (factura.getCodCliente() != null ? " CLI " + factura.getCodCliente() : "")
                                             + (StringUtils.isBlank(factura.getNumFactura()) ? " # NF " + factura.getNumFactura() : "") + " # FID "
-                                            + String.valueOf(factura.getId()) + " # ML " + String.valueOf(factura.getMail()) + "]: ");
+                                            + factura.getId() + " # ML " + factura.getMail() + "]: ");
                                 }
 
                                 fechaEmi = formatParamFechaEmision.format(factura.getFecEmision());
@@ -352,42 +359,40 @@ public class ProcesoEnvioFacturacion {
                                 if (facturaBIBusiness != null) {
                                     facturaBIBusiness.actualizarFechaEnvio(factura);
                                 } else {
-                                    logger.error(
-                                            "Es null facturaBIBusiness, no update de fecha envio para factura:" + String.valueOf(factura.getId()));
+                                    logger.error("Es null facturaBIBusiness, no update de fecha envio para factura:" + factura.getId());
                                 }
 
                                 if (delay != null)
-                                    Thread.sleep(delay);
-                            } catch (Throwable th) {
-                                logger.error(th.getMessage(), th);
+                                    UtilsEnum.instance.sleep(delay);
+                            } catch (Exception e) {
+                                logger.error(e.getMessage(), e);
                                 if (pw != null)
-                                    pw.println("Error al Enviar el correo " + tokenInfo);
-                                facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "Error al Enviar el correo: " + th.getMessage()));
+                                    pw.println(ERROR_SENDING_EMAIL + tokenInfo);
+                                facturasErrores.add(new WrapperDTO<>(factura, ERROR_SENDING_EMAIL + e.getMessage()));
                                 logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
-                                        TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "Error al Enviar el correo: " + th.getMessage()));
+                                        TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, ERROR_SENDING_EMAIL + e.getMessage()));
                             }
                         } else {
                             if (pw != null)
-                                pw.println("Error al recuperar la factura " + tokenInfo);
-                            facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "Error al recuperar la factura."));
+                                pw.println(ERROR_RECOVERING_INVOICE + tokenInfo);
+                            facturasErrores.add(new WrapperDTO<>(factura, ERROR_RECOVERING_INVOICE));
                             logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
-                                    TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "Error al recuperar la factura."));
+                                    TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, ERROR_RECOVERING_INVOICE));
                         }
                     } else {
                         if (pw != null)
-                            pw.println("La cuenta de correo no es correcta: " + factura.getMail() + tokenInfo);
-                        facturasErrores
-                                .add(new WrapperDTO<FacturaBIDTO, String>(factura, "La cuenta de correo no es correcta: " + factura.getMail()));
+                            pw.println(INVALID_EMAIL_MESSAGE + factura.getMail() + tokenInfo);
+                        facturasErrores.add(new WrapperDTO<>(factura, INVALID_EMAIL_MESSAGE + factura.getMail()));
                         logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
-                                TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "La cuenta de correo no es correcta: " + factura.getMail()));
+                                TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, INVALID_EMAIL_MESSAGE + factura.getMail()));
                     }
 
                 } else {
                     if (pw != null)
-                        pw.println("No tiene correo " + tokenInfo);
-                    facturasErrores.add(new WrapperDTO<FacturaBIDTO, String>(factura, "No tiene correo"));
+                        pw.println(NOT_HAVE_EMAIL + tokenInfo);
+                    facturasErrores.add(new WrapperDTO<>(factura, NOT_HAVE_EMAIL));
                     logNotificacionCCBusiness.create(new LogNotificacionCCDTO(factura.getCodCliente(), factura.getId(), userName,
-                            TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, "No tiene Correo"));
+                            TIPO_ENVIO.FACTURAS.ID, ESTADO.ERROR.ID, NOT_HAVE_EMAIL));
                 }
             }
 
@@ -432,8 +437,8 @@ public class ProcesoEnvioFacturacion {
                         }
                         sbuild.append(item.getValue()).append("<br />");
                     }
-                    mapMail.put("resumen",
-                            utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.fail") + ": " + sbuild.toString());
+                    mapMail.put("resumen", utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.fail") + ": "
+                            + (sbuild != null ? sbuild.toString() : ""));
                 }
                 mapMail.put("proceso", "GOSBILLING IMPRESION FACTURAS");
                 mailBusiness.sendMail(MailBusiness.TEMPLATE_NOTIFICACION_CLIENTE, "Proceso Envio Impresion Finalizado",

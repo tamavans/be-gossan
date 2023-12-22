@@ -374,12 +374,9 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         idFactura = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
         if (idFactura != null) {
             try {
-                Thread.sleep(500);// damos tiempo al binario para el commit;
-
-                // pasamos a cobros, pagamos..
+                UtilsEnum.instance.sleep(500);
                 facturaBIBusiness.pagar(new FacturaBIDTO(idFactura), CodigoProcesoPagoEnum.PAYPAL, "IPD");
-
-            } catch (Exception ex) {// nos comemos la excepción para no llegue arriba y tire la tx por esto.
+            } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
                 crearIncidencia(cliente, tipoIncidencia, dto, "#Error al pasar Factura a cobro");
             }

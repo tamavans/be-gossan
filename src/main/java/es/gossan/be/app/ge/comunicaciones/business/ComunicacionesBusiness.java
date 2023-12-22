@@ -4,6 +4,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -116,9 +117,12 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
 
-    private static boolean PROCESO_ENVIO_ALARMAS_ON = false;
+    private static boolean procesoEnvioAlarmasOn = false;
+
+    private static final String LOG_ENVIO = "LOG ENVIO: ";
 
     public void init() {
+        // No hacemos nada
     }
 
     /**
@@ -134,7 +138,10 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
 
         long numAvisos = 0;
         ParamGSDTO param = null;
-        Long estado = null, tipo = null, trabajo = null, codasignacion = null;
+        Long estado = null;
+        Long tipo = null;
+        Long trabajo = null;
+        Long codasignacion = null;
         List<IncidenciasPasosSPDTO> list = null;
         String telefono;
 
@@ -176,7 +183,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 }
             }
         }
-        param = null;
 
         if (estado == null || tipo == null || trabajo == null || codasignacion == null) {
             logger.warn("Falta estado, trabajo, tipo o codigo de asignación");
@@ -189,7 +195,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         filtro.setTrabajo(new TrabajosSPDTO(trabajo));
         filtro.setCodAsignacion(codasignacion);
         list = incidenciasPasosSPBusiness.obtenerIncidenciasDevolucionesComunicacion(filtro);
-        filtro = null;
 
         if (list != null && !list.isEmpty()) {
             AlarmasRADTO alarma = null;
@@ -216,7 +221,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     alarma.setNumIntentosSnmp(0l);
                     alarma.setCodTipAlarma(0l);
                     alarmasRABusiness.create(alarma);
-                    alarma = null;
 
                     // Avanazar la incidencia para marcarla como procesada (sp_inciencias_pasos y sp_incidencias_asignaciones)
                     // GESTIONDEUDA_TRABAJO_POST
@@ -233,7 +237,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                         }
                     }
                     incidenciasPasosSPBusiness.anvanzarIncidenciaTrabajo(incidencia);
-                    incidencia = null;
                     numAvisos++;
                 }
             }
@@ -266,22 +269,25 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             MensajesSPDTO sms = new MensajesSPDTO();
             try {
-                try {
-                    sms.setId(Long.parseLong(param.getValor().trim()));
-                } catch (Exception e) {
-                    logger.error(e.getMessage(), e);
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_GEN_DEVOLUCIONES_FALTAN_PARAM_GS));
-                }
+                smsSetId(param, sms);
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_GEN_DEVOLUCIONES_FALTAN_PARAM_GS));
             }
             sms = mensajesSPBusiness.findById(sms);
             txtSMS = sms.getName();
-            sms = null;
         }
 
         return txtSMS;
+    }
+
+    private void smsSetId(ParamGSDTO param, MensajesSPDTO sms) throws RuleException {
+        try {
+            sms.setId(Long.parseLong(param.getValor().trim()));
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_GEN_DEVOLUCIONES_FALTAN_PARAM_GS));
+        }
     }
 
     private String obtenerTxtSMS(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
@@ -321,7 +327,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             }
         }
 
-        Pattern pattern = Pattern.compile("\\|DEUDADEV\\+([0-9]+|[0-9]+[\\.,\\,][0-9]+)\\|");
+        Pattern pattern = Pattern.compile("\\|DEUDADEV\\+(\\d+|\\d+[\\.\\,]\\d+)\\|");
         Matcher matcher = pattern.matcher(txtSMS);
 
         if (matcher.find()) {
@@ -356,40 +362,39 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
 
         if (StringUtils.indexOf(txtSMS, "|FECHA+1|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+            gc.add(Calendar.DAY_OF_YEAR, 1);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+1|", sdf.format(gc.getTime()));
         }
         if (StringUtils.indexOf(txtSMS, "|FECHA+2|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 2);
+            gc.add(Calendar.DAY_OF_YEAR, 2);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+2|", sdf.format(gc.getTime()));
         }
         if (StringUtils.indexOf(txtSMS, "|FECHA+3|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 3);
+            gc.add(Calendar.DAY_OF_YEAR, 3);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+3|", sdf.format(gc.getTime()));
         }
         if (StringUtils.indexOf(txtSMS, "|FECHA+4|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 4);
+            gc.add(Calendar.DAY_OF_YEAR, 4);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+4|", sdf.format(gc.getTime()));
         }
         if (StringUtils.indexOf(txtSMS, "|FECHA+5|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 5);
+            gc.add(Calendar.DAY_OF_YEAR, 5);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+5|", sdf.format(gc.getTime()));
         }
         if (StringUtils.indexOf(txtSMS, "|FECHA+6|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 6);
+            gc.add(Calendar.DAY_OF_YEAR, 6);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+6|", sdf.format(gc.getTime()));
         }
         if (StringUtils.indexOf(txtSMS, "|FECHA+7|") >= 0) {
             gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 7);
+            gc.add(Calendar.DAY_OF_YEAR, 7);
             txtSMS = StringUtils.replace(txtSMS, "|FECHA+7|", sdf.format(gc.getTime()));
         }
-        gc = null;
 
         return txtSMS;
     }
@@ -415,7 +420,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 }
             } catch (Exception ex) {
                 telefono = null;
-                System.out.println("El cliente " + cliente.getId() + " tiene como número de teléfono 1 una cadena no válida.");
+                logger.error("El cliente " + cliente.getId() + " tiene como número de teléfono 1 una cadena no válida.");
             }
         }
 
@@ -437,7 +442,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 }
             } catch (Exception ex) {
                 telefono = null;
-                System.out.println("El cliente " + cliente.getId() + " tiene como número de teléfono 2 una cadena no válida.");
+                logger.error("El cliente " + cliente.getId() + " tiene como número de teléfono 2 una cadena no válida.");
             }
         }
 
@@ -461,7 +466,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             filtro.setTrabajo(new TrabajosSPDTO(dto.getCodTrabajoActual()));
             filtro.setNumdias(dto.getNumdias());
             incidencias = incidenciasPasosSPBusiness.obtenerIncidenciasPorTrabajo(filtro);
-            filtro = null;
             ClienteBloqueoCCDTO clibl = null;
             if (incidencias != null && !incidencias.isEmpty()) {
                 for (IncidenciasPasosSPDTO item : incidencias) {
@@ -498,12 +502,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         try {
             ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
             if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+                delay = setDelay(paramgs.getValor());
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -528,12 +527,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     String mailCliente = item.get("MAIL");
                     if (!StringUtils.isBlank(mailCliente)) {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         mdto = new MailDTO();
@@ -576,7 +570,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
 
         if (sbuild != null)
-            logger.info("LOG ENVIO: " + sbuild.toString());
+            logger.info(LOG_ENVIO + sbuild.toString());
 
         mailNotificacion(dto.getMailNotificacion(),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_MAIL_CONSULTA_ASUNTO),
@@ -589,23 +583,13 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     public void enviarAlarmas(EnviarAlarmasDTO dto) {
         synchronized (AlarmasRABusiness.class) {
             try {
-                PROCESO_ENVIO_ALARMAS_ON = true;
+                procesoEnvioAlarmasOn = true;
 
                 List<AlarmasRADTO> list = null;
                 StringBuilder smsError = new StringBuilder();
                 boolean error = false;
-                ParamGSDTO parametro = null;
-                String empresa = "";
+                String empresa = obtenerEmpresa();
                 long contador = 0; // cuenta el numero de alarmas enviadas con exito
-
-                try {
-                    parametro = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
-                    if (parametro != null && !StringUtils.isBlank(parametro.getValor())) {
-                        empresa = parametro.getValor();
-                    }
-                } catch (BusinessException e) {
-                    logger.error(e.getMessage(), e);
-                }
 
                 AlarmasRADTO filtro = new AlarmasRADTO();
                 if (dto.getAlarmas() != null && !dto.getAlarmas().isEmpty()) {
@@ -706,14 +690,27 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
             } finally {
-                PROCESO_ENVIO_ALARMAS_ON = false;
+                procesoEnvioAlarmasOn = false;
             }
         }
     }
 
+    private String obtenerEmpresa() {
+        String empresa = "";
+        try {
+            ParamGSDTO parametro = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
+            if (parametro != null && !StringUtils.isBlank(parametro.getValor())) {
+                empresa = parametro.getValor();
+            }
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
+        return empresa;
+    }
+
     @Override
     public boolean isActiveProcEnvioAlarmas() {
-        return PROCESO_ENVIO_ALARMAS_ON;
+        return procesoEnvioAlarmasOn;
     }
 
     @Override
@@ -724,12 +721,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         try {
             ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
             if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+                delay = setDelay(paramgs.getValor());
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -744,12 +736,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     // usar un mapa con los codigos de clientes procesados. para los abonados
                     try {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         telefono = new ArrayList<>();
@@ -788,7 +775,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
 
         if (sbuild != null)
-            logger.info("LOG ENVIO: " + sbuild.toString());
+            logger.info(LOG_ENVIO + sbuild.toString());
 
         mailNotificacion(dto.getMailNotificacion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_CONSULTA_ASUNTO),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_CONSULTA_NOMBRE_PROCESO),
@@ -806,12 +793,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         try {
             ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
             if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+                delay = setDelay(paramgs.getValor());
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -849,12 +831,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     if (!StringUtils.isBlank(item.getTxtEmail())) {
 
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         mdto = new MailDTO();
@@ -912,12 +889,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                         notificados.put(item.getCliente().getId(), Boolean.TRUE);
 
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         mdto = new MailDTO();
@@ -954,7 +926,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
 
         if (sbuild != null)
-            logger.info("LOG ENVIO: " + sbuild.toString());
+            logger.info(LOG_ENVIO + sbuild.toString());
 
         mailNotificacion(dto.getMailNotificacion(),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_MAIL_BUSCADOR_ASUNTO),
@@ -984,12 +956,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         try {
             ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
             if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+                delay = setDelay(paramgs.getValor());
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -1022,15 +989,10 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 // usar un mapa con los codigos de clientes procesados. para los abonados
                 try {
                     if (delay != null) {
-                        try {
-                            Thread.sleep(delay);
-                        } catch (InterruptedException e) {
-                            logger.error(e.getMessage(), e);
-                            Thread.currentThread().interrupt();
-                        }
+                        UtilsEnum.instance.sleep(delay);
                     }
 
-                    telefono = new ArrayList<String>();
+                    telefono = new ArrayList<>();
                     aux = "";
                     if (!StringUtils.isEmpty(item.getTxtNumtelf1())) {
                         aux = StringUtils.trim(item.getTxtNumtelf1());
@@ -1098,12 +1060,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     notificados.put(item.getCliente().getId(), Boolean.TRUE);
                     try {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         telefono = new ArrayList<>();
@@ -1146,7 +1103,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
 
         if (sbuild != null)
-            logger.info("LOG ENVIO: " + sbuild.toString());
+            logger.info(LOG_ENVIO + sbuild.toString());
 
         mailNotificacion(dto.getMailNotificacion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_ASUNTO),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_NOMBRE_PROCESO),
@@ -1277,6 +1234,14 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             }
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
+        }
+    }
+
+    private Long setDelay(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception ex) {
+            return null;
         }
     }
 }

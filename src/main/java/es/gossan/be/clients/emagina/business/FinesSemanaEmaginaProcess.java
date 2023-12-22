@@ -105,11 +105,7 @@ public class FinesSemanaEmaginaProcess implements Runnable {
                     }
 
                     if (kitkat > 0) {
-                        try {
-                            Thread.sleep(kitkat);
-                        } catch (InterruptedException e) {
-                            logger.error(e.getMessage(), e);
-                        }
+                        UtilsEnum.instance.sleep(kitkat);
                     }
                 }
 
@@ -209,6 +205,7 @@ class ConfigDevice {
         this.template = template;
     }
 
+    @Override
     public String toString() {
         return new StringBuilder().append("cl:").append(codCliente).append(", ab:").append(codAbonado).append(", sn:").append(serinalNumber)
                 .append(", tt:").append(template).toString();
