@@ -29,7 +29,17 @@ public enum GenericErrorEnum implements IClassErrorEnum {
     /**
      * Description: El campo %s debe tener como máximo %s caracteres
      */
-    ERROR_0007("0007", "El campo %s debe tener como máximo %s caracteres"); //
+    ERROR_0007("0007", "El campo %s debe tener como máximo %s caracteres"), //
+    /**
+     * Description: El campo %s debe ser mayor que %d
+     */
+    ERROR_0008("0008", "El campo %s debe ser mayor que %d"), //
+    /**
+     * Description: Recurso %s con valor %s no encontrado
+     */
+    ERROR_0009("0009", "Recurso %s con valor %s no encontrado"), //
+
+    ;
 
     private final String code;
     private final String description;

@@ -1,63 +1,82 @@
 package es.gossan.be.error.management;
 
+import es.gossan.be.app.bi.facturacion.business.FacturaBIBusiness;
+import es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness;
+import es.gossan.be.app.cc.abonados.business.AbonadosDescTarifCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVAlmacenCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVArticulosCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVCATArticulosCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVProveedorCCBusiness;
+import es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness;
+import es.gossan.be.app.cc.clientes.business.ClienteCCBusiness;
+import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
+import es.gossan.be.security.business.GossanUserDetailsBusiness;
+
 public enum ClassIdEnum {
 
     /**
-     * Class: genericErrors AdapterBasicBusiness
+     * Class: generic
      */
-    CLASS_0000("0000", "genericErrors"), //
+    CLASS_0000("0000", "generic"),
     /**
-     * Class: es.gossan.be.app.cc.abonados.business.AbonadosDescTarifCCBusiness
+     * Class: {@link AbonadosDescTarifCCBusiness}
      */
-    CLASS_0001("0001", "es.gossan.be.app.cc.abonados.business.AbonadosDescTarifCCBusiness"), //
+    CLASS_0001("0001", AbonadosDescTarifCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness
+     * Class: {@link IVOrdenesCCBusiness}
      */
-    CLASS_0002("0002", "es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness"), //
+    CLASS_0002("0002", IVOrdenesCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness
+     * Class: {@link IVStocksAtributosCCBusiness}
      */
-    CLASS_0003("0003", "es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness"), //
+    CLASS_0003("0003", IVStocksAtributosCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness
+     * Class: {@link IVOrdenListaCCBusiness}
      */
-    CLASS_0004("0004", "es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness"), //
+    CLASS_0004("0004", IVOrdenListaCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness
+     * Class: {@link ClienteCCBusiness}
      */
-    CLASS_0005("0005", "es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness"), //
+    CLASS_0005("0005", ClienteCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVAlmacenCCBusiness
+     * Class: {@link IVAlmacenCCBusiness}
      */
-    CLASS_0006("0006", "es.gossan.gosbilling.clientes.cc.business.IVAlmacenCCBusiness"), //
+    CLASS_0006("0006", IVAlmacenCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVArticulosCCBusiness
+     * Class: {@link IVArticulosCCBusiness}
      */
-    CLASS_0007("0007", "es.gossan.be.app.cc.almacen.business.IVArticulosCCBusiness"), //
+    CLASS_0007("0007", IVArticulosCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVCATArticulosCCBusiness
+     * Class: {@link IVCATArticulosCCBusiness}
      */
-    CLASS_0008("0008", "es.gossan.be.app.cc.almacen.business.IVCATArticulosCCBusiness"), //
+    CLASS_0008("0008", IVCATArticulosCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVProveedorCCBusiness
+     * Class: {@link IVProveedorCCBusiness}
      */
-    CLASS_0009("0009", "es.gossan.be.app.cc.almacen.business.IVProveedorCCBusiness"), //
+    CLASS_0009("0009", IVProveedorCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness
+     * Class: {@link IVCTOCCBusiness}
      */
-    CLASS_0010("0010", "es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness"), //
+    CLASS_0010("0010", IVCTOCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness
+     * Class: {@link AbonadosCCBusiness}
      */
-    CLASS_0011("0011", "es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness"), //
+    CLASS_0011("0011", AbonadosCCBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.co.cobros.business.CollectionCOBusiness
+     * Class: {@link CollectionCOBusiness}
      */
-    CLASS_0012("0012", "es.gossan.be.app.co.cobros.business.CollectionCOBusiness"), //
+    CLASS_0012("0012", CollectionCOBusiness.class.getName()),
     /**
-     * Class: es.gossan.be.app.co.cobros.business.CollectionCOBusiness
+     * Class: {@link CollectionCOBusiness}
      */
-    CLASS_0013("0013", "es.gossan.be.security.business.GossanUserDetailsBusiness"), //
+    CLASS_0013("0013", GossanUserDetailsBusiness.class.getName()),
+    /**
+     * Class: {@link FacturaBIBusiness}
+     */
+    CLASS_0014("0014", FacturaBIBusiness.class.getName()),
 
     ;
 

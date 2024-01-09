@@ -5,8 +5,13 @@ import java.io.ByteArrayOutputStream;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.utils.CallBackAction;
 
 public interface ISSHBusiness {
+
+    CallBackAction getCba();
+
+    void setCba(CallBackAction cba);
 
     int createConexionSSH(String comando, ByteArrayOutputStream baos) throws BusinessException;
 

@@ -3,21 +3,56 @@ package es.gossan.be.app.bi.process.business;
 import es.gossan.be.app.bi.process.dto.ProcessDTO;
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.be.core.exceptions.RuleException;
 
 public interface IProcessBusiness {
 
     /**
-     * Los parametros se vuelcan en el mismo orden que están contenidos en data.
-     * 
-     * Paramtros q debe contener datos: sCodCliente, sCodCliente_P, sCodPeriodo, sCodCiclo, sFechaDesde, sFechaHasta, sIndAlta, sIndActuacion,
-     * sIndFormaPago, sNumFormaPago, sIndFiscal, sNombre, sApellido, sLastApellido, sCalle, sCP, sCodProvincia, sCodLocalidad, sCodPais, sCatImp,
-     * sIndImpresion, sIndFacturable, sDiasVenc, sCDescuento, sCodCatCliente, sCodGrpImpresion, sCodTipCliente, sTipoFactura, sNumEjecucion,
-     * sFechaEmision, sFechaVencimiento, sNumFactInterno, sIndSimulacion, sNumFactura
-     * 
      * @param processDTO
-     * @return Devuelve -1 en caso de error.
-     * @throws BusinessException
-     * @throws ApiException
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>datos</li> Lista con la información con los parámetros a enviar. Se vuelcan en el mismo orden que están contenidos en la lista.
+     *            <ul>
+     *            <li>codCliente</li>
+     *            <li>codCliente_P</li>
+     *            <li>codPeriodo</li>
+     *            <li>codCiclo</li>
+     *            <li>fechaDesde</li>
+     *            <li>fechaHasta</li>
+     *            <li>indAlta</li>
+     *            <li>indActuacion</li>
+     *            <li>indFormaPago</li>
+     *            <li>txtNumFormatopago</li>
+     *            <li>txtIndFiscal</li>
+     *            <li>txtNombre</li>
+     *            <li>txtApellido</li>
+     *            <li>txtLastApellido</li>
+     *            <li>txtCalle</li>
+     *            <li>codPostal</li>
+     *            <li>codProvincia</li>
+     *            <li>codLocalidad</li>
+     *            <li>codPais</li>
+     *            <li>catImpositiva</li>
+     *            <li>indImpresion</li>
+     *            <li>indFacturable</li>
+     *            <li>numDiasvenc</li>
+     *            <li>codAgrupacion</li>
+     *            <li>codCatCliente</li>
+     *            <li>codGrpImpresion</li>
+     *            <li>codTipCliente</li>
+     *            <li>tipoFactura</li>
+     *            <li>numEjecucion</li>
+     *            <li>fechaEmision</li>
+     *            <li>fechaVencimiento</li>
+     *            <li>numFactInterno</li>
+     *            <li>simulacion</li>
+     *            <li>numFactura</li>
+     *            <li>username</li>
+     *            <li>codNumSerie</li>
+     *            </ul>
+     *            <li>cargos</li>
+     *            </ul>
+     * @return El identificador de la factura creada
      */
-    long enviarFacturas(ProcessDTO processDTO) throws BusinessException, ApiException;
+    long enviarFacturas(ProcessDTO processDTO) throws BusinessException, ApiException, RuleException;
 }

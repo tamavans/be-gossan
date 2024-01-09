@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
@@ -30,31 +29,28 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.CallBackAction;
 import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.SSHUtils;
-import es.gossan.common.utils.UtilsMessagesEnum;
+import es.gossan.common.utils.UtilsEnum;
 
 @Component("sshBusiness")
 @Scope("prototype")
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class SSHBusiness implements ISSHBusiness, Serializable {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 4017723941059976345L;
 
     private static Logger logger = Logger.getLogger(SSHBusiness.class);
-
-    public static final String PROCESO_TASACCION = "/raServ";
-    public static final String PROCESO_BILLING = "/cachem";
 
     // NEGOCIO
     @Autowired
     private IParamGSBusiness paramGSBusiness;
     @Autowired
     private ILogCCBusiness logCCBusiness;
+    @Autowired(required = true)
+    protected transient IUtilsMessages utilsMessages;
 
-    private CallBackAction cba;
+    private transient CallBackAction cba;
     // constantes
     private String user;
     private String passwd;
@@ -62,8 +58,6 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
     private int port;
     private String comandoGetOnline;
     private String comandoStopServer;
-
-    private UtilsMessagesEnum utilsMessages;
 
     @PostConstruct
     public void init() {
@@ -75,25 +69,24 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
             if (param != null) {
                 user = param.getValor();
             }
+
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_PASSWD);
             if (param != null) {
                 passwd = param.getValor();
             }
+
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_MACHINE);
             if (param != null) {
                 server = param.getValor();
             }
+
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REM_PORT);
             if (param != null) {
                 String sport = param.getValor();
                 if (StringUtils.isBlank(sport)) {
                     port = 22;
                 } else {
-                    try {
-                        port = Integer.parseInt(sport);
-                    } catch (NumberFormatException nfe) {
-                        port = 22;
-                    }
+                    port = UtilsEnum.instance.parseIntDefault(sport, 22);
                 }
             }
 
@@ -107,9 +100,7 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
                 comandoStopServer = param.getValor();
             }
         } catch (BusinessException e) {
-            // Error de sistema
             logger.error(e.getMessage(), e);
-
         }
     }
 
@@ -120,12 +111,6 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
         return x;
     }
 
-    /**
-     * Ejecuta un comando almacenado en la tabla de configuración
-     * 
-     * @param paramEnum
-     *            parametro de gs_param que contiene el comando a ejecutar.
-     */
     @Override
     public int ejecutarComando(FinalParamGSEnum paramEnum, String... args) throws BusinessException, RuleException {
         return ejecutarComando(paramEnum.getKey(), args);
@@ -224,7 +209,7 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
             log.setCodAbonado(null);
             log.setCodCliente(null);
             log.setDescription("COMANDO: [" + comando + "] ");
-            log.setTxtOperacion(LogCCBusiness.OPERACION.PROCESO_SISTEMA.name());
+            log.setTxtOperacion(ILogCCBusiness.OPERACION.PROCESO_SISTEMA.name());
             log.setClass(SSHBusiness.class);
             logCCBusiness.create(log);
         } catch (Exception e) {
@@ -274,57 +259,14 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
         return error;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    /**
-     * @return the cba
-     */
+    @Override
     public CallBackAction getCba() {
         return cba;
     }
 
-    /**
-     * @param cba
-     *            the cba to set
-     */
+    @Override
     public void setCba(CallBackAction cba) {
         this.cba = cba;
-    }
-
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
-    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
-        this.logCCBusiness = logCCBusiness;
-    }
-
-    public UtilsMessagesEnum getUtilsMessages() {
-        return utilsMessages;
-    }
-
-    public void setUtilsMessages(UtilsMessagesEnum utilsMessages) {
-        this.utilsMessages = utilsMessages;
     }
 
 }

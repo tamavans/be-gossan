@@ -15,7 +15,7 @@ import es.gossan.common.utils.IUtilsMessages;
 public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterface<E>> extends BasicBusiness<E, DAO> {
 
     @Autowired(required = true)
-    protected IUtilsMessages utilsMessages;
+    protected transient IUtilsMessages utilsMessages;
 
     private static final long serialVersionUID = -2927415315100850308L;
     private static final String ID = "id";

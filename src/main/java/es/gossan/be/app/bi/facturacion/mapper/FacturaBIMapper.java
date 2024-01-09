@@ -7,27 +7,14 @@ import es.gossan.be.core.BaseMapperInterface;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 
-/**
- * * Contiene las operaciones básicas de la capa de persistencia para el dominio FacturaBI. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface FacturaBIMapper extends BaseMapperInterface<FacturaBIDTO> {
 
-    /**
-     * Devuelve el numero de ejecución.
-     * 
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
     Long numEjecucion() throws SQLException, GossanMapperException;
 
     Long facturasProcesadas(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     void actualizarPorDatosActuales(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
-    // los abonos usan esta opción, no se permitirá otro cambio q no sea estos
     void actualizarDatosFactura(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     Long obtenerTipoDocumento(FacturaBIDTO dto) throws SQLException, GossanMapperException;

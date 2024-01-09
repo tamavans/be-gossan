@@ -1,39 +1,52 @@
 package es.gossan.be.core.exceptions;
 
-/**
- * 
- * @author jmsanchez
- *
- */
+import java.util.Collections;
+import java.util.List;
+
 public class BusinessInternalException extends Exception {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 5387889577673218635L;
 
-    /**
-     * @param cause
-     * @param th
-     */
-    public BusinessInternalException(String cause, Throwable th) {
-        super(cause, th);
+    private final List<String> messages;
+
+    public BusinessInternalException(String message, Throwable cause) {
+        super(message, cause);
+        messages = null;
     }
 
-    /**
-     * No usar para excepciones internas para no perder la traza.
-     * 
-     * @param cause
-     */
-    public BusinessInternalException(String cause) {
+    public BusinessInternalException(String message) {
+        super(message);
+        messages = null;
+    }
+
+    public BusinessInternalException(Throwable cause) {
         super(cause);
+        messages = null;
     }
 
-    /**
-     * 
-     * @param th
-     */
-    public BusinessInternalException(Throwable th) {
-        super(th);
+    public BusinessInternalException(List<String> messages) {
+        this.messages = messages;
+    }
+
+    public BusinessInternalException(List<String> messages, Throwable cause) {
+        super(null, cause);
+        this.messages = messages;
+    }
+
+    @Override
+    public String getMessage() {
+        if (messages == null || messages.isEmpty()) {
+            return super.getMessage();
+        } else {
+            return messages.toString();
+        }
+    }
+
+    public List<String> getMessages() {
+        if (messages == null) {
+            return Collections.singletonList(super.getMessage());
+        } else {
+            return messages;
+        }
     }
 }
