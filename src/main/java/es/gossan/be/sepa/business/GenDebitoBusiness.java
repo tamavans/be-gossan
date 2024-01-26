@@ -165,7 +165,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
     private Map<String, String> bancos = null;
     private Set<String> noUEAccounts = Collections.emptySet();
-    private String prefijoRemesaSEPA = null;
 
     @PostConstruct
     public void init() {
@@ -189,11 +188,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                 for (String value : UtilsEnum.instance.tokenizer(p.getValor())) {
                     noUEAccounts.add(value);
                 }
-            }
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
-            if (p != null && StringUtils.isNotBlank(p.getValor())) {
-                prefijoRemesaSEPA = p.getValor();
             }
 
             agruparClientes = false;
@@ -324,7 +318,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         sepa.setCstmrDrctDbtInitn(objectFactory.createCustomerDirectDebitInitiationV02());
                         sepa.getCstmrDrctDbtInitn().setGrpHdr(objectFactory.createGroupHeader39());
                         sepa.getCstmrDrctDbtInitn().getGrpHdr()
-                                .setMsgId(((prefijoRemesaSEPA) != null ? prefijoRemesaSEPA : "") + String.valueOf(remesa.getId()));
+                                .setMsgId((Boolean.TRUE.equals(formapago.getBindFinanciacion()) ? "FSDD_" : "") + String.valueOf(remesa.getId()));
                         sepa.getCstmrDrctDbtInitn().getGrpHdr().setCreDtTm(new Date());
 
                         // presentador

@@ -7,6 +7,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -34,20 +36,18 @@ public class LectorSEPAXML {
     private Date fechaDevolucion;
     private List<WrapperDTO<String, String>> tokensNFactura;
     private String fileName;
-    private String prefixCodRemesa;
     private Boolean validateCodRemesa;
     private Boolean validateRefereciaSEPA;
     private InputStream xmlStream;
 
     public LectorSEPAXML(String fileName, InputStream xmlStream, List<WrapperDTO<String, String>> tokensNFactura, Date fechaDevolucion,
-            Boolean validateCodRemesa, Boolean validateRefereciaSEPA, String prefixCodRemesa) {
+            Boolean validateCodRemesa, Boolean validateRefereciaSEPA) {
         this.fileName = fileName;
         this.xmlStream = xmlStream;
         this.tokensNFactura = tokensNFactura;
         this.fechaDevolucion = fechaDevolucion;
         this.validateCodRemesa = validateCodRemesa;
         this.validateRefereciaSEPA = validateRefereciaSEPA;
-        this.prefixCodRemesa = prefixCodRemesa;
     }
 
     public List<DevolucionDTO> leerDevoluciones()
@@ -66,23 +66,7 @@ public class LectorSEPAXML {
         String sremesa = null;
         try {
             sremesa = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlMsgId").evaluate(doc);
-            if (StringUtils.isNotBlank(prefixCodRemesa)) {
-                sremesa = StringUtils.substringAfter(sremesa, prefixCodRemesa);
-                try {
-                    codRemesa = Long.parseLong(sremesa);
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage());
-                    if (!StringUtils.isBlank(sremesa)) {
-                        try {
-                            codRemesa = Long.parseLong(StringUtils.substring(sremesa, 1));
-                        } catch (Exception e) {
-                            logger.warn(e.getMessage());
-                        }
-                    }
-                }
-            } else {
-                codRemesa = Long.parseLong(sremesa);
-            }
+            codRemesa = Long.parseLong(obtenerSoloDigitos(sremesa)); // TO-DO MOVER obtenerSoloDigitos A UTILS ENUM
         } catch (Exception ex) {
             logger.warn(ex.getMessage());
             if (!StringUtils.isBlank(sremesa)) {
@@ -127,6 +111,12 @@ public class LectorSEPAXML {
         return devoluciones;
     }
 
+    public static String obtenerSoloDigitos(String cadenaOriginal) {
+        Pattern patronDigitos = Pattern.compile("\\D");
+        Matcher matcher = patronDigitos.matcher(cadenaOriginal);
+        return matcher.replaceAll("");
+    }
+
     private String recuperarNumFactura(final String concepto) {
         String numFactura = "";
         try {
@@ -167,7 +157,6 @@ public class LectorSEPAXML {
         private Date fechaDevolucion;
         private List<WrapperDTO<String, String>> tokensNFactura;
         private String fileName;
-        private String prefixCodRemesa;
         private InputStream xmlStream;
         private Boolean validateCodRemesa;
         private Boolean validateRefereciaSEPA;
@@ -205,13 +194,8 @@ public class LectorSEPAXML {
             return this;
         }
 
-        public LectorSEPAXMLBuilder prefixCodRemesa(String prefixCodRemesa) {
-            this.prefixCodRemesa = prefixCodRemesa;
-            return this;
-        }
-
         public LectorSEPAXML build() {
-            return new LectorSEPAXML(fileName, xmlStream, tokensNFactura, fechaDevolucion, validateCodRemesa, validateRefereciaSEPA, prefixCodRemesa);
+            return new LectorSEPAXML(fileName, xmlStream, tokensNFactura, fechaDevolucion, validateCodRemesa, validateRefereciaSEPA);
         }
 
     }

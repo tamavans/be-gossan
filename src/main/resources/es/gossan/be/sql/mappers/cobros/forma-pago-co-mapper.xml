@@ -30,6 +30,7 @@
             IND_PERSONA_ALTER,
             IND_VISIBLE,
             TXT_PROPOSITO_PAGO,
+            IND_FINANCIACION,
             IND_TIPO,
             IND_ORDEN,
             COD_EMPRESA,
@@ -56,6 +57,7 @@
             #{indPersonaAlter, javaType=int,jdbcType=NUMERIC},
             #{indVisible, javaType=int,jdbcType=NUMERIC},
             #{propositoPago, javaType=String,jdbcType=VARCHAR},
+            #{indFinanciacion, javaType=int,jdbcType=NUMERIC},
             #{indTipo, javaType=int,jdbcType=NUMERIC},
             #{indOrden, javaType=int,jdbcType=NUMERIC},
             #{empresa.id, javaType=long,jdbcType=NUMERIC},
@@ -85,6 +87,7 @@
             IND_PERSONA_ALTER       = #{indPersonaAlter, javaType=int,jdbcType=NUMERIC},
             IND_VISIBLE             = #{indVisible, javaType=int,jdbcType=NUMERIC},
             TXT_PROPOSITO_PAGO 		= #{propositoPago, javaType=String,jdbcType=VARCHAR},
+            IND_FINANCIACION 		= #{indFinanciacion, javaType=int,jdbcType=NUMERIC},
             IND_TIPO                = #{indTipo, javaType=int,jdbcType=NUMERIC},
             IND_ORDEN               = #{indOrden, javaType=int,jdbcType=NUMERIC},
             COD_EMPRESA             = #{empresa.id, javaType=long,jdbcType=NUMERIC},
@@ -120,6 +123,7 @@
             f.IND_PERSONA_ALTER,
             f.IND_VISIBLE,
             f.TXT_PROPOSITO_PAGO,
+            f.IND_FINANCIACION,
             f.IND_TIPO,
             f.IND_ORDEN,
             f.TXT_PERMISO,
@@ -153,6 +157,7 @@
             f.IND_PERSONA_ALTER,
             f.IND_VISIBLE,
             f.TXT_PROPOSITO_PAGO,
+            f.IND_FINANCIACION,
             f.IND_TIPO,
             f.IND_ORDEN,
             f.TXT_PERMISO,
@@ -186,6 +191,7 @@
             f.IND_PERSONA_ALTER,
             f.IND_VISIBLE,
             f.TXT_PROPOSITO_PAGO,
+            f.IND_FINANCIACION,
             f.IND_TIPO,
             f.IND_ORDEN,
             f.TXT_PERMISO,
@@ -256,6 +262,7 @@
         <result column="NUM_LIMITE_OPERACIONES"     property="limiteOperaciones"        javaType="int" />
         <result column="BIC"                        property="bic"                      javaType="String" />
         <result column="TXT_PROPOSITO_PAGO"         property="propositoPago"            javaType="String" />
+        <result column="IND_FINANCIACION"    		property="indFinanciacion"        	javaType="int" />
         
         <result column="TXT_PRES_ALTER"             property="txtPresentadorAlter"      javaType="String" />
         <result column="IND_FISCAL_ALTER"           property="indFiscalAlter"           javaType="String" />
