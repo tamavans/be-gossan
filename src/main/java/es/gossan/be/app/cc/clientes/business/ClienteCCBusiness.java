@@ -289,9 +289,9 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 getDao().updateSubnivel(cliente);
             } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             } catch (SQLException sql) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
             }
         }
 
@@ -364,7 +364,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
             clientesBIBusiness.create(bicliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -456,7 +456,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 original = getDao().getById(new ClienteCCDTO(dto.getId()));
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
 
             securityModify(dto);
@@ -469,7 +469,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             } catch (BusinessInternalException e) {
                 errOracle(e);
 
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
             }
 
             afterModify(dto, original);
@@ -497,14 +497,14 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 try {
                     super.doModify(dto);
                 } catch (BusinessInternalException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             } else {
                 clienteOriginal.setFecHasta(new Date());
                 try {
                     super.doModify(clienteOriginal);
                 } catch (BusinessInternalException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
                 ClienteCCDTO newCliente = new ClienteCCDTO();
                 try {
@@ -516,7 +516,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                     newCliente.setCodSec(null);
                     dto = super.doCreate(newCliente);
                 } catch (BusinessInternalException | IllegalAccessException | InvocationTargetException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
 
                 // ojo con las fechas
@@ -543,7 +543,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                         if (item.getDireccion() == null || item.getDireccion().getTipoDireccion() == null
                                 || item.getDireccion().getTipoDireccion().getId() == null
                                 || item.getDireccion().getTipoDireccion().getId().longValue() == 0l) {
-                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                                     new Exception("Faltan datos de la dirección para poder eliminar el registro."));
                         } else {
                             if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
@@ -680,27 +680,27 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     public boolean esClienteAtenea(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del cliente");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos del cliente");
         }
 
         try {
             return getDao().tieneAbonadosAtenea(new ClienteCCDTO(dto.getId())) > 0;
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     private void comprobarAbobadosAteneaSinInstalar(ClienteCCDTO dto) throws BusinessException, RuleException {
 
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del cliente");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos del cliente");
         }
 
         List<String> listTxtTerminal = null;
         try {
             listTxtTerminal = getDao().tieneAbonadosAteneaSinInstalar(new ClienteCCDTO(dto.getId()));
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
         if (listTxtTerminal != null && !listTxtTerminal.isEmpty()) {
             StringBuilder sbuild = new StringBuilder();
@@ -722,7 +722,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                     || !UtilsEnum.instance.equalsBASICDTO(dto.getNacionalidad(), entity.getNacionalidad()) //
                     || !UtilsEnum.instance.equalsBASICDTO(dto.getTipoIdentificador(), entity.getTipoIdentificador()); //
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
     }
@@ -741,11 +741,11 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void afterFind(List<ClienteCCDTO> list, ClienteCCDTO dto) throws RuleException, BusinessException {
         super.afterFind(list, dto);
 
-        if (Boolean.TRUE.equals(dto.getRecuperarAtributos()) || Boolean.TRUE.equals(dto.getRecuperarPaquete())) {
+        if (dto.isRecuperarAtributos() || dto.isRecuperarPaquete()) {
             for (ClienteCCDTO c : list) {
-                if (Boolean.TRUE.equals(dto.getRecuperarAtributos()))
+                if (dto.isRecuperarAtributos())
                     c.setAtributos(clienteAtributoCCBusiness.obtenerAtributosCliente(new ClienteAtributoCCDTO().setClienteObject(c)));
-                if (Boolean.TRUE.equals(dto.getRecuperarPaquete()))
+                if (dto.isRecuperarPaquete())
                     c.setAbonados(obtenerAbonadosPaquetesBuscador(c));
             }
         }
@@ -780,7 +780,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long siguienteCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
         }
         try {
             ClienteCCDTO clienteTemp = new ClienteCCDTO();
@@ -799,7 +799,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long anteriorCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
         }
         try {
             ClienteCCDTO clienteTemp = new ClienteCCDTO();
@@ -819,12 +819,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<ClienteCCDTO> obtenerHistoricoCliente(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> list = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             list = getDao().obtenerHistoricoCliente(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -835,7 +835,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         List<ClienteCCDTO> padres = null;
         List<ClienteCCDTO> hijos = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
 
         try {
@@ -851,7 +851,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 hijos = null;
             }
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
         return padres;
     }
@@ -860,12 +860,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<ClienteCCDTO> obtenerHijos(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> hijos = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             hijos = getDao().obtenerHijos(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
         return hijos;
     }
@@ -874,14 +874,14 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void beforeDelete(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null || dto.getId().intValue() < 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
 
         Long total = 1l;
         try {
             total = getDao().comprobarLlamadasAntesDeBorrar(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         if (total != null && total.longValue() > 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ELIMINAR_CLIENTE_LLAMADAS));
@@ -926,7 +926,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             getDao().deleteRefRemesa(dto);
 
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -966,7 +966,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.BAJA_LOGICA.name());
             logCCBusiness.create(logDTO);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.BAJA_CLIENTE);
@@ -1029,7 +1029,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.REHABILITAR.name());
             logCCBusiness.create(logDTO);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.REHABILITAR_CLIENTE);
@@ -1043,7 +1043,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             return this.doFind(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1052,13 +1052,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public Boolean nombreUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getTxtNombre()) || StringUtils.isBlank(dto.getTxtApellido())
                 || StringUtils.isBlank(dto.getTxtLastApellido())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             Long count = getDao().nombreUnico(dto);
             return count != null && count.longValue() > 0;
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1072,7 +1072,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             total = getDao().existe(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error al comprobar si existe el cliente");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Error al comprobar si existe el cliente");
         }
 
         return total == null || total.intValue() == 0;
@@ -1082,7 +1082,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private void cambiociclocliente(ClienteCCDTO cliente) throws BusinessException {
         try {
 
-            if (Boolean.TRUE.equals(cliente.getCicloModificado())) {
+            if (cliente.isCicloModificado()) {
                 getDao().updateCambioCicloCCAbonado(cliente);
                 getDao().updateCambioCicloBIAbonado(cliente);
                 getDao().updateCambioCicloRAAcumulado(cliente);
@@ -1093,7 +1093,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 getDao().updateCambioCicloRAAlarmas(cliente);
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1104,7 +1104,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 return getDao().buscarNombreUnico(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return null;
@@ -1117,7 +1117,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 return getDao().buscarTelefono1Unico(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return null;
@@ -1130,7 +1130,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 return getDao().buscarTelefono2Unico(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return null;
@@ -1143,7 +1143,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 return getDao().buscarDNIUnico(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return null;
@@ -1156,7 +1156,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 return getDao().buscarCCCUnico(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return null;
@@ -1169,7 +1169,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 return getDao().buscarMAILUnico(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return null;
@@ -1179,12 +1179,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarReferenciasSEPA(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             getDao().eliminarReferenciasSEPA(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
     }
@@ -1193,12 +1193,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> obtenerClientesHijos(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCodClienteP() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             return getDao().obtenerClientesHijos(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
     }
@@ -1207,7 +1207,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void comprobarDominio(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
 
         GosUserDTO user = contextApp.getUser();
@@ -1216,7 +1216,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             try {
                 domain = getDao().comprobarDominio(dto);
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
 
             if (domain == null || !user.getDominiosComoMapa().containsKey(domain))
@@ -1228,13 +1228,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean perteneceAUnaJerarquia(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             Long count = getDao().perteneceAUnaJerarquia(cliente);
             return count != null && count.longValue() > 0;
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1242,13 +1242,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void deshacerJerarquia(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             getDao().deshacerJerarquiaNodo(cliente);
             getDao().deshacerJerarquiaHijos(cliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1256,12 +1256,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> existeClientePotencial(ClienteCCDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
         }
         try {
             return getDao().existeClientePotencial(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1269,12 +1269,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> existeDireccionClientePotencial(ClienteCCDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
         }
         try {
             return getDao().existeDireccionClientePotencial(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1348,12 +1348,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteCCDTO clienteBasicoPorID(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         try {
 
             return getDao().clienteBasicoPorID(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1362,12 +1362,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public Boolean clienteConPaqueteSeleccionado(ClienteCCDTO dto) throws BusinessException {
         Long count = null;
         if (dto == null || dto.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         try {
 
             count = getDao().clienteConPaqueteSeleccionado(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
         return count != null && count.longValue() > 0;
     }
@@ -1439,7 +1439,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 }
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return abonados;
@@ -1453,7 +1453,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             return getDao().obtenerClienteMail(cliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1465,7 +1465,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             return getDao().obtenerCategoriaImpostiva(cliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1477,7 +1477,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             return getDao().obtenerZonaImpostiva(cliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1489,7 +1489,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             return getDao().buscarClienteIPD(cliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1525,7 +1525,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         try {
             return getDao().findBasic(cliente);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1533,7 +1533,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Optional<DomainDTO> obtenerDominio(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             Long domainId = getDao().obtenerDominio(cliente);
@@ -1543,7 +1543,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 return Optional.of(domain);
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return Optional.empty();
     }

@@ -76,7 +76,7 @@ public class MigrationAvatelAteneaBusinessTest {
         verify(abonadosCCBusiness).modify(updateSubscriber.capture());
 
         Assertions.assertThat(updateSubscriber.getValue().getCodProvision()).isEqualTo(ProvisionEnum.ATENEA.getValue());
-        Assertions.assertThat(updateSubscriber.getValue().getHistorico()).isEqualTo(Boolean.TRUE);
+        Assertions.assertThat(updateSubscriber.getValue().isHistorico()).isEqualTo(Boolean.TRUE);
         Assertions.assertThat(updateSubscriber.getValue().getPaquete().getId()).isEqualTo(migrationSubscriber.getPackageId());
         Assertions.assertThat(updateSubscriber.getValue().getFechaOperacion())
                 .isEqualTo(UtilsEnum.instance.limpiarFecha(migrationSubscriber.getOperationDate()));
@@ -111,7 +111,7 @@ public class MigrationAvatelAteneaBusinessTest {
         verify(abonadosCCBusiness).modify(updateSubscriber.capture());
 
         Assertions.assertThat(updateSubscriber.getValue().getCodProvision()).isEqualTo(ProvisionEnum.ATENEA.getValue());
-        Assertions.assertThat(updateSubscriber.getValue().getHistorico()).isEqualTo(Boolean.TRUE);
+        Assertions.assertThat(updateSubscriber.getValue().isHistorico()).isEqualTo(Boolean.TRUE);
         Assertions.assertThat(updateSubscriber.getValue().getPaquete().getId()).isEqualTo(migrationSubscriber.getPackageId());
         Assertions.assertThat(updateSubscriber.getValue().getFechaOperacion())
                 .isEqualTo(UtilsEnum.instance.limpiarFecha(migrationSubscriber.getOperationDate()));
