@@ -297,6 +297,19 @@ ALTER TABLE VERSIONES ADD (
   USING INDEX VERSIONES_PK
   ENABLE VALIDATE);
 
+UPDATE CO_FORMAPAGO
+   SET IND_FINANCIACION = 1
+ WHERE     COD_N19 = 4
+       AND EXISTS
+               (SELECT *
+                  FROM GS_PARAM
+                 WHERE ID = 'PREFIJO_REMESA_SEPA')
+       AND NOT EXISTS
+               (SELECT *
+                  FROM VERSIONES
+                 WHERE VERSION = '2.1');
+
+-- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
     SELECT '2.1', SYSDATE
       FROM DUAL
