@@ -4,10 +4,40 @@ ALTER TABLE USERS ADD (AUTH_AZURE_ACTIVE_DIRECTORY NUMBER(1) DEFAULT 0 NOT NULL)
 -- Versión 2.1 --
 -----------------
 
+CREATE TABLE VERSIONES
+(
+  VERSION    VARCHAR2(10 BYTE),
+  FEC_DESDE  DATE
+);
+
+CREATE UNIQUE INDEX VERSIONES_PK ON VERSIONES (VERSION);
+
+ALTER TABLE VERSIONES ADD (
+  CONSTRAINT VERSIONES_PK
+  PRIMARY KEY
+  (VERSION)
+  USING INDEX VERSIONES_PK
+  ENABLE VALIDATE);
+
 INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
     SELECT G.ID, 'MOSTRAR_VERSIONES'
       FROM GROUPS G
+     WHERE     NOT EXISTS
+                   (SELECT *
+                      FROM GROUP_AUTHORITIES
+                     WHERE     GROUP_ID = G.ID
+                           AND AUTHORITY = 'MOSTRAR_VERSIONES')
+           AND NOT EXISTS
+                   (SELECT *
+                      FROM VERSIONES
+                     WHERE VERSION = '2.1');
+
+
+-- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
+INSERT INTO VERSIONES (VERSION, FEC_DESDE)
+    SELECT '2.1', SYSDATE
+      FROM DUAL
      WHERE NOT EXISTS
                (SELECT *
-                  FROM GROUP_AUTHORITIES
-                 WHERE GROUP_ID = G.ID AND AUTHORITY = 'MOSTRAR_VERSIONES');
+                  FROM VERSIONES
+                 WHERE VERSION = '2.1');
