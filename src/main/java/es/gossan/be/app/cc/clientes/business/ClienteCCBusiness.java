@@ -1115,12 +1115,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<Long> buscarTelefono1Unico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumtelf1())) {
             try {
-                return getDao().buscarTelefono1Unico(dto);
+                return getDao().buscarTelefonoUnico(dto);
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return null;
+        return new ArrayList<>();
     }
 
     @Override
@@ -1128,12 +1128,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<Long> buscarTelefono2Unico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumtelf2())) {
             try {
-                return getDao().buscarTelefono2Unico(dto);
+                return getDao().buscarTelefonoUnico(dto);
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return null;
+        return new ArrayList<>();
     }
 
     @Override

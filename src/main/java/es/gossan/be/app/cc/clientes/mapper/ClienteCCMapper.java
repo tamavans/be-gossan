@@ -173,9 +173,7 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
 
     List<Long> buscarNombreUnico(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
-    List<Long> buscarTelefono1Unico(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
-
-    List<Long> buscarTelefono2Unico(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
+    List<Long> buscarTelefonoUnico(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     List<Long> buscarDNIUnico(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
