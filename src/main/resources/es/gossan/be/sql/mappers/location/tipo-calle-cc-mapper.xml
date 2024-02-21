@@ -17,15 +17,30 @@
         VALUES (
                 #{id},
                 #{name},
-                #{orden, javaType=long, jdbcType=NUMERIC}
+                #{orden, javaType=integer, jdbcType=NUMERIC}
         )
     </insert>
+    
+    <update id="update" parameterType="TipoCalleCCDTO">
+        UPDATE CC_TIPO_CALLE
+        <set>
+            COD_TIPO_CALLE = #{id},
+            TXT_TIPO_CALLE = #{name},
+            IND_DEFECTO = #{orden, javaType=integer, jdbcType=NUMERIC}
+        </set>
+        WHERE COD_TIPO_CALLE = #{id}
+    </update>
+    
+    <delete id="delete" parameterType="TipoCalleCCDTO">
+        DELETE FROM CC_TIPO_CALLE
+        WHERE COD_TIPO_CALLE = #{id}
+    </delete>
     
     <select id="getById" parameterType="TipoCalleCCDTO" resultType="TipoCalleCCDTO">
         SELECT
              COD_TIPO_CALLE as "id",
              TXT_TIPO_CALLE as "name",
-             IND_DEFECTO as "order"
+             IND_DEFECTO as "orden"
         FROM CC_TIPO_CALLE 
         WHERE COD_TIPO_CALLE = #{id}        
     </select>
@@ -34,7 +49,7 @@
         SELECT
              COD_TIPO_CALLE as "id",
              TXT_TIPO_CALLE as "name",
-             IND_DEFECTO as "order"
+             IND_DEFECTO as "orden"
         FROM CC_TIPO_CALLE 
         ORDER BY IND_DEFECTO, TXT_TIPO_CALLE
     </select>
@@ -43,7 +58,7 @@
         SELECT
              COD_TIPO_CALLE as "id",
              TXT_TIPO_CALLE as "name",
-             IND_DEFECTO as "order"
+             IND_DEFECTO as "orden"
         FROM CC_TIPO_CALLE 
         <where>
             <if test="name != null">
@@ -52,4 +67,22 @@
         </where>
         ORDER BY IND_DEFECTO, TXT_TIPO_CALLE
     </select>
+    
+    <select id="exists" parameterType="TipoCalleCCDTO" resultType="long">
+		SELECT count(*)
+		  FROM CC_TIPO_CALLE 
+		 WHERE UPPER(TXT_TIPO_CALLE) = UPPER(#{name})
+		<if test="id != null">
+			<![CDATA[
+				AND COD_TIPO_CALLE <> #{id}
+			]]>
+		</if>
+	</select>
+	
+	<select id="erasable" parameterType="TipoCalleCCDTO" resultType="long">
+		SELECT COUNT (*)
+		  FROM (
+		        SELECT COD_DIRECCION FROM CC_DIRECCION WHERE COD_TIPO_CALLE = #{id}
+		)
+	</select>
 </mapper>
