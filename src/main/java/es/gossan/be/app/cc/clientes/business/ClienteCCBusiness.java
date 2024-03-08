@@ -417,7 +417,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         if (dto.getDireccion() == null) {
             Optional<DireccionClienteCCDTO> direccionFacturacionCliente = dto.getDirecciones().stream().filter(direccionCliente -> direccionCliente
                     .getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()).findFirst();
-            dto.setDireccion(direccionFacturacionCliente.get().getDireccion());
+
+            if (direccionFacturacionCliente.isPresent()) {
+                dto.setDireccion(direccionFacturacionCliente.get().getDireccion());
+            } else {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Cliente sin dirección de facturación");
+            }
         }
 
         cliBI.setCodPostal(dto.getDireccion().getCodPostal());
@@ -439,7 +444,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         return cliBI;
     }
-    /// ----
 
     @Override
     public ClienteCCDTO modify(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
@@ -993,7 +997,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         if (dto.getId() == null)
             throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
-        dto = findById(dto);
+        dto = findById(new ClienteCCDTO(dto.getId()));
 
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0004, ID);
