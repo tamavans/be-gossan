@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -1119,12 +1120,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<Long> buscarTelefono1Unico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumtelf1())) {
             try {
-                return getDao().buscarTelefonoUnico(dto);
+                return getDao().buscarTelefono1Unico(dto);
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return new ArrayList<>();
+        return Collections.emptyList();
     }
 
     @Override
@@ -1132,12 +1133,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<Long> buscarTelefono2Unico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumtelf2())) {
             try {
-                return getDao().buscarTelefonoUnico(dto);
+                return getDao().buscarTelefono2Unico(dto);
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return new ArrayList<>();
+        return Collections.emptyList();
     }
 
     @Override

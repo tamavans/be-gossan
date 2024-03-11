@@ -497,35 +497,32 @@
         AND TRIM ( TRIM ( C.TXT_NOMBRE) || ' ' || TRIM ( C.TXT_APELLIDO) ||' ' || TRIM ( C.TXT_LAST_APELLIDO)) LIKE
         #{txtNombre}
     </select>
-	
-	<select id="buscarTelefonoUnico" parameterType="ClienteCCDTO" resultType="long">
-	    SELECT DISTINCT cod_cliente
-	    FROM CC_CLIENTES C
-	    WHERE c.cod_sec = (
-	        SELECT MAX(s.cod_sec)
-	        FROM cc_Clientes s
-	        WHERE s.cod_cliente = c.cod_cliente
-	    )
-	    <choose>
-	        <when test="id != null">
+
+    <select id="buscarTelefono1Unico" parameterType="ClienteCCDTO" resultType="long">
+        SELECT distinct (cod_cliente)
+        FROM CC_CLIENTES C
+        WHERE c.cod_sec = (SELECT MAX(s.cod_sec) FROM cc_Clientes s WHERE
+        s.cod_cliente = c.cod_cliente)
+        <if test="id != null">
                 <![CDATA[
-	                AND (
-	                  c.cod_cliente <> #{id}
-	                  	AND (
-				            (c.cod_cliente <> #{id} AND TRIM(TXT_NUMTELF1) LIKE #{txtNumtelf1})
-			            	OR
-				            (c.cod_cliente <> #{id} AND TRIM(TXT_NUMTELF2) LIKE #{txtNumtelf2})
-			        	)
-		        	)
+                  AND c.cod_cliente <> #{id}
                 ]]>
-	        </when>
-	        <otherwise>
+        </if>
+        AND (TRIM ( TXT_NUMTELF1) LIKE #{txtNumtelf1} OR TRIM ( TXT_NUMTELF2) LIKE #{txtNumtelf1})
+    </select>
+
+    <select id="buscarTelefono2Unico" parameterType="ClienteCCDTO" resultType="long">
+        SELECT distinct (cod_cliente)
+        FROM CC_CLIENTES C
+        WHERE c.cod_sec = (SELECT MAX(s.cod_sec) FROM cc_Clientes s WHERE
+        s.cod_cliente = c.cod_cliente)
+        <if test="id != null">
                 <![CDATA[
-		            AND TRIM(TXT_NUMTELF1) LIKE #{txtNumtelf1} OR TRIM(TXT_NUMTELF2) LIKE #{txtNumtelf2}
+                  AND c.cod_cliente <> #{id}
                 ]]>
-	        </otherwise>
-        </choose>
-	</select>
+        </if>
+        AND (TRIM ( TXT_NUMTELF2) LIKE #{txtNumtelf2} OR TRIM ( TXT_NUMTELF1) LIKE #{txtNumtelf2})
+    </select>
 
     <select id="buscarDNIUnico" parameterType="ClienteCCDTO" resultType="long">
         SELECT distinct (cod_cliente)
