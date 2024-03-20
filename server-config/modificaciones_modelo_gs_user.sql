@@ -32,6 +32,9 @@ INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
                       FROM VERSIONES
                      WHERE VERSION = '2.1');
 
+ALTER TABLE USERS ADD (SYSTEM NUMBER (1) DEFAULT 0 NOT NULL);
+
+UPDATE USERS SET SYSTEM = 1 WHERE UPPER(USERNAME) = 'GOSSAN';
 
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
