@@ -309,7 +309,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
-    private void desaplicarPagoIntroCartera(final CollectionsCODTO dto) throws BusinessException {
+    private void desaplicarPagoIntroCartera(final CollectionsCODTO dto) throws BusinessException, ApiException {
         IntroCarteraCODTO intro = new IntroCarteraCODTO();
         intro.setCodIntroCartera(dto.getCodIntroCartera());
         intro.setIndDesaplicado(dto.getIndDesaplicacion() != null ? dto.getIndDesaplicacion().longValue() : 1l);

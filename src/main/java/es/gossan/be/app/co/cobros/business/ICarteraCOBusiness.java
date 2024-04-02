@@ -30,8 +30,9 @@ public interface ICarteraCOBusiness extends IBasicBusiness<CarteraCODTO, Cartera
      * 
      * @param dto
      * @throws BusinessException
+     * @throws ApiException
      */
-    void updateCSBExtra(List<CarteraCODTO> dtos) throws BusinessException;
+    void updateCSBExtra(List<CarteraCODTO> dtos) throws BusinessException, ApiException;
 
     /**
      * Devuelve la deuda total del cliente.
@@ -39,46 +40,48 @@ public interface ICarteraCOBusiness extends IBasicBusiness<CarteraCODTO, Cartera
      * @param dto
      * @return
      * @throws BusinessException
+     * @throws ApiException
      */
-    Double deudaTotalCliente(CarteraCODTO dto) throws BusinessException;
+    Double deudaTotalCliente(CarteraCODTO dto) throws BusinessException, ApiException;
 
     /**
      * 
      * @param dto
      * @return
      * @throws BusinessException
+     * @throws ApiException
      */
-    Double obtenerImporteClienteCartera(CarteraCODTO dto) throws BusinessException;
+    Double obtenerImporteClienteCartera(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    void updateDevolucion(CarteraCODTO dto) throws BusinessException;
+    void updateDevolucion(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    void deleteByIntroCartera(CarteraCODTO dto) throws BusinessException;
+    void deleteByIntroCartera(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    void updateCambioFactura(CarteraCODTO dto) throws BusinessException;
+    void updateCambioFactura(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    void updateImporte(CarteraCODTO dto) throws BusinessException;
+    void updateImporte(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> obtenerDatosPago(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> obtenerDatosPago(CarteraCODTO dto) throws BusinessException, ApiException;
 
     Long obtenerIdentificadorRefinanciacion() throws BusinessException;
 
-    Long existeEnCarteraPorNumFactInterno(CarteraCODTO dto) throws BusinessException;
+    Long existeEnCarteraPorNumFactInterno(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> obtenerAbonoCarteraPorIDFactura(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> obtenerAbonoCarteraPorIDFactura(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> obtenerAbonoCarteraPorCliente(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> obtenerAbonoCarteraPorCliente(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> obtenerDarkSideCarteraPorCliente(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> obtenerDarkSideCarteraPorCliente(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> sepa(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> sepa(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    void updateFechaGeneracionCartera(CarteraCODTO dto) throws BusinessException;
+    void updateFechaGeneracionCartera(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    void addCargo(CarteraCODTO dto) throws BusinessException;
+    void addCargo(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException, ApiException;
 
     void cambiarSistemaPago(CarteraCODTO dto) throws BusinessException, RuleException, ApiException;
 

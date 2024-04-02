@@ -3,6 +3,7 @@ package es.gossan.be.app.co.cobros.controllers;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -15,48 +16,97 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
-import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.CambiarSistemaPagoDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.utils.BEURI;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CO.CONTROLLER_CO_CARTERA)
-public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCOMapper, ICarteraCOBusiness> {
+public class ControllerCOCartera {
 
     private static Logger logger = Logger.getLogger(ControllerCOCartera.class);
 
-    @Override
     @Autowired
-    public void setBusiness(ICarteraCOBusiness carteraCOBusiness) {
-        super.setBusiness(carteraCOBusiness);
-    }
+    ICarteraCOBusiness carteraCOBusiness;
 
-    @Override
-    protected CarteraCODTO getObjectFor(Long id) {
-        return new CarteraCODTO(id);
-    }
+    @ApiOperation(value = "Devuelve un listado con todas las entidades")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @GetMapping(path = "/")
+    public List<CarteraCODTO> obtenerTodos() {
 
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
-
-    @PutMapping(path = "/updateCSBExtra")
-    public void updateCSBExtra(@RequestBody List<CarteraCODTO> dtos) {
+        List<CarteraCODTO> list = null;
         try {
-            getBusiness().updateCSBExtra(dtos);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
+            list = carteraCOBusiness.findAll(null);
+        } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+        return list;
+    }
+
+    @ApiOperation(value = "Devuelve una entidad correspondiente al ID indicado")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @GetMapping(path = "/{id}")
+    public CarteraCODTO obtenerPorID(@PathVariable Long id) {
+
+        try {
+            return carteraCOBusiness.findById(new CarteraCODTO().setIdObject(id));
+        } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @ApiOperation(value = "Devuelve un listado de entidades según un criterio de búsqueda")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @PostMapping(path = "/search")
+    public List<CarteraCODTO> search(@RequestBody CarteraCODTO dto) {
+        try {
+            return carteraCOBusiness.find(dto);
+        } catch (RuleException re) {
+            logger.warn(re.getMessage(), re);
+            throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
@@ -64,9 +114,9 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/deudaTotalCliente/{codCliente}")
     public Double deudaTotalCliente(@PathVariable long codCliente) {
         try {
-            return getBusiness().deudaTotalCliente(new CarteraCODTO().setCodClienteObject(codCliente));
+            return carteraCOBusiness.deudaTotalCliente(new CarteraCODTO().setCodClienteObject(codCliente));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
@@ -74,9 +124,9 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/obtenerImporteClienteCartera/{codCliente}")
     public Double obtenerImporteClienteCartera(@PathVariable long codCliente) {
         try {
-            return getBusiness().obtenerImporteClienteCartera(new CarteraCODTO().setCodClienteObject(codCliente));
+            return carteraCOBusiness.obtenerImporteClienteCartera(new CarteraCODTO().setCodClienteObject(codCliente));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
@@ -84,9 +134,9 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/existeEnCarteraPorNumFactInterno/{numFactInterno}")
     public Long existeEnCarteraPorNumFactInterno(@PathVariable long numFactInterno) {
         try {
-            return getBusiness().existeEnCarteraPorNumFactInterno(new CarteraCODTO(new FacturaBIDTO(numFactInterno)));
+            return carteraCOBusiness.existeEnCarteraPorNumFactInterno(new CarteraCODTO(new FacturaBIDTO(numFactInterno)));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
@@ -94,9 +144,9 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @PostMapping(path = "/findCSBExtraordinario")
     public List<CarteraCODTO> findCSBExtraordinario(@RequestBody CarteraCODTO dto) {
         try {
-            return getBusiness().findCSBExtraordinario(dto);
+            return carteraCOBusiness.findCSBExtraordinario(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
@@ -104,9 +154,19 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/obtenerDatosPago/{numfactura}")
     public List<CarteraCODTO> obtenerDatosPago(@PathVariable long numfactura) {
         try {
-            return getBusiness().obtenerDatosPago(new CarteraCODTO(new FacturaBIDTO(numfactura)));
+            return carteraCOBusiness.obtenerDatosPago(new CarteraCODTO(new FacturaBIDTO(numfactura)));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
+
+    @PutMapping(path = "/updateCSBExtra")
+    public void updateCSBExtra(@RequestBody List<CarteraCODTO> dtos) {
+        try {
+            carteraCOBusiness.updateCSBExtra(dtos);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
@@ -114,9 +174,7 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @PutMapping(path = "/cambiarSistemaPago")
     public void cambiarSistemaPago(@RequestBody CambiarSistemaPagoDTO dto) {
         try {
-            if (dto == null || dto.getIndFormaPago() == null || dto.getCodCliente() == null || StringUtils.isBlank(dto.getTitular())) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan datos obligatorios");
-            }
+            validate(dto);
 
             if (dto.getCartera() != null && !dto.getCartera().isEmpty()) {
                 for (CarteraCODTO item : dto.getCartera()) {
@@ -125,7 +183,7 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
                     item.setCodCliente(dto.getCodCliente());
                     item.setTxtTitular(dto.getTitular());
 
-                    getBusiness().cambiarSistemaPago(item);
+                    carteraCOBusiness.cambiarSistemaPago(item);
                 }
             }
         } catch (RuleException re) {
@@ -133,9 +191,23 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
         } catch (ApiException ae) {
             throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
     }
 
+    private void validate(CambiarSistemaPagoDTO dto) throws ApiException {
+        if (dto == null) {
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+        }
+        if (dto.getIndFormaPago() == null) {
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, "indFormaPago");
+        }
+        if (dto.getCodCliente() == null) {
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, "codCliente");
+        }
+        if (StringUtils.isBlank(dto.getTitular())) {
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, "titular");
+        }
+    }
 }

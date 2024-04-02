@@ -24,6 +24,8 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
@@ -38,10 +40,15 @@ import es.gossan.common.utils.validate.ValidateCCCIBAN;
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, CarteraCOMapper> implements ICarteraCOBusiness {
-    /**
-     * 
-     */
+
     private static final long serialVersionUID = 8421190037635521664L;
+
+    private static final String ID = "id";
+    private static final String FACTURA = "factura";
+    private static final String FACTURA_ID = "factura.id";
+    private static final String COD_CLIENTE = "codCliente";
+    private static final String FACTURA_NUM_FACTURA = "factura.numFactura";
+    private static final String IMP_DEBE = "impDebe";
 
     @Autowired
     private ILogCCBusiness logCCBusiness;
@@ -56,6 +63,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -81,7 +89,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
         try {
             codN19 = getDao().obtenerCodN19FormaPago(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         if (codN19 != null && codN19.longValue() > 0) {
             if (StringUtils.isBlank(dto.getTxtNumformatopago())) {
@@ -89,15 +97,15 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
                 try {
                     ccc = getDao().obtenerCCCPorDefecto(dto);
                 } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
                 if (StringUtils.isBlank(ccc)) {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_ERROR_VALIDAR_CCC));
                 } else {
-                    dto.setTxtNumformatopago(ccc.replaceAll("-", ""));
+                    dto.setTxtNumformatopago(ccc.replace("-", ""));
                 }
             } else {
-                dto.setTxtNumformatopago(dto.getTxtNumformatopago().replaceAll("-", ""));
+                dto.setTxtNumformatopago(dto.getTxtNumformatopago().replace("-", ""));
             }
         }
 
@@ -107,10 +115,14 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     protected void beforeDelete(CarteraCODTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
 
-        if (dto.getFactura() == null && dto.getFactura().getId() != null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto.id de entrada - dao: " + getDao().getClass().getName());
-        }
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getFactura() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA);
+
+        if (dto.getFactura().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_ID);
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)
@@ -127,119 +139,145 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     public List<CarteraCODTO> findCSBExtraordinario(CarteraCODTO dto) throws BusinessException {
         try {
             return getDao().findCSBExtraordinario(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateCSBExtra(List<CarteraCODTO> list) throws BusinessException {
+    public void updateCSBExtra(List<CarteraCODTO> list) throws BusinessException, ApiException {
         if (list != null && !list.isEmpty()) {
             for (CarteraCODTO dto : list) {
-                if (dto.getId() == null) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
-                }
+                if (dto.getId() == null)
+                    throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, ID);
+
                 try {
                     if (UtilsEnum.instance.compararFechas(dto.getFecGeneracion(), new Date()) > 0) {
                         dto.setFecGeneracion(UtilsEnum.instance.limpiarFecha(new Date()));
                     }
                     getDao().updateCSBExtra(dto);
-                } catch (SQLException e) {
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-                } catch (GossanMapperException e) {
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+                } catch (SQLException | GossanMapperException e) {
+                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
                 }
             }
         }
+
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Double deudaTotalCliente(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
+    public Double deudaTotalCliente(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getCodCliente() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, COD_CLIENTE);
+
         try {
             return getDao().deudaTotalCliente(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Double obtenerImporteClienteCartera(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
+    public Double obtenerImporteClienteCartera(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getCodCliente() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, COD_CLIENTE);
+
         try {
             return getDao().obtenerImporteClienteCartera(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateDevolucion(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
+    public void updateDevolucion(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, ID);
+
         try {
             getDao().updateDevolucion(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void deleteByIntroCartera(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
+    public void deleteByIntroCartera(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, ID);
+
         try {
             getDao().deleteByIntroCartera(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateCambioFactura(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getFactura() == null || dto.getFactura().getId() == null || StringUtils.isBlank(dto.getFactura().getNumFactura())) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");
-        }
+    public void updateCambioFactura(CarteraCODTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getFactura() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA);
+
+        if (dto.getFactura().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_ID);
+
+        if (StringUtils.isBlank(dto.getFactura().getNumFactura()))
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_NUM_FACTURA);
+
         try {
             getDao().updateCambioFactura(dto);
         } catch (Exception be) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), be);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, be);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateImporte(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");
-        }
+    public void updateImporte(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, ID);
+
         try {
             getDao().updateImporte(dto);
-        } catch (Exception be) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), be);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> obtenerDatosPago(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getFactura() == null || dto.getFactura().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");
-        }
+    public List<CarteraCODTO> obtenerDatosPago(CarteraCODTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getFactura() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA);
+
+        if (dto.getFactura().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_ID);
+
         try {
             CarteraCODTO intro = new CarteraCODTO() {
 
@@ -251,14 +289,18 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
                 }
             };
 
-            try {
-                BeanUtils.copyProperties(intro, dto);
-            } catch (Exception e) {
-                throw new BusinessException(e.getMessage(), e);
-            }
+            copiarPropiedades(dto, intro);
             return getDao().obtenerDatosPago(intro);
-        } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    private void copiarPropiedades(CarteraCODTO dto, CarteraCODTO intro) throws BusinessException {
+        try {
+            BeanUtils.copyProperties(intro, dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -267,114 +309,134 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     public Long obtenerIdentificadorRefinanciacion() throws BusinessException {
         try {
             return getDao().obtenerIdentifRefinanciacion();
-        } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long existeEnCarteraPorNumFactInterno(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getFactura() == null || dto.getFactura().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public Long existeEnCarteraPorNumFactInterno(CarteraCODTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getFactura() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA);
+
+        if (dto.getFactura().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_ID);
+
         try {
             return getDao().existeEnCarteraPorNumFactInterno(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> obtenerAbonoCarteraPorIDFactura(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getFactura() == null || dto.getFactura().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public List<CarteraCODTO> obtenerAbonoCarteraPorIDFactura(CarteraCODTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getFactura() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA);
+
+        if (dto.getFactura().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_ID);
+
         try {
             return getDao().obtenerAbonoCarteraPorIDFactura(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> obtenerAbonoCarteraPorCliente(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public List<CarteraCODTO> obtenerAbonoCarteraPorCliente(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getCodCliente() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, COD_CLIENTE);
+
         try {
             return getDao().obtenerAbonoCarteraPorCliente(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> obtenerDarkSideCarteraPorCliente(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public List<CarteraCODTO> obtenerDarkSideCarteraPorCliente(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getCodCliente() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, COD_CLIENTE);
+
         try {
             return getDao().obtenerDarkSideCarteraPorCliente(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> sepa(CarteraCODTO dto) throws BusinessException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public List<CarteraCODTO> sepa(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
         try {
             return getDao().sepa(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws BusinessException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
         try {
             return getDao().cargoEnTarjeta(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
-        }
+    public List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
         try {
             return getDao().remesaStripe(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateFechaGeneracionCartera(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
-        }
+    public void updateFechaGeneracionCartera(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, ID);
+
         try {
             getDao().updateFechaGeneracionCartera(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
         }
     }
 
@@ -383,10 +445,8 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     public void changeIBAN(CarteraUpdatePayInfoDTO dto) throws BusinessException {
         try {
             getDao().changeIBAN(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
         }
     }
 
@@ -395,30 +455,31 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     public void changeFormaPago(CarteraUpdatePayInfoDTO dto) throws BusinessException {
         try {
             getDao().changeFormaPago(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
         }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void addCargo(CarteraCODTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null || dto.getImpDebe() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
-        }
+    public void addCargo(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, ID);
+        if (dto.getImpDebe() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, IMP_DEBE);
+
         try {
             getDao().addCargo(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
         }
     }
 
     @Override
     protected void afterFindById(CarteraCODTO dto) throws RuleException, BusinessException {
+        // No hacemos nada
     }
 
     @Override
@@ -453,9 +514,8 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
         log.setClass(CarteraCOBusiness.class);
         log.setCodCliente(String.valueOf(dto.getCodCliente()));
         log.setTxtOperacion(ILogCCBusiness.OPERACION.CAMBIO_SISTEMA_PAGO.name());
-        log.setDescription("Cambio sistema pago elemento [nf: " + String.valueOf(dto.getFactura() != null ? dto.getFactura().getId() : "null")
-                + "; fpago:" + String.valueOf(dto.getIndFormapago()) + "; ccc: " + String.valueOf(dto.getTxtNumformatopago()) + "] ");
+        log.setDescription("Cambio sistema pago elemento [nf: " + (dto.getFactura() != null ? dto.getFactura().getId() : "null") + "; fpago:"
+                + dto.getIndFormapago() + "; ccc: " + dto.getTxtNumformatopago() + "] ");
         logCCBusiness.create(log);
-
     }
 }

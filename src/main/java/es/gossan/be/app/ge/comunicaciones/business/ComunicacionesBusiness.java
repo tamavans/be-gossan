@@ -307,7 +307,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         return txtSMS;
     }
 
-    private String parseoIncidenciaTxtSMS(String txtSMS, IncidenciasPasosSPDTO incidenciaPasos) throws BusinessException {
+    private String parseoIncidenciaTxtSMS(String txtSMS, IncidenciasPasosSPDTO incidenciaPasos) throws BusinessException, ApiException {
         DecimalFormat fdc = new DecimalFormat(GosFormatter.Numerics.DEF_DECIMAL_FORMATO);
 
         if (StringUtils.indexOf(txtSMS, "|ACUMDEUDA|") >= 0) {

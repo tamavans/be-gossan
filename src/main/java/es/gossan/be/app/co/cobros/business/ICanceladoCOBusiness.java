@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.co.cobros.mapper.CanceladoCOMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.co.cobros.CanceladoCODTO;
 
@@ -20,12 +21,13 @@ public interface ICanceladoCOBusiness extends IBasicBusiness<CanceladoCODTO, Can
      * @param dto
      * @return
      * @throws BusinessException
+     * @throws ApiException
      */
-    Double totalDeudaCancelada(CanceladoCODTO dto) throws BusinessException;
+    Double totalDeudaCancelada(CanceladoCODTO dto) throws BusinessException, ApiException;
 
-    List<CanceladoCODTO> obtenerDeudaCancelada(CanceladoCODTO dto) throws BusinessException;
+    List<CanceladoCODTO> obtenerDeudaCancelada(CanceladoCODTO dto) throws BusinessException, ApiException;
 
-    void updateCambioFactura(CanceladoCODTO dto) throws BusinessException;
+    void updateCambioFactura(CanceladoCODTO dto) throws BusinessException, ApiException;
 
     Long obtenerNumEjecucion() throws BusinessException;
 }
