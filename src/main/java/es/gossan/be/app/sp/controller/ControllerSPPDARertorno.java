@@ -12,12 +12,13 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.sp.incidencias.business.IPDARertornoSPBusiness;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.PDARertornoSPDTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/pda-retorno")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_PDARERTORNO)
 public class ControllerSPPDARertorno {
 
     private static final Logger logger = Logger.getLogger(ControllerSPPDARertorno.class);

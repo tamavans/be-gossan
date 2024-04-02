@@ -15,10 +15,11 @@ import es.gossan.be.app.ge.direccion.mapper.LocalidadGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.direccion.LocalidadGEDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/direccion/localidad")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_LOCALIDAD)
 public class ControllerGELocalidad extends BasicController<LocalidadGEDTO, LocalidadGEMapper, ILocalidadGEBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGELocalidad.class);

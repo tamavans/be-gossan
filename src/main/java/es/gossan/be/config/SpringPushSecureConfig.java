@@ -3,44 +3,53 @@ package es.gossan.be.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import es.gossan.be.security.AuthenticationFixedTokenFilter;
 import es.gossan.be.security.UnAuthenticationEntryPoint;
 
 @Configuration
-@Order(1)
-public class SpringPushSecureConfig extends WebSecurityConfigurerAdapter {
+@EnableWebSecurity
+public class SpringPushSecureConfig {
 
     @Autowired
     private UnAuthenticationEntryPoint unauthorizedHandler;
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    @Bean
+    protected SecurityFilterChain pushUrlSecurityFilterChain(HttpSecurity http) throws Exception {
 
-        http.antMatcher(AuthenticationFixedTokenFilter.PUSH_MATCHER)
+        return http.securityMatcher(AntPathRequestMatcher.antMatcher(AuthenticationFixedTokenFilter.PUSH_MATCHER))
 
-                .cors().disable().csrf().disable()
-                // don't create session
-                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                // CORS
+                .cors(AbstractHttpConfigurer::disable)
 
-                .and().exceptionHandling().authenticationEntryPoint(unauthorizedHandler).accessDeniedPage("/403")
+                // CSRF
+                .csrf(AbstractHttpConfigurer::disable)
 
-                .and()
+                // Session Management
+                .sessionManagement(sessionManagementCustomizer -> sessionManagementCustomizer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                .authorizeRequests()
+                // Exception Handling
+                .exceptionHandling(exceptionHandlingCustomizer -> exceptionHandlingCustomizer.authenticationEntryPoint(unauthorizedHandler))
 
-                .antMatchers(AuthenticationFixedTokenFilter.PUSH_MATCHER).authenticated().and()
-                .addFilterBefore(authenticationFixedTokenFilter(), UsernamePasswordAuthenticationFilter.class);
+                // Authorization
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(AuthenticationFixedTokenFilter.PUSH_MATCHER)).authenticated())
 
+                // Filtro personalizado
+                .addFilterBefore(authenticationFixedTokenFilter(), UsernamePasswordAuthenticationFilter.class)
+
+                .build();
     }
 
     @Bean
-    public AuthenticationFixedTokenFilter authenticationFixedTokenFilter() throws Exception {
+    public AuthenticationFixedTokenFilter authenticationFixedTokenFilter() {
         return new AuthenticationFixedTokenFilter();
     }
 

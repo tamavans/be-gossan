@@ -1,20 +1,21 @@
 package es.gossan.be.app.re.informes.business;
 
 import java.io.ByteArrayInputStream;
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.axis.encoding.Base64;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Method;
 import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -57,7 +58,6 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.GosConnectionException;
 import es.gossan.common.utils.HTTPUtils;
-import es.gossan.common.utils.HTTPUtils.METHOD;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
@@ -151,7 +151,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
 
                         if (dto.getSignature() != null && dto.getSignature().getBase64() != null) {
                             reportingDto.getFieldItem().add(new FieldItemDTO(index++, Constantes.ImpresionContratoParam.FIRMA_IMG.toUpperCase(),
-                                    new ByteArrayInputStream(Base64.decode(dto.getSignature().getBase64()))));
+                                    new ByteArrayInputStream(Base64.getDecoder().decode(dto.getSignature().getBase64()))));
                         }
 
                         if (dto.getSignature() != null && dto.getSignature().getText() != null) {
@@ -199,18 +199,17 @@ public class ContratosREBusiness implements IContratoREBusiness {
                             if (StringUtils.isBlank(dto.getUser())) {
                                 GosUserDTO user = contextApp.getUser();
                                 urlBuilder.append("&" + Constantes.ImpresionContratoParam.USER + "=")
-                                        .append(URLEncoder.encode(user.getPersonalName(), "UTF-8"));
+                                        .append(URLEncoder.encode(user.getPersonalName(), StandardCharsets.UTF_8));
                             } else {
                                 urlBuilder.append("&" + Constantes.ImpresionContratoParam.USER + "=")
-                                        .append(URLEncoder.encode(dto.getUser(), "UTF-8"));
+                                        .append(URLEncoder.encode(dto.getUser(), StandardCharsets.UTF_8));
                             }
 
-                            HttpResponse response = HTTPUtils.client.send(METHOD.POST, new HashMap<>(), urlBuilder.toString(),
+                            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, new HashMap<>(), urlBuilder.toString(),
                                     omapper.writeValueAsString(new RequestBodyContrato(dto.getSignature(), dto.getCodAbonados())),
                                     ContentType.APPLICATION_JSON);
 
-                            if (response != null && response.getEntity() != null && response.getStatusLine() != null
-                                    && response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                            if (response != null && response.getEntity() != null && response.getCode() == HttpStatus.SC_OK) {
                                 stream = new StreamDTO();
                                 if (!StringUtils.isBlank(dto.getName())) {
                                     if (dto.getName().toLowerCase().endsWith(TipoReportingEnum.PDF.getExtension())) {
@@ -267,8 +266,8 @@ public class ContratosREBusiness implements IContratoREBusiness {
             }
 
             return stream;
-        } catch (UnsupportedEncodingException | JsonProcessingException | GosConnectionException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (JsonProcessingException | GosConnectionException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -297,7 +296,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
             clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
         }
 
-        String[] listMail = StringUtils.split(StringUtils.replace(mailRequest.getMail(), ",", ";"), ";");
+        String[] listMail = UtilsEnum.instance.tokenizer(mailRequest.getMail());
         if (listMail != null && listMail.length > 0) {
             mdto.setMails(new ArrayList<>());
             for (String sm : listMail) {

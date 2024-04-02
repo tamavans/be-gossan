@@ -11,12 +11,14 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.ge.data.business.ITecnologiaAtributoGEBusiness;
 import es.gossan.be.app.ge.data.mapper.TecnologiaAtributoGEMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.BadRequestException;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ge.TecnologiaAtributoGEDTO;
+import es.gossan.common.utils.BEURI;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/tecnologia-atributo")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_TECNOLOGIAATRIBUTO)
 public class ControllerGETecnologiaAtributo
         extends BasicController<TecnologiaAtributoGEDTO, TecnologiaAtributoGEMapper, ITecnologiaAtributoGEBusiness> {
 
@@ -33,11 +35,11 @@ public class ControllerGETecnologiaAtributo
         return new TecnologiaAtributoGEDTO(id, null); // delete by tecnología
     }
 
+    @ApiIgnore
     @Override
     @GetMapping(path = "/{id}")
-    // TO-DO No extender para evitar lanzar excepciones en métdos no implementados
     public TecnologiaAtributoGEDTO obtenerPorID(@PathVariable Long id) {
-        throw new BadRequestException(); // no permitido, necesitaría tec + atrib
+        throw new ServiceUnavailableException();
     }
 
     @Override

@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -61,9 +60,10 @@ import es.gossan.common.utils.UtilsEnum;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class LleidaNetBusinessImpl implements LleidaNetBusiness {
 
-    private static final Logger logger = Logger.getLogger(LleidaNetBusinessImpl.class);
+    private static final String RESPONSE_IS_NULL = "response is null";
+    private static final String LLEIDA_NET_CONNECTOR_IS_NULL = "lleidaNetConnector is null";
 
-    @Autowired
+    @Autowired(required = false)
     private LleidaNetConnector lleidaNetConnector;
     @Autowired
     private RestTemplate restTemplate;
@@ -80,12 +80,12 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
 
     private static final String PRE_EXTERNAL_ID = "lleidaNet_";
 
-    public void init() {
-    }
-
     @Override
     public List<ConfigDTO> getConfigList() throws BusinessException {
         try {
+            if (lleidaNetConnector == null)
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, LLEIDA_NET_CONNECTOR_IS_NULL);
+
             RequestGetListConfigDTO request = new RequestGetListConfigDTO();
             StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
                     .append(Constantes.Request.GET_CONFIG_LIST.toLowerCase());
@@ -98,19 +98,18 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
             ResponseEntity<ResponseGetListConfigDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
                     new HttpEntity<RequestGetListConfigDTO>(request, lleidaNetConnector.header()), ResponseGetListConfigDTO.class);
 
-            if (responseEntity.getBody() != null) {
-                response = responseEntity.getBody();
+            response = responseEntity.getBody();
 
-                if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS)) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), response.getStatus());
-                }
+            if (response == null)
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, RESPONSE_IS_NULL);
 
-                return response.getConfig();
-            }
+            if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS))
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, response.getStatus());
+
+            return response.getConfig();
         } catch (RestClientException e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
-        return null;
     }
 
     private void iniDocument(String signatureId, String fileName, Long codCliente, Long codAbonado)
@@ -119,7 +118,7 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         String[] splitName;
         StringBuilder builder = new StringBuilder();
 
-        gestionDocumental.setExternalId(PRE_EXTERNAL_ID + signatureId.toString());
+        gestionDocumental.setExternalId(PRE_EXTERNAL_ID + signatureId);
         gestionDocumental.setCodCliente(codCliente);
         gestionDocumental.setCodAbonado(codAbonado);
         gestionDocumental.setFecFichero(new Date());
@@ -149,10 +148,8 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
             phone = cliente.getTxtNumtelf2();
         }
 
-        if (StringUtils.isNotBlank(phone)) {
-            if (!StringUtils.startsWith(phone, "+")) {
-                phone = "+34" + phone;
-            }
+        if (StringUtils.isNotBlank(phone) && !StringUtils.startsWith(phone, "+")) {
+            phone = "+34" + phone;
         }
 
         return phone;
@@ -226,7 +223,6 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
         }
 
         return signaturePositionList;
-
     }
 
     private SignatureDTO generateSignature(Integer configId, StreamDTO streamContrato, Long codCliente)
@@ -302,6 +298,9 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
     public void sign(Integer configId, StreamDTO streamContrato, Long codCliente, Long codAbonado)
             throws BusinessException, RuleException, ApiException {
         try {
+            if (lleidaNetConnector == null)
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, LLEIDA_NET_CONNECTOR_IS_NULL);
+
             RequestStarSignatureDTO request = new RequestStarSignatureDTO();
             StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
                     .append(Constantes.Request.START_SIGNATURE.toLowerCase());
@@ -316,25 +315,27 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
             ResponseEntity<ResponseStarSignatureDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
                     new HttpEntity<RequestStarSignatureDTO>(request, lleidaNetConnector.header()), ResponseStarSignatureDTO.class);
 
-            if (responseEntity.getBody() != null) {
-                response = responseEntity.getBody();
+            response = responseEntity.getBody();
 
-                if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS)) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                            "Code: " + response.getCode() + " Status: " + response.getStatus());
-                }
+            if (response == null)
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, RESPONSE_IS_NULL);
 
-                this.iniDocument(response.getSignature().getSignatureId(), signature.getFile().get(0).getFilename(), codCliente, codAbonado);
+            if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS))
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Code: " + response.getCode() + " Status: " + response.getStatus());
 
-                this.createMessageNotificationSignatureNotSigned(response.getSignature().getSignatureId());
-            }
+            this.iniDocument(response.getSignature().getSignatureId(), signature.getFile().get(0).getFilename(), codCliente, codAbonado);
+
+            this.createMessageNotificationSignatureNotSigned(response.getSignature().getSignatureId());
         } catch (RestClientException e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     private DocumentDTO getDocument(String signatureId, String fileGroup) throws BusinessException {
         try {
+            if (lleidaNetConnector == null)
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, LLEIDA_NET_CONNECTOR_IS_NULL);
+
             RequestGetDocumentDTO request = new RequestGetDocumentDTO();
             StringBuilder urlServicice = new StringBuilder(lleidaNetConnector.urlService()).append("/")
                     .append(Constantes.Request.GET_DOCUMENT.toLowerCase());
@@ -349,20 +350,18 @@ public class LleidaNetBusinessImpl implements LleidaNetBusiness {
             ResponseEntity<ResponseGetDocumentDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
                     new HttpEntity<RequestGetDocumentDTO>(request, lleidaNetConnector.header()), ResponseGetDocumentDTO.class);
 
-            if (responseEntity.getBody() != null) {
-                response = responseEntity.getBody();
+            response = responseEntity.getBody();
 
-                if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS)) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                            "Code: " + response.getCode() + " Status: " + response.getStatus());
-                }
+            if (response == null)
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, RESPONSE_IS_NULL);
 
-                return response.getDocument();
-            }
+            if (!response.getCode().equals(Constantes.Response.StatusCode.SUCCESS))
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Code: " + response.getCode() + " Status: " + response.getStatus());
+
+            return response.getDocument();
         } catch (RestClientException e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
-        return null;
     }
 
     private void updateDocument(String signatureId) throws BusinessException, RuleException, ApiException {

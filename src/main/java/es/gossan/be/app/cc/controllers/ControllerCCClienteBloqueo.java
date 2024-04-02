@@ -19,10 +19,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteBloqueoCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/cliente-bloqueo")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_CLIENTEBLOQUEO)
 public class ControllerCCClienteBloqueo implements Serializable {
 
     private static final long serialVersionUID = -2001577004205151798L;

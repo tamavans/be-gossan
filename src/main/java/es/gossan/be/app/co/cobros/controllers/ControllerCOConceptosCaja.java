@@ -10,12 +10,13 @@ import es.gossan.be.app.co.cajas.business.IConceptosCajaCOBusiness;
 import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/conceptos-caja")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_CONCEPTOSCAJA)
 public class ControllerCOConceptosCaja extends BasicController<ConceptosCajaCODTO, ConceptosCajaCOMapper, IConceptosCajaCOBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCOConceptosCaja.class);

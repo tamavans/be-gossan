@@ -12,7 +12,7 @@ import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.utils.Constantes;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtTokenUtil implements Serializable {
@@ -55,7 +55,8 @@ public class JwtTokenUtil implements Serializable {
     private Claims getClaimsFromToken(String token) {
         Claims claims;
         try {
-            claims = Jwts.parser().setSigningKey(Constantes.Securty.Jwt.SECURITY_KEY).parseClaimsJws(token).getBody();
+            claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
+                    .getPayload();
         } catch (Exception e) {
             claims = null;
         }
@@ -89,8 +90,8 @@ public class JwtTokenUtil implements Serializable {
         final Date createdDate = (Date) claims.get(Constantes.Securty.Jwt.CLAIM_KEY_CREATED);
         final Date expirationDate = new Date(createdDate.getTime() + Constantes.Securty.Jwt.LIMIT_EXPIRATION * 1000);
 
-        return Jwts.builder().setClaims(claims).setExpiration(expirationDate).signWith(SignatureAlgorithm.HS512, Constantes.Securty.Jwt.SECURITY_KEY)
-                .compact();
+        return Jwts.builder().claims().add(claims).expiration(expirationDate).and()
+                .signWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).compact();
     }
 
     public Boolean canTokenBeRefreshed(String token, Date lastPasswordReset) {

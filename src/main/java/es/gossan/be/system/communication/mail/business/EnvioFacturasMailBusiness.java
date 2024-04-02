@@ -4,11 +4,10 @@ import java.io.Serializable;
 import java.net.ConnectException;
 import java.util.Map;
 
-import javax.mail.internet.MimeMessage;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.velocity.app.VelocityEngine;
+import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ByteArrayResource;
@@ -17,12 +16,12 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.stereotype.Component;
-import org.springframework.ui.velocity.VelocityEngineUtils;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.system.communication.mail.MailData;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.mail.AttachementDTO;
+import jakarta.mail.internet.MimeMessage;
 
 @Component("envioFacturasMailBusiness")
 @RequestScope

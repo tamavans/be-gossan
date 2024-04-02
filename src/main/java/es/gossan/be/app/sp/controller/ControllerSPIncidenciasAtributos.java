@@ -22,10 +22,11 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasAtributosMastSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasAtributosSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/incidencia-atributo")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_INCIDENCIASATRIBUTOS)
 public class ControllerSPIncidenciasAtributos {
 
     private static final Logger logger = Logger.getLogger(ControllerSPIncidenciasAtributos.class);

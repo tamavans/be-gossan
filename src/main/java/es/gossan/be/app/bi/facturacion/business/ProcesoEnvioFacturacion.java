@@ -17,7 +17,8 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.Method;
 import org.apache.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +56,6 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.GosConnectionException;
 import es.gossan.common.utils.HTTPUtils;
-import es.gossan.common.utils.HTTPUtils.METHOD;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
@@ -451,9 +451,9 @@ public class ProcesoEnvioFacturacion {
 
     private byte[] getFactura(String urlBase, FacturaBIDTO factura) {
         try {
-            HttpResponse response = HTTPUtils.client.send(HTTP_TIME_OUT, METHOD.GET, new HashMap<>(), urlBase + String.valueOf(factura.getId()), null,
-                    null);
-            if (response != null && response.getStatusLine() != null && response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+            ClassicHttpResponse response = HTTPUtils.client.send(HTTP_TIME_OUT, Method.GET, new HashMap<>(),
+                    urlBase + String.valueOf(factura.getId()), null, null);
+            if (response != null && response.getCode() == HttpStatus.SC_OK) {
                 return IOUtils.toByteArray(response.getEntity().getContent());
             }
         } catch (GosConnectionException | IllegalStateException | IOException e) {

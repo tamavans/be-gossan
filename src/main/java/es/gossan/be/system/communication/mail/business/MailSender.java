@@ -4,22 +4,21 @@ import java.net.ConnectException;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.mail.internet.MimeMessage;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.velocity.app.VelocityEngine;
+import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;
-import org.springframework.ui.velocity.VelocityEngineUtils;
 
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.dto.mail.MailDTO;
+import jakarta.mail.internet.MimeMessage;
 
 public class MailSender implements IMailSender {
 

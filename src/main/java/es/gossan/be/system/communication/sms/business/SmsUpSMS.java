@@ -1,28 +1,32 @@
 package es.gossan.be.system.communication.sms.business;
 
-import java.io.BufferedReader;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.GosConnectionException;
+import es.gossan.common.utils.GosRuleConnectionException;
+import es.gossan.common.utils.HTTPUtils;
 
 public class SmsUpSMS implements IProveedorSMS {
 
@@ -38,7 +42,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private String currency = null;
 
         public SmsUpSMSResultGetBalance() {
-
+            // No hacemos nada
         }
 
         public final String getBalance() {
@@ -64,6 +68,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private String custom = null;
 
         public SmsUpSMSResultSend() {
+            // No hacemos nada
         }
 
         public final String getStatus() {
@@ -95,7 +100,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private String status = null;
 
         public SmsUpSMSResponse() {
-
+            // No hacemos nada
         }
 
         public final String getStatus() {
@@ -111,7 +116,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private SmsUpSMSResultGetBalance result = null;
 
         public SmsUpSMSResponseGetBalance() {
-
+            // No hacemos nada
         }
 
         public final SmsUpSMSResultGetBalance getResult() {
@@ -125,9 +130,10 @@ public class SmsUpSMS implements IProveedorSMS {
 
     public static class SmsUpSMSResponseSend extends SmsUpSMSResponse {
 
-        private List<SmsUpSMSResultSend> result = new ArrayList<SmsUpSMSResultSend>();
+        private List<SmsUpSMSResultSend> result = new ArrayList<>();
 
         public SmsUpSMSResponseSend() {
+            // No hacemos nada
         }
 
         public final List<SmsUpSMSResultSend> getResult() {
@@ -145,7 +151,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private String error_msg = null;
 
         public SmsUpSMSError() {
-
+            // No hacemos nada
         }
 
         public final String getStatus() {
@@ -179,7 +185,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private String text = null;
 
         public SmsUpSMSMessage() {
-
+            // No hacemos nada
         }
 
         public final String getFrom() {
@@ -211,7 +217,7 @@ public class SmsUpSMS implements IProveedorSMS {
         private String api_key = null;
 
         public SmsUPSMSRequest() {
-
+            // No hacemos nada
         }
 
         public final String getApi_key() {
@@ -224,10 +230,10 @@ public class SmsUpSMS implements IProveedorSMS {
     }
 
     public static class SmsUPSMSRequestSend extends SmsUPSMSRequest {
-        private List<SmsUpSMSMessage> messages = new ArrayList<SmsUpSMSMessage>();
+        private List<SmsUpSMSMessage> messages = new ArrayList<>();
 
         public SmsUPSMSRequestSend() {
-
+            // No hacemos nada
         }
 
         public final List<SmsUpSMSMessage> getMessages() {
@@ -251,10 +257,7 @@ public class SmsUpSMS implements IProveedorSMS {
 
     @Override
     public List<String> consultaCreditos() throws BusinessException, RuleException {
-        BufferedReader vBufferedReader = null;
-        HttpClient vHttpClient;
-        HttpPost vHttpPost;
-        HttpResponse vHttpResponse;
+        ClassicHttpResponse vClassicHttpResponse;
         SmsUpSMSResponseGetBalance vSmsUpSMSResponseGetBalance;
         ObjectMapper vObjectMapper = new ObjectMapper();
         SmsUPSMSRequest vSmsUPSMSRequest;
@@ -267,39 +270,23 @@ public class SmsUpSMS implements IProveedorSMS {
                 vSmsUPSMSRequest.setApi_key(this.apiKey);
 
                 vObjectMapper.setSerializationInclusion(Include.NON_NULL);
+                vObjectMapper.setDateFormat(new SimpleDateFormat("d/M/yyyy"));
+                vObjectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-                if (StringUtils.startsWithIgnoreCase(this.urlConsulta, "https")) {
-                    vHttpClient = UtilsEnum.instance.createHTTPSSLClient();
-                } else {
-                    vHttpClient = new DefaultHttpClient();
-                }
+                vClassicHttpResponse = HTTPUtils.client.send(Method.POST, null, this.urlConsulta, vObjectMapper.writeValueAsString(vSmsUPSMSRequest),
+                        ContentType.APPLICATION_JSON);
 
-                vHttpPost = new HttpPost(this.urlConsulta);
-                // vHttpPost.addHeader("Content-Type", "application/json");
+                vSmsUpSMSResponseGetBalance = response(vClassicHttpResponse, vObjectMapper, new TypeReference<SmsUpSMSResponseGetBalance>() {
+                });
 
-                vHttpPost.setEntity(new StringEntity(vObjectMapper.writeValueAsString(vSmsUPSMSRequest), ContentType.APPLICATION_JSON));
-                vHttpResponse = vHttpClient.execute(vHttpPost);
-
-                vSmsUpSMSResponseGetBalance = response(vHttpResponse, SmsUpSMSResponseGetBalance.class);
-
-                vCreditos = new ArrayList<String>();
+                vCreditos = new ArrayList<>();
 
                 vCreditos.add(vSmsUpSMSResponseGetBalance.getResult().getBalance() + " " + vSmsUpSMSResponseGetBalance.getResult().getCurrency());
 
-            } catch (RuleException ex) {
-                throw new RuleException(ex.getMessage());
-            } catch (BusinessException ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            } finally {
-                if (vBufferedReader != null) {
-                    try {
-                        vBufferedReader.close();
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
-                    }
-                }
+            } catch (GosRuleConnectionException ex) {
+                throw new RuleException(ex.getMessage(), ex);
+            } catch (GosConnectionException | JsonProcessingException ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
 
@@ -308,18 +295,14 @@ public class SmsUpSMS implements IProveedorSMS {
 
     @Override
     public void enviarSMS(String destinatario, String mensaje, boolean certificado) throws BusinessException, RuleException {
-        BufferedReader vBufferedReader = null;
-        HttpClient vHttpClient;
-        HttpPost vHttpPost;
-        HttpResponse vHttpResponse;
+        ClassicHttpResponse vClassicHttpResponse;
         SmsUpSMSResponseSend vSmsUpSMSResponseSend;
         ObjectMapper vObjectMapper = new ObjectMapper();
         SmsUPSMSRequestSend vSmsUPSMSRequestSend;
         SmsUpSMSMessage vMessage;
-        String ENC = "ISO-8859-1";
 
         try {
-            logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> ");
+            logger.info("##### Envio (" + destinatario + "): >> ");
 
             mensaje = mensaje.replace("á", "a");
             mensaje = mensaje.replace("é", "e");
@@ -340,83 +323,53 @@ public class SmsUpSMS implements IProveedorSMS {
 
             vMessage.setFrom(this.nombreProveedor);
             vMessage.setTo("34" + destinatario);
-            vMessage.setText(new String(mensaje.getBytes(), ENC));
+            vMessage.setText(new String(mensaje.getBytes(), StandardCharsets.ISO_8859_1));
 
             vSmsUPSMSRequestSend.setApi_key(this.apiKey);
             vSmsUPSMSRequestSend.getMessages().add(vMessage);
 
             vObjectMapper.setSerializationInclusion(Include.NON_NULL);
+            vObjectMapper.setDateFormat(new SimpleDateFormat("d/M/yyyy"));
+            vObjectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-            if (StringUtils.startsWithIgnoreCase(urlConsulta, "https")) {
-                vHttpClient = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                vHttpClient = new DefaultHttpClient();
-            }
+            Map<String, String> header = new HashMap<>();
+            header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
 
-            vHttpPost = new HttpPost(this.urlEnvio);
-            vHttpPost.addHeader("Content-Type", "application/json");
+            vClassicHttpResponse = HTTPUtils.client.send(Method.POST, header, this.urlEnvio, vObjectMapper.writeValueAsString(vSmsUPSMSRequestSend),
+                    ContentType.APPLICATION_JSON);
 
-            vHttpPost.setEntity(new StringEntity(vObjectMapper.writeValueAsString(vSmsUPSMSRequestSend), ContentType.APPLICATION_JSON));
-            vHttpResponse = vHttpClient.execute(vHttpPost);
-
-            vSmsUpSMSResponseSend = response(vHttpResponse, SmsUpSMSResponseSend.class);
+            vSmsUpSMSResponseSend = response(vClassicHttpResponse, vObjectMapper, new TypeReference<SmsUpSMSResponseSend>() {
+            });
 
             logger.info(vObjectMapper.writeValueAsString(vSmsUpSMSResponseSend));
-        } catch (RuleException ex) {
-            throw new RuleException(ex.getMessage());
-        } catch (BusinessException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } finally {
-            if (vBufferedReader != null) {
-                try {
-                    vBufferedReader.close();
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                }
-            }
+        } catch (GosRuleConnectionException ex) {
+            throw new RuleException(ex.getMessage(), ex);
+        } catch (GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
-    private <T> T readResponseOtherEntity(HttpResponse pResponse, Class<T> pValueType) throws Exception {
-        byte[] vContent;
-        ObjectMapper vObjectMapper;
+    private <B> B response(ClassicHttpResponse pResponse, ObjectMapper omapper, TypeReference<B> typeReference)
+            throws GosConnectionException, GosRuleConnectionException, JsonProcessingException {
 
-        if (pResponse != null) {
-            vContent = IOUtils.toByteArray(pResponse.getEntity().getContent());
-
-            if (vContent != null && vContent.length > 0) {
-                vObjectMapper = new ObjectMapper();
-                vObjectMapper.setDateFormat(new SimpleDateFormat("d/M/yyyy"));
-                vObjectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
-                return vObjectMapper.readValue(vContent, pValueType);
-            } else {
-                throw new RuntimeException(pResponse.toString());
-            }
-        } else {
-            throw new Exception("Error de comunicacion. Response null");
+        if (pResponse == null) {
+            throw new GosConnectionException("Response null");
         }
-    }
 
-    private <T> T response(HttpResponse pResponse, Class<T> pValueType) throws Exception {
-        SmsUpSMSError vSmsUpSMSError;
-        ObjectMapper vObjectMapper = new ObjectMapper();
+        switch (pResponse.getCode()) {
+            case HttpStatus.SC_OK:
+                return HTTPUtils.client.readResponseOtherEntity(pResponse, omapper, typeReference);
 
-        switch (pResponse.getStatusLine().getStatusCode()) {
-            case 200:
-                return readResponseOtherEntity(pResponse, pValueType);
-            case 400:
-            case 401:
-            case 403:
-                vSmsUpSMSError = readResponseOtherEntity(pResponse, SmsUpSMSError.class);
+            case HttpStatus.SC_BAD_REQUEST, HttpStatus.SC_UNAUTHORIZED, HttpStatus.SC_FORBIDDEN:
+                SmsUpSMSError vSmsUpSMSError = HTTPUtils.client.readResponseOtherEntity(pResponse, omapper, new TypeReference<SmsUpSMSError>() {
+                });
 
-                logger.info(vObjectMapper.writeValueAsString(vSmsUpSMSError));
+                logger.info(omapper.writeValueAsString(vSmsUpSMSError));
 
-                throw new RuleException(vSmsUpSMSError.error_msg);
+                throw new GosRuleConnectionException(vSmsUpSMSError.error_msg);
+
             default:
-                throw new RuntimeException(pResponse.toString());
+                throw new GosConnectionException(pResponse.toString());
         }
     }
 }

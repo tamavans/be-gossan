@@ -20,7 +20,7 @@ import java.util.Objects;
  * Contract
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2022-05-03T16:00:28.179Z[GMT]")
+@jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2022-05-03T16:00:28.179Z[GMT]")
 public class Contract {
     private String externalId = null;
     private String name = null;

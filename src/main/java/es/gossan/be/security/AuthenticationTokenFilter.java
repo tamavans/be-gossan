@@ -2,13 +2,9 @@ package es.gossan.be.security;
 
 import java.io.IOException;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,11 +13,14 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import es.gossan.common.utils.Constantes;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class AuthenticationTokenFilter extends OncePerRequestFilter {
 
-    private final Log logger = LogFactory.getLog(this.getClass());
+    private static final Log logger = LogFactory.getLog(AuthenticationTokenFilter.class);
 
     @Autowired
     private UserDetailsService userDetailsService;
@@ -32,12 +31,12 @@ public class AuthenticationTokenFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String authToken = request.getHeader(Constantes.Header.AUTH);
+        String authToken = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-        logger.debug("Check URL: " + String.valueOf(request.getRequestURL()));
+        logger.debug("Check URL: " + request.getRequestURL());
         String username = jwtTokenUtil.getUsernameFromToken(authToken);
 
-        logger.debug("Check User: " + String.valueOf(username));
+        logger.debug("Check User: " + username);
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 

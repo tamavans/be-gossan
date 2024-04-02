@@ -7,11 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
@@ -23,10 +26,12 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
+import es.gossan.common.utils.BEURI;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/asignaciones-usuarios")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_ASIGNACIONESUSUARIOS)
 public class ControllerSPAsignacionesUsuarios
         extends BasicController<AsignacionesUsuariosSPDTO, AsignacionesUsuariosSPMapper, IAsignacionesUsuariosSPBusiness> {
 
@@ -50,23 +55,23 @@ public class ControllerSPAsignacionesUsuarios
         return logger;
     }
 
+    @ApiIgnore
     @Override
     @GetMapping(path = "/")
-    // TO-DO no extender de la interfaz para evitar implemetar métodos vacíos
     public List<AsignacionesUsuariosSPDTO> obtenerTodos() {
         throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
     @Override
     @GetMapping(path = "/{id}")
-    // TO-DO no extender de la interfaz para evitar implemetar métodos vacíos
     public AsignacionesUsuariosSPDTO obtenerPorID(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
     @Override
     @PutMapping(path = "/")
-    // TO-DO no extender de la interfaz para evitar implemetar métodos vacíos
     public AsignacionesUsuariosSPDTO update(@RequestBody AsignacionesUsuariosSPDTO modifyParam) {
         throw new ServiceUnavailableException();
     }
@@ -85,4 +90,10 @@ public class ControllerSPAsignacionesUsuarios
         }
     }
 
+    @ApiIgnore
+    @Override
+    @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
+    public AsignacionesUsuariosSPDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
 }

@@ -16,10 +16,11 @@ import es.gossan.be.app.ra.llamadas.business.IAnomaliaRABusiness;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.AnomaliaRADTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ra/anomalias")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_ANOMALIAS)
 public class ControllerRAAnomalias {
 
     private Logger logger = Logger.getLogger(ControllerRAAnomalias.class);

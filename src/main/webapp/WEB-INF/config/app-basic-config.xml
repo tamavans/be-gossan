@@ -18,7 +18,7 @@
     </bean>
 
 <!-- MAIL CONFIG -->
-    <bean id="velocityEngine" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+    <bean id="velocityEngine" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
         <property name="velocityProperties">
             <value>
                 input.encoding=UTF-8
@@ -29,7 +29,7 @@
         </property>
     </bean>
     
-    <bean id="velocityEngineExterno" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+    <bean id="velocityEngineExterno" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
         <property name="velocityProperties">
             <value>
                 input.encoding=UTF-8

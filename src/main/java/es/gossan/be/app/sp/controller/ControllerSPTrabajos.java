@@ -10,10 +10,11 @@ import es.gossan.be.app.sp.data.business.ITrabajosSPBusiness;
 import es.gossan.be.app.sp.data.mapper.TrabajosSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/trabajo")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_TRABAJOS)
 public class ControllerSPTrabajos extends BasicController<TrabajosSPDTO, TrabajosSPMapper, ITrabajosSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPTrabajos.class);

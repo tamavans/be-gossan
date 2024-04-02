@@ -12,10 +12,11 @@ import es.gossan.be.app.sp.data.mapper.NotificacionesSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/notificacion")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_NOTIFICACIONES)
 public class ControllerSPNotificaciones extends BasicController<NotificacionesSPDTO, NotificacionesSPMapper, NotificacionesSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPNotificaciones.class);
@@ -36,7 +37,7 @@ public class ControllerSPNotificaciones extends BasicController<NotificacionesSP
         return logger;
     }
 
-    @PostMapping(path = "obtenerNotificacion")
+    @PostMapping(path = "/obtenerNotificacion")
     public NotificacionesSPDTO obtenerNotificacion(NotificacionesSPDTO dto) {
         try {
             return getBusiness().obtenerNotificacion(dto);

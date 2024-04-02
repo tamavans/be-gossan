@@ -34,12 +34,13 @@ import es.gossan.common.dto.app.ge.query.ActionGEResponseDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/pasarela-pago")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_PASARELA_PAGO)
 public class ControllerCOPasarelaPago {
 
     private static Logger logger = Logger.getLogger(ControllerCOPasarelaPago.class);

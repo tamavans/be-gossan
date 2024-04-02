@@ -10,10 +10,11 @@ import es.gossan.be.app.ge.data.business.ITipoImpresionGEBusiness;
 import es.gossan.be.app.ge.data.mapper.TipoImpresionGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.TipoImpresionGEDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/tipo-impresion")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_TIPOIMPRESION)
 public class ControllerGETipoImpresion extends BasicController<TipoImpresionGEDTO, TipoImpresionGEMapper, ITipoImpresionGEBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGETipoImpresion.class);

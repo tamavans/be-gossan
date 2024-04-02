@@ -10,10 +10,11 @@ import es.gossan.be.app.cc.atributos.business.IGRPImpresionBusiness;
 import es.gossan.be.app.cc.atributos.mapper.GRPImpresionMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.clientes.GRPImpresionDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/grp-impresion")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_GRPIMPRESION)
 public class ControllerCCGRPImpresion extends BasicController<GRPImpresionDTO, GRPImpresionMapper, IGRPImpresionBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerCCGRPImpresion.class);

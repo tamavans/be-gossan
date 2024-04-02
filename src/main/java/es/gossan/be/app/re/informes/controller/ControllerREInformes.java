@@ -22,10 +22,11 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.re.informes.InformesREDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/re/informe")
+@RequestMapping(BEURI.RE.CONTROLLER_RE_INFORMES)
 public class ControllerREInformes {
 
     private static Logger logger = Logger.getLogger(ControllerREInformes.class);

@@ -3,9 +3,7 @@ package es.gossan.be.it.sage;
 import java.util.List;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
-
-import org.apache.commons.lang.NotImplementedException;
+import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +23,7 @@ import es.gossan.sage.dto.SClienteDTO;
 import es.gossan.sage.dto.SFacturaDTO;
 import es.gossan.sage.impago.ConsultaImpagoAPI;
 import es.gossan.sage.impago.ConsultaImpagoAPIImpl;
+import jakarta.annotation.PostConstruct;
 
 @Component("sageBusiness")
 @RequestScope
@@ -62,46 +61,46 @@ public class SageBusiness implements ISageBusiness {
 
     @Override
     public void crearCliente(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método crearCliente no implementado");
     }
 
     @Override
     public void actualizarCliente(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método actualizarCliente no implementado");
 
     }
 
     @Override
     public void eliminarCliente(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método eliminarCliente no implementado");
 
     }
 
     @Override
     public SClienteDTO obtenerCliente(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método obtenerCliente no implementado");
     }
 
     @Override
     public void deshabilitarCliente(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método deshabilitarCliente no implementado");
 
     }
 
     @Override
     public void habilitarCliente(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método habilitarCliente no implementado");
 
     }
 
     @Override
     public List<SFacturaDTO> obtenerFacturas(SClienteDTO sclientedto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método obtenerFacturas no implementado");
     }
 
     @Override
     public ConsultaNIFDTO consultarClienteNIF(ConsultaNIFDTO dto) throws BusinessException {
-        throw new NotImplementedException();
+        throw new NotImplementedException("Método consultarClienteNIF no implementado");
     }
 
     @Override
@@ -109,7 +108,7 @@ public class SageBusiness implements ISageBusiness {
         try {
             return sage.obtenerImpagos();
         } catch (GSException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE, e);
         }
     }
 
@@ -118,7 +117,7 @@ public class SageBusiness implements ISageBusiness {
         try {
             return sageImpago.obtenerImpagosNew();
         } catch (GSException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE, e);
         }
     }
 
@@ -127,7 +126,7 @@ public class SageBusiness implements ISageBusiness {
         try {
             sage.actualizarImpagos(dto);
         } catch (GSException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE, e);
         }
 
     }
@@ -137,7 +136,7 @@ public class SageBusiness implements ISageBusiness {
         try {
             return sage.getStatusFactures(factura);
         } catch (GSException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE, e);
         }
     }
 
@@ -146,7 +145,7 @@ public class SageBusiness implements ISageBusiness {
         try {
             return sage.pagarFactura(factura, paramGSBusiness.obtenerValor(FinalParamGSEnum.INTEGRACION_SAGE_PAGO_BANC));
         } catch (GSException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_SAGE.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_SAGE, e);
         }
     }
 

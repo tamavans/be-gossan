@@ -10,10 +10,11 @@ import es.gossan.be.app.ge.data.business.ITecnologiaGEBusiness;
 import es.gossan.be.app.ge.data.mapper.TecnologiaGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.TecnologiaGEDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/tecnologia")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_TECNOLOGIA)
 public class ControllerGETecnologia extends BasicController<TecnologiaGEDTO, TecnologiaGEMapper, ITecnologiaGEBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGETecnologia.class);

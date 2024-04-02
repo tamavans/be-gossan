@@ -29,7 +29,7 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
 
     private static final long serialVersionUID = -864217273572582699L;
 
-    @Autowired
+    @Autowired(required = false)
     private GossanMQConnector gossanMQConnector;
     @Autowired
     private IListenerMQBusiness listenerMQBusiness;
@@ -38,7 +38,7 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
 
     @Override
     public void init() {
-        // TODO Auto-generated method stub
+        // No hacemos nada
     }
 
     @Override
@@ -52,18 +52,18 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
         super.beforeCreate(dto);
 
         if (dto == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El mensaje es obligatorio");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El mensaje es obligatorio");
 
         if (StringUtils.isBlank(dto.getMessage())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El mensaje del mensaje es obligatorio");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El mensaje del mensaje es obligatorio");
         }
 
         if (dto.getDateEx() != null && dto.getDateEx().before(new Date())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "La fecha de ejecución debe ser superior a la fecha actual");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "La fecha de ejecución debe ser superior a la fecha actual");
         }
 
         if (dto.getQueue() == null || dto.getQueue().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se indica la cola del mensaje");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se indica la cola del mensaje");
         }
     }
 

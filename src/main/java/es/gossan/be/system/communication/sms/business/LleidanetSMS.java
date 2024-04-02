@@ -3,6 +3,7 @@ package es.gossan.be.system.communication.sms.business;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,8 +14,8 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.Consts;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
@@ -24,7 +25,6 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.RestUtils;
-import es.gossan.common.utils.RestUtils.HTTP_METHOD;
 import es.gossan.common.utils.UtilsMessagesEnum;
 
 public class LleidanetSMS implements IProveedorSMS {
@@ -75,8 +75,8 @@ public class LleidanetSMS implements IProveedorSMS {
             sbuild.append("</userinfo>");
             data += "?xml=" + URLEncoder.encode(sbuild.toString(), ContentType.TEXT_XML.getCharset().name());
 
-            String response = RestUtils.instance.doRequest(HTTP_METHOD.POST, null, data, null, null, ContentType.TEXT_XML.toString(),
-                    ContentType.TEXT_XML.toString(), ContentType.TEXT_XML);
+            String response = RestUtils.instance.doRequest(Method.POST, null, data, null, null, ContentType.TEXT_XML, ContentType.TEXT_XML,
+                    ContentType.TEXT_XML);
 
             // If the response does not enclose an entity, there is no need
             // to worry about connection release
@@ -95,7 +95,7 @@ public class LleidanetSMS implements IProveedorSMS {
 
             return result;
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -108,7 +108,7 @@ public class LleidanetSMS implements IProveedorSMS {
             doc = db.parse(new ByteArrayInputStream(response.getBytes(ContentType.TEXT_XML.getCharset())));
         } catch (SAXException | IOException e) {
             // Aunque solicitamos en ISO devuelve en UTF-8
-            doc = db.parse(new ByteArrayInputStream(response.getBytes(Consts.UTF_8)));
+            doc = db.parse(new ByteArrayInputStream(response.getBytes(StandardCharsets.UTF_8)));
         }
 
         doc.normalize();
@@ -184,8 +184,8 @@ public class LleidanetSMS implements IProveedorSMS {
             sbuild.append("</sms>");
             data += "?xml=" + URLEncoder.encode(sbuild.toString(), ContentType.TEXT_XML.getCharset().name());
 
-            String response = RestUtils.instance.doRequest(HTTP_METHOD.POST, null, data, null, null, ContentType.TEXT_XML.toString(),
-                    ContentType.TEXT_XML.toString(), ContentType.TEXT_XML);
+            String response = RestUtils.instance.doRequest(Method.POST, null, data, null, null, ContentType.TEXT_XML, ContentType.TEXT_XML,
+                    ContentType.TEXT_XML);
 
             logger.info("##### Envio (" + destinatario + "): >> Request: " + sbuild.toString().replace(user, "*****").replace(pass, "*****")
                     + " >> Response: " + response);
@@ -197,11 +197,11 @@ public class LleidanetSMS implements IProveedorSMS {
                 XPath xPath = XPathFactory.newInstance().newXPath();
                 if (!"100".equalsIgnoreCase(xPath.compile("//result/status").evaluate(doc))) {
                     String emsg = xPath.compile("//result/msg").evaluate(doc);
-                    throw new BusinessException(emsg, new Exception(emsg));
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(emsg));
                 }
             }
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 

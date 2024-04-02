@@ -10,10 +10,11 @@ import es.gossan.be.app.ra.alarmas.business.IProvisionRABusiness;
 import es.gossan.be.app.ra.alarmas.mapper.ProvisionRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ra.alarmas.ProvisionRADTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ra/provision")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_PROVISION)
 public class ControllerRAProvision extends BasicController<ProvisionRADTO, ProvisionRAMapper, IProvisionRABusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerRAProvision.class);

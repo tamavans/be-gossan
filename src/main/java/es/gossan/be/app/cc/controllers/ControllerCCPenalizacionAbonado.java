@@ -28,12 +28,13 @@ import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/penalizacion-abonado")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_PENALIZACIONABONADO)
 public class ControllerCCPenalizacionAbonado {
 
     private static Logger logger = Logger.getLogger(ControllerCCPenalizacionAbonado.class);

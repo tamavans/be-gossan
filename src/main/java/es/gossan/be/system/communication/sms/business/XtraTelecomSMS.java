@@ -2,31 +2,36 @@ package es.gossan.be.system.communication.sms.business;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.Consts;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXException;
 
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.GosConnectionException;
+import es.gossan.common.utils.HTTPUtils;
 
 public class XtraTelecomSMS implements IProveedorSMS {
 
@@ -53,11 +58,8 @@ public class XtraTelecomSMS implements IProveedorSMS {
 
     @Override
     public List<String> consultaCreditos() throws BusinessException, RuleException {
-        BufferedReader vBufferedReader = null;
-        HttpClient vHttpClient;
-        HttpPost vHttpPost;
         HttpEntity vHttpEntity;
-        HttpResponse vHttpResponse;
+        ClassicHttpResponse vClassicHttpResponse;
         String vLine;
         StringBuilder vResult;
         Document vDocument;
@@ -67,38 +69,31 @@ public class XtraTelecomSMS implements IProveedorSMS {
 
         if (urlConsulta != null && !StringUtils.isBlank(urlConsulta)) {
             try {
-                vCreditos = new ArrayList<String>();
+                vCreditos = new ArrayList<>();
 
                 vXmlRequest = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:ns1=\"urn:websms.xtratelecom.es/api_php/server.wsdl\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:SOAP-ENC=\"http://schemas.xmlsoap.org/soap/encoding/\" SOAP-ENV:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><SOAP-ENV:Body><ns1:checkBalance><user xsi:type=\"xsd:string\">"
                         + this.user + "</user><pass xsi:type=\"xsd:string\">" + this.pass
                         + "</pass><type xsi:type=\"xsd:string\">SMS</type></ns1:checkBalance></SOAP-ENV:Body></SOAP-ENV:Envelope>";
 
-                if (StringUtils.startsWithIgnoreCase(urlConsulta, "https")) {
-                    vHttpClient = UtilsEnum.instance.createHTTPSSLClient();
-                } else {
-                    vHttpClient = new DefaultHttpClient();
-                }
+                Map<String, String> header = new HashMap<>();
+                header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_XML.toString());
 
-                vHttpPost = new HttpPost(this.urlConsulta);
-                vHttpPost.addHeader("Content-Type", "application/xml;charset=UTF-8");
-                vHttpPost.setEntity(new StringEntity(vXmlRequest, ContentType.create("text/xml", Consts.UTF_8)));
-                vHttpResponse = vHttpClient.execute(vHttpPost);
+                vClassicHttpResponse = HTTPUtils.client.send(Method.POST, header, this.urlConsulta, vXmlRequest, ContentType.APPLICATION_XML);
 
-                if (vHttpResponse.getStatusLine().getStatusCode() == 200) {
-                    vHttpEntity = vHttpResponse.getEntity();
+                if (vClassicHttpResponse.getCode() == HttpStatus.SC_OK) {
+                    vHttpEntity = vClassicHttpResponse.getEntity();
 
-                    vBufferedReader = new BufferedReader(new InputStreamReader(vHttpEntity.getContent()));
+                    try (BufferedReader vBufferedReader = new BufferedReader(new InputStreamReader(vHttpEntity.getContent()))) {
 
-                    vResult = new StringBuilder();
+                        vResult = new StringBuilder();
 
-                    while ((vLine = vBufferedReader.readLine()) != null) {
-                        vResult.append(vLine + " ");
+                        while ((vLine = vBufferedReader.readLine()) != null) {
+                            vResult.append(vLine + " ");
+                        }
                     }
 
-                    vBufferedReader.close();
-
-                    vDocument = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(
-                            vResult.toString().replaceAll("&lt;", "<").replaceAll("&gt;", ">").getBytes(StandardCharsets.UTF_8)));
+                    vDocument = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(
+                            new ByteArrayInputStream(vResult.toString().replace("&lt;", "<").replace("&gt;", ">").getBytes(StandardCharsets.UTF_8)));
                     vDocument.normalize();
                     vXPath = XPathFactory.newInstance().newXPath();
 
@@ -108,22 +103,10 @@ public class XtraTelecomSMS implements IProveedorSMS {
                         throw new RuleException(vXPath.compile("//xtratelecom-sms-response/checkBalance/descripcion").evaluate(vDocument));
                     }
                 } else {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), vHttpResponse.toString());
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, vClassicHttpResponse.toString());
                 }
-            } catch (RuleException ex) {
-                throw new RuleException(ex.getMessage());
-            } catch (BusinessException ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            } finally {
-                if (vBufferedReader != null) {
-                    try {
-                        vBufferedReader.close();
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
-                    }
-                }
+            } catch (GosConnectionException | IOException | SAXException | XPathExpressionException | ParserConfigurationException ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
 
@@ -153,11 +136,8 @@ public class XtraTelecomSMS implements IProveedorSMS {
 
     @Override
     public void enviarSMS(String destinatario, String mensaje, boolean certificado) throws BusinessException, RuleException {
-        BufferedReader vBufferedReader = null;
-        HttpClient vHttpClient;
-        HttpPost vHttpPost;
         HttpEntity vHttpEntity;
-        HttpResponse vHttpResponse;
+        ClassicHttpResponse vClassicHttpResponse;
         String vLine;
         StringBuilder vResult;
         Document vDocument;
@@ -178,65 +158,46 @@ public class XtraTelecomSMS implements IProveedorSMS {
                         + "</msg><date xsi:nil=\"true\"/><name xsi:nil=\"true\"/></ns1:sendSMS></SOAP-ENV:Body></SOAP-ENV:Envelope>";
             }
 
-            if (StringUtils.startsWithIgnoreCase(urlConsulta, "https")) {
-                vHttpClient = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                vHttpClient = new DefaultHttpClient();
-            }
+            Map<String, String> header = new HashMap<>();
+            header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_XML.toString());
 
-            vHttpPost = new HttpPost(this.urlEnvio);
-            vHttpPost.addHeader("Content-Type", "application/xml;charset=UTF-8");
-            vHttpPost.setEntity(new StringEntity(vXmlRequest, ContentType.create("text/xml", Consts.UTF_8)));
-            vHttpResponse = vHttpClient.execute(vHttpPost);
+            vClassicHttpResponse = HTTPUtils.client.send(Method.POST, header, this.urlEnvio, vXmlRequest, ContentType.APPLICATION_XML);
 
-            if (vHttpResponse.getStatusLine().getStatusCode() == 200) {
-                vHttpEntity = vHttpResponse.getEntity();
+            if (vClassicHttpResponse.getCode() == HttpStatus.SC_OK) {
+                vHttpEntity = vClassicHttpResponse.getEntity();
 
-                vBufferedReader = new BufferedReader(new InputStreamReader(vHttpEntity.getContent()));
+                try (BufferedReader vBufferedReader = new BufferedReader(new InputStreamReader(vHttpEntity.getContent()))) {
 
-                vResult = new StringBuilder();
+                    vResult = new StringBuilder();
 
-                while ((vLine = vBufferedReader.readLine()) != null) {
-                    vResult.append(vLine + " ");
+                    while ((vLine = vBufferedReader.readLine()) != null) {
+                        vResult.append(vLine + " ");
+                    }
                 }
 
-                vBufferedReader.close();
-
-                vDocument = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(
-                        vResult.toString().replaceAll("&lt;", "<").replaceAll("&gt;", ">").getBytes(StandardCharsets.UTF_8)));
+                vDocument = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(
+                        new ByteArrayInputStream(vResult.toString().replace("&lt;", "<").replace("&gt;", ">").getBytes(StandardCharsets.UTF_8)));
                 vDocument.normalize();
                 vXPath = XPathFactory.newInstance().newXPath();
 
                 if (certificado) {
                     if ("200".equalsIgnoreCase(vXPath.compile("//xtratelecom-sms-response/smsCert/codigo").evaluate(vDocument))) {
-                        logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> " + vResult.toString());
+                        logger.info("##### Envio (" + destinatario + "): >> " + vResult.toString());
                     } else {
                         throw new RuleException(vXPath.compile("//xtratelecom-sms-response/smsCert/descripcion").evaluate(vDocument));
                     }
                 } else {
                     if ("200".equalsIgnoreCase(vXPath.compile("//xtratelecom-sms-response/sms/codigo").evaluate(vDocument))) {
-                        logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> " + vResult.toString());
+                        logger.info("##### Envio (" + destinatario + "): >> " + vResult.toString());
                     } else {
                         throw new RuleException(vXPath.compile("//xtratelecom-sms-response/sms/descripcion").evaluate(vDocument));
                     }
                 }
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), vHttpResponse.toString());
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, vClassicHttpResponse.toString());
             }
-        } catch (RuleException ex) {
-            throw new RuleException(ex.getMessage());
-        } catch (BusinessException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } finally {
-            if (vBufferedReader != null) {
-                try {
-                    vBufferedReader.close();
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                }
-            }
+        } catch (GosConnectionException | IOException | SAXException | XPathExpressionException | ParserConfigurationException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 }

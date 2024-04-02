@@ -10,10 +10,11 @@ import es.gossan.be.app.sp.incidencias.business.IIncidenciasAtributosMastSPBusin
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasAtributosMastSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/incidencia-atributos-mast")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_INCIDENCIASATRIBUTOSMAST)
 public class ControllerSPIncidenciasAtributosMast
         extends BasicController<IncidenciasAtributosMastSPDTO, IncidenciasAtributosMastSPMapper, IIncidenciasAtributosMastSPBusiness> {
 

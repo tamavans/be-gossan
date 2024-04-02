@@ -21,10 +21,11 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-cto-abonado")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVCTOABONADO)
 public class ControllerCCIVCTOAbonado {
 
     private static Logger logger = Logger.getLogger(ControllerCCIVCTOAbonado.class);

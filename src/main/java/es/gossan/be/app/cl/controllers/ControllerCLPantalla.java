@@ -10,12 +10,13 @@ import es.gossan.be.app.cl.business.IPantallaCLBusiness;
 import es.gossan.be.app.cl.mapper.PantallaCLMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.callcenter.PantallaCLDTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cl/pantalla")
+@RequestMapping(BEURI.CL.CONTROLLER_CL_PANTALLA)
 public class ControllerCLPantalla extends BasicController<PantallaCLDTO, PantallaCLMapper, IPantallaCLBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCLPantalla.class);

@@ -10,10 +10,11 @@ import es.gossan.be.app.ge.query.business.IQueryActionsGEBusiness;
 import es.gossan.be.app.ge.query.mapper.QueryActionsGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.query.QueryActionsGEDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/query-actions")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_QUERY_ACTIONS)
 public class ControllerGEQueryActions extends BasicController<QueryActionsGEDTO, QueryActionsGEMapper, IQueryActionsGEBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGEQueryActions.class);

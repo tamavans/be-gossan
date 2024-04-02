@@ -21,7 +21,7 @@ import java.util.Objects;
  * ContractRate
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2022-05-03T16:00:28.179Z[GMT]")
+@jakarta.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2022-05-03T16:00:28.179Z[GMT]")
 public class ContractRate {
     private String id = null;
     private String contractingChannel = null;

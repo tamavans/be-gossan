@@ -10,10 +10,11 @@ import es.gossan.be.app.sp.incidencias.business.IPlantillaSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.PlantillaSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/plantilla")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_PLANTILLA)
 public class ControllerSPPlantilla extends BasicController<PlantillaSPDTO, PlantillaSPMapper, IPlantillaSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPPlantilla.class);

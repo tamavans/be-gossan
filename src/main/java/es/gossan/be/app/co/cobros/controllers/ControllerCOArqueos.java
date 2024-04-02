@@ -20,12 +20,13 @@ import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.ArqueosCODTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/arqueo")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_ARQUEOS)
 public class ControllerCOArqueos extends BasicController<ArqueosCODTO, ArqueosCOMapper, IArqueosCOBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCOArqueos.class);
@@ -46,7 +47,7 @@ public class ControllerCOArqueos extends BasicController<ArqueosCODTO, ArqueosCO
         return logger;
     }
 
-	// TO-DO: NO EXTENDER CONTROLADOR E IMPLEMENTAR SOLO LOS MÉTODOS NECESARIOS EN VEZ DE DEVOLVER ESCEPCIONES
+    // TO-DO: NO EXTENDER CONTROLADOR E IMPLEMENTAR SOLO LOS MÉTODOS NECESARIOS EN VEZ DE DEVOLVER ESCEPCIONES
     @Override
     @GetMapping(path = "/")
     public List<ArqueosCODTO> obtenerTodos() {

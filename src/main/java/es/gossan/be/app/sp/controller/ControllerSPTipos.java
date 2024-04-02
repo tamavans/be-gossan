@@ -10,10 +10,11 @@ import es.gossan.be.app.sp.data.business.TiposSPBusiness;
 import es.gossan.be.app.sp.data.mapper.TiposSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/tipo")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_TIPOS)
 public class ControllerSPTipos extends BasicController<TiposSPDTO, TiposSPMapper, TiposSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPTipos.class);

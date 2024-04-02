@@ -10,10 +10,11 @@ import es.gossan.be.app.co.cobros.business.ICtasPagosCOBusiness;
 import es.gossan.be.app.co.cobros.mapper.CtasPagosCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.CtasPagosCODTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/ctas-pagos")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_CTASPAGOS)
 public class ControllerCOCtasPagos extends BasicController<CtasPagosCODTO, CtasPagosCOMapper, ICtasPagosCOBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCOCtasPagos.class);

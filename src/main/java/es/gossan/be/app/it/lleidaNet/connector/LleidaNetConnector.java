@@ -7,8 +7,6 @@ import org.springframework.http.MediaType;
 
 public class LleidaNetConnector {
 
-    // private Logger logger = Logger.getLogger(LleidaNetConnector.class);
-
     private final String url;
     private final String user;
     private final String password;

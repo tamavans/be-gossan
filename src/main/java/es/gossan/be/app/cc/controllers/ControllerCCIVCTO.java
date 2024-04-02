@@ -15,10 +15,11 @@ import es.gossan.be.app.cc.almacen.mapper.IVCTOCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-cto")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVCTO)
 public class ControllerCCIVCTO extends BasicController<IVCTOCCDTO, IVCTOCCMapper, IIVCTOCCBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerCCIVCTO.class);

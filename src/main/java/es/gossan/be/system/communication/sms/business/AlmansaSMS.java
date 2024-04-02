@@ -2,23 +2,24 @@ package es.gossan.be.system.communication.sms.business;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.message.BasicNameValuePair;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.NameValuePair;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.apache.log4j.Logger;
 
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.HTTPUtils;
 
 public class AlmansaSMS implements IProveedorSMS {
 
@@ -44,7 +45,6 @@ public class AlmansaSMS implements IProveedorSMS {
     @Override
     public List<String> consultaCreditos() throws BusinessException {
         List<String> creditos = null;
-        BufferedReader rd = null;
 
         if (urlConsulta != null && !StringUtils.isBlank(urlConsulta)) {
             try {
@@ -52,15 +52,7 @@ public class AlmansaSMS implements IProveedorSMS {
                  * No existe documentación para obtener los créditos
                  */
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            } finally {
-                if (rd != null) {
-                    try {
-                        rd.close();
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
-                    }
-                }
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
         return creditos;
@@ -68,46 +60,40 @@ public class AlmansaSMS implements IProveedorSMS {
 
     @Override
     public void enviarSMS(String destinatario, String mensaje, boolean certificado) throws BusinessException {
-        BufferedReader vBufferedReader = null;
         HttpClient vHttpClient;
         HttpPost vHttpPost;
         HttpEntity vHttpEntity;
-        HttpResponse vHttpResponse;
+        ClassicHttpResponse vClassicHttpResponse;
         String vLine;
         StringBuilder vResult;
         List<NameValuePair> vParams;
 
         try {
-            vParams = new ArrayList<NameValuePair>(2);
+            vParams = new ArrayList<>(2);
             vParams.add(new BasicNameValuePair("text", mensaje));
             vParams.add(new BasicNameValuePair("number", destinatario));
 
-            if (StringUtils.startsWithIgnoreCase(urlEnvio, "https")) {
-                vHttpClient = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                vHttpClient = new DefaultHttpClient();
-            }
+            vHttpClient = HTTPUtils.client.createClient();
 
             vHttpPost = new HttpPost(urlEnvio);
-            vHttpPost.setEntity(new UrlEncodedFormEntity(vParams, "UTF-8"));
-            vHttpResponse = vHttpClient.execute(vHttpPost);
+            vHttpPost.setEntity(new UrlEncodedFormEntity(vParams, StandardCharsets.UTF_8));
+            vClassicHttpResponse = vHttpClient.executeOpen(HttpHost.create(this.urlEnvio), vHttpPost, null);
 
-            vHttpEntity = vHttpResponse.getEntity();
+            vHttpEntity = vClassicHttpResponse.getEntity();
 
-            vBufferedReader = new BufferedReader(new InputStreamReader(vHttpEntity.getContent()));
+            try (BufferedReader vBufferedReader = new BufferedReader(new InputStreamReader(vHttpEntity.getContent()))) {
 
-            vResult = new StringBuilder();
+                vResult = new StringBuilder();
 
-            while ((vLine = vBufferedReader.readLine()) != null) {
-                vResult.append(vLine + " ");
+                while ((vLine = vBufferedReader.readLine()) != null) {
+                    vResult.append(vLine + " ");
+                }
             }
 
-            vBufferedReader.close();
-
             if ("0".equals(vResult.toString().trim())) {
-                logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> " + vResult.toString());
+                logger.info("##### Envio (" + destinatario + "): >> " + vResult.toString());
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), vResult.toString());
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, vResult.toString());
                 // /////////// ERROR CODES //////////////////
                 // 0 -> OK
                 // 1 –> POST mal formado
@@ -119,15 +105,7 @@ public class AlmansaSMS implements IProveedorSMS {
                 // //////////////////////////////////////////////
             }
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } finally {
-            if (vBufferedReader != null) {
-                try {
-                    vBufferedReader.close();
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                }
-            }
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 }

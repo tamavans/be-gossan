@@ -25,10 +25,11 @@ import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.common.dto.app.re.informes.InformesREDTO;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.core.StreamDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/re/reporting")
+@RequestMapping(BEURI.RE.CONTROLLER_RE_REPORTING)
 public class ControllerREReporting {
 
     private static final Logger logger = Logger.getLogger(ControllerREReporting.class);

@@ -18,10 +18,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.direccion.CallejeroCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/direccion/callejero")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_CALLEJERO)
 public class ControllerGECallejero {
 
     private static Logger logger = Logger.getLogger(ControllerGECallejero.class);

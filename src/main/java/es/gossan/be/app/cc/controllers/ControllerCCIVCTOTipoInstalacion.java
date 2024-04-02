@@ -16,10 +16,11 @@ import es.gossan.be.app.cc.almacen.mapper.IVCTOTipoInstalacionCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOTipoInstalacionCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-cto-tipo-instalacion")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVCTOTIPOINSTALACION)
 public class ControllerCCIVCTOTipoInstalacion
         extends BasicController<IVCTOTipoInstalacionCCDTO, IVCTOTipoInstalacionCCMapper, IIVCTOTipoInstalacionCCBusiness> {
 

@@ -14,12 +14,13 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/log")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_LOG)
 public class ControllerCCLog {
 
     private static Logger logger = Logger.getLogger(ControllerCCLog.class);

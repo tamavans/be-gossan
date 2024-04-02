@@ -1,30 +1,34 @@
 package es.gossan.be.system.communication.sms.business;
 
 import java.io.BufferedReader;
-import java.text.SimpleDateFormat;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.message.BasicNameValuePair;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.NameValuePair;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
-import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.GosConnectionException;
+import es.gossan.common.utils.HTTPUtils;
 
 public class AireNetworksSMS implements IProveedorSMS {
 
@@ -80,7 +84,7 @@ public class AireNetworksSMS implements IProveedorSMS {
                  * No existe documentación para obtener los créditos
                  */
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             } finally {
                 if (vBufferedReader != null) {
                     try {
@@ -97,86 +101,50 @@ public class AireNetworksSMS implements IProveedorSMS {
 
     @Override
     public void enviarSMS(String destinatario, String mensaje, boolean certificado) throws BusinessException, RuleException {
-        BufferedReader vBufferedReader = null;
         HttpClient vHttpClient;
         HttpPost vHttpPost;
-        HttpResponse vHttpResponse;
+        ClassicHttpResponse vHttpResponse;
         Result vResult;
         Base64 vBase64 = new Base64();
-        String ENC = "UTF-8";
         List<NameValuePair> vParams;
         ObjectMapper vObjectMapper = new ObjectMapper();
 
         try {
             vObjectMapper.setSerializationInclusion(Include.NON_NULL);
 
-            if (StringUtils.startsWithIgnoreCase(urlConsulta, "https")) {
-                vHttpClient = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                vHttpClient = new DefaultHttpClient();
-            }
+            vHttpClient = HTTPUtils.client.createClient();
 
             vHttpPost = new HttpPost(this.urlEnvio);
-            vHttpPost.addHeader("Content-Type", "application/x-www-form-urlencoded");
-            vHttpPost.addHeader("Authorization", "Basic " + new String(vBase64.encode((this.user + ":" + this.pass).getBytes(ENC)), ENC).trim());
+            vHttpPost.addHeader(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_FORM_URLENCODED);
+            vHttpPost.addHeader(HttpHeaders.AUTHORIZATION, "Basic "
+                    + new String(vBase64.encode((this.user + ":" + this.pass).getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8).trim());
 
-            vParams = new ArrayList<NameValuePair>(2);
+            vParams = new ArrayList<>(2);
             vParams.add(new BasicNameValuePair("sms", mensaje));
             vParams.add(new BasicNameValuePair("destino", destinatario));
 
-            vHttpPost.setEntity(new UrlEncodedFormEntity(vParams, ENC));
-            vHttpResponse = vHttpClient.execute(vHttpPost);
+            vHttpPost.setEntity(new UrlEncodedFormEntity(vParams, StandardCharsets.UTF_8));
+            vHttpResponse = vHttpClient.executeOpen(HttpHost.create(this.urlEnvio), vHttpPost, null);
 
-            switch (vHttpResponse.getStatusLine().getStatusCode()) {
+            switch (vHttpResponse.getCode()) {
                 case 200:
-                    vResult = readResponseOtherEntity(vHttpResponse, Result.class);
+                    vResult = HTTPUtils.client.readResponseOtherEntity(vHttpResponse, vObjectMapper, new TypeReference<Result>() {
+                    });
 
-                    logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> " + vObjectMapper.writeValueAsString(vResult));
+                    logger.info("##### Envio (" + destinatario + "): >> " + vObjectMapper.writeValueAsString(vResult));
                     break;
                 case 400:
-                    vResult = readResponseOtherEntity(vHttpResponse, Result.class);
+                    vResult = HTTPUtils.client.readResponseOtherEntity(vHttpResponse, vObjectMapper, new TypeReference<Result>() {
+                    });
 
-                    logger.info("##### Envio (" + String.valueOf(destinatario) + "): >> " + vObjectMapper.writeValueAsString(vResult));
+                    logger.info("##### Envio (" + destinatario + "): >> " + vObjectMapper.writeValueAsString(vResult));
 
                     throw new RuleException(vResult.msg);
                 default:
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), vHttpResponse.toString());
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, vHttpResponse.toString());
             }
-        } catch (RuleException ex) {
-            throw new RuleException(ex.getMessage());
-        } catch (BusinessException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        } finally {
-            if (vBufferedReader != null) {
-                try {
-                    vBufferedReader.close();
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                }
-            }
-        }
-    }
-
-    private <T> T readResponseOtherEntity(HttpResponse pResponse, Class<T> pValueType) throws Exception {
-        byte[] vContent;
-        ObjectMapper vObjectMapper;
-
-        if (pResponse != null) {
-            vContent = IOUtils.toByteArray(pResponse.getEntity().getContent());
-
-            if (vContent != null && vContent.length > 0) {
-                vObjectMapper = new ObjectMapper();
-                vObjectMapper.setDateFormat(new SimpleDateFormat("d/M/yyyy"));
-                vObjectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
-                return vObjectMapper.readValue(vContent, pValueType);
-            } else {
-                throw new RuntimeException(pResponse.toString());
-            }
-        } else {
-            throw new Exception("Error de comunicacion. Response null");
+        } catch (GosConnectionException | IOException | URISyntaxException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Be-Gossan SwaggerUI" />
+		<title>Be-Gossan SwaggerUI</title>
+		<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.12.0/swagger-ui.css" />
+	</head>
+	<body style="margin: auto;">
+		<div id="swagger-ui"></div>
+		<script src="https://unpkg.com/swagger-ui-dist@5.12.0/swagger-ui-bundle.js" crossorigin></script>
+		<script src="https://unpkg.com/swagger-ui-dist@5.12.0/swagger-ui-standalone-preset.js" crossorigin></script>
+		<script>
+			window.onload = () => {
+				window.ui = SwaggerUIBundle({
+					urls: [
+						{url: "../api/v2/api-docs?group=Autenticacion", name: "Autenticacion"},
+						{url: "../api/v2/api-docs?group=Cliente", name: "Cliente"},
+						{url: "../api/v2/api-docs?group=Incidencias", name: "Incidencias"},
+						{url: "../api/v2/api-docs?group=Facturacion", name: "Facturacion"},
+						{url: "../api/v2/api-docs?group=General", name: "General"},
+						{url: "../api/v2/api-docs?group=Paquetes", name: "Paquetes"},
+						{url: "../api/v2/api-docs?group=Telefonia", name: "Telefonia"},
+						{url: "../api/v2/api-docs?group=Sistema", name: "Sistema"},
+						{url: "../api/v2/api-docs?group=Sistemas provision", name: "Sistemas provision"}
+					],
+					dom_id: '#swagger-ui',
+					presets: [
+						SwaggerUIBundle.presets.apis,
+						SwaggerUIStandalonePreset
+					],
+					layout: "StandaloneLayout",
+					docExpansion: "none",
+					filter: true,
+					persistAuthorization: true
+				});
+			};
+		</script>
+	</body>
+</html>

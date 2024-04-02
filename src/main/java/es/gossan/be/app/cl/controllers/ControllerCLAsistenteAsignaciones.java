@@ -18,12 +18,13 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.AsistenteAsignacionesCLDTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cl/asistente-asignaciones")
+@RequestMapping(BEURI.CL.CONTROLLER_CL_ASISTENTEASIGNACIONES)
 public class ControllerCLAsistenteAsignaciones
         extends BasicController<AsistenteAsignacionesCLDTO, AsistenteAsignacionesCLMapper, IAsistenteAsignacionesCLBusiness> {
 

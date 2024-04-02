@@ -16,10 +16,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/referencias-remesas")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_RE_FERENCIASREMESAS)
 public class ControllerCOReferenciasRemesas {
 
     private static Logger logger = Logger.getLogger(ControllerCOReferenciasRemesas.class);

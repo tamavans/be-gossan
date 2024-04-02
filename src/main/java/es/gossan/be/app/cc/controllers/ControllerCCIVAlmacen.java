@@ -2,7 +2,7 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -18,13 +18,14 @@ import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
+import es.gossan.common.utils.BEURI;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-almacen")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVALMACEN)
 public class ControllerCCIVAlmacen extends BasicController<IVAlmacenCCDTO, IVAlmacenCCMapper, IIVAlmacenCCBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCCIVAlmacen.class);

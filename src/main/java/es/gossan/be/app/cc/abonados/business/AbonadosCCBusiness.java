@@ -19,8 +19,6 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -146,6 +144,7 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.DismissLineService;
+import jakarta.annotation.PostConstruct;
 
 @Component("abonadosCCBusiness")
 @RequestScope

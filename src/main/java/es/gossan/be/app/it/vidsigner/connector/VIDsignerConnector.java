@@ -2,6 +2,7 @@ package es.gossan.be.app.it.vidsigner.connector;
 
 import java.io.Serializable;
 
+import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.it.rest.client.ApiException;
 import es.gossan.it.vidsigner.client.api.TokenApi;
@@ -10,9 +11,6 @@ import es.gossan.it.vidsigner.client.model.TokenResponseDTO;
 
 public class VIDsignerConnector implements Serializable {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -5058008891691029903L;
 
     String url;
@@ -66,7 +64,7 @@ public class VIDsignerConnector implements Serializable {
             // Establecemos el tiempo de expiración un minuto antes
             expirationTimeMillis = System.currentTimeMillis() + Integer.parseInt(tokenResponse.getExpiresIn()) * 1000 - 60000;
         } catch (ApiException apiEx) {
-            throw new BusinessException(apiEx.getMessage(), apiEx);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, apiEx);
         }
     }
 

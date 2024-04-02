@@ -1,15 +1,12 @@
 package es.gossan.be.app.it.intranet.connector;
 
-import java.util.Collections;
-
+import org.apache.hc.core5.http.ContentType;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-
-import es.gossan.common.utils.Constantes;
+import org.springframework.util.MultiValueMap;
 
 public class GossanIntranetConnector {
 
-    // private Logger logger = Logger.getLogger(GossanIntranetConnector.class);
+    private static final String HEADER_TOKEN_ID = "token_id";
 
     private final String url;
     private final String token;
@@ -21,12 +18,12 @@ public class GossanIntranetConnector {
         this.datasource = datasource;
     }
 
-    public HttpHeaders header() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-        headers.add(Constantes.Header.TOKEN_ID_INTRANET, this.token);
-        return headers;
+    public MultiValueMap<String, String> header() {
+        MultiValueMap<String, String> header = new HttpHeaders();
+        header.add(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.add(HEADER_TOKEN_ID, this.token);
+        return header;
     }
 
     public String urlService() {

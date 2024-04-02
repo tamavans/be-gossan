@@ -20,10 +20,11 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.direccion.CallCallesCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/direccion/call-calles")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_CALLCALLES)
 public class ControllerGECallCalles {
 
     private static Logger logger = Logger.getLogger(ControllerGECallCalles.class);

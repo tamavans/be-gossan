@@ -6,16 +6,16 @@ import es.gossan.common.dto.app.it.intranet.UserIntranetDTO;
 
 public interface IUserIntranetBusiness {
 
-    Boolean isActive();
+    boolean isActive();
 
-    void create(UserIntranetDTO user) throws BusinessException, RuleException;
+    void create(UserIntranetDTO userIntranet) throws BusinessException, RuleException;
 
-    void delete(UserIntranetDTO user) throws BusinessException, RuleException;
+    void delete(UserIntranetDTO userIntranet) throws BusinessException, RuleException;
 
-    void modify(UserIntranetDTO entity, UserIntranetDTO newUser) throws BusinessException, RuleException;
+    void modify(UserIntranetDTO oldUserIntranet, UserIntranetDTO newUserIntranet) throws BusinessException, RuleException;
 
-    void checkForNew(UserIntranetDTO newUser) throws RuleException, BusinessException;
+    void checkForNew(UserIntranetDTO userIntranet) throws RuleException, BusinessException;
 
-    void checkForUpdate(UserIntranetDTO entity, UserIntranetDTO newUser) throws RuleException, BusinessException;
+    void checkForUpdate(UserIntranetDTO oldUserIntranet, UserIntranetDTO newUserIntranet) throws RuleException, BusinessException;
 
 }

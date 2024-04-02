@@ -46,6 +46,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.clients.emagina.InfoContratacion;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import springfox.documentation.annotations.ApiIgnore;
@@ -53,7 +54,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/clients/emagina")
+@RequestMapping(BEURI.GOSCLI.CONTROLLER_EMAGINA)
 public class ControllerEmagina {
 
     private static final Logger logger = Logger.getLogger(ControllerEmagina.class);

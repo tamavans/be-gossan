@@ -3,10 +3,7 @@ package es.gossan.be.core;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 
-import javax.json.JsonMergePatch;
-import javax.json.JsonValue;
-
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,7 +14,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.fge.jsonpatch.JsonPatchException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -218,15 +219,10 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         }
     }
 
-    private DTO mergePatch(JsonMergePatch mergePatch, DTO dto, Class<DTO> persistentClass) {
+    private DTO mergePatch(JsonMergePatch mergePatch, DTO dto, Class<DTO> persistentClass)
+            throws JsonProcessingException, IllegalArgumentException, JsonPatchException {
+        JsonNode patched = mergePatch.apply(objectMapper.convertValue(dto, JsonNode.class));
 
-        // Convert the Java bean to a JSON document
-        JsonValue target = objectMapper.convertValue(dto, JsonValue.class);
-
-        // Apply the JSON Merge Patch to the JSON document
-        JsonValue patched = mergePatch.apply(target);
-
-        // Convert the JSON document to a Java bean and return it
-        return objectMapper.convertValue(patched, persistentClass);
+        return objectMapper.treeToValue(patched, persistentClass);
     }
 }

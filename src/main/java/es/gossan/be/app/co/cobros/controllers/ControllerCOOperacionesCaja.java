@@ -13,15 +13,16 @@ import es.gossan.be.app.co.cajas.mapper.OperacionesCajaCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.OperacionesCajaCODTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/operaciones-caja")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_OPERACIONESCAJA)
 public class ControllerCOOperacionesCaja extends BasicController<OperacionesCajaCODTO, OperacionesCajaCOMapper, IOperacionesCajaCOBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCOCabecerasCaja.class);
+    private static final Logger logger = Logger.getLogger(ControllerCOOperacionesCaja.class);
 
     @Autowired
     @Override

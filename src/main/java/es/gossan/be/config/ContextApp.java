@@ -3,6 +3,7 @@ package es.gossan.be.config;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,7 @@ import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfile;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 
 @Component
 public class ContextApp {
@@ -35,9 +37,10 @@ public class ContextApp {
         servlet = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes());
 
         if (servlet != null && servlet.getRequest() != null) {
-            String token = servlet.getRequest().getHeader(Constantes.Header.AUTH);
+            String token = servlet.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
             if (token != null && !token.trim().isEmpty()) {
-                map = Jwts.parser().setSigningKey(Constantes.Securty.Jwt.SECURITY_KEY).parseClaimsJws(token).getBody();
+                map = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
+                        .getPayload();
             }
         }
 

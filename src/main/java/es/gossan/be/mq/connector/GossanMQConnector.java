@@ -19,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 import es.gossan.common.utils.Constantes;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 
 public class GossanMQConnector {
 
@@ -49,7 +50,7 @@ public class GossanMQConnector {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-        headers.add(Constantes.Header.AUTH, getToken());
+        headers.add(HttpHeaders.AUTHORIZATION, getToken());
         return headers;
     }
 
@@ -58,7 +59,8 @@ public class GossanMQConnector {
             loginToken();
         } else {
             try {
-                Date exp = Jwts.parser().setSigningKey(Constantes.Securty.Jwt.SECURITY_KEY).parseClaimsJws(token).getBody().getExpiration();
+                Date exp = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).build()
+                        .parseSignedClaims(token).getPayload().getExpiration();
 
                 Date now = new Date();
                 if (now.after(exp)) {
@@ -82,14 +84,14 @@ public class GossanMQConnector {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-        headers.add(Constantes.Header.TOKEN_ID, token);
+        headers.add(HttpHeaders.AUTHORIZATION, token);
         try {
             String urlRequest = new StringBuilder(url).append("/refresh").toString();
             ResponseEntity<HashMap<String, Object>> responseEntity = restTemplate.exchange(urlRequest, //
                     HttpMethod.GET, //
                     new HttpEntity<Object>(headers), new ParameterizedTypeReference<HashMap<String, Object>>() {
                     });
-            if (responseEntity.getBody() != null && responseEntity.getBody() != null && responseEntity.getBody().containsKey("token"))
+            if (responseEntity.getBody() != null && responseEntity.getBody().containsKey("token"))
                 token = (String) responseEntity.getBody().get("token");
         } catch (Exception ex) {
             LOGGER.error(ex.getMessage(), ex);

@@ -10,10 +10,11 @@ import es.gossan.be.app.co.cobros.business.IMotivosDevCOBusiness;
 import es.gossan.be.app.co.cobros.mapper.MotivosDevCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.MotivosDevCODTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/motivos-devolucion")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_MOTIVOSDEV)
 public class ControllerCOMotivosDev extends BasicController<MotivosDevCODTO, MotivosDevCOMapper, IMotivosDevCOBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCOMotivosDev.class);

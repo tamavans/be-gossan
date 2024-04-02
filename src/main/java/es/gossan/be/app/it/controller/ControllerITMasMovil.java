@@ -12,10 +12,11 @@ import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/it/telefonia/masmovil")
+@RequestMapping(BEURI.IT.TELEFONIA_MASMOVIL)
 public class ControllerITMasMovil {
 
     private static final Logger logger = Logger.getLogger(ControllerITMasMovil.class);

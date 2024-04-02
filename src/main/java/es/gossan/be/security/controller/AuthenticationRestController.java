@@ -1,7 +1,6 @@
 package es.gossan.be.security.controller;
 
-import javax.servlet.http.HttpServletRequest;
-
+import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,7 +19,7 @@ import es.gossan.be.security.JwtTokenUtil;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.AuthenticationRequest;
 import es.gossan.common.dto.security.AuthenticationResponse;
-import es.gossan.common.utils.Constantes;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class AuthenticationRestController {
@@ -52,7 +51,7 @@ public class AuthenticationRestController {
 
     @GetMapping(path = "/refresh")
     public ResponseEntity<?> refreshAndGetAuthenticationToken(HttpServletRequest request) {
-        String token = request.getHeader(Constantes.Header.AUTH);
+        String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         String username = jwtTokenUtil.getUsernameFromToken(token);
         GosUserDTO user = (GosUserDTO) userDetailsService.loadUserByUsername(username);
 

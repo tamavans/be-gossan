@@ -17,10 +17,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/asignacion")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_ASIGNACIONES)
 public class ControllerSPAsignaciones extends BasicController<AsignacionesSPDTO, AsignacionesSPMapper, IAsignacionesSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPAsignaciones.class);

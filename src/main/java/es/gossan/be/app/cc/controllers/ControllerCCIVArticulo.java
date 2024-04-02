@@ -19,10 +19,11 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-articulo")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVARTICULO)
 public class ControllerCCIVArticulo extends BasicController<IVArticulosCCDTO, IVArticulosCCMapper, IIVArticulosCCBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerCCIVArticulo.class);

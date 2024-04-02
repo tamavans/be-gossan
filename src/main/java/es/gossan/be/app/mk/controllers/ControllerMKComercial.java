@@ -10,10 +10,11 @@ import es.gossan.be.app.mk.business.IComercialMKBusiness;
 import es.gossan.be.app.mk.mapper.ComercialMKMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.mk.comercial.ComercialMKDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/mk/comercial")
+@RequestMapping(BEURI.MK.CONTROLLER_MK_COMERCIAL)
 public class ControllerMKComercial extends BasicController<ComercialMKDTO, ComercialMKMapper, IComercialMKBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerMKComercial.class);

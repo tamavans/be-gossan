@@ -18,10 +18,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.pr.aeat.SistemasProvisionPRDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/pr/sistemas-provision")
+@RequestMapping(BEURI.PR.CONTROLLER_PR_SISTEMASPROVISION)
 public class ControllerPRSistemasProvision {
 
     private static Logger logger = Logger.getLogger(ControllerPRSistemasProvision.class);

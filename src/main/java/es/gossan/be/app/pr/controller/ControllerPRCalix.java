@@ -18,10 +18,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.pr.CalixPRDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/pr/calix")
+@RequestMapping(BEURI.PR.CONTROLLER_PR_CALIX)
 public class ControllerPRCalix {
 
     private static Logger logger = Logger.getLogger(ControllerPRCalix.class);

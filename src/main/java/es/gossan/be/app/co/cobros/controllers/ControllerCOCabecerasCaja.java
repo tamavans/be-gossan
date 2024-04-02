@@ -16,12 +16,13 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.CabecerasCajaCODTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/cabeceras-caja")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_CABECERASCAJA)
 public class ControllerCOCabecerasCaja extends BasicController<CabecerasCajaCODTO, CabecerasCajaCOMapper, ICabecerasCajaCOBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCOCabecerasCaja.class);

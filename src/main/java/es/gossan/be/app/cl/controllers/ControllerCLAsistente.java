@@ -13,12 +13,13 @@ import es.gossan.be.app.cl.mapper.AsistenteCLMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.AsistenteCLDTO;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cl/asistente")
+@RequestMapping(BEURI.CL.CONTROLLER_CL_ASISTENTE)
 public class ControllerCLAsistente extends BasicController<AsistenteCLDTO, AsistenteCLMapper, IAsistenteCLBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCLAsistente.class);

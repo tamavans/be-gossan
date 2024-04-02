@@ -10,10 +10,11 @@ import es.gossan.be.app.co.cobros.business.IConceptosCOBusiness;
 import es.gossan.be.app.co.cobros.mapper.ConceptosCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.ConceptosCODTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/concepto")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_CONCEPTO)
 public class ControllerCOConcepto extends BasicController<ConceptosCODTO, ConceptosCOMapper, IConceptosCOBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerCOConcepto.class);

@@ -15,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.it.intranet.connector.GossanIntranetConnector;
+import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -27,28 +28,23 @@ import es.gossan.common.utils.IUtilsMessages;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class UserIntranetBusiness implements IUserIntranetBusiness {
 
-    @Autowired
+    @Autowired(required = false)
     private GossanIntranetConnector gossanIntranetConnector;
     @Autowired
     private RestTemplate restTemplate;
     @Autowired
     private IUtilsMessages utilsMessages;
 
-    public void init() {
-    }
-
     @Override
-    public Boolean isActive() {
+    public boolean isActive() {
         return gossanIntranetConnector != null && !StringUtils.isBlank(gossanIntranetConnector.urlService());
     }
 
     @Override
-    public void create(UserIntranetDTO user) throws BusinessException, RuleException {
-        if (isActive() && !StringUtils.isBlank(user.getUsername())) {
+    public void create(UserIntranetDTO userIntranet) throws BusinessException, RuleException {
+        if (isActive() && !StringUtils.isBlank(userIntranet.getUsername())) {
             try {
-                UserIntranetDTO userIntranet = null;
-
-                userIntranet = new UserIntranetDTO(user.getUsername());
+                userIntranet = new UserIntranetDTO(userIntranet.getUsername());
                 userIntranet.setDatasource(gossanIntranetConnector.datasourceService());
 
                 StringBuilder urlServicice = new StringBuilder(gossanIntranetConnector.urlService()).append("/user");
@@ -56,98 +52,101 @@ public class UserIntranetBusiness implements IUserIntranetBusiness {
                 restTemplate.exchange(urlServicice.toString(), HttpMethod.POST,
                         new HttpEntity<UserIntranetDTO>(userIntranet, gossanIntranetConnector.header()), Void.class);
             } catch (Exception e) {
-                throw new BusinessException(e.getMessage(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
     }
 
     @Override
-    public void modify(UserIntranetDTO entity, UserIntranetDTO newUser) throws BusinessException, RuleException {
-        if (isActive() && !StringUtils.equals(entity.getUsername(), newUser.getUsername())) {
+    public void modify(UserIntranetDTO oldUserIntranet, UserIntranetDTO newUserIntranet) throws BusinessException, RuleException {
+        if (isActive() && !StringUtils.equals(oldUserIntranet.getUsername(), newUserIntranet.getUsername())) {
 
-            if (StringUtils.isNotBlank(entity.getUsername()) && StringUtils.isNotBlank(newUser.getUsername())) {
+            if (StringUtils.isNotBlank(oldUserIntranet.getUsername()) && StringUtils.isNotBlank(newUserIntranet.getUsername())) {
                 // si existe --> mejor buscar en el sistema.
-                doUpdate(entity, newUser);
+                doUpdate(oldUserIntranet, newUserIntranet);
             } else {
-                if (StringUtils.isNotBlank(entity.getUsername()) && StringUtils.isBlank(newUser.getUsername())) {
-                    delete(newUser);
+                if (StringUtils.isNotBlank(oldUserIntranet.getUsername()) && StringUtils.isBlank(newUserIntranet.getUsername())) {
+                    delete(newUserIntranet);
                 } else {
-                    if (StringUtils.isNotBlank(newUser.getUsername())) {
-                        create(newUser);
+                    if (StringUtils.isNotBlank(newUserIntranet.getUsername())) {
+                        create(newUserIntranet);
                     }
                 }
             }
         }
     }
 
-    public void doUpdate(UserIntranetDTO entity, UserIntranetDTO newUser) throws BusinessException, RuleException {
+    private void doUpdate(UserIntranetDTO oldUserIntranet, UserIntranetDTO newUserIntranet) throws BusinessException {
         try {
             UserIntranetDTO userIntranet = null;
 
-            userIntranet = new UserIntranetDTO(newUser.getUsername());
+            userIntranet = new UserIntranetDTO(newUserIntranet.getUsername());
             userIntranet.setDatasource(gossanIntranetConnector.datasourceService());
 
             StringBuilder urlServicice = new StringBuilder(gossanIntranetConnector.urlService()).append("/user/")
-                    .append(URLEncoder.encode(entity.getUsername(), StandardCharsets.UTF_8.name()));
+                    .append(URLEncoder.encode(oldUserIntranet.getUsername(), StandardCharsets.UTF_8.name()));
 
             restTemplate.exchange(urlServicice.toString(), HttpMethod.PUT,
                     new HttpEntity<UserIntranetDTO>(userIntranet, gossanIntranetConnector.header()), Void.class);
         } catch (Exception e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
-    public void delete(UserIntranetDTO user) throws BusinessException, RuleException {
-        if (isActive() && StringUtils.isNotBlank(user.getUsername())) {
+    public void delete(UserIntranetDTO userIntranet) throws BusinessException, RuleException {
+        if (isActive() && StringUtils.isNotBlank(userIntranet.getUsername())) {
             try {
                 StringBuilder urlServicice = new StringBuilder(gossanIntranetConnector.urlService()).append("/user/")
-                        .append(URLEncoder.encode(user.getUsername(), StandardCharsets.UTF_8.name()));
+                        .append(URLEncoder.encode(userIntranet.getUsername(), StandardCharsets.UTF_8.name()));
 
                 restTemplate.exchange(urlServicice.toString(), HttpMethod.DELETE, new HttpEntity<Object>(gossanIntranetConnector.header()),
                         Void.class);
             } catch (Exception e) {
-                throw new BusinessException(e.getMessage(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
     }
 
-    public UserIntranetDTO find(UserIntranetDTO user) throws BusinessException, RuleException {
-        if (!StringUtils.isBlank(user.getUsername())) {
-            try {
+    public UserIntranetDTO find(UserIntranetDTO userIntranet) throws BusinessException {
+        try {
+            if (isActive() && StringUtils.isNotBlank(userIntranet.getUsername())) {
                 StringBuilder urlServicice = new StringBuilder(gossanIntranetConnector.urlService()).append("/user/")
-                        .append(URLEncoder.encode(user.getUsername(), StandardCharsets.UTF_8.name()));
+                        .append(URLEncoder.encode(userIntranet.getUsername(), StandardCharsets.UTF_8.name()));
 
                 ResponseEntity<UserIntranetDTO> responseEntity = restTemplate.exchange(urlServicice.toString(), HttpMethod.GET,
                         new HttpEntity<Object>(gossanIntranetConnector.header()), UserIntranetDTO.class);
 
                 if (responseEntity.getBody() != null) {
                     return responseEntity.getBody();
+                } else {
+                    return null;
                 }
-
-            } catch (Exception e) {
-                throw new BusinessException(e.getMessage(), e);
+            } else {
+                return null;
             }
-        }
-        return null;
-    }
-
-    @Override
-    public void checkForNew(UserIntranetDTO newUser) throws RuleException, BusinessException {
-        if (isActive() && StringUtils.isNoneBlank(newUser.getUsername())) {
-            exists(newUser);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
-    public void checkForUpdate(UserIntranetDTO entity, UserIntranetDTO newUser) throws RuleException, BusinessException {
-        if (isActive() && !StringUtils.equals(entity.getUsername(), newUser.getUsername()) && !StringUtils.isBlank(newUser.getUsername())) {
-            exists(newUser);
+    public void checkForNew(UserIntranetDTO userIntranet) throws RuleException, BusinessException {
+        if (isActive() && StringUtils.isNoneBlank(userIntranet.getUsername())) {
+            exists(userIntranet);
         }
     }
 
-    private void exists(UserIntranetDTO newUser) throws BusinessException, RuleException {
-        UserIntranetDTO userCustomerArea = find(newUser);
+    @Override
+    public void checkForUpdate(UserIntranetDTO oldUserIntranet, UserIntranetDTO newUserIntranet) throws RuleException, BusinessException {
+        if (isActive() && !StringUtils.equals(oldUserIntranet.getUsername(), newUserIntranet.getUsername())
+                && !StringUtils.isBlank(newUserIntranet.getUsername())) {
+            exists(newUserIntranet);
+        }
+    }
+
+    private void exists(UserIntranetDTO userIntranet) throws BusinessException, RuleException {
+        UserIntranetDTO userCustomerArea = find(userIntranet);
         if (userCustomerArea != null && StringUtils.isNotBlank(userCustomerArea.getUsername()))
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_USU_WEB_UNICO));
     }

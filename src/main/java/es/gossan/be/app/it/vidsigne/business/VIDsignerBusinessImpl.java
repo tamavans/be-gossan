@@ -11,8 +11,6 @@ import java.util.Locale;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
-import javax.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
@@ -60,6 +58,7 @@ import es.gossan.it.vidsigner.client.model.SignatureTypeEnum;
 import es.gossan.it.vidsigner.client.model.SignerDTO;
 import es.gossan.it.vidsigner.client.model.TypeOfIdEnum;
 import es.gossan.it.vidsigner.client.model.VisibleDTO;
+import jakarta.annotation.PostConstruct;
 
 @Component("vIDsignerBusiness")
 @RequestScope
@@ -75,7 +74,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
     private static final String USER_AGENT = "gossan-gosbilling";
     private static final String PRE_EXTERNAL_ID = "VIDsigner_";
 
-    @Autowired
+    @Autowired(required = false)
     private VIDsignerConnector vIDsignerConnector;
     @Autowired
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;

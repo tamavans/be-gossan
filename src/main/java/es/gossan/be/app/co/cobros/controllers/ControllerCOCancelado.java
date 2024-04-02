@@ -22,10 +22,11 @@ import es.gossan.common.dto.app.co.cobros.CanceladoCODTO;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/cancelado")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_CANCELADO)
 public class ControllerCOCancelado {
 
     private static final Logger logger = Logger.getLogger(ControllerCOCancelado.class);

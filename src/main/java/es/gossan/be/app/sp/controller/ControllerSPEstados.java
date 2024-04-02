@@ -10,10 +10,11 @@ import es.gossan.be.app.sp.data.business.IEstadosSPBusiness;
 import es.gossan.be.app.sp.data.mapper.EstadosSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/estado")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_ESTADOS)
 public class ControllerSPEstados extends BasicController<EstadosSPDTO, EstadosSPMapper, IEstadosSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPEstados.class);

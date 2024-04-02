@@ -10,10 +10,11 @@ import es.gossan.be.app.ge.data.business.IProductoGEBusiness;
 import es.gossan.be.app.ge.data.mapper.ProductoGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.ProductoGEDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/producto")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_PR_ODUCTO)
 public class ControllerGEProducto extends BasicController<ProductoGEDTO, ProductoGEMapper, IProductoGEBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGEProducto.class);

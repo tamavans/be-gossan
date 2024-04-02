@@ -16,10 +16,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.pr.IPTVPRDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/pr/iptv")
+@RequestMapping(BEURI.PR.CONTROLLER_PR_IPTV)
 public class ControllerPRIPTV {
 
     private static Logger logger = Logger.getLogger(ControllerPRIPTV.class);

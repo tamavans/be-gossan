@@ -24,10 +24,11 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
 import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ra/llamadas")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_LLAMADAS)
 public class ControllerRALlamadas {
 
     private Logger logger = Logger.getLogger(ControllerRALlamadas.class);

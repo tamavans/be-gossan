@@ -6,18 +6,18 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.controllers.ControllerCCTipoIdentificador;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.mapper.FormaPagoCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/forma-pago")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_FORMAPAGO)
 public class ControllerCOFormaPago extends BasicController<FormaPagoCODTO, FormaPagoCOMapper, IFormaPagoCOBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerCCTipoIdentificador.class);
+    private static Logger logger = Logger.getLogger(ControllerCOFormaPago.class);
 
     @Override
     @Autowired

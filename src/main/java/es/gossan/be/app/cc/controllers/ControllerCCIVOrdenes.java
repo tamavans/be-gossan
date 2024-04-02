@@ -2,10 +2,7 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import javax.json.JsonMergePatch;
-import javax.json.JsonValue;
-
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -19,7 +16,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.fge.jsonpatch.JsonPatchException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness.ClassErrorEnum;
@@ -30,6 +31,7 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
 import es.gossan.common.dto.app.cc.almacen.TipoOrdenesEnum;
+import es.gossan.common.utils.BEURI;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
@@ -37,7 +39,7 @@ import io.swagger.annotations.ApiResponses;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-orden")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVORDENES)
 public class ControllerCCIVOrdenes {
 
     private static Logger logger = Logger.getLogger(ControllerCCIVOrdenes.class);
@@ -245,12 +247,10 @@ public class ControllerCCIVOrdenes {
         }
     }
 
-    private IVOrdenesCCDTO mergePatch(JsonMergePatch mergePatch, IVOrdenesCCDTO dto) {
+    private IVOrdenesCCDTO mergePatch(JsonMergePatch mergePatch, IVOrdenesCCDTO dto)
+            throws IllegalArgumentException, JsonPatchException, JsonProcessingException {
+        JsonNode patched = mergePatch.apply(objectMapper.convertValue(dto, JsonNode.class));
 
-        JsonValue target = objectMapper.convertValue(dto, JsonValue.class);
-
-        JsonValue patched = mergePatch.apply(target);
-
-        return objectMapper.convertValue(patched, IVOrdenesCCDTO.class);
+        return objectMapper.treeToValue(patched, IVOrdenesCCDTO.class);
     }
 }

@@ -10,10 +10,11 @@ import es.gossan.be.app.cc.almacen.business.IIVCTOModeloCCBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVCTOModeloCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.almacen.IVCTOModeloCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-cto-modelo")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVCTOMODELO)
 public class ControllerCCIVCTOModelo extends BasicController<IVCTOModeloCCDTO, IVCTOModeloCCMapper, IIVCTOModeloCCBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerCCIVCTOModelo.class);

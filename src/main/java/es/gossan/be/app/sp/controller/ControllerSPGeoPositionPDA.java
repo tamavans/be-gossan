@@ -26,12 +26,13 @@ import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
 import es.gossan.common.dto.app.sp.pda.GeoPositionPDASPDTO;
 import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/sp/geo-position-pda")
+@RequestMapping(BEURI.SP.CONTROLLER_SP_GE_OPOSITIONPDA)
 public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASPDTO, GeoPositionPDASPMapper, IGeoPositionPDASPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPGeoPositionPDA.class);

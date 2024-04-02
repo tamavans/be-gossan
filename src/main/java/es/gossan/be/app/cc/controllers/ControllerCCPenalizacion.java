@@ -10,10 +10,11 @@ import es.gossan.be.app.cc.abonados.business.IPenalizacionCCBusiness;
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/penalizacion")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_PENALIZACION)
 public class ControllerCCPenalizacion extends BasicController<PenalizacionCCDTO, PenalizacionCCMapper, IPenalizacionCCBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCCPenalizacion.class);

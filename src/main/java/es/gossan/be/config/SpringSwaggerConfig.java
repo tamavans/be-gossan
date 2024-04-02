@@ -1,16 +1,15 @@
 package es.gossan.be.config;
 
-import static com.google.common.base.Predicates.not;
-import static com.google.common.base.Predicates.or;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import es.gossan.common.utils.Constantes;
+import com.google.common.base.Predicates;
+
 import springfox.documentation.builders.PathSelectors;
 import springfox.documentation.builders.RequestHandlerSelectors;
 import springfox.documentation.service.ApiInfo;
@@ -26,31 +25,6 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2;
 @Configuration
 @EnableSwagger2
 public class SpringSwaggerConfig {
-
-    // @Autowired
-    // private ServletContext servletContext;
-
-    // // @Bean
-    // public Docket api() {
-    // // return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.any()).paths(PathSelectors.any()).build()
-    // // .apiInfo(apiInfo());
-    //
-    // // RelativePathProvider
-    // return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.any()).paths(PathSelectors.any()).build()
-    // .apiInfo(apiInfo("General")).securitySchemes(Arrays.asList(apiKey())).securityContexts(Arrays.asList(securityContext()));
-    //
-    // /*
-    // * .pathProvider(new RelativePathProvider(servletContext) {
-    // *
-    // * @Override protected String applicationPath() { return (isNullOrEmpty(servletContext.getContextPath()) ? ROOT :
-    // * servletContext.getContextPath()); }
-    // *
-    // * @Override protected String getDocumentationPath() { return servletContext.getContextPath() + "/api"; }
-    // *
-    // * })
-    // */
-    //
-    // }
 
     @Bean
     public Docket apiUsuario() {
@@ -76,7 +50,7 @@ public class SpringSwaggerConfig {
     @Bean
     public Docket apiFacturacionCobros() {
         return new Docket(DocumentationType.SWAGGER_2).select()
-                .apis(or(RequestHandlerSelectors.basePackage("es.gossan.be.app.bi.controllers"),
+                .apis(Predicates.or(RequestHandlerSelectors.basePackage("es.gossan.be.app.bi.controllers"),
                         RequestHandlerSelectors.basePackage("es.gossan.be.app.co.cobros.controllers")))
                 .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Facturación y Cobros")).securitySchemes(Arrays.asList(apiKey()))
                 .securityContexts(Arrays.asList(securityContext())).groupName("Facturacion");
@@ -99,7 +73,7 @@ public class SpringSwaggerConfig {
     @Bean
     public Docket apiGeneral() {
         return new Docket(DocumentationType.SWAGGER_2).select()
-                .apis(or(RequestHandlerSelectors.basePackage("es.gossan.be.app.re.informes.controller"),
+                .apis(Predicates.or(RequestHandlerSelectors.basePackage("es.gossan.be.app.re.informes.controller"),
                         RequestHandlerSelectors.basePackage("es.gossan.be.app.ge.controller")))
                 .paths(PathSelectors.any()).build().apiInfo(apiInfo("API General")).securitySchemes(Arrays.asList(apiKey()))
                 .securityContexts(Arrays.asList(securityContext())).groupName("General");
@@ -112,12 +86,12 @@ public class SpringSwaggerConfig {
                 .securityContexts(Arrays.asList(securityContext())).groupName("Sistemas provision");
     }
 
-    // @Bean
-    // public Docket apiSistema() {
-    // return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.system"))
-    // .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Sistema")).securitySchemes(Arrays.asList(apiKey()))
-    // .securityContexts(Arrays.asList(securityContext())).groupName("Sistema");
-    // }
+    @Bean
+    public Docket apiSistema() {
+        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.system"))
+                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Sistema")).securitySchemes(Arrays.asList(apiKey()))
+                .securityContexts(Arrays.asList(securityContext())).groupName("Sistema");
+    }
 
     private ApiInfo apiInfo(String nameAPI) {
         return new ApiInfo(nameAPI, "----", "© Gossan Information Technologies SL", "Terms of service",
@@ -126,13 +100,11 @@ public class SpringSwaggerConfig {
     }
 
     private ApiKey apiKey() {
-        return new ApiKey("mykey", Constantes.Header.AUTH, "header");
+        return new ApiKey("mykey", HttpHeaders.AUTHORIZATION, "header");
     }
 
     private SecurityContext securityContext() {
-        // return SecurityContext.builder().securityReferences(defaultAuth()).forPaths(PathSelectors.regex("/anyPath.*")).build();
-        // PathSelectors.any()
-        return SecurityContext.builder().securityReferences(defaultAuth()).forPaths(not(PathSelectors.ant("/**/login"))).build();
+        return SecurityContext.builder().securityReferences(defaultAuth()).forPaths(Predicates.not(PathSelectors.ant("/**/login"))).build();
     }
 
     List<SecurityReference> defaultAuth() {

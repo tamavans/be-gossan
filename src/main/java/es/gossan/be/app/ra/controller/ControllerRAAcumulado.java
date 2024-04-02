@@ -17,10 +17,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.AcumuladoRADTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ra/acumulado")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_ACUMULADO)
 public class ControllerRAAcumulado {
 
     private static Logger logger = Logger.getLogger(ControllerRAAcumulado.class);

@@ -9,49 +9,41 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
 import org.w3c.dom.Document;
+
+import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.be.core.exceptions.BusinessException;
 
 public enum ReportingParserFacade {
     instance;
 
-    private static Logger logger = Logger.getLogger(ReportingParserFacade.class);
     private static final String JASPER_ROOT = "jasperReport";
 
-    public IReportingParser getParser(final InputStream is, String locale) {
+    public IReportingParser getParser(final InputStream is, String locale) throws BusinessException {
         if (isJasper(is)) {
             return new JasperReportsParser(is, locale);
         } else {
-            return new DataVisionParser(is);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El informe no es un JasperReport.");
         }
     }
 
-    public IReportingParser getParser(final File f, String locale) {
-        try (InputStream is = new FileInputStream(f)) {
+    public IReportingParser getParser(final File file, String locale) throws BusinessException {
+        try (InputStream is = new FileInputStream(file)) {
             if (isJasper(is)) {
                 return new JasperReportsParser(is, locale);
             } else {
-                return new DataVisionParser(is);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El informe no es un JasperReport.");
             }
         } catch (IOException e) {
-            logger.error(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
-        return null;
     }
 
-    public IReportingParser getParser(final InputStream is, String locale, boolean jasper) {
-        if (jasper) {
-            return new JasperReportsParser(is, locale);
-        } else {
-            return new DataVisionParser(is);
-        }
-
-    }
-
-    // De momento solo trabajamos con datavision y jasper no será necesario más que saber si es jasperreport
     private boolean isJasper(final InputStream is) {
         try {
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+            // XML parsers should not be vulnerable to XXE attacks
+            dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             DocumentBuilder db = dbf.newDocumentBuilder();
             if (is.markSupported()) {
                 is.reset();

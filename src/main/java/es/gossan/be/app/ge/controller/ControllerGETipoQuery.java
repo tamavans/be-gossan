@@ -10,18 +10,19 @@ import es.gossan.be.app.ge.query.business.ITipoQueryGEBusiness;
 import es.gossan.be.app.ge.query.mapper.TipoQueryGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.query.TipoQueryGEDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/tipo-query")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_TIPOQUERY)
 public class ControllerGETipoQuery extends BasicController<TipoQueryGEDTO, TipoQueryGEMapper, ITipoQueryGEBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGETipoQuery.class);
 
     @Override
     @Autowired
-    public void setBusiness(ITipoQueryGEBusiness TipoQueryGEBusiness) {
-        super.setBusiness(TipoQueryGEBusiness);
+    public void setBusiness(ITipoQueryGEBusiness tipoQueryGEBusiness) {
+        super.setBusiness(tipoQueryGEBusiness);
     }
 
     @Override

@@ -18,10 +18,11 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.BolsasMinutosRADTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ra/bolsas-minutos")
+@RequestMapping(BEURI.RA.CONTROLLER_RA_BOLSASMINUTOS)
 public class ControllerRABolsasMinutos {
 
     private static Logger logger = Logger.getLogger(ControllerRABolsasMinutos.class);

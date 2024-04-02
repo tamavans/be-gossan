@@ -15,10 +15,11 @@ import es.gossan.be.app.cl.mapper.BlackListCLMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cl/blacklist")
+@RequestMapping(BEURI.CL.CONTROLLER_CL_BLACKLIST)
 public class ControllerCLBlackList extends BasicController<BlackListCLDTO, BlackListCLMapper, IBlackListCLBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCLBlackList.class);

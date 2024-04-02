@@ -10,10 +10,11 @@ import es.gossan.be.app.ge.direccion.business.ITipoCalleCCBusiness;
 import es.gossan.be.app.ge.direccion.mapper.TipoCalleCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.direccion.TipoCalleCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/ge/direccion/tipo-calle")
+@RequestMapping(BEURI.GE.CONTROLLER_GE_TIPOCALLE)
 public class ControllerGETipoCalle extends BasicController<TipoCalleCCDTO, TipoCalleCCMapper, ITipoCalleCCBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGETipoCalle.class);

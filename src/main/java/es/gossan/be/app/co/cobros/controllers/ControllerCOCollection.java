@@ -15,11 +15,12 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/co/collection")
+@RequestMapping(BEURI.CO.CONTROLLER_CO_COLLECTION)
 public class ControllerCOCollection {
 
     private static final Logger logger = Logger.getLogger(ControllerCOCollection.class);

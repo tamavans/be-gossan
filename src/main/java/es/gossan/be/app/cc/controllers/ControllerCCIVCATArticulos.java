@@ -10,10 +10,11 @@ import es.gossan.be.app.cc.almacen.business.IIVCATArticulosCCBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVCATArticulosCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.almacen.IVCATArticulosCCDTO;
+import es.gossan.common.utils.BEURI;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/cc/iv-cat-articulos")
+@RequestMapping(BEURI.CC.CONTROLLER_CC_IVCATARTICULOS)
 public class ControllerCCIVCATArticulos extends BasicController<IVCATArticulosCCDTO, IVCATArticulosCCMapper, IIVCATArticulosCCBusiness> {
 
     private static final Logger logger = Logger.getLogger(ControllerCCIVCATArticulos.class);
