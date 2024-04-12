@@ -118,6 +118,10 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
 
     Boolean clienteConPaqueteSeleccionado(ClienteCCDTO dto) throws BusinessException;
 
+    /**
+     * @deprecated Use {@link ClienteCCBusiness#findLocale(ClienteCCDTO)}
+     */
+    @Deprecated(since = "2024-04-12", forRemoval = true)
     String obtenerLocale(ClienteCCDTO cliente);
 
     List<AbonadosCCDTO> obtenerAbonadosPaquetesBuscador(ClienteCCDTO cliente) throws BusinessException;

@@ -85,7 +85,6 @@ import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.formatters.DireccionFormatter;
@@ -141,15 +140,15 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private static final FSync<Long, ClienteCCDTO, ClienteCCDTO> modifySync = new FSync<>();
 
     @Autowired
-    private ContextApp contextApp;
+    private transient ContextApp contextApp;
     @Autowired
-    private GosSecurity gosSecurity;
+    private transient GosSecurity gosSecurity;
     @Autowired
-    private SystemConfig systemConfig;
+    private transient SystemConfig systemConfig;
     @Autowired
-    private ValidarClienteCCBusiness validarClienteCCBusiness;
+    private transient ValidarClienteCCBusiness validarClienteCCBusiness;
     @Autowired
-    private ConfigureClienteCCBusiness configureClienteCCBusiness;
+    private transient ConfigureClienteCCBusiness configureClienteCCBusiness;
     @Autowired
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
     @Autowired
@@ -172,7 +171,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Autowired
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     @Autowired
-    private IGosLuceneBusiness gosLuceneBusiness; // operacionesLogGEBusiness
+    private transient IGosLuceneBusiness gosLuceneBusiness;
 
     @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
@@ -180,12 +179,10 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Autowired
     private CreateAteneaFactory createAteneaFactory;
     @Autowired
-    private IProvisionStatus provisionStatus;
-    @Autowired
-    private IUtilsMessages utilsMessages;
+    private transient IProvisionStatus provisionStatus;
 
     @Autowired
-    private IUserIntranetBusiness userIntranetBusiness;
+    private transient IUserIntranetBusiness userIntranetBusiness;
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
 
@@ -197,6 +194,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     private void createMessage(ClienteCCDTO dto, Long queue) throws BusinessException, RuleException, ApiException {
@@ -300,6 +298,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         createBICliente(dto);
 
         if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.GRANOLLERS.name())) {
+            // En Granolles si la forma de pago del cliente es domiciliación, la referencia de la remesa se crea en la creación/edición del cliente y
+            // no en el momento de la facturación
             if (dto.getFormapago() != null && dto.getFormapago().getCodN19() != null && dto.getFormapago().getCodN19() > 0) {
                 ReferenciasRemesaCODTO rrco = new ReferenciasRemesaCODTO();
                 rrco.setCodCliente(dto.getId());
@@ -347,7 +347,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             GregorianCalendar gc = new GregorianCalendar();
             gc.setTime(dto.getFecDesde());
-            gc.add(GregorianCalendar.MONTH, +1);
+            gc.add(Calendar.MONTH, +1);
 
             ClienteCCDTO filtro = new ClienteCCDTO();
             filtro.setCodCliente(dto.getCodCliente());
@@ -564,46 +564,15 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
 
-        ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-        filtro.setCliente(new ClienteCCDTO(dto.getId()));
-        ClienteAtributoCCDTO aux = null;
-        List<ClienteAtributoCCDTO> atribOrig = clienteAtributoCCBusiness.obtenerAtributosCliente(filtro);
-        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
-            for (ClienteAtributoCCDTO atrib : dto.getAtributos()) {
+        atributosPersistir(dto);
 
-                // comprobamos que no se genere registros historicos inutiles.
-                if (atrib.getAtributo().getHistorico() != null && atrib.getAtributo().getHistorico().equals(1) && atribOrig != null
-                        && !atribOrig.isEmpty()) {
-                    aux = null;
-                    for (ClienteAtributoCCDTO item : atribOrig) {
-                        if (item.getAtributo().getId().equals(atrib.getAtributo().getId())) {
-                            aux = item;
-                            break;
-                        }
-                    }
-
-                    // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
-                    if (aux != null) {
-                        if (!StringUtils.equals(aux.getValue(), atrib.getValue())
-                                || (aux.getFecValor() != null && !aux.getFecValor().equals(atrib.getFecValor()))
-                                || aux.getFecValor() == null && atrib.getFecValor() != null) {
-                            atrib.setCliente(new ClienteCCDTO(dto.getId()));
-                            clienteAtributoCCBusiness.persistir(atrib);
-                        }
-                    } else {
-                        atrib.setCliente(new ClienteCCDTO(dto.getId()));
-                        clienteAtributoCCBusiness.persistir(atrib);
-                    }
-                } else {
-                    atrib.setCliente(new ClienteCCDTO(dto.getId()));
-                    clienteAtributoCCBusiness.persistir(atrib);
-                }
-            }
-        }
+        atributosDelete(dto);
 
         cambiociclocliente(dto);
 
         if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.GRANOLLERS.name())) {
+            // En Granolles si la forma de pago del cliente es domiciliación, la referencia de la remesa se crea en la creación/edición del cliente y
+            // no en el momento de la facturación
             if (dto.getFormapago() != null && dto.getFormapago().getCodN19() != null && dto.getFormapago().getCodN19() > 0) {
                 ReferenciasRemesaCODTO rrco = new ReferenciasRemesaCODTO();
                 rrco.setCodCliente(dto.getId());
@@ -622,19 +591,17 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
 
-        if (dto.getAtributosEliminar() != null && !dto.getAtributosEliminar().isEmpty()) {
-            for (ClienteAtributoCCDTO c : dto.getAtributosEliminar()) {
-                clienteAtributoCCBusiness.delete(c);
-            }
-        }
-
         /*
          * Si hay cargos pendiente de cobro asociado al cliente actualizamoos el txtNumformaPago de cartega con el txtNumformaPago del cliente
          */
-        if (dto.getFormapago() != null && dto.getFormapago().getCodN19() != null && dto.getFormapago().getCodN19() > 0
-                && clienteOriginal.getFormapago() != null && clienteOriginal.getFormapago().getCodN19() != null && dto.getFormapago().getCodN19() > 0
-                && StringUtils.isNoneBlank(dto.getTxtNumformatopago()) && StringUtils.isNotBlank(clienteOriginal.getTxtNumformatopago())
-                && (dto.getFormapago().getId() != clienteOriginal.getFormapago().getId()
+        if (dto.getFormapago() != null //
+                && dto.getFormapago().getCodN19() != null //
+                && dto.getFormapago().getCodN19() > 0 //
+                && clienteOriginal.getFormapago() != null //
+                && clienteOriginal.getFormapago().getCodN19() != null //
+                && StringUtils.isNoneBlank(dto.getTxtNumformatopago()) //
+                && StringUtils.isNotBlank(clienteOriginal.getTxtNumformatopago()) //
+                && (!dto.getFormapago().getId().equals(clienteOriginal.getFormapago().getId())
                         || !dto.getTxtNumformatopago().equalsIgnoreCase(clienteOriginal.getTxtNumformatopago()))) {
 
             CarteraCODTO cartera = null;
@@ -796,7 +763,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             return getDao().siguienteCliente(clienteTemp);
         } catch (Exception e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -815,7 +782,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             return getDao().anteriorCliente(clienteTemp);
         } catch (Exception e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -824,7 +791,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<ClienteCCDTO> obtenerHistoricoCliente(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> list = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             list = getDao().obtenerHistoricoCliente(dto);
@@ -840,7 +807,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         List<ClienteCCDTO> padres = null;
         List<ClienteCCDTO> hijos = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
 
         try {
@@ -853,7 +820,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 } else {
                     padres = hijos;
                 }
-                hijos = null;
             }
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
@@ -865,7 +831,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<ClienteCCDTO> obtenerHijos(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> hijos = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             hijos = getDao().obtenerHijos(dto);
@@ -879,7 +845,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void beforeDelete(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null || dto.getId().intValue() < 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
 
         Long total = 1l;
@@ -906,7 +872,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             getDao().deleteFacturaSimulacion(dto);
 
             getDao().deleteBIClientes(dto);
-            // getDao().deleteOperaciones(dto);
             getDao().deleteAbonadoArticulo(dto);
             getDao().deleteAbonadoOBS(dto);
             getDao().deleteAbonadoServicio(dto);
@@ -922,8 +887,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             getDao().deleteCartera(dto);
             getDao().deleteCancelado(dto);
             getDao().deleteIntroCartera(dto);
-
-            // getDao().deleteQEOperaciones(dto);
 
             getDao().deleteOrdenLista(dto);
             getDao().deleteOrdenes(dto);
@@ -1044,7 +1007,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> threadFind(ClienteCCDTO dto) throws BusinessException {
         if (dto == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Faltan parámetro");
         try {
             return this.doFind(dto);
         } catch (Exception ex) {
@@ -1057,7 +1020,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public Boolean nombreUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getTxtNombre()) || StringUtils.isBlank(dto.getTxtApellido())
                 || StringUtils.isBlank(dto.getTxtLastApellido())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             Long count = getDao().nombreUnico(dto);
@@ -1112,7 +1075,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -1151,7 +1114,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -1164,7 +1127,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -1177,14 +1140,14 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarReferenciasSEPA(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             getDao().eliminarReferenciasSEPA(dto);
@@ -1198,7 +1161,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> obtenerClientesHijos(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCodClienteP() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
         try {
             return getDao().obtenerClientesHijos(dto);
@@ -1212,7 +1175,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void comprobarDominio(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         }
 
         GosUserDTO user = contextApp.getUser();
@@ -1326,7 +1289,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         dto.setIndFacturable(1);
 
-        dto.setDirecciones(new ArrayList<DireccionClienteCCDTO>());
+        dto.setDirecciones(new ArrayList<>());
         dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValor(), null));
         dto.getDirecciones().add(new DireccionClienteCCDTO(dto, dto.getDireccion()));
         dto.setDireccion(UtilsEnum.instance.clone(dto.getDireccion()));
@@ -1337,7 +1300,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         /*
          * Establezco el atríbuto para indicar que es un cliente potencial
          */
-        vClienteAtributos = new ArrayList<ClienteAtributoCCDTO>();
+        vClienteAtributos = new ArrayList<>();
         vClienteAtributos
                 .add(new ClienteAtributoCCDTO(dto.getCodCliente(), dto.getCodSec(), Constantes.Atributos.CLIENTE_POTENCIAL, (long) 1, "Si", null));
         vClienteAtributos
@@ -1353,7 +1316,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteCCDTO clienteBasicoPorID(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         try {
 
             return getDao().clienteBasicoPorID(dto);
@@ -1367,7 +1330,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public Boolean clienteConPaqueteSeleccionado(ClienteCCDTO dto) throws BusinessException {
         Long count = null;
         if (dto == null || dto.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
         try {
 
             count = getDao().clienteConPaqueteSeleccionado(dto);
@@ -1377,7 +1340,10 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         return count != null && count.longValue() > 0;
     }
 
-    @Deprecated
+    /**
+     * @deprecated Use {@link ClienteCCBusiness#findLocale(ClienteCCDTO)}
+     */
+    @Deprecated(since = "2024-04-12", forRemoval = true)
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public String obtenerLocale(ClienteCCDTO cliente) {
@@ -1490,7 +1456,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> buscarClienteIPD(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || StringUtils.isBlank(cliente.getTxtIndfiscal()))
-            return null;
+            return Collections.emptyList();
         try {
             return getDao().buscarClienteIPD(cliente);
         } catch (Exception e) {
@@ -1566,7 +1532,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             return getDao().minCliente(cliente);
         } catch (Exception e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1583,7 +1549,64 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             return getDao().maxCliente(cliente);
         } catch (Exception e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    private void atributosDelete(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
+        if (cliente.getAtributosEliminar() != null && !cliente.getAtributosEliminar().isEmpty()) {
+
+            for (ClienteAtributoCCDTO clienteAtributoLoop : cliente.getAtributosEliminar()) {
+                clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
+                clienteAtributoCCBusiness.delete(clienteAtributoLoop);
+            }
+        }
+    }
+
+    private void atributosPersistir(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
+        if (cliente.getAtributos() != null && !cliente.getAtributos().isEmpty()) {
+
+            ClienteAtributoCCDTO clienteAtributo = new ClienteAtributoCCDTO();
+            clienteAtributo.setCliente(new ClienteCCDTO(cliente.getId()));
+
+            List<ClienteAtributoCCDTO> listClienteAtributoOriginal = clienteAtributoCCBusiness.obtenerAtributosCliente(clienteAtributo);
+
+            for (ClienteAtributoCCDTO clienteAtributoLoop : cliente.getAtributos()) {
+
+                // comprobamos que no se genere registros historicos inutiles.
+                if (clienteAtributoLoop.getAtributo().getHistorico() != null //
+                        && clienteAtributoLoop.getAtributo().getHistorico().equals(1) //
+                        && listClienteAtributoOriginal != null && !listClienteAtributoOriginal.isEmpty()) {
+
+                    clienteAtributo = null;
+
+                    for (ClienteAtributoCCDTO clienteAtributoOriginalLoop : listClienteAtributoOriginal) {
+
+                        if (clienteAtributoOriginalLoop.getAtributo().getId().equals(clienteAtributoLoop.getAtributo().getId())) {
+                            clienteAtributo = clienteAtributoOriginalLoop;
+                            break;
+                        }
+                    }
+
+                    // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
+                    if (clienteAtributo != null) {
+
+                        if (!StringUtils.equals(clienteAtributo.getValue(), clienteAtributoLoop.getValue())
+                                || (clienteAtributo.getFecValor() != null && !clienteAtributo.getFecValor().equals(clienteAtributoLoop.getFecValor()))
+                                || clienteAtributo.getFecValor() == null && clienteAtributoLoop.getFecValor() != null) {
+
+                            clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
+                            clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
+                        }
+                    } else {
+                        clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
+                        clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
+                    }
+                } else {
+                    clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
+                    clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
+                }
+            }
         }
     }
 }
