@@ -19,7 +19,7 @@ public interface ClienteAtributoCCMapper extends BaseMapperInterface<ClienteAtri
      * @throws SQLException
      * @throws GossanMapperException
      */
-    int exists(ClienteAtributoCCDTO dto) throws SQLException, GossanMapperException;
+    long exists(ClienteAtributoCCDTO dto) throws SQLException, GossanMapperException;
 
     /**
      * obtiene el listado de atributos (no historico) de un Cliente.

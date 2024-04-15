@@ -27,16 +27,15 @@ import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtributoCCDTO, ClienteAtributoCCMapper>
         implements IClienteAtributoCCBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = -5705437809522537611L;
 
     @Autowired
-    private ContextApp contextApp;
+    private transient ContextApp contextApp;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -66,18 +65,13 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         }
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * @throws ApiException
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getAtributo() != null) {
             // comprobar si existe
             // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)
             //
-            int sec;
+            long sec;
             try {
                 sec = getDao().exists(dto);
 
@@ -92,60 +86,52 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
                     } else {
                         // modificar
                         if (dto.getId() == null)
-                            dto.setId(new Long(sec));
+                            dto.setId(sec);
                         this.modify(dto);
                     }
                 }
 
-            } catch (SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            } catch (SQLException | GossanMapperException e) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
+
         return dto;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteAtributoCCDTO> obtenerAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException, RuleException {
         List<ClienteAtributoCCDTO> resultado = null;
         try {
             if (dto.getCliente() == null || dto.getCliente().getId() == null || dto.getCliente().getId() <= 0) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                         new Exception("obtenerAtributosCliente(ClienteAtributoCCDTO dto): no id cliente"));
             }
 
             resultado = getDao().obtenerAtributosCliente(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return resultado;
     }
 
     @Override
     protected void afterFindById(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
+        // No es posible buscar por id
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteAtributoCCDTO> obtenerHistoricoAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException {
         List<ClienteAtributoCCDTO> list = null;
 
         if (dto == null || dto.getAtributo() == null || dto.getAtributo().getId() == null || dto.getCliente() == null
                 || dto.getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Paramaetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Paramaetros");
         }
         try {
             list = getDao().obtenerHistoricoAtributosCliente(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
         return list;
     }
@@ -154,7 +140,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     protected void beforeFindById(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || dto.getAtributo() == null
                 || dto.getAtributo().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
@@ -163,12 +149,12 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     @Transactional(rollbackFor = BusinessInternalException.class)
     public String findMaxValue(ClienteAtributoCCDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Paramaetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Paramaetros");
         }
         try {
             return getDao().findMaxValue(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
     }
 }

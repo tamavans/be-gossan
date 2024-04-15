@@ -196,7 +196,7 @@
                         
     </select>
     
-    <select id="exists" parameterType="ClienteAtributoCCDTO" resultType="int">
+    <select id="exists" parameterType="ClienteAtributoCCDTO" resultType="long">
         SELECT  NVL(MAX(COD_SEC),-1) as SEC_INTERNA
         FROM CC_CLIENTE_ATRIBUTO c
         WHERE c.COD_CLIENTE = #{cliente.id}
