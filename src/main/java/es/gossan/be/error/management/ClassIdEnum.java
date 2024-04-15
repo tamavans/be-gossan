@@ -11,6 +11,7 @@ import es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVProveedorCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness;
+import es.gossan.be.app.cc.clientes.business.ClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.ClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.CanceladoCOBusiness;
 import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
@@ -92,6 +93,10 @@ public enum ClassIdEnum {
      * Class: {@link CanceladoCOBusiness}
      */
     CLASS_0017("0017", CanceladoCOBusiness.class.getName()),
+    /**
+     * Class: {@link ClienteAtributoCCBusiness}
+     */
+    CLASS_0018("0018", ClienteAtributoCCBusiness.class.getName()),
 
     ;
 

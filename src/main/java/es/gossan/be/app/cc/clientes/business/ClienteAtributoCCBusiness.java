@@ -19,6 +19,8 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 
@@ -67,32 +69,34 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
 
     @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
-        if (dto.getAtributo() != null) {
-            // comprobar si existe
-            // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)
-            //
-            long sec;
-            try {
-                sec = getDao().exists(dto);
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0001);
 
-                if (sec <= 0) {
-                    dto.setId(1l);
-                    this.create(dto);
+        if (dto.getCliente() == null || dto.getCliente().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0002, "cliente");
+
+        if (dto.getAtributo() == null || dto.getAtributo().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0002, "atributo");
+
+        // Buscamos el clienteAtributo en la BD
+        ClienteAtributoCCDTO clienteAtributoBD = new ClienteAtributoCCDTO(dto.getCliente(), dto.getAtributo());
+        clienteAtributoBD = findById(clienteAtributoBD);
+
+        // Si el clienteAtributo es distinto al que existe en la BD realizamos la persistencia
+        if (!dto.equals(clienteAtributoBD)) {
+
+            // Si no existe el clienteAtributo en la BD lo creamos
+            if (clienteAtributoBD == null) {
+                dto.setId(1l);
+                dto = this.create(dto);
+            } else {
+                if (clienteAtributoBD.getAtributo().getHistorico() != null && clienteAtributoBD.getAtributo().getHistorico().intValue() == 1) {
+                    dto.setId(clienteAtributoBD.getId() + 1l);
+                    dto = this.create(dto);
                 } else {
-                    if (dto.getAtributo().getHistorico() != null && dto.getAtributo().getHistorico().intValue() == 1) {
-                        // crear
-                        dto.setId(sec + 1l);
-                        this.create(dto);
-                    } else {
-                        // modificar
-                        if (dto.getId() == null)
-                            dto.setId(sec);
-                        this.modify(dto);
-                    }
+                    dto.setId(clienteAtributoBD.getId());
+                    dto = this.modify(dto);
                 }
-
-            } catch (SQLException | GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
 
@@ -117,7 +121,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
 
     @Override
     protected void afterFindById(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
-        // No es posible buscar por id
+        // No queremos lanzar ningún error si el resultado es nulo
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)

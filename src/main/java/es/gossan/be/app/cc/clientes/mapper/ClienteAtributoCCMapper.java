@@ -7,19 +7,7 @@ import es.gossan.be.core.BaseMapperInterface;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 
-/** * Contiene las operaciones básicas de la capa de persistencia para el dominio ClienteAtributoCC. * * @author jmsanchezmartagon * */
 public interface ClienteAtributoCCMapper extends BaseMapperInterface<ClienteAtributoCCDTO> {
-
-    /**
-     * Comprueba si existe el atributo dado un codigo de atributo e id cliente.
-     * 
-     * @param dto
-     *            codAtributo y codCliente
-     * @return -1 si no existe, max codSec si existe.
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    long exists(ClienteAtributoCCDTO dto) throws SQLException, GossanMapperException;
 
     /**
      * obtiene el listado de atributos (no historico) de un Cliente.

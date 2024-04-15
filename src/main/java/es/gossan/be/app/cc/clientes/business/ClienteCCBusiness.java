@@ -274,12 +274,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
 
-        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
-            for (ClienteAtributoCCDTO atrib : dto.getAtributos()) {
-                atrib.setCliente(new ClienteCCDTO(created.getId()));
-                clienteAtributoCCBusiness.persistir(atrib);
-            }
-        }
+        atributosPersistir(created);
 
         if (dto.getCodClienteP() != null) {
             ClienteCCDTO cliente = new ClienteCCDTO();
@@ -1571,46 +1566,9 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private void atributosPersistir(ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
         if (cliente.getAtributos() != null && !cliente.getAtributos().isEmpty()) {
 
-            ClienteAtributoCCDTO clienteAtributo = new ClienteAtributoCCDTO();
-            clienteAtributo.setCliente(new ClienteCCDTO(cliente.getId()));
-
-            List<ClienteAtributoCCDTO> listClienteAtributoOriginal = clienteAtributoCCBusiness.obtenerAtributosCliente(clienteAtributo);
-
             for (ClienteAtributoCCDTO clienteAtributoLoop : cliente.getAtributos()) {
-
-                // comprobamos que no se genere registros historicos inutiles.
-                if (clienteAtributoLoop.getAtributo().getHistorico() != null //
-                        && clienteAtributoLoop.getAtributo().getHistorico().equals(1) //
-                        && listClienteAtributoOriginal != null && !listClienteAtributoOriginal.isEmpty()) {
-
-                    clienteAtributo = null;
-
-                    for (ClienteAtributoCCDTO clienteAtributoOriginalLoop : listClienteAtributoOriginal) {
-
-                        if (clienteAtributoOriginalLoop.getAtributo().getId().equals(clienteAtributoLoop.getAtributo().getId())) {
-                            clienteAtributo = clienteAtributoOriginalLoop;
-                            break;
-                        }
-                    }
-
-                    // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
-                    if (clienteAtributo != null) {
-
-                        if (!StringUtils.equals(clienteAtributo.getValue(), clienteAtributoLoop.getValue())
-                                || (clienteAtributo.getFecValor() != null && !clienteAtributo.getFecValor().equals(clienteAtributoLoop.getFecValor()))
-                                || clienteAtributo.getFecValor() == null && clienteAtributoLoop.getFecValor() != null) {
-
-                            clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
-                            clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
-                        }
-                    } else {
-                        clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
-                        clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
-                    }
-                } else {
-                    clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
-                    clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
-                }
+                clienteAtributoLoop.setCliente(new ClienteCCDTO(cliente.getId()));
+                clienteAtributoCCBusiness.persistir(clienteAtributoLoop);
             }
         }
     }

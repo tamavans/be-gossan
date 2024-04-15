@@ -196,13 +196,6 @@
                         
     </select>
     
-    <select id="exists" parameterType="ClienteAtributoCCDTO" resultType="long">
-        SELECT  NVL(MAX(COD_SEC),-1) as SEC_INTERNA
-        FROM CC_CLIENTE_ATRIBUTO c
-        WHERE c.COD_CLIENTE = #{cliente.id}
-            AND c.COD_ATRIBUTO = #{atributo.id}
-    </select>
-    
     <resultMap type="ClienteAtributoCCDTO" id="clienteAtributoMap">
     
         <id column="COD_SEC"/>
