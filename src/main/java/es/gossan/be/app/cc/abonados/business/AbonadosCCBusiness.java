@@ -209,9 +209,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private static final String ABONADO_OBS_MOTIVO_ID = "abonadoObs.motivo.id";
 
     @Autowired
-    private ContextApp contextApp;
+    private transient ContextApp contextApp;
     @Autowired
-    private GosSecurity gosSecurity;
+    private transient GosSecurity gosSecurity;
 
     @Autowired
     private IDireccionCCBusiness direccionCCBusiness;
@@ -231,7 +231,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Autowired
     private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
     @Autowired
-    private IGosLuceneBusiness gosLuceneBusiness;
+    private transient IGosLuceneBusiness gosLuceneBusiness;
     @Autowired
     private IAbonadosDescTarifCCBusiness abonadosDescTarifCCBusiness;
     @Autowired
@@ -266,11 +266,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IAbonadosBIBusiness abonadosBIBusiness;
 
     @Autowired
-    private ValidarEntidades<AbonadosCCDTO> validarEntidadesAbonado;
+    private transient ValidarEntidades<AbonadosCCDTO> validarEntidadesAbonado;
     @Autowired
-    private AccionEntidades<AbonadosCCDTO> accionAltaAbonado;
+    private transient AccionEntidades<AbonadosCCDTO> accionAltaAbonado;
     @Autowired
-    private AccionEntidades<AbonadosCCDTO> accionBajaAbonado;
+    private transient AccionEntidades<AbonadosCCDTO> accionBajaAbonado;
 
     @Autowired
     private IAbonadoObsCCBusiness abonadoObsCCBusiness;
@@ -296,7 +296,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Autowired
     private CreateAteneaFactory createAteneaFactory;
     @Autowired
-    private IProvisionStatus provisionStatus;
+    private transient IProvisionStatus provisionStatus;
     @Autowired
     private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
 
@@ -475,7 +475,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         fechaLimite = fechaMenorRALLamadas(dto);
         // comparamos que la fecha de instalacion no sea inferior a la fecha indicada.
         if (fechaLimite != null && UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()).after(UtilsEnum.instance.limpiarFecha(fechaLimite))) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_INS, sdf.format(fechaLimite)));
         }
     }
@@ -509,7 +509,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         if (pAbonado.getArticulos() != null && !pAbonado.getArticulos().isEmpty()) {
 
-            Map<Long, IVOrdenesCCDTO> vAlmacenCliente = new HashMap<Long, IVOrdenesCCDTO>();
+            Map<Long, IVOrdenesCCDTO> vAlmacenCliente = new HashMap<>();
             IVOrdenesCCDTO vOrdenes = null;
             IVOrdenListaCCDTO vOrdenLista = null;
 
@@ -589,8 +589,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 }
             }
 
-            vOrdenes = null;
-            vOrdenLista = null;
             /*
              * Actualizamos ORDENES las lineas de salida almacén -> cliente
              */
@@ -599,7 +597,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     ivOrdenesCCBusiness.create(item.getValue());
                 }
             }
-            vAlmacenCliente = null;
         }
     }
 
@@ -640,14 +637,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             instalarBIAbonado(dto);
         }
 
-        if (dto.getCto() != null) {
-            if (dto.getCto().getCto().getId() != null) {
-                dto.getCto().setAbonado(dto);
-                dto.getCto().setEstado(EstadosPuertosCTOEnum.OCUPADO.valor());
-                dto.getCto().setFecIntro(new Date());
-                ivCTOAbonadoCCBusiness.modify(dto.getCto());
-
-            }
+        if (dto.getCto() != null && dto.getCto().getCto().getId() != null) {
+            dto.getCto().setAbonado(dto);
+            dto.getCto().setEstado(EstadosPuertosCTOEnum.OCUPADO.valor());
+            dto.getCto().setFecIntro(new Date());
+            ivCTOAbonadoCCBusiness.modify(dto.getCto());
         }
 
         if (dto.getPenalizacion() != null && dto.getPenalizacion().getPenalizacion() != null
@@ -658,7 +652,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name());
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name());
         logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
         logCCBusiness.create(logDTO);
 
@@ -683,7 +677,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private AbonadosBIDTO toAbonadoBI(AbonadosCCDTO dto, Integer indActuacion, boolean alta) {
         AbonadosBIDTO bi = new AbonadosBIDTO(dto.getId());
-        // TODO En el futuro cambiar para que pueda leer varios descuentos.
+
         if (dto.getAgrupaciones() != null && dto.getAgrupaciones().getId() != null) {
             bi.setCodAgrupaciondescuentos(dto.getAgrupaciones().getId());
         }
@@ -708,10 +702,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         // solo lo asignamos en el modo compatibilidad
-        if (dto.isModoCompatibilidad() && dto.getDescuentosTarif() != null && !dto.getDescuentosTarif().isEmpty()) {
-            if (dto.getDescuentosTarif().get(0) != null) {
-                bi.setCodPatrontasableDescuento(dto.getDescuentosTarif().get(0).getDescuento().getId());
-            }
+        if (dto.isModoCompatibilidad() //
+                && dto.getDescuentosTarif() != null //
+                && !dto.getDescuentosTarif().isEmpty() //
+                && dto.getDescuentosTarif().get(0) != null) {
+            bi.setCodPatrontasableDescuento(dto.getDescuentosTarif().get(0).getDescuento().getId());
         }
 
         bi.setCodPrepago(dto.getCodPrepago());
@@ -821,11 +816,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        if (dto.isHistorico()) {
-            if (UtilsEnum.instance.compararFechas(original.getFecDesde(), dto.getFechaOperacion()) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_DESDE_OPERACION,
-                        new SimpleDateFormat().format(original.getFecDesde())));
-            }
+        if (dto.isHistorico() && UtilsEnum.instance.compararFechas(original.getFecDesde(), dto.getFechaOperacion()) > 0) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_DESDE_OPERACION,
+                    new SimpleDateFormat().format(original.getFecDesde())));
         }
 
         original.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(new AbonadosCCDTO(original.getId()), null)));
@@ -880,17 +873,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
 
-        // se mueve al método afterModify
-        // actualizarAtributos(dto);
         // "instalado" indica si se acaba de instalar el abonado, si ya estaba instalado devuelve false
         boolean instalado = instalarYmodificarBIAbonado(dto);
 
-        if (instalado) {
-            if (dto.getFecInstalacion() != null) {
-                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SALTAR_VALIDACION_LLAMADAS_TERMINAL);
-                if (param == null || StringUtils.isBlank(param.getValor())) {
-                    validarRALLamadas(dto);
-                }
+        if (instalado && dto.getFecInstalacion() != null) {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SALTAR_VALIDACION_LLAMADAS_TERMINAL);
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                validarRALLamadas(dto);
             }
         }
 
@@ -978,14 +967,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         ClienteCCDTO cli = null;
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name());
         cli = dto.getCliente();
         dto.setCliente(null);// quitamos los datos del cliente no nos interesan. Ahorramos espacio en toString
         logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
         dto.setCliente(cli);// restauramos el cliente
         logDTO.setCodCliente(String.valueOf(cli.getId()));
         logCCBusiness.create(logDTO);
-        cli = null;// liberamos memoria.
 
         if (dto.getNoIndex() == null || Boolean.FALSE.equals(dto.getNoIndex()))
             gosLuceneBusiness.indexarClienteModificado(dto.getCliente());
@@ -1037,7 +1025,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             mapper.setSerializationInclusion(Include.NON_NULL);
             return mapper.writeValueAsString(messageAbonado);
         } catch (IOException ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1045,7 +1033,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
         }
         try {
             Long domainId = getDao().obtenerDominio(dto);
@@ -1133,8 +1121,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                             AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
 
                             if (asbiOriginal == null) {
-                                logger.info("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString()
-                                        + ". Se realiza la búsqueda por fecha de instalación del abonado.");
+                                logger.info(String.format(
+                                        "Abonado Servicio BI no encontrado: %s. Se realiza la búsqueda por fecha de instalación del abonado.",
+                                        asbiFindCCMatch.toString()));
                                 asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
                                 asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
                             }
@@ -1147,7 +1136,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                             } else {
                                 if (asbiOriginal == null)
                                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                                            "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
+                                            String.format("Abonado Servicio BI no encontrado: %s", asbiFindCCMatch.toString()));
 
                                 // comparamso con cc, si ha cambios en cc los aplicamos en bi, en otro caso pasamos...
                                 if (!asccOriginal.equals(ascc)) {
@@ -1350,9 +1339,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         actualizarDescuentosTarifarios(abonado);
                     }
                 }
-
             }
-            abdto = null;
         }
 
         return instalado;
@@ -1411,7 +1398,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
                     // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
                     if (aux != null) {
-                        if (!StringUtils.equals(aux.getName(), atrib.getName())
+                        if (!StringUtils.equals(aux.getValue(), atrib.getValue())
                                 || (aux.getFecValor() != null && !aux.getFecValor().equals(atrib.getFecValor()))
                                 || aux.getFecValor() == null && atrib.getFecValor() != null) {
                             atrib.setAbonado(dto);
@@ -1429,12 +1416,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
-     */
     private void actualizarDescuentosTarifarios(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         List<AbonadosDescTarifCCDTO> toCreate = null;
@@ -1443,8 +1424,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         boolean existe = false;
 
         if (dto.getDescuentosTarif() != null) {
-            toCreate = new ArrayList<AbonadosDescTarifCCDTO>();
-            toDelete = new ArrayList<AbonadosDescTarifCCDTO>();
+            toCreate = new ArrayList<>();
+            toDelete = new ArrayList<>();
             listAbonadosDescuentos = abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(dto, null));
 
             if (listAbonadosDescuentos != null) {
@@ -1556,7 +1537,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             // BI
             getDao().deleteBIAbonadoServicios(dto);
             getDao().deleteBIAbonado(dto);
-            // getDao().deleteQEOperaciones(dto);
             getDao().deleteAbonadoCargosExtra(dto);
 
             // CC
@@ -1588,7 +1568,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name());
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR.name());
         logCCBusiness.create(logDTO);
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ELIMINAR_ABONADO);
@@ -1638,12 +1618,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
-     */
     @Override
     public void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         Map<Long, IVOrdenesCCDTO> almacenCliente = new HashMap<>();
@@ -1659,11 +1633,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 articulosIdentificadores.put(a.getId(), a);
             }
         }
-        lid = null;
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO);
         boolean genCargoExtra = param != null && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()));
-        param = null;
 
         if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
             for (AbonadoArticuloCCDTO item : dto.getArticulos()) {
@@ -1697,8 +1669,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                 todel.addAll(todelAux);
                             }
                         }
-                        abfiltro = null;
-                        todelAux = null;
 
                         if (todel != null && !todel.isEmpty()) {
                             // si tiene otro telefono asociado lo borramos y generamos la orden correspondiente.
@@ -1870,7 +1840,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                 cargos.setCodModulo(1l);
                                 cargos.setFecCargos(new Date());
                                 cargos.setConcepto(item.getArticulo().getConcepto());
-                                cargos.setNumUnidades(item.getNumUnidades().doubleValue());
+                                cargos.setNumUnidades(item.getNumUnidades());
                                 cargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
                                 cargos.setIndFacturable(1);
 
@@ -1878,17 +1848,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                 item.setCargosExtra(cargos);
                             }
 
-                            // if (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos().longValue() == 0) {
-                            // item.setRefArticulo("NO STOCK");
-                            // if (item.getCodAlmacen() != null && item.getValuesRefs() != null) {
-                            // for (SelectItem i : item.getValuesRefs()) {
-                            // if (item.getCodAlmacen().equals((Long) i.getValue())) {
-                            // item.setRefArticulo(i.getLabel());
-                            // break;
-                            // }
-                            // }
-                            // }
-                            // }
                             abonadoArticuloCCBusiness.create(item);
                         } else {
 
@@ -2001,9 +1960,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private IVOrdenesCCDTO crearOrdenAlmacen2Cliente(Long origen, Long destino, int tipo) {
         IVOrdenesCCDTO orden = new IVOrdenesCCDTO();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.EXTEND_DATE_FORMAT);
 
-        orden.setArticulos(new ArrayList<IVOrdenListaCCDTO>());
+        orden.setArticulos(new ArrayList<>());
         orden.setCodOrigen(origen);
         orden.setCodDestino(destino);
         orden.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
@@ -2040,7 +1999,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 if (gu.getDominios() != null) {
                     criteria.getCliente().setListadoDominio(gu.getDominios());
                 }
-                gu = null;
 
                 list = getDao().findFineGranular(criteria);
 
@@ -2055,7 +2013,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "criterio nulo");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "criterio nulo");
         }
 
         return list;
@@ -2081,7 +2039,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "criterio nulo");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "criterio nulo");
         }
 
         return list;
@@ -2119,13 +2077,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         boolean borradoDirecto = false;// para aquellos abonados con fecha superior al año 4000
         try {
-            if (abonado.getFecDesde() == null
-                    || UtilsEnum.instance.compararFechas(abonado.getFecDesde(), new SimpleDateFormat("dd/MM/yyyy").parse("01/01/4000")) < 0) {
+            if (abonado.getFecDesde() == null || UtilsEnum.instance.compararFechas(abonado.getFecDesde(),
+                    new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).parse("01/01/4000")) < 0) {
                 // recuperamos el máximo codsec vigente
                 Long codSecVigente = getDao().consultaAbonadoVigenteFecBaja(abonado);
                 if (codSecVigente == null) {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_VIGENCIA,
-                            new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecBaja())));
+                            new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).format(abonado.getFecBaja())));
                 }
                 abonado.setCodSec(codSecVigente);
             } else {
@@ -2193,9 +2151,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
         }
 
-        // TODO: Pendiente de añadir las penalizaciones y la restricción para llamadas no facturadas en la fecha baja. La fecha baja siempre se aplica
-        // las 00:00 por tanto todas las llamadas quedan fuera.
-
         ivCTOAbonadoCCBusiness.baja(new IVCTOAbonadoCCDTO().add(findById(abonado)));
 
         logOperacionBajaAbonado(abonado);
@@ -2217,7 +2172,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private void logOperacionBajaAbonado(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
         LogCCDTO log = LogCCBusiness.getAbonadoASLogCCBusiness(abonado);
 
-        log.setTxtOperacion(LogCCBusiness.OPERACION.BAJA_ABONADO.name());
+        log.setTxtOperacion(ILogCCBusiness.OPERACION.BAJA_ABONADO.name());
         log.setTxtDetalle("Fecha Baja: " + abonado.getFecBaja());
         log.setClass(AbonadosCCBusiness.class);
 
@@ -2274,8 +2229,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FECHA_BAJA_MINMES);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             GregorianCalendar gc = new GregorianCalendar();
-            gc.set(GregorianCalendar.DAY_OF_MONTH, 1);
-            gc.add(GregorianCalendar.DAY_OF_YEAR, -1);
+            gc.set(Calendar.DAY_OF_MONTH, 1);
+            gc.add(Calendar.DAY_OF_YEAR, -1);
             if (UtilsEnum.instance.compararFechas(abonado.getFecBaja(), gc.getTime()) <= 0) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_MES_ACTUAL));
             }
@@ -2310,7 +2265,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         List<PenalizacionAbonadoCCDTO> penalizacionAbonadoList = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
 
         if (penalizacionAbonadoList != null && !penalizacionAbonadoList.isEmpty()) {
-            PenalizacionAbonadoCCDTO penalizacionAbonado = penalizacionAbonadoList.get(0);// sólo una por abonado;
+            PenalizacionAbonadoCCDTO penalizacionAbonado = penalizacionAbonadoList.get(0);// sólo una por abonado
 
             penalizacionAbonado.setCodCliente(dto.getCliente().getId());
 
@@ -2371,7 +2326,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     c.add(concepto);
                     Long numf = null;
                     try {
-                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
+                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, ILogCCBusiness.OPERACION.CREAR_FACTURA);
                     } catch (Exception e) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_BAJA_CANCELADA), e);
                     }
@@ -2449,7 +2404,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             getDao().updateLockStatus(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -2570,14 +2525,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             abonadobi.setFecHasta(dto.getFecBaja());
             abonadosBIBusiness.anularBaja(abonadobi);
         }
-        // TODO: Penalizaciones, eliminar cargos. Pendiente de revisar cuando se añadan las penalizaciones.
-        // DELETE BI_CARGOS WHERE COD_MODULO=1 AND COD_ABONADO=? AND (NUM_FACTINTERNO IS NULL OR NUM_FACTINTERNO=0),
+
         CargosBIDTO cargos = new CargosBIDTO();
         cargos.setCodAbonado(dto.getId());
         cargosBIBusiness.rehabilitarAbonadoCargos(cargos);
 
         LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
-        entrada.setTxtOperacion(LogCCBusiness.OPERACION.ANULAR_BAJA_ABONADO.name());
+        entrada.setTxtOperacion(ILogCCBusiness.OPERACION.ANULAR_BAJA_ABONADO.name());
         entrada.setClass(AbonadosCCBusiness.class);
         logCCBusiness.create(entrada);
 
@@ -2654,7 +2608,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         // no se pueden permitir rehabilitación el mismo día genera problemas al facturar
         if (UtilsEnum.instance.compararFechas(origen.getFecBaja(), fecOperacion) >= 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_VALIDA_FECHA,
-                    new SimpleDateFormat("dd/MM/yyyy").format(origen.getFecBaja())));
+                    new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT).format(origen.getFecBaja())));
         }
 
         if (existeTxtTerminal(origen)) {
@@ -2713,7 +2667,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         abonadoObsCCBusiness.create(obs);
 
         LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(rehabilitado);
-        entrada.setTxtOperacion(LogCCBusiness.OPERACION.REHABILITAR_ABONADO.name());
+        entrada.setTxtOperacion(ILogCCBusiness.OPERACION.REHABILITAR_ABONADO.name());
         entrada.setClass(AbonadosCCBusiness.class);
         logCCBusiness.create(entrada);
 
@@ -2986,7 +2940,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> obtenerTodoServiciosOpcionales(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
         }
         try {
             return getDao().obtenerTodoServiciosOpcionales(dto);
@@ -2999,7 +2953,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarAboandoIPTV(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getCodSec() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
         }
         try {
             getDao().actualizarAboandoIPTV(dto);
@@ -3111,11 +3065,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
             logDTO.setClass(this.getClass());
-            logDTO.setTxtOperacion(LogCCBusiness.OPERACION.DESINSTALAR.name());
+            logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.DESINSTALAR.name());
             logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
             logCCBusiness.create(logDTO);
         } catch (GossanMapperException | SQLException ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3125,7 +3079,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             return getDao().obtenerAbonadosTelefonos(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3137,7 +3091,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             return getDao().obtenerCodCliente(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3150,7 +3104,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             return getDao().findBasic(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3173,7 +3127,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             return getDao().findByListId4OMV(filterList);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3197,7 +3151,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             getDao().updateLockStatus(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
         if (dto.getLockStatus() != null && dto.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.value()) {
@@ -3227,7 +3181,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             entity.setLockStatus(AbonadoLockStatus.NO_LOCK.value());
             getDao().updateLockStatus(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3235,7 +3189,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateMigraManual(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetro");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
         }
         try {
             AbonadosCCDTO subscriberToLock = new AbonadosCCDTO(dto.getId());
@@ -3302,7 +3256,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             return listAbonados;
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -3420,9 +3374,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     public AbonadosCCDTO create(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
-        return createSync.execute(getTxtTerminal(abonado), abonado, (dto) -> {
-            return super.create(dto);
-        });
+        return createSync.execute(getTxtTerminal(abonado), abonado, super::create);
     }
 
     private String getTxtTerminal(AbonadosCCDTO abonado) throws ApiException {
