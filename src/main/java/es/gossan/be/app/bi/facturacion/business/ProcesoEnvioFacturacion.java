@@ -103,6 +103,7 @@ public class ProcesoEnvioFacturacion {
         String empresa = "";
         String template = "";
         boolean ponerFecha = false;
+        boolean ponerNumFactura = false;
         Long delay = null;
 
         String urlBase = "";
@@ -151,6 +152,13 @@ public class ProcesoEnvioFacturacion {
             ponerFecha = true;
         } else {
             ponerFecha = false;
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PONER_NUM_FACTURA_NOMBRE_FACTURA);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            ponerNumFactura = true;
+        } else {
+            ponerNumFactura = false;
         }
 
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PLANTILLA_ENVIO_PROCESO_FACTURAS);
@@ -240,7 +248,7 @@ public class ProcesoEnvioFacturacion {
             mailSender = temp;
         } catch (Exception ex) {
             logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
 
         FileWriter file = null;
@@ -321,6 +329,8 @@ public class ProcesoEnvioFacturacion {
 
                                 if (ponerFecha) {
                                     adjunto.setName(nombreFactura + fechaEmi + ".pdf");
+                                } else if (ponerNumFactura) {
+                                    adjunto.setName(factura.getNumFactura() + ".pdf");
                                 } else {
                                     adjunto.setName(nombreFactura + ".pdf");
                                 }
