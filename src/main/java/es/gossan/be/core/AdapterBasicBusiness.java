@@ -24,7 +24,7 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     }
 
     @Override
-    protected void securityCreate(E dto) throws RuleException, BusinessException {
+    protected void securityCreate(E dto) throws RuleException, BusinessException, ApiException {
     }
 
     @Override

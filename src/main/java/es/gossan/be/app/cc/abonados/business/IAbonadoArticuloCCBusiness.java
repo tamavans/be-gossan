@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 
@@ -14,9 +15,9 @@ import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
  */
 public interface IAbonadoArticuloCCBusiness extends IBasicBusiness<AbonadoArticuloCCDTO, AbonadoArticuloCCMapper> {
 
-    void actualizarProcesoEnvio(AbonadoArticuloCCDTO abonado) throws BusinessException;
+    void actualizarProcesoEnvio(AbonadoArticuloCCDTO abonado) throws BusinessException, ApiException;
 
-    List<AbonadoArticuloCCDTO> obtenerMacClientes(AbonadoArticuloCCDTO dto) throws BusinessException;
+    List<AbonadoArticuloCCDTO> obtenerMacClientes(AbonadoArticuloCCDTO dto) throws BusinessException, ApiException;
 
-    List<AbonadoArticuloCCDTO> obtenerArticulosInstalados(AbonadoArticuloCCDTO dto) throws BusinessException;
+    List<AbonadoArticuloCCDTO> obtenerArticulosInstalados(AbonadoArticuloCCDTO dto) throws BusinessException, ApiException;
 }

@@ -50,7 +50,7 @@ public class IVAlmacenCCBusiness extends AdapterBasicBusiness<IVAlmacenCCDTO, IV
     }
 
     @Override
-    protected void securityCreate(IVAlmacenCCDTO dto) throws RuleException, BusinessException {
+    protected void securityCreate(IVAlmacenCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_ALMACEN)) {

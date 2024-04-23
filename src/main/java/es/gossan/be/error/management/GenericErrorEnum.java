@@ -38,6 +38,18 @@ public enum GenericErrorEnum implements IClassErrorEnum {
      * Description: Recurso %s con valor %s no encontrado
      */
     ERROR_0009("0009", "Recurso %s con valor %s no encontrado"), //
+    /**
+     * Description: El parámetro %s es nulo
+     */
+    ERROR_0010("0010", "El parámetro %s es nulo"), //
+    /**
+     * Description: El parámetro %s debe ser mayor que %d
+     */
+    ERROR_0011("0011", "El parámetro %s debe ser mayor que %d"), //
+    /**
+     * Description: El campo %s tiene un valor no válido: %d
+     */
+    ERROR_0012("0012", "El campo %s tiene un valor no válido: %d"), //
 
     ;
 

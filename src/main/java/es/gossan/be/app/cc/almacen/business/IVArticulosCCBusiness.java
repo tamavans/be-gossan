@@ -83,7 +83,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     }
 
     @Override
-    protected void securityCreate(IVArticulosCCDTO dto) throws RuleException, BusinessException {
+    protected void securityCreate(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_ARTICULO)) {

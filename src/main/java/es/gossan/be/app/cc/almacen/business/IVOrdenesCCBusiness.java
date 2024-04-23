@@ -96,7 +96,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     private static final String CLIENTE = "cliente";
 
     @Autowired
-    private GosSecurity gosSecurity;
+    private transient GosSecurity gosSecurity;
     @Autowired
     private IIVAlmacenCCBusiness ivAlmacenCCBusiness;
     @Autowired
@@ -144,9 +144,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                         dto.setClienteOrigen(clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodOrigen())));
                         break;
                     default:
-                        break;
+                        throw new ApiException(ClassIdEnum.CLASS_0002, GenericErrorEnum.ERROR_0012, IND_ORDEN, dto.getIndOrden());
                 }
-
             }
 
             if (dto.getIndOrden() != null && dto.getCodDestino() != null) {
@@ -162,14 +161,14 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                         dto.setAlmacenDest(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodDestino(), null, null)));
                         break;
                     default:
-                        break;
+                        throw new ApiException(ClassIdEnum.CLASS_0002, GenericErrorEnum.ERROR_0012, IND_ORDEN, dto.getIndOrden());
                 }
             }
         }
     }
 
     @Override
-    protected void securityCreate(IVOrdenesCCDTO dto) throws RuleException, BusinessException {
+    protected void securityCreate(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
         switch (TipoOrdenesEnum.inverse(dto.getIndOrden())) {
             case PROVEEDOR_ALMACEN:
@@ -185,7 +184,6 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
             default:
                 break;
         }
-
     }
 
     @Override
@@ -231,9 +229,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
 
             if (destino == null)
                 throw new ApiException(ClassIdEnum.CLASS_0002, GenericErrorEnum.ERROR_0004, ALMACEN);
-        }
 
-        if (dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_ALMACEN.getValue()) {
+        } else if (dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_ALMACEN.getValue()) {
 
             IVAlmacenCCDTO origen = ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()));
 
@@ -278,11 +275,9 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                 if (iTotal == null || entry.getValue().doubleValue() > iTotal.doubleValue())
                     // comprobar: No se pueden mover más articulos de los disponibles en el almacen origen.
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGES_IV_ORDEN_VAL_TOTAL_MOV));
-
             }
-        }
 
-        if (dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_CLIENTE.getValue()) {
+        } else if (dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_CLIENTE.getValue()) {
 
             IVAlmacenCCDTO origen = ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()));
 
@@ -328,9 +323,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
                             df.format(total), articulo.getName()));
                 }
             }
-        }
 
-        if (dto.getIndOrden().intValue() == TipoOrdenesEnum.CLIENTE_ALMACEN.getValue()) {
+        } else if (dto.getIndOrden().intValue() == TipoOrdenesEnum.CLIENTE_ALMACEN.getValue()) {
 
             ClienteCCDTO origen = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodOrigen()));
 
@@ -341,9 +335,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
 
             if (destino == null)
                 throw new ApiException(ClassIdEnum.CLASS_0002, GenericErrorEnum.ERROR_0004, ALMACEN);
-        }
 
-        if (dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_BASURA.getValue()) {
+        } else if (dto.getIndOrden().intValue() == TipoOrdenesEnum.ALMACEN_BASURA.getValue()) {
 
             IVAlmacenCCDTO origen = ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()));
 
@@ -352,28 +345,6 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
         }
 
         cerrarOrden(dto);
-    }
-
-    private void cerrarOrden(IVOrdenesCCDTO dto) {
-
-        boolean procesados = false;
-
-        if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
-            boolean cerrado = true;
-            for (IVOrdenListaCCDTO item : dto.getArticulos()) {
-                if (item.getArticulo() != null && item.getArticulo().getId() != null && item.getArticulo().getId().longValue() > 0l) {
-                    procesados = true;
-                    if (item.getFecFin() == null) {
-                        cerrado = false;
-                        break;
-                    }
-                }
-            }
-            if (procesados && cerrado) {
-                dto.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
-                dto.setFecFin(new Date());
-            }
-        }
     }
 
     @Override
@@ -404,17 +375,14 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
         IVOrdenesCCDTO old = findById(dto);
         dto.setFecFin(old.getFecFin());
 
-        if (dto.getFecFin() != null) {
+        if (dto.getFecFin() != null)
             throw new ApiException(ClassIdEnum.CLASS_0002, ClassErrorEnum.ERROR_1001);
-        }
 
-        if (StringUtils.isBlank(dto.getName())) {
+        if (StringUtils.isBlank(dto.getName()))
             throw new ApiException(ClassIdEnum.CLASS_0002, GenericErrorEnum.ERROR_0002, NAME);
-        }
 
-        if (dto.getIndOrden() == null) {
+        if (dto.getIndOrden() == null)
             throw new ApiException(ClassIdEnum.CLASS_0002, GenericErrorEnum.ERROR_0002, IND_ORDEN);
-        }
 
         eliminarArticulosNoRef(dto);
         this.cerrarOrden(dto);
@@ -450,6 +418,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
 
                     item.setOrden(dto);
                     item.setCodOrden(dto.getId());
+
                     if (item.getCodSeq() != null) {
                         ivOrdenListaCCBusiness.modify(item);
                     } else {
@@ -460,4 +429,25 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
         }
     }
 
+    private void cerrarOrden(IVOrdenesCCDTO dto) {
+
+        boolean procesados = false;
+
+        if (dto.isAutoFinalizar() && dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
+            boolean cerrado = true;
+            for (IVOrdenListaCCDTO item : dto.getArticulos()) {
+                if (item.getArticulo() != null && item.getArticulo().getId() != null && item.getArticulo().getId().longValue() > 0l) {
+                    procesados = true;
+                    if (item.getFecFin() == null) {
+                        cerrado = false;
+                        break;
+                    }
+                }
+            }
+            if (procesados && cerrado) {
+                dto.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
+                dto.setFecFin(new Date());
+            }
+        }
+    }
 }

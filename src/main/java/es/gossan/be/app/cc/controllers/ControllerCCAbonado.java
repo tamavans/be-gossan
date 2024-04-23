@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
+import es.gossan.be.app.cc.abonados.business.IAbonadoArticuloCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
@@ -27,6 +28,9 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -36,6 +40,7 @@ import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.formatters.GosFormatter;
+import io.swagger.annotations.ApiOperation;
 
 @RestController
 @Scope("prototype")
@@ -48,6 +53,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     @Autowired
     private CambiaAbonadosCCBusiness cambiaAbonadosCCBusiness;
+    @Autowired
+    private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
 
     @Override
     @Autowired
@@ -121,10 +128,38 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
+    /**
+     * @deprecated Utilizar los end-point de creación y edición de abonados.
+     */
     @PostMapping(path = "/modificarArticulosAbonados")
+    @Deprecated(forRemoval = true, since = "22/04/2024")
+    @ApiOperation(value = "Este end-point está marcado como obsoleto, utilizar los end-point de creación y edición de abonados.")
     public void modificarArticulosAbonados(@RequestBody AbonadosCCDTO dto) {
         try {
-            getBusiness().modificarArticulosAbonados(dto);
+            if (dto == null)
+                throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+
+            if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
+
+                if (dto.getId() == null)
+                    throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "id");
+
+                AbonadosCCDTO abonado = getBusiness().findById(new AbonadosCCDTO(dto.getId()));
+
+                abonado.setArticulos(dto.getArticulos());
+
+                for (AbonadoArticuloCCDTO abonadoArticuloLoop : abonado.getArticulos()) {
+
+                    abonadoArticuloLoop.setAbonado(abonado);
+
+                    if (abonadoArticuloLoop.isBaja()) {
+                        abonadoArticuloCCBusiness.delete(abonadoArticuloLoop);
+                    } else if (abonadoArticuloLoop.getId() == null)
+                        abonadoArticuloCCBusiness.create(abonadoArticuloLoop);
+                    else
+                        abonadoArticuloCCBusiness.modify(abonadoArticuloLoop);
+                }
+            }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
@@ -145,10 +180,33 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
+    /**
+     * @deprecated Utilizar los end-point de creación y edición de abonados.
+     */
     @PostMapping(path = "/asignarArticulosAbonado")
+    @Deprecated(forRemoval = true, since = "22/04/2024")
+    @ApiOperation(value = "Este end-point está marcado como obsoleto, utilizar los end-point de creación y edición de abonados.")
     public void asignarArticulosAbonado(@RequestBody AbonadosCCDTO dto) {
         try {
-            getBusiness().asignarArticulosAbonado(dto);
+            if (dto == null)
+                throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+
+            if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
+
+                if (dto.getId() == null)
+                    throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "id");
+
+                AbonadosCCDTO abonado = getBusiness().findById(new AbonadosCCDTO(dto.getId()));
+
+                abonado.setArticulos(dto.getArticulos());
+
+                for (AbonadoArticuloCCDTO abonadoArticuloLoop : abonado.getArticulos()) {
+
+                    abonadoArticuloLoop.setAbonado(abonado);
+
+                    abonadoArticuloCCBusiness.create(abonadoArticuloLoop);
+                }
+            }
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {

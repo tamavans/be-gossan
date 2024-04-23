@@ -176,7 +176,7 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
 
     @Override
     protected void beforeFindById(IVOrdenListaCCDTO dto) throws RuleException, BusinessException {
-        // No hacemos nada
+        // No queremos lanzar ningún error si no hay resultado.
     }
 
     private void insertarStock(IVOrdenListaCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -207,7 +207,6 @@ public class IVOrdenListaCCBusiness extends AdapterBasicBusiness<IVOrdenListaCCD
             stock.setCodOrden(dto.getCodOrden());
             ivStocksCCBusiness.create(stock);
         }
-
     }
 
 }

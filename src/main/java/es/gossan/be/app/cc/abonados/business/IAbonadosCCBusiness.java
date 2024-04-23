@@ -101,15 +101,11 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Long obtenerCodPassToken(AbonadosCCDTO dto) throws BusinessException;
 
-    void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
-
     List<AbonadosCCDTO> obtenerAbonadosPlantarifario(AbonadosCCDTO dto) throws BusinessException;
 
     List<Long> obtenerTodoServiciosOpcionales(AbonadosCCDTO dto) throws BusinessException;
 
     void actualizarAboandoIPTV(AbonadosCCDTO dto) throws BusinessException;
-
-    void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException, ApiException;
 
     /**
      * Realizada un findFineGranular y devuelve directamente los datos obtenidos del base de datos.

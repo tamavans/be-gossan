@@ -116,8 +116,6 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
     @Deprecated
     void deleteQEOperaciones(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    void deleteAbonadoArticulo(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
-
     void deleteAbonadosOBS(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     void deleteAbonadoServicios(AbonadosCCDTO dto) throws SQLException, GossanMapperException;

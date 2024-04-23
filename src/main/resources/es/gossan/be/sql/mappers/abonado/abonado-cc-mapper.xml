@@ -256,10 +256,6 @@
         DELETE QE_OPERACIONES WHERE cod_tabla IN (2,3) AND cod_codigo= #{id}
     </delete>
     
-    <delete id="deleteAbonadoArticulo"      parameterType="AbonadosCCDTO">
-        DELETE CC_ABONADO_ARTICULO WHERE cod_abonado= #{id}
-    </delete>
-    
     <delete id="deleteAbonadosOBS"          parameterType="AbonadosCCDTO">
         DELETE CC_ABONADO_OBS WHERE cod_abonado= #{id}
     </delete>

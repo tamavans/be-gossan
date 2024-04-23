@@ -209,7 +209,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void securityCreate(ClienteCCDTO dto) throws RuleException, BusinessException {
+    protected void securityCreate(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_CLIENTE)) {

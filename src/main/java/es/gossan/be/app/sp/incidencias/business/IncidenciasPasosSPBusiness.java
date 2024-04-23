@@ -169,7 +169,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void securityCreate(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+    protected void securityCreate(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_INCIDENCIAS)) {

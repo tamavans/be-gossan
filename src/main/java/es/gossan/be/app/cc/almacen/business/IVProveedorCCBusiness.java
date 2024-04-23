@@ -52,7 +52,7 @@ public class IVProveedorCCBusiness extends AdapterBasicBusiness<IVProveedorCCDTO
     }
 
     @Override
-    protected void securityCreate(IVProveedorCCDTO dto) throws RuleException, BusinessException {
+    protected void securityCreate(IVProveedorCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_PROVEEDOR)) {

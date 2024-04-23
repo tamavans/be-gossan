@@ -315,8 +315,9 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      *            objeto de dominio a persistir.
      * @throws RuleException
      * @throws BusinessException
+     * @throws ApiException
      */
-    protected abstract void securityCreate(E dto) throws RuleException, BusinessException;
+    protected abstract void securityCreate(E dto) throws RuleException, BusinessException, ApiException;
 
     /**
      * comprueba si el usuario tiene permisos para relizar la operación eliminar.
