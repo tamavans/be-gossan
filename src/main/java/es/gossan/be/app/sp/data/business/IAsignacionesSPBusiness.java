@@ -5,6 +5,7 @@ import java.util.List;
 
 import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
 import es.gossan.be.core.IBasicBusiness;
+import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
@@ -29,6 +30,6 @@ public interface IAsignacionesSPBusiness extends IBasicBusiness<AsignacionesSPDT
      */
     List<AsignacionesSPDTO> getComboManager(AsignacionesSPDTO criteria) throws RuleException, BusinessException;
 
-    List<AsignacionesSPDTO> obtenerAsignacionesIncidencias(AsignacionesSPDTO dto) throws BusinessException;
+    List<AsignacionesSPDTO> obtenerAsignacionesIncidencias(AsignacionesSPDTO dto) throws BusinessException, ApiException;
 
 }

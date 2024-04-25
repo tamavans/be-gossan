@@ -18,20 +18,58 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.be.error.management.IClassErrorEnum;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 
 @Component("asignacionesSPBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPDTO, AsignacionesSPMapper> implements IAsignacionesSPBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 4362402005451501982L;
 
-    // private static final Logger logger = Logger.getLogger(AsignacionesSPBusiness.class);
+    public enum ClassErrorEnum implements IClassErrorEnum {
+
+        /**
+         * Description: El técnico está en uso en el sistema de incidencias y no se puede eliminar.
+         */
+        ERROR_1001("1001", "El técnico está en uso en el sistema de incidencias y no se puede eliminar."), //
+        /**
+         * Description: La asignación indicada ya existe en el sistema.
+         */
+        ERROR_1002("1002", "La asignación indicada ya existe en el sistema."), //
+
+        ;
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        @Override
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
+
+    private static final String NAME = "name";
+    private static final String COD_INCIDENCIA = "codincidencia";
+    private static final String COD_SEQ = "codSeq";
 
     @Override
     @Autowired(required = true)
@@ -41,6 +79,7 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -55,6 +94,19 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
         validateSP(dto);
     }
 
+    private void validateSP(AsignacionesSPDTO dto) throws BusinessException, ApiException {
+        if (StringUtils.isBlank(dto.getName()))
+            throw new ApiException(ClassIdEnum.CLASS_0021, GenericErrorEnum.ERROR_0002, NAME);
+
+        try {
+            if (getDao().exists(dto) > 0) {
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1002);
+            }
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
     @Override
     protected void afterDelete(AsignacionesSPDTO dto) throws RuleException, BusinessException, ApiException {
 
@@ -63,24 +115,23 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
 
         try {
 
-            if (getDao().asignadoAccionAsistente(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_ENUSO));
-            }
-            if (getDao().asignadoIncidenciaAsistente(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_ENUSO));
-            }
-            if (getDao().asignadoIncidencia(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_ENUSO));
-            }
-            if (getDao().asignadoPlanIncidencia(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_ENUSO));
-            }
-            if (getDao().asignadoGeoPosition(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_ENUSO));
-            }
-            if (getDao().asignadoPaqueteIncidencia(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_ENUSO));
-            }
+            if (getDao().asignadoAccionAsistente(dto) > 0)
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
+
+            if (getDao().asignadoIncidenciaAsistente(dto) > 0)
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
+
+            if (getDao().asignadoIncidencia(dto) > 0)
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
+
+            if (getDao().asignadoPlanIncidencia(dto) > 0)
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
+
+            if (getDao().asignadoGeoPosition(dto) > 0)
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
+
+            if (getDao().asignadoPaqueteIncidencia(dto) > 0)
+                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
 
             // despues de eliminar actualizamos todos los registros que en los que era responsable y lo ponemos a null.
             elist = getDao().find(new AsignacionesSPDTO(null, null, null, dto.getId()));
@@ -88,27 +139,14 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
                 item.setManager(new AsignacionesSPDTO());
                 getDao().update(item);
             }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
-    private void validateSP(AsignacionesSPDTO dto) throws RuleException, BusinessException {
-        if (StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_NAME));
-        }
-
-        try {
-            if (getDao().exists(dto) > 0) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SP_ALLOCAT_VAL_EXISTS));
-            }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
+    @Override
+    protected void beforeDelete(AsignacionesSPDTO dto) throws RuleException, BusinessException, ApiException {
+        super.beforeDelete(dto);
     }
 
     /**
@@ -121,24 +159,29 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
 
         try {
             list = getDao().getComboManager((criteria != null) ? criteria : new AsignacionesSPDTO());
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
 
     @Override
     @Transactional(rollbackFor = BusinessException.class)
-    public List<AsignacionesSPDTO> obtenerAsignacionesIncidencias(AsignacionesSPDTO dto) throws BusinessException {
-        if (dto == null || dto.getCodIncidencia() == null || dto.getCodSeq() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "faltan parametros");
-        }
+    public List<AsignacionesSPDTO> obtenerAsignacionesIncidencias(AsignacionesSPDTO dto) throws BusinessException, ApiException {
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0021, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getCodIncidencia() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0021, GenericErrorEnum.ERROR_0002, COD_INCIDENCIA);
+
+        if (dto.getCodSeq() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0021, GenericErrorEnum.ERROR_0002, COD_SEQ);
+
         try {
             return getDao().obtenerAsignacionesIncidencias(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

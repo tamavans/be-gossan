@@ -19,6 +19,7 @@ import es.gossan.be.app.co.cobros.business.CanceladoCOBusiness;
 import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IntroCarteraCOBusiness;
+import es.gossan.be.app.sp.data.business.AsignacionesSPBusiness;
 import es.gossan.be.security.business.GossanUserDetailsBusiness;
 
 public enum ClassIdEnum {
@@ -107,6 +108,10 @@ public enum ClassIdEnum {
      * Class: {@link AbonadoArticuloCCBusiness}
      */
     CLASS_0020("0020", AbonadoArticuloCCBusiness.class.getName()),
+    /**
+     * Class: {@link AsignacionesSPBusiness}
+     */
+    CLASS_0021("0021", AsignacionesSPBusiness.class.getName()),
 
     ;
 
