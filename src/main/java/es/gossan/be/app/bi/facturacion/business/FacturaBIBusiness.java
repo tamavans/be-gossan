@@ -2716,16 +2716,22 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                     CodigoProcesoPagoEnum.inverser(Integer.parseInt(paramSubvencionSerieMetodoPagoPasoCobroPago.getValor())));
                         }
 
-                        BonoSocial bonoSocial = bonoSocialBIBusiness.getBonoSocial(cartera.getCodCliente());
-                        if (bonoSocialIsAplicableAFactura(bonoSocial, factura)) {
-                            pasarFacturaACobrosPago(cartera.getId(), //
-                                    cartera.getCodCliente(), //
-                                    cartera.getIndFormapago(), //
-                                    cartera.getTxtNumformatopago(), //
-                                    cartera.getTipDocum(), //
-                                    bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar()), //
-                                    cartera.getFactura(), //
-                                    bonoSocial.getCodigoProcesoPago());
+                        if (bonoSocialBIBusiness.tipoDocumentoPermitido(tdoc)) {
+
+                            BonoSocial bonoSocial = bonoSocialBIBusiness.getBonoSocial(cartera.getCodCliente());
+
+                            if (bonoSocial != null
+                                    && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()))) {
+
+                                pasarFacturaACobrosPago(cartera.getId(), //
+                                        cartera.getCodCliente(), //
+                                        cartera.getIndFormapago(), //
+                                        cartera.getTxtNumformatopago(), //
+                                        cartera.getTipDocum(), //
+                                        bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar()), //
+                                        cartera.getFactura(), //
+                                        bonoSocial.getCodigoProcesoPago());
+                            }
                         }
 
                         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESACTIVAR_AMORTIZACION_EN_PAGO_MANUAL);
