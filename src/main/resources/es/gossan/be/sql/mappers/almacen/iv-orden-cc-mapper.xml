@@ -95,14 +95,12 @@
             ,s.TXT_DESCRIPCION
         FROM CC_IV_ORDENES o INNER JOIN SP_ESTADOS s ON (o.IND_ESTADO = s.COD_ESTADO)
         <where>
+        	<![CDATA[ AND o.IND_ORDEN IN (1, 3) ]]>	
             <if test="name != null">
                o.TXT_ORDEN like #{name}
             </if>
             <if test="indOrden != null">
                AND o.IND_ORDEN = #{indOrden}
-            </if>
-            <if test="indOrden == null">
-                <![CDATA[ AND o.IND_ORDEN NOT IN ( 4) ]]>
             </if>
             <if test="listaOrden != null">
                 AND o.IND_ORDEN IN 
