@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,10 +20,11 @@ import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.GossanMapperException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 
 @Component("abonadoAtributoCCBusiness")
@@ -34,15 +34,10 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         implements IAbonadoAtributoCCBusiness {
     private static final int MAX_LENGTH_VALUE = 100;
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -1783810353215145464L;
 
-    private static final Logger logger = Logger.getLogger(AbonadoAtributoCCBusiness.class);
-
     @Autowired
-    private ContextApp contextApp;
+    private transient ContextApp contextApp;
 
     @Override
     @Autowired(required = true)
@@ -52,127 +47,120 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * @throws ApiException
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadoAtributoCCDTO persistir(AbonadoAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
-        if (dto.getAtributo() != null) {
-            // comprobar si existe
-            // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)
-            //
-            long sec = -1;
-            try {
-                logger.debug(
-                        "------------------------------------------ Añadiendo Atributo ----------------------------------------------------------");
-                logger.debug("##>>> Abonado " + String.valueOf(dto.getAbonado().getId()));
-                logger.debug("##>>> Atributo " + String.valueOf(dto.getAtributo().getId()));
-                sec = getDao().exists(dto);
-                logger.debug("##>>> SECUENCIA " + String.valueOf(sec));
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0001);
 
-                if (sec <= 0) {
-                    dto.setId(1l);
-                    this.create(dto);
+        if (dto.getAbonado() == null || dto.getAbonado().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0002, "abonado");
+
+        if (dto.getAtributo() == null || dto.getAtributo().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0002, "atributo");
+
+        // Buscamos el AbonadoAtributo en la BD
+        AbonadoAtributoCCDTO abonadoAtributoBD = new AbonadoAtributoCCDTO(dto.getAbonado(), dto.getAtributo());
+        abonadoAtributoBD = findById(abonadoAtributoBD);
+
+        // Si el clienteAtributo es distinto al que existe en la BD realizamos la persistencia
+        if (!dto.equals(abonadoAtributoBD)) {
+
+            // Si no existe el clienteAtributo en la BD lo creamos
+            if (abonadoAtributoBD == null) {
+                dto.setId(1l);
+                dto = this.create(dto);
+            } else {
+                if (abonadoAtributoBD.getAtributo().getHistorico() != null && abonadoAtributoBD.getAtributo().getHistorico().intValue() == 1) {
+                    dto.setId(abonadoAtributoBD.getId() + 1l);
+                    dto = this.create(dto);
                 } else {
-                    if (dto.getAtributo().getHistorico() != null && dto.getAtributo().getHistorico().intValue() == 1) {
-                        // crear
-                        dto.setId(sec + 1l);
-                        this.create(dto);
-                    } else {
-                        // TODO eliminar cuando solo exista una versión, se hace por compatibilidad
-                        if (dto.getId() == null) {
-                            dto.setId(sec);
-                        }
-                        // modificar
-                        this.modify(dto);
-                    }
+                    dto.setId(abonadoAtributoBD.getId());
+                    dto = this.modify(dto);
                 }
-
-            } catch (SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
             }
         }
+
         return dto;
     }
 
     @Override
     protected void beforeCreate(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
-        GosUserDTO user = contextApp.getUser();
-        if (user != null)
-            dto.setUsername(user.getUsername());
 
-        if (dto.getId() == null)
-            dto.setId(1l);
-        if (!StringUtils.isBlank(dto.getValue()))
-            if (dto.getValue().length() > MAX_LENGTH_VALUE) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ATRIBUTOS_MAX_LENGTH,
-                        (StringUtils.isBlank(dto.getAtributo().getName()) ? String.valueOf(dto.getAtributo().getId()) : dto.getAtributo().getName()),
-                        String.valueOf(MAX_LENGTH_VALUE)));
-            }
         dto.setFecSistema(new Date());
+
+        GosUserDTO user = contextApp.getUser();
+        if (user != null) {
+            dto.setUsername(user.getUsername());
+        }
+
+        if (!StringUtils.isBlank(dto.getValue()) && dto.getValue().length() > MAX_LENGTH_VALUE) {
+            throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0007, "value", MAX_LENGTH_VALUE);
+        }
     }
 
     @Override
     protected void beforeModify(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
+
         GosUserDTO user = contextApp.getUser();
-        if (user != null)
-            dto.setUsername(user.getUsername());
 
         dto.setFecSistema(new Date());
+
+        if (user != null) {
+            dto.setUsername(user.getUsername());
+        }
+
+        if (!StringUtils.isBlank(dto.getValue()) && dto.getValue().length() > MAX_LENGTH_VALUE) {
+            throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0007, "value", MAX_LENGTH_VALUE);
+        }
     }
 
     @Override
     protected void beforeFindById(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
+        if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getAtributo() == null
+                || dto.getAtributo().getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                    "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
+        }
     }
 
     @Override
     protected void afterFindById(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
+        // No queremos lanzar ningún error si el resultado es nulo
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoAtributoCCDTO> obtenerAtributosAbonado(AbonadoAtributoCCDTO dto) throws BusinessException, RuleException {
         List<AbonadoAtributoCCDTO> resultado = null;
         try {
             if (dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getAbonado().getId() <= 0) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
-                        new Exception("obtenerAtributosCliente(AbonadoAtributoCCDTO dto): no id cliente"));
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                        new Exception("obtenerAtributosAbonado(AbonadoAtributoCCDTO dto): no id cliente"));
             }
 
             resultado = getDao().obtenerAtributosAbonado(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return resultado;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoAtributoCCDTO> obtenerHistoricoAtributosAbonado(AbonadoAtributoCCDTO dto) throws BusinessException {
         List<AbonadoAtributoCCDTO> list = null;
 
         if (dto == null || dto.getAtributo() == null || dto.getAtributo().getId() == null || dto.getAbonado() == null
                 || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Paramaetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Paramaetros");
         }
         try {
             list = getDao().obtenerHistoricoAtributosAbonado(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
         return list;
     }
@@ -183,10 +171,8 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
 
         if (dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getAbonado().getId() <= 0 || dto.getAtributo() == null
                 || dto.getAtributo().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
-                    new Exception("obtenerAtributosCliente(AbonadoAtributoCCDTO dto): no id cliente"));
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, new Exception("beforeDelete(AbonadoAtributoCCDTO dto): no id cliente"));
         }
-
     }
 
     @Override
@@ -197,7 +183,7 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         try {
             return getDao().obtenerContratosPortabilidadesMasMovil(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
     }
 }

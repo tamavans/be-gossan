@@ -480,12 +480,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     protected void afterCreate(AbonadosCCDTO dto, AbonadosCCDTO created) throws RuleException, BusinessException, ApiException {
         super.afterCreate(dto, created);
 
-        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
-            for (AbonadoAtributoCCDTO atrib : dto.getAtributos()) {
-                atrib.setAbonado(dto);
-                abonadoAtributoCCBusiness.persistir(atrib);
-            }
-        }
+        atributosPersistir(dto);
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
             for (AbonadoServicioCCDTO item : dto.getServicios()) {
@@ -686,7 +681,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (dto.getDescuentosTarif() == null || dto.getDescuentosTarif().isEmpty()) {
             dto.setDescuentoTarifario(new PatDescuLlamMKRADTO());
         }
-        actualizarAtributos(dto);
 
         dto.setCodPassTokenSave(System.currentTimeMillis());
 
@@ -808,12 +802,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         actualizarConsumosMinimos(dto);
 
-        if (dto.getAtributosEliminar() != null && !dto.getAtributosEliminar().isEmpty()) {
-            for (AbonadoAtributoCCDTO c : dto.getAtributosEliminar()) {
-                c.setAbonado(dto);
-                abonadoAtributoCCBusiness.delete(c);
-            }
-        }
+        atributosPersistir(dto);
+
+        atributosDelete(dto);
 
         if (dto.getCto() != null) {
             IVCTOAbonadoCCDTO filtro = new IVCTOAbonadoCCDTO();
@@ -945,12 +936,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return Optional.empty();
     }
 
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
-     */
     private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean recienInstalado) throws BusinessException, RuleException, ApiException {
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
@@ -1264,51 +1249,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             for (AbonadoConsumoMinimoCCDTO item : dto.getConsumosMinimosBorrar()) {
                 item.setCodAbonado(dto.getId());
                 abonadoConsumoMinimoCCBusiness.delete(item);
-            }
-        }
-    }
-
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
-     */
-    private void actualizarAtributos(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
-        AbonadoAtributoCCDTO filtro = new AbonadoAtributoCCDTO();
-        filtro.setAbonado(dto);
-        AbonadoAtributoCCDTO aux = null;
-        List<AbonadoAtributoCCDTO> atribOrig = abonadoAtributoCCBusiness.obtenerAtributosAbonado(filtro);
-        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
-            for (AbonadoAtributoCCDTO atrib : dto.getAtributos()) {
-
-                // comprobamos que no se genere registros historicos inutiles.
-                if (atrib.getAtributo().getHistorico() != null && atrib.getAtributo().getHistorico().equals(1) && atribOrig != null
-                        && !atribOrig.isEmpty()) {
-                    aux = null;
-                    for (AbonadoAtributoCCDTO item : atribOrig) {
-                        if (item.getAtributo().getId().equals(atrib.getAtributo().getId())) {
-                            aux = item;
-                            break;
-                        }
-                    }
-
-                    // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
-                    if (aux != null) {
-                        if (!StringUtils.equals(aux.getValue(), atrib.getValue())
-                                || (aux.getFecValor() != null && !aux.getFecValor().equals(atrib.getFecValor()))
-                                || aux.getFecValor() == null && atrib.getFecValor() != null) {
-                            atrib.setAbonado(dto);
-                            abonadoAtributoCCBusiness.persistir(atrib);
-                        }
-                    } else {
-                        atrib.setAbonado(dto);
-                        abonadoAtributoCCBusiness.persistir(atrib);
-                    }
-                } else {
-                    atrib.setAbonado(dto);
-                    abonadoAtributoCCBusiness.persistir(atrib);
-                }
             }
         }
     }
@@ -3215,6 +3155,26 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 if (abonadoServicioLoop.getId() == null && !listServiciosOpcionales.contains(abonadoServicioLoop.getServicio().getId())) {
                     throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1002, abonadoServicioLoop.getServicio().getId().toString());
                 }
+            }
+        }
+    }
+
+    private void atributosDelete(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
+        if (abonado.getAtributosEliminar() != null && !abonado.getAtributosEliminar().isEmpty()) {
+
+            for (AbonadoAtributoCCDTO abonadoAtributoLoop : abonado.getAtributosEliminar()) {
+                abonadoAtributoLoop.setAbonado(new AbonadosCCDTO(abonado.getId()));
+                abonadoAtributoCCBusiness.delete(abonadoAtributoLoop);
+            }
+        }
+    }
+
+    private void atributosPersistir(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
+        if (abonado.getAtributos() != null && !abonado.getAtributos().isEmpty()) {
+
+            for (AbonadoAtributoCCDTO abonadoAtributoLoop : abonado.getAtributos()) {
+                abonadoAtributoLoop.setAbonado(new AbonadosCCDTO(abonado.getId()));
+                abonadoAtributoCCBusiness.persistir(abonadoAtributoLoop);
             }
         }
     }
