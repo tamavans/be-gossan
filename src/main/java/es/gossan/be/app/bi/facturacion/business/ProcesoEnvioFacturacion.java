@@ -327,13 +327,38 @@ public class ProcesoEnvioFacturacion {
                                 mesaniotxt = StringUtils.capitalize(formatMonthName.format(factura.getFecEmision()).toLowerCase() + " "
                                         + formatYear4.format(factura.getFecEmision()));
 
+                                // INI generar nombre adjunto
+
+                                adjunto.setName(nombreFactura);
+
                                 if (ponerFecha) {
-                                    adjunto.setName(nombreFactura + fechaEmi + ".pdf");
-                                } else if (ponerNumFactura) {
-                                    adjunto.setName(factura.getNumFactura() + ".pdf");
-                                } else {
-                                    adjunto.setName(nombreFactura + ".pdf");
+                                    if (StringUtils.isNotBlank(adjunto.getName())) {
+                                        if (!StringUtils.endsWith(adjunto.getName(), "_"))
+                                            adjunto.setName(adjunto.getName() + "_");
+
+                                        adjunto.setName(adjunto.getName() + fechaEmi);
+                                    } else {
+                                        adjunto.setName(fechaEmi);
+                                    }
                                 }
+
+                                if (ponerNumFactura && StringUtils.isNotBlank(factura.getNumFactura())) {
+                                    if (StringUtils.isNotBlank(adjunto.getName())) {
+                                        if (!StringUtils.endsWith(adjunto.getName(), "_"))
+                                            adjunto.setName(adjunto.getName() + "_");
+
+                                        adjunto.setName(adjunto.getName() + factura.getNumFactura());
+                                    } else {
+                                        adjunto.setName(factura.getNumFactura());
+                                    }
+                                }
+
+                                if (StringUtils.isBlank(adjunto.getName()))
+                                    adjunto.setName(factura.getId().toString());
+
+                                adjunto.setName(adjunto.getName() + ".pdf");
+
+                                // FIN generar nombre adjunto
 
                                 map.put(Constantes.Mail.Body.Facturas.EMPRESA, empresa);
                                 map.put(Constantes.Mail.Body.Facturas.MES_ANIO, fechaEmi);
