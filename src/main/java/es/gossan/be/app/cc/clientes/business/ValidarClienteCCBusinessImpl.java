@@ -134,12 +134,10 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        Long token = obtenerCodPassToken(dto);
-        if (token == null || token.equals(dto.getCodPassToken())) {
+        if (entityOriginal.getCodPassToken() == null || entityOriginal.getCodPassToken().equals(dto.getCodPassToken())) {
             dto.setCodPassTokenSave(System.currentTimeMillis());
         } else {
-            // FinalResponseParamEnum.ERROR_RECURSO_DESACTUALIZADO
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_RELOAD));
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
         }
 
         checkCliente(dto);
@@ -383,18 +381,6 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
             }
         }
 
-    }
-
-    private Long obtenerCodPassToken(ClienteCCDTO dto) throws BusinessException {
-        if (dto != null && dto.getId() != null) {
-            try {
-                dto.setListadoDominio(contextApp.getUser().getDominios());
-                return clienteCCDAO.obtenerCodPassToken(dto);
-            } catch (Exception e) {
-                throw new BusinessException(e.getMessage(), e);
-            }
-        }
-        return null;
     }
 
 }

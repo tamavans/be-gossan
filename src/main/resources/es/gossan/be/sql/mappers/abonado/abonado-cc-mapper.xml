@@ -1728,18 +1728,6 @@
 		]]> 
     </select>
     
-    <select id="obtenerCodPassToken" parameterType="AbonadosCCDTO" resultType="Long">
-        SELECT 
-           COD_PASS_TOKEN
-        FROM CC_ABONADOS ab
-        WHERE  ab.COD_ABONADO = #{id}
-            AND ab.COD_SEC=(
-                        SELECT MAX(sub.COD_SEC)
-                        FROM CC_ABONADOS sub
-                        WHERE sub.COD_ABONADO=ab.cod_abonado
-                )
-    </select>
-    
     <select id="obtenerAbonadosPlantarifario" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
         SELECT 
             ab.COD_ABONADO,

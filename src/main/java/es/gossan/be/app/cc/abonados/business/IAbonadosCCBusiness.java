@@ -99,8 +99,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Date obtenerFecDesdeInicial(AbonadosCCDTO dto) throws BusinessException;
 
-    Long obtenerCodPassToken(AbonadosCCDTO dto) throws BusinessException;
-
     List<AbonadosCCDTO> obtenerAbonadosPlantarifario(AbonadosCCDTO dto) throws BusinessException;
 
     List<Long> obtenerTodoServiciosOpcionales(AbonadosCCDTO dto) throws BusinessException;

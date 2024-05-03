@@ -148,8 +148,6 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     Date obtenerFecDesdeInicial(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    Long obtenerCodPassToken(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
-
     void refreshToken(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     void desinstalarAbonado(AbonadosCCDTO dto) throws SQLException, GossanMapperException;

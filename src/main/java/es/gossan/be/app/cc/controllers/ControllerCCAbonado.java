@@ -341,16 +341,6 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
-    @GetMapping(path = "/obtenerCodPassToken/{codAbonado}")
-    public Long obtenerCodPassToken(@PathVariable long codAbonado) {
-        try {
-            return getBusiness().obtenerCodPassToken(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
     @GetMapping(path = "/consultaAbonadoVigenteFecBaja/{codAbonado}/{fecbaja}")
     public Long consultaAbonadoVigenteFecBaja(@PathVariable long codAbonado, @PathVariable String fecbaja) {
         try {

@@ -347,8 +347,15 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "paquete.id"));
         }
 
-        if (original != null && original.getFecInstalacion() == null && dto.getFecInstalacion() != null && original.getFecBaja() != null) {
-            throw new ApiException("No se puede instalar un abonado si está en baja");
+        // Es una modificación
+        if (original != null) {
+            if (original.getFecInstalacion() == null && dto.getFecInstalacion() != null && original.getFecBaja() != null) {
+                throw new ApiException("No se puede instalar un abonado si está en baja");
+            }
+
+            if (original.getCodPassToken() != null && !original.getCodPassToken().equals(dto.getCodPassToken())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
+            }
         }
 
         validarAbonadoServicio(dto);
@@ -2398,19 +2405,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         return result;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
-    public Long obtenerCodPassToken(AbonadosCCDTO dto) throws BusinessException {
-        if (dto != null && dto.getId() != null) {
-            try {
-                return getDao().obtenerCodPassToken(dto);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
-            }
-        }
-        return null;
     }
 
     @Override

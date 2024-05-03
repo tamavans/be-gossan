@@ -685,7 +685,6 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
-        given(dao.obtenerCodPassToken(dto)).willReturn(dto.getCodPassToken());
         given(contextApp.getUser()).willReturn(UserTestHelper.build.user());
         doThrow(new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Failed UserIntranet")).when(userIntranetBusiness)
                 .checkForUpdate(any(UserIntranetDTO.class), any(UserIntranetDTO.class));
@@ -701,7 +700,6 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
-        given(dao.obtenerCodPassToken(dto)).willReturn(dto.getCodPassToken());
         given(contextApp.getUser()).willReturn(UserTestHelper.build.user());
         doThrow(new RuleException("Failed UserIntranet")).when(userIntranetBusiness).checkForUpdate(any(UserIntranetDTO.class),
                 any(UserIntranetDTO.class));
@@ -717,7 +715,6 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
-        given(dao.obtenerCodPassToken(dto)).willReturn(dto.getCodPassToken());
         given(contextApp.getUser()).willReturn(UserTestHelper.build.user());
 
         // when

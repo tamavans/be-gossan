@@ -210,8 +210,6 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
 
     void deshacerJerarquiaHijos(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
-    Long obtenerCodPassToken(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
-
     List<ClienteCCDTO> existeClientePotencial(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     List<ClienteCCDTO> existeDireccionClientePotencial(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
