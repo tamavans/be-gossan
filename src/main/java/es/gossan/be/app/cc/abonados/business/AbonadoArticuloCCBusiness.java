@@ -161,7 +161,11 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
             dto.setUserData(dtoBD);
 
             dto.setArticulo(dtoBD.getArticulo());
-            dto.setNumUnidades(dtoBD.getNumUnidades());
+
+            // Si originalmente fue definido un almacén no permitidos modificar las unidades
+            if (dtoBD.getCodAlmacen() != null)
+                dto.setNumUnidades(dtoBD.getNumUnidades());
+
             dto.setCodAlmacen(dtoBD.getCodAlmacen());
 
             if (dto.getArticulo().getNumAtributos() != 0) {
@@ -443,11 +447,14 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
 
         if (dto.getArticulo().getNumAtributos() == 0) {
 
-            if (dto.getNumUnidades() == null)
-                throw new ApiException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_NUM_ATRIBUTOS);
+            // La unidades solo son obligatorias si se indica un almacén
+            if (dto.getCodAlmacen() != null) {
+                if (dto.getNumUnidades() == null)
+                    throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_NUM_UNIDADES);
 
-            if (dto.getNumUnidades() <= 0)
-                throw new ApiException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0008, ERROR_NUM_ATRIBUTOS, "0");
+                if (dto.getNumUnidades() <= 0)
+                    throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0008, ERROR_NUM_UNIDADES, "0");
+            }
 
         } else {
 
