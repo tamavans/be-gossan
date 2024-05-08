@@ -3,6 +3,7 @@ package es.gossan.be.app.cc.almacen.business;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -61,7 +62,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     private static final String CONCEPTO = "concepto";
 
     @Autowired
-    private GosSecurity gosSecurity;
+    private transient GosSecurity gosSecurity;
     @Autowired
     private IDatosGeneralesBIBusiness datosGeneralesBIBusiness;
     @Autowired
@@ -103,25 +104,18 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     @Override
     protected void beforeCreate(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
-        dto.setFecActualizacion(new Date());
-        validateCC(dto);
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0001);
+
+        defaultValues(dto);
+
+        validate(dto);
 
         crearConceptos(dto);
-
-        if (dto.getIdentificadorAbonado() == null) {
-            dto.setIdentificadorAbonado(0);
-        }
-
-        if (dto.isBidentificadorAbonado()) {
-            dto.setNumAtributos(1l);
-        }
-
-        if (dto.getNumAtributos() == null) {
-            dto.setNumAtributos(1l);
-        }
     }
 
-    private void validateCC(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
+    private void validate(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         if (StringUtils.isBlank(dto.getTxtMarca())) {
             throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0002, TXT_MARCA);
         }
@@ -147,9 +141,9 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
                 }
             }
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
     }
 
@@ -168,7 +162,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             ConceptosBIDTO concepto = null;
             GRPServicioConceptoDTO grp = null;
             GregorianCalendar gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.YEAR, -1);
+            gc.add(Calendar.YEAR, -1);
             List<ConceptosBIDTO> list = new ArrayList<>();
 
             concepto = new ConceptosBIDTO();
@@ -346,14 +340,15 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     @Override
     protected void beforeModify(IVArticulosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
-        dto.setFecActualizacion(new Date());
-        validateCC(dto);
+
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0001);
+
+        defaultValues(dto);
+
+        validate(dto);
 
         modificarConceptos(dto);
-
-        if (dto.getNumAtributos() == null) {
-            dto.setNumAtributos(1l);
-        }
     }
 
     private void modificarConceptos(IVArticulosCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -420,9 +415,9 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_DELETE));
             }
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
     }
 
@@ -432,9 +427,9 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         try {
             result = getDao().getComboAll();
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
         return result;
     }
@@ -442,12 +437,12 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     @Override
     public IVArticulosCCDTO buscarPorConcepto(IVArticulosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getConcepto() == null || dto.getConcepto().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             return getDao().buscarPorConcepto(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -463,7 +458,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         try {
             return getDao().findArticuloMarcaModelo(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -479,7 +474,29 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         try {
             return getDao().getByIdMin(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
+    }
+
+    private void defaultValues(IVArticulosCCDTO dto) {
+        dto.setFecActualizacion(new Date());
+
+        if (dto.getIdentificadorAbonado() == null)
+            dto.setIdentificadorAbonado(0);
+
+        if (dto.getNumAtributos() == null)
+            dto.setNumAtributos(1l);
+
+        if (dto.getIndGenCargoExtra() == null)
+            dto.setIndGenCargoExtra(0);
+
+        if (dto.isBidentificadorAbonado())
+            dto.setNumAtributos(1l);
+
+        if (dto.getImpVenta() == null)
+            dto.setImpVenta(0d);
+
+        if (dto.getUnidadesMinimas() == null)
+            dto.setUnidadesMinimas(0d);
     }
 }
