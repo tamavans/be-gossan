@@ -327,6 +327,8 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
                   FROM VERSIONES
                  WHERE VERSION = '2.2');
 
+ALTER TABLE CC_CLIENTE_ATRIBUTO ADD (COD_PASS_TOKEN NUMBER(20));
+
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
     SELECT '3.0', SYSDATE
