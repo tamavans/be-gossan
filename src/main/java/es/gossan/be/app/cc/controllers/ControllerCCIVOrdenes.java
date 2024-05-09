@@ -226,7 +226,7 @@ public class ControllerCCIVOrdenes {
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PatchMapping(path = "updateProveedorAlmacen/{id}", consumes = "application/merge-patch+json")
     public IVOrdenesCCDTO updatePatchProveedorAlmacen(//
-            @ApiParam(value = "Identificador de la entidad a modificar") @PathVariable Long id, //
+            @ApiParam(value = "Identificador de la entidad a modificar", example = "1") @PathVariable Long id, //
             @ApiParam(value = "JSON con los miembros a modificar", name = "body") @RequestBody JsonMergePatch jsonMerge) {
         try {
             IVOrdenesCCDTO dto = ivOrdenesCCBusiness.findById(new IVOrdenesCCDTO(id));

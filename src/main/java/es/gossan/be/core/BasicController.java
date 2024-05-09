@@ -197,7 +197,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
     public DTO updatePatch(//
-            @ApiParam(value = "Identificador de la entidad a modificar") @PathVariable Long id, //
+            @ApiParam(value = "Identificador de la entidad a modificar", example = "1") @PathVariable Long id, //
             @ApiParam(value = "JSON con los miembros a modificar", name = "body") @RequestBody JsonMergePatch jsonMerge) {
         try {
             DTO dto = business.findById(getObjectFor(id));
