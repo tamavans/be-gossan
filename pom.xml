@@ -438,7 +438,9 @@
 		<!-- LOG -->
 		<goss.app.logger.url>/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>
 		<goss.app.logger.root.level>info, file</goss.app.logger.root.level>
-		<goss.app.logger.especifico/>
+		<goss.app.logger.especifico>
+			log4j.logger.springfox=ERROR
+		</goss.app.logger.especifico>
 	</properties>
 	<profiles>
 		<profile>
