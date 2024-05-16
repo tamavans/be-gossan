@@ -102,7 +102,6 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     private static final String ERROR_ORDEN = "orden";
     private static final String ERROR_ARTICULOS_A_FILTRAR = "articulosAFiltrar";
     private static final String ERROR_COD_ULTIMA_ALARMA = "codUltimaAlarma";
-    private static final String ERROR_NUM_ATRIBUTOS = "numAtributos";
     private static final String ERROR_UNIDADES = "unidades";
     private static final String ERROR_REF_ARTICULO = "refArticulo";
     private static final String ERROR_CLIENTE = "cliente";
@@ -501,22 +500,25 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
             // Busco el equipo para determinar si existe en el almacén
             dto.setEquipo(recuperarEquipoDelAlmacen(dto));
 
-            if (dto.getEquipo() == null)
-                throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO);
+            // El equipo puede ser nulo, por ejemplo, si se ha eliminado del almacén
+            if (dto.getEquipo() != null) {
+                if (dto.getEquipo().getStock() == null)
+                    throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO_STOCK);
 
-            if (dto.getEquipo().getStock() == null)
-                throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO_STOCK);
+                if (dto.getEquipo().getStock().getAlmacen() == null)
+                    throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO_STOCK_ALMACEN);
 
-            if (dto.getEquipo().getStock().getAlmacen() == null)
-                throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO_STOCK_ALMACEN);
+                if (dto.getEquipo().getStock().getAlmacen().getId() == null)
+                    throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO_STOCK_ALMACEN_ID);
 
-            if (dto.getEquipo().getStock().getAlmacen().getId() == null)
-                throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_EQUIPO_STOCK_ALMACEN_ID);
+                if (dto.getEquipo().getStock().getAlmacen().getId() <= 0)
+                    throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0008, ERROR_EQUIPO_STOCK_ALMACEN_ID, "0");
 
-            if (dto.getEquipo().getStock().getAlmacen().getId() <= 0)
-                throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0008, ERROR_EQUIPO_STOCK_ALMACEN_ID, "0");
+                dto.setCodAlmacen(dto.getEquipo().getStock().getAlmacen().getId());
+            } else {
+                dto.setCodAlmacen(null);
+            }
 
-            dto.setCodAlmacen(dto.getEquipo().getStock().getAlmacen().getId());
             dto.setNumUnidades(1d);
         }
     }
@@ -545,11 +547,15 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
         // El artículo se contabiliza mediante equipos
         if (dto.getArticulo().getNumAtributos() != 0) {
 
+            if (dto.getEquipo() == null)
+                throw new RuleException(utilsMessages.getMessage(
+                        FinalKeyPropertiesEnum.BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_NO_EXISTE_EN_EL_ALMACEN, dto.getRefArticulo()));
+
             // Si el equipo ya tiene asignado un abonado no es posible asignarlo nuevamente
-            if (dto.getEquipo().getCodAbonado() != null) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_STOCK_REF_ASIGNADA,
-                        ArticulosFormatter.asString(dto.getArticulo()), dto.getRefArticulo()));
-            }
+            if (dto.getEquipo().getCodAbonado() != null)
+                throw new RuleException(
+                        utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_ASIGNADA_A_OTRO_ABONADO,
+                                ArticulosFormatter.asString(dto.getArticulo()), dto.getRefArticulo()));
 
             // Creamos la orden
             IVOrdenesCCDTO orden = recuperarOrdenAlmacenCliente(dto.getCodAlmacen(), dto.getAbonado().getCliente().getId());
@@ -720,9 +726,9 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
             periodo.setCodCliente(dto.getAbonado().getCliente().getId());
             periodo = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(periodo);
 
-            if (periodo == null) {
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_ARTICULO_CARGO_EXTRA_BUSINESS));
-            }
+            if (periodo == null)
+                throw new RuleException(
+                        utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_ARTICULO_MESSAGE_NO_SE_PUEDE_CREAR_CARGO_EXTRA));
 
             CargosBIDTO cargos = new CargosBIDTO();
             cargos.setPeriodo(periodo);
@@ -805,7 +811,7 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
         return stockAtributo;
     }
 
-    private void devolverArticuloAlAlmacen(AbonadoArticuloCCDTO dto) throws BusinessException {
+    private void devolverArticuloAlAlmacen(AbonadoArticuloCCDTO dto) throws BusinessException, RuleException {
         if (dto == null)
             throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0001);
 
@@ -828,6 +834,10 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
 
         // El artículo se contabiliza mediante equipos
         if (dto.getArticulo().getNumAtributos() != 0) {
+
+            if (dto.getEquipo() == null)
+                throw new RuleException(utilsMessages.getMessage(
+                        FinalKeyPropertiesEnum.BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_NO_EXISTE_EN_EL_ALMACEN, dto.getRefArticulo()));
 
             // Si el equipo pertenece al mismo abonado que estamos modificado podemos hacer la devolución
             if (dto.getEquipo().getCodAbonado().equals(dto.getAbonado().getId())) {
