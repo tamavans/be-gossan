@@ -1,5 +1,8 @@
 package es.gossan.be.app.co.cobros.business;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -1288,6 +1291,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
+    	validateFecCargo(dto.getFecCargo());
+    	
         IntroCarteraCODTO introCarteraReturn = null;
 
         logger.info("Inicio PAGO ##################################################################################### ");
@@ -1498,6 +1503,16 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
         return introCarteraReturn != null && introCarteraReturn.getCodIntroCartera() != null ? introCarteraReturn.getCodIntroCartera() : null;
     }
+    
+    private void validateFecCargo(Date fecCargo) throws RuleException {
+    	Date fechaUtil = fecCargo;
+    	Instant instant = fechaUtil.toInstant();
+    	LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+
+    	if (fechaLocalDate.isAfter(LocalDate.now())) {
+    		throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));
+    	}
+	}
 
     /**
      * @param cartera
