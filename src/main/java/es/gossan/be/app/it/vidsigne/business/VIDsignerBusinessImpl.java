@@ -3,6 +3,7 @@ package es.gossan.be.app.it.vidsigne.business;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -20,7 +21,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import com.google.api.client.repackaged.org.apache.commons.codec.binary.Base64;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
@@ -428,7 +428,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
 
         DocumentDTO document = new DocumentDTO();
 
-        document.setDocContent(Base64.encodeBase64String(streamContrato.getStream()));
+        document.setDocContent(Base64.getEncoder().encodeToString(streamContrato.getStream()));
         document.setFileName(streamContrato.getName());
         document.setOrderedSignatures(false);
         document.setSigners(getSigners(cliente, signatureType, deviceName));
@@ -591,7 +591,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
             gestionDocumental.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
 
             if (document != null) {
-                gestionDocumental.setBinFichero(Base64.decodeBase64(document.getDocContent()));
+                gestionDocumental.setBinFichero(Base64.getDecoder().decode(document.getDocContent()));
             }
 
             gestionDocumentalCCBusiness.modify(gestionDocumental);
@@ -601,7 +601,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
                 gestionDocumental.setName("Report_" + gestionDocumental.getName());
 
                 if (documentsReport != null) {
-                    gestionDocumental.setBinFichero(Base64.decodeBase64(documentsReport.getDocContent()));
+                    gestionDocumental.setBinFichero(Base64.getDecoder().decode(documentsReport.getDocContent()));
                 }
 
                 gestionDocumentalCCBusiness.create(gestionDocumental);
