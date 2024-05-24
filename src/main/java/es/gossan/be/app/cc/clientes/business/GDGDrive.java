@@ -42,13 +42,13 @@ public class GDGDrive implements IGestionDocumentalStrategy {
     private static final java.io.File DATA_STORE_DIR = new java.io.File(System.getProperty("user.home"), ".credentials/drive-gossan");
 
     /** Global instance of the {@link FileDataStoreFactory}. */
-    private static FileDataStoreFactory DATA_STORE_FACTORY;
+    private static FileDataStoreFactory fileDataStoreFactory;
 
     /** Global instance of the JSON factory. */
     private static final JsonFactory JSON_FACTORY = GsonFactory.getDefaultInstance();
 
     /** Global instance of the HTTP transport. */
-    private static HttpTransport HTTP_TRANSPORT;
+    private static HttpTransport httpTransport;
 
     /**
      * Global instance of the scopes required by this quickstart.
@@ -63,10 +63,10 @@ public class GDGDrive implements IGestionDocumentalStrategy {
 
     static {
         try {
-            HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
-            DATA_STORE_FACTORY = new FileDataStoreFactory(DATA_STORE_DIR);
-        } catch (Throwable t) {
-            logger.error(t.getMessage(), t);
+            httpTransport = GoogleNetHttpTransport.newTrustedTransport();
+            fileDataStoreFactory = new FileDataStoreFactory(DATA_STORE_DIR);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
         }
     }
 
@@ -80,20 +80,25 @@ public class GDGDrive implements IGestionDocumentalStrategy {
      * 
      * @return an authorized Drive client service
      * @throws IOException
+     * @throws BusinessException
      */
-    private Drive getService() throws IOException {
-        if (service == null)
+    private Drive getService() throws IOException, BusinessException {
+        if (service == null) {
             if (!StringUtils.isBlank(pathKey)) {
                 GoogleClientSecrets clientSecrets = GoogleClientSecrets.load(GsonFactory.getDefaultInstance(),
                         new InputStreamReader(new FileInputStream(new java.io.File(pathKey))));
 
                 // Build flow and trigger user authorization request.
-                GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(HTTP_TRANSPORT, GsonFactory.getDefaultInstance(),
-                        clientSecrets, SCOPES).setDataStoreFactory(DATA_STORE_FACTORY).setAccessType("offline").build();
+                GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(httpTransport, GsonFactory.getDefaultInstance(),
+                        clientSecrets, SCOPES).setDataStoreFactory(fileDataStoreFactory).setAccessType("offline").build();
                 Credential credential = new AuthorizationCodeInstalledApp(flow, new LocalServerReceiver()).authorize("user");
 
-                service = new Drive.Builder(HTTP_TRANSPORT, JSON_FACTORY, credential).setApplicationName(APPLICATION_NAME).build();
+                service = new Drive.Builder(httpTransport, JSON_FACTORY, credential).setApplicationName(APPLICATION_NAME).build();
+            } else {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "pathKey is blank");
             }
+        }
+
         return service;
     }
 
@@ -103,8 +108,8 @@ public class GDGDrive implements IGestionDocumentalStrategy {
         ByteArrayOutputStream baos = null;
         try {
 
-            FileList result = getService().files().list().setQ("name='" + String.valueOf(dto.getId()) + "' and '" + directory + "' in parents")
-                    .setFields("files(id)").execute();
+            FileList result = getService().files().list().setQ("name='" + dto.getId() + "' and '" + directory + "' in parents").setFields("files(id)")
+                    .execute();
             List<File> files = result.getFiles();
             if (files != null && files.size() == 1) {
                 baos = new ByteArrayOutputStream();
@@ -117,7 +122,7 @@ public class GDGDrive implements IGestionDocumentalStrategy {
                 }
             }
         } catch (IOException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
         return baos != null ? baos.toByteArray() : null;
@@ -133,7 +138,7 @@ public class GDGDrive implements IGestionDocumentalStrategy {
             File file = getService().files().create(fileMetadata).setFields("id, description").execute();
             directory = file.getId();
         } catch (IOException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
         return directory;
     }
@@ -143,7 +148,6 @@ public class GDGDrive implements IGestionDocumentalStrategy {
         try {
             File fileMetadata = new File();
             fileMetadata.setName(String.valueOf(dto.getId()));
-            // fileMetadata.setOriginalFilename(dto.getName());
             StringBuilder sbuild = new StringBuilder();
             sbuild.append("Nombre: ").append(dto.getName()).append(" ; C").append(String.valueOf(dto.getCodCliente())).append("#");
             if (!StringUtils.isBlank(dto.getTipo())) {
@@ -152,36 +156,35 @@ public class GDGDrive implements IGestionDocumentalStrategy {
             fileMetadata.setDescription(sbuild.toString());
             fileMetadata.setParents(Arrays.asList(directory));
             InputStreamContent isc = new InputStreamContent("application/octet-streams", new ByteArrayInputStream(dto.getBinFichero()));
-            fileMetadata = getService().files().create(fileMetadata, isc).setFields("id,description,parents").execute();
-            // logger.info("persist : " + fileMetadata.getId());
+            getService().files().create(fileMetadata, isc).setFields("id,description,parents").execute();
         } catch (IOException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public void deleteFile(GestionDocumentalCCDTO dto) throws BusinessException {
         try {
-            FileList result = getService().files().list().setQ("name='" + String.valueOf(dto.getId()) + "' and '" + directory + "' in parents")
-                    .setFields("files(id)").execute();
+            FileList result = getService().files().list().setQ("name='" + dto.getId() + "' and '" + directory + "' in parents").setFields("files(id)")
+                    .execute();
             List<File> files = result.getFiles();
             if (files != null && files.size() == 1) {
                 getService().files().delete(files.get(0).getId()).execute();
             }
         } catch (IOException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public boolean exists(GestionDocumentalCCDTO dto) throws BusinessException {
         try {
-            FileList result = getService().files().list().setQ("name='" + String.valueOf(dto.getId()) + "' and '" + directory + "' in parents")
-                    .setFields("files(id)").execute();
+            FileList result = getService().files().list().setQ("name='" + dto.getId() + "' and '" + directory + "' in parents").setFields("files(id)")
+                    .execute();
             List<File> files = result.getFiles();
             return (files != null && files.size() > 1);
         } catch (IOException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 

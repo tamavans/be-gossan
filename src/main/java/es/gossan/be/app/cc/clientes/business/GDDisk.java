@@ -16,7 +16,6 @@ import es.gossan.common.utils.UtilsEnum;
 
 public class GDDisk implements IGestionDocumentalStrategy {
 
-    private static final long MAX = 10485760l;
     private String path = null;
 
     public GDDisk(String path) {
@@ -26,27 +25,26 @@ public class GDDisk implements IGestionDocumentalStrategy {
     @Override
     public byte[] readFile(GestionDocumentalCCDTO dto) throws BusinessException {
         File f = new File(path + File.separator + String.valueOf(dto.getId()));
-        if (f.length() <= MAX) {
-            try (FileInputStream fis = new FileInputStream(f)) {
-                return IOUtils.toByteArray(fis);
-            } catch (Exception e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
-            }
+
+        try (FileInputStream fis = new FileInputStream(f)) {
+            return IOUtils.toByteArray(fis);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
-        return null;
     }
 
     @Override
     public void persistFile(GestionDocumentalCCDTO dto) throws BusinessException {
         File file = new File(path + File.separator + String.valueOf(dto.getId()));
         if (file.exists()) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El fichero ya existe!");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                    String.format("El fichero %s ya existe", path + File.separator + String.valueOf(dto.getId())));
         }
 
         try (FileOutputStream fos = new FileOutputStream(file);) {
             fos.write(dto.getBinFichero());
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -56,12 +54,13 @@ public class GDDisk implements IGestionDocumentalStrategy {
             Path p = Paths.get(path + File.separator + String.valueOf(dto.getId()));
             if (Files.exists(p)) {
                 if (Files.isDirectory(p)) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No ES UN FICHERO");
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                            String.format("%s es un directorio", path + File.separator + String.valueOf(dto.getId())));
                 }
                 Files.delete(p);
             }
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -69,9 +68,8 @@ public class GDDisk implements IGestionDocumentalStrategy {
     public boolean exists(GestionDocumentalCCDTO dto) throws BusinessException {
         try {
             return Files.exists(Paths.get(path + File.separator + String.valueOf(dto.getId())));
-
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
