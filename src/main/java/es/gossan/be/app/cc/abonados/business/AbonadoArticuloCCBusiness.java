@@ -161,11 +161,11 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
 
             dto.setArticulo(dtoBD.getArticulo());
 
-            // Si originalmente fue definido un almacén no permitidos modificar las unidades
-            if (dtoBD.getCodAlmacen() != null)
+            // Si originalmente fue definido un almacén no permitidos modificar las unidades ni el almacén
+            if (dtoBD.getCodAlmacen() != null) {
                 dto.setNumUnidades(dtoBD.getNumUnidades());
-
-            dto.setCodAlmacen(dtoBD.getCodAlmacen());
+                dto.setCodAlmacen(dtoBD.getCodAlmacen());
+            }
 
             if (dto.getArticulo().getNumAtributos() != 0) {
                 dto.setRefArticulo(dtoBD.getRefArticulo());
