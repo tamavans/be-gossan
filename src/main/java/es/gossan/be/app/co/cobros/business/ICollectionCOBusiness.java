@@ -8,15 +8,17 @@ import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 
 public interface ICollectionCOBusiness {
 
-    Integer bfnDesAplicarPago(final CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
-
-    Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException, ApiException;
+    /**
+     * @param dto
+     * @return Identificador de Cartera generado o actualizado. Si no se crea o modificada ningún registro se devuelve un 0.
+     */
+    long desaplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
     int desaplicarPagoDevolucion(IntroCarteraCODTO dto, Double cargoPorDevolucion) throws BusinessException;
 
     void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
-    Integer desaplicarFacturaAbono(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
+    void desaplicarFacturaAbono(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 
     Double refinanciarDeuda(final CollectionsCODTO dto) throws BusinessException, RuleException;
 

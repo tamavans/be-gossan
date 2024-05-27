@@ -32,12 +32,12 @@ public class ControllerCOCollection {
     private IUtilsMessages utilsMessages;
 
     @PostMapping(path = "/desaplicar-pago")
-    public Integer bfnDesAplicarPago(@RequestBody CollectionsCODTO dto) {
+    public long bfnDesAplicarPago(@RequestBody CollectionsCODTO dto) {
         try {
             if (dto.getCodIntroCartera() == null) {
                 throw new UnprocessableEntity(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "codIntroCartera"));
             }
-            return collectionCOBusiness.bfnDesAplicarPago(dto);
+            return collectionCOBusiness.desaplicarPago(dto);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {

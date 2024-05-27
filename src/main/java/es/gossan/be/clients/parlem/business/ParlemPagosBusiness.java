@@ -182,7 +182,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
                 coDto.setCodIntroCartera(iIntroCartera.getCodIntroCartera());
                 coDto.setTxtObservaciones("Devolución Netsuite");
 
-                long res = collectionCOBusiness.desaplicarPago(coDto, true);
+                long res = collectionCOBusiness.desaplicarPago(coDto);
 
                 if (res == -1) { // Error
                     throw new RuleException("Error al desaplicar el movimiento");
