@@ -94,9 +94,7 @@ public class SpringSwaggerConfig {
     }
 
     private ApiInfo apiInfo(String nameAPI) {
-        return new ApiInfo(nameAPI, "----", "© Gossan Information Technologies SL", "Terms of service",
-                new Contact("Gossan ", "http://gossan.com/", "jmguti@gossan.es"), "License of API", "http://gossan.com/api/license",
-                Collections.emptyList());
+        return new ApiInfo(nameAPI, null, null, null, new Contact("Gossan ", null, "jmguti@gossan.es"), null, null, Collections.emptyList());
     }
 
     private ApiKey apiKey() {
