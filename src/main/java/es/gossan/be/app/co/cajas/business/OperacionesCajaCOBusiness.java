@@ -29,6 +29,7 @@ import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 
 @Component("operacionesCajaCOBusiness")
@@ -109,7 +110,7 @@ public class OperacionesCajaCOBusiness extends AdapterBasicBusiness<OperacionesC
             cabecera = cabecerasCajaCOBusiness.findById(dto.getCabecera());
             if (cabecera.getFecCierre() == null
                     && UtilsEnum.instance.limpiarFecha(cabecera.getFecApertura()).before(UtilsEnum.instance.limpiarFecha(new Date()))) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_VALIDACION_CIERRE_DIARIO,
                         sdf.format(cabecera.getFecApertura())));
             }

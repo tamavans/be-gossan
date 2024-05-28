@@ -15,8 +15,6 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.lucene.analysis.standard.ClassicAnalyzer;
@@ -56,8 +54,10 @@ import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
 import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import jakarta.annotation.PostConstruct;
 
 @Component("luceneIncidenceBusiness")
 @RequestScope
@@ -167,7 +167,8 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
                     fechaProcesar.setTime(maxFecIntroduccion);
 
                     while (!isIndexAllStop() && fechaProcesar.getTime().compareTo(minFecIntroduccion) >= 0) {
-                        logger.info("Index all incidence: Processing " + new SimpleDateFormat("dd/MM/yyyy").format(fechaProcesar.getTime()));
+                        logger.info("Index all incidence: Processing "
+                                + new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fechaProcesar.getTime()));
 
                         IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
 

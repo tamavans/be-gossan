@@ -60,7 +60,7 @@ public class MailBusiness implements IMailBusiness, Serializable {
 
     private static final Logger logger = Logger.getLogger(MailBusiness.class);
 
-    private static final SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss");
+    private static final SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME);
 
     public static final String TEMPLATE_MAIL_ERROR = "es/gossan/mail/seguimiento_interno.vm";
     public static final String TEMPLATE_PROCESO_FINALIZADO = "es/gossan/mail/notificacion_proceso_finalizado.vm";

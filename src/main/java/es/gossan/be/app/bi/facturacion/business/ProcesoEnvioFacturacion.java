@@ -210,7 +210,7 @@ public class ProcesoEnvioFacturacion {
                             fileLog += "_" + userName;
                         }
                         tokenInfo = " - Usuario: [" + userName + "] Esquema: [" + esquema + "] Hora: ["
-                                + new SimpleDateFormat("dd/MM/yyyy hh:mm").format(new Date()) + "]";
+                                + new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date()) + "]";
                     }
                 }
             } catch (Exception ex) {
@@ -265,7 +265,7 @@ public class ProcesoEnvioFacturacion {
                     pw.println(" ");
                     pw.println("Usuario: " + userName);
                     pw.println("Esquema: " + esquema);
-                    pw.println("Hora de Inicio: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm:SS").format(new Date())));
+                    pw.println("Hora de Inicio: " + (new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date())));
                     pw.println("LT: " + System.currentTimeMillis());
                     pw.println(
                             "--------------------------------------------------------------------------------------------------------------------------------------------------------------");

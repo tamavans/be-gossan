@@ -17,13 +17,14 @@ import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
 import es.gossan.common.dto.lucene.GosLuCliente;
+import es.gossan.common.utils.Constantes;
 
 public enum LuceneParserCustomer {
     get;
 
     private static Logger logger = Logger.getLogger(LuceneParserCustomer.class);
 
-    private SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+    private SimpleDateFormat dateFormat = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
     public Document documentFrom(ClienteCCDTO customer) {
 

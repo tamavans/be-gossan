@@ -18,6 +18,7 @@ import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.mail.MailDTO;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.it.atenea.ITimeOutNotification;
 import es.gossan.it.atenea.model.line.create.CreateAdditionalLine;
@@ -56,7 +57,7 @@ public class TimeOutNotificationImpl implements ITimeOutNotification {
 
         Map<String, Object> data = new HashMap<>();
         Map<String, String> values = new HashMap<>();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME);
         data.put("title",
                 "Timeout ATENEA : Se ha recibido un timeout por parte de ATENEA a las " + sdf.format(new Date()) + " en la siguiente solicitud");
         data.put("values", values);

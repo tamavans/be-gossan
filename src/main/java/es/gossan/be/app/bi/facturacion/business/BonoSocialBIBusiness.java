@@ -25,6 +25,7 @@ import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.utils.Constantes;
 
 @Component("bonoSocialBIBusiness")
 @RequestScope
@@ -148,7 +149,7 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
 
     private Date toDate(String dateAsString) throws BonoSocialException {
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             return sdf.parse(dateAsString);
         } catch (Exception e) {
             logger.info("toDate " + dateAsString, e);

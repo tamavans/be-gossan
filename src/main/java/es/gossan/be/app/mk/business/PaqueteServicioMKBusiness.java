@@ -21,6 +21,7 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 
@@ -89,14 +90,14 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
 
         if (item != null) {
             if (item.getFecHasta() == null) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(utilsMessages.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                 DecimalFormat df = new DecimalFormat(GosFormatter.Numerics.DEF_DECIMAL_FORMATO);
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PAQUETE_SERVICIO_VIGENCIA_SOLAPE_SERV,
                         sdf.format(item.getFecDesde()), df.format(item.getImpPrecio()), dto.getServicio().getName()));
                 // Hay un servicio vigente desde {0} con un coste {1}
             } else {
                 if (UtilsEnum.instance.compararFechas(dto.getFecDesde(), item.getFecHasta()) <= 0) {
-                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                    SimpleDateFormat sdf = new SimpleDateFormat(utilsMessages.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                     DecimalFormat df = new DecimalFormat(GosFormatter.Numerics.DEF_DECIMAL_FORMATO);
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PAQUETE_SERVICIO_VIGENCIA_SOLAPE_FEC_HASTA,
                             sdf.format(item.getFecHasta()), df.format(item.getImpPrecio()), dto.getServicio().getName()));
@@ -106,7 +107,8 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
                         if (UtilsEnum.instance.compararFechas(dto.getFecDesde(), dto.getServicio().getFecDesde()) < 0
                                 || (dto.getServicio().getFecHasta() != null
                                         && UtilsEnum.instance.compararFechas(dto.getFecDesde(), dto.getServicio().getFecHasta()) > 0)) {
-                            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                            SimpleDateFormat sdf = new SimpleDateFormat(
+                                    utilsMessages.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PAQUETE_SERVICIO_VIGENCIA_ALTA_SERV,
                                     sdf.format(dto.getServicio().getFecDesde()),
                                     dto.getServicio().getFecHasta() != null ? sdf.format(dto.getServicio().getFecHasta()) : ""
@@ -120,8 +122,8 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
 
         if (dto.getFecDesde() == null) {
             try {
-                dto.setFecDesde(
-                        new SimpleDateFormat("dd/MM/yyyy").parse("01/01/" + String.valueOf((new GregorianCalendar()).get(GregorianCalendar.YEAR))));
+                dto.setFecDesde(new SimpleDateFormat(Constantes.DateFormat.SHORT)
+                        .parse("01/01/" + String.valueOf((new GregorianCalendar()).get(GregorianCalendar.YEAR))));
             } catch (Exception ex) {
                 dto.setFecDesde(new Date());
             }
@@ -205,7 +207,7 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
 
         if (item.getFecHasta() != null) {
             if (UtilsEnum.instance.compararFechas(dto.getFecDesde(), item.getFecHasta()) <= 0) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(utilsMessages.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                 DecimalFormat df = new DecimalFormat(GosFormatter.Numerics.DEF_DECIMAL_FORMATO);
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PAQUETE_SERVICIO_VIGENCIA_SOLAPE_FEC_HASTA,
                         sdf.format(item.getFecHasta()), df.format(item.getImpPrecio()), dto.getServicio().getName()));
@@ -251,7 +253,7 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
         }
 
         if (UtilsEnum.instance.compararFechas(dto.getFecOperacion(), dto.getFecDesde()) < 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(utilsMessages.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
             throw new RuleException(
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PAQUETE_SERVICIO_VIGENCIA_DELETE, sdf.format(dto.getFecOperacion())));
             // No se puede aplicar una baja antes de la fecha de inicio del servicio {0}

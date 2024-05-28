@@ -31,6 +31,7 @@ import es.gossan.common.dto.app.re.informes.PlanTarifExportDTO;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 
 @Component("planTarifRABusiness")
 @RequestScope
@@ -73,7 +74,7 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PrintWriter pwriter = new PrintWriter(baos);
         StreamDTO stdto = null;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         DecimalFormat df = new DecimalFormat("#,###,##0.0000");
         // TODO: Pendiente verificar si sCodTipTarifa realmente es indTarificacion???
 

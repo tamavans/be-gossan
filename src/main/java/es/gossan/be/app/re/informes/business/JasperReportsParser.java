@@ -30,6 +30,7 @@ import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.dto.app.re.informes.FieldTypeParser;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.core.ItemDTO;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsMessagesEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
@@ -48,7 +49,7 @@ public class JasperReportsParser implements IReportingParser {
     private static final Logger logger = Logger.getLogger(JasperReportsParser.class);
     private static final String JASPER_MESSAGE = "es.gosbilling.jasper.";
     private InputStream istream;
-    private SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+    private SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
     // private ContextApp contextApp;
     private IUtilsMessages utilsMessages;

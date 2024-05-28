@@ -11,9 +11,11 @@ import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Font;
 
+import es.gossan.common.utils.Constantes;
+
 public class DateCellStyle implements IStyle {
 
-    private static final String DATE_FORMATTER = "dd/mm/yyyy";
+    private static final String DATE_FORMATTER = Constantes.DateFormat.SHORT;
 
     private Font basicFont;
     private HSSFCellStyle styleDate;
