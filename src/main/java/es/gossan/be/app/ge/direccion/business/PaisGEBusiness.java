@@ -39,8 +39,8 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
 
     @Override
     @Autowired(required = true)
-    public void setDao(PaisGEMapper paisGEDO) {
-        super.setDao(paisGEDO);
+    public void setDao(PaisGEMapper paisGEDAO) {
+        super.setDao(paisGEDAO);
     }
 
     @Override
