@@ -36,8 +36,8 @@ public class AtributosBusiness extends AdapterBasicBusiness<AtributosDTO, Atribu
 
     @Override
     @Autowired(required = true)
-    public void setDao(AtributosMapper atributosDAO) {
-        super.setDao(atributosDAO);
+    public void setDao(AtributosMapper atributosCCDAO) {
+        super.setDao(atributosCCDAO);
     }
 
     @Override

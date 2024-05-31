@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.web.context.ContextLoader;
+import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.mapper.AbonadosBIMapper;
@@ -229,17 +230,22 @@ public class SpringJDBCConfig {
 
     public SpringJDBCConfig() {
         System.out.println("------------------ SpringJDBCConfig ------------------");
-        System.out.println("------------------");
-        System.out.println("------------------");
-        System.out.println("------------------");
+        for (int i = 0; i < 3; i++)
+            System.out.println("------------------");
     }
 
+    /**
+     * Conexiones a la bases de datos.
+     */
     @Bean(name = "dataSource")
     @Scope("prototype")
     public DataSource getDataSource() {
         return createTXManger().getDataSource();
     }
 
+    /**
+     * Genera un DataSourceTransactionManager para gestionar las transacciones con la BD.
+     */
     @Bean(name = "txManager")
     @Scope("prototype")
     public DataSourceTransactionManager createTXManger() {
@@ -262,9 +268,13 @@ public class SpringJDBCConfig {
             case PERFIL_TRECE:
             case PERFIL_CATORCE:
             case PERFIL_QUINCE:
-                // System.out.println(Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id()));
-                return (DataSourceTransactionManager) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id()));
+                WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+                if (webApplicationContext == null) {
+                    return null;
+                } else {
+                    return (DataSourceTransactionManager) webApplicationContext
+                            .getBean(Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id()));
+                }
             default:
                 return null;
         }
@@ -273,9 +283,18 @@ public class SpringJDBCConfig {
     @Bean(name = "jdbcTemplate")
     @Scope("prototype")
     public JdbcTemplate getJDBCTemplate() {
-        return new JdbcTemplate(createTXManger().getDataSource());
+        DataSourceTransactionManager dataSourceTransactionManager = createTXManger();
+
+        if (dataSourceTransactionManager == null || dataSourceTransactionManager.getDataSource() == null) {
+            return null;
+        } else {
+            return new JdbcTemplate(dataSourceTransactionManager.getDataSource());
+        }
     }
 
+    /**
+     * Genera un SqlSessionFactory necesaria por MyBatis para operar con la BD.
+     */
     private SqlSessionFactory getSSFactoryByProfile() {
         ConnectionProfile profile = contextApp.getProfile();
 
@@ -296,8 +315,13 @@ public class SpringJDBCConfig {
             case PERFIL_TRECE:
             case PERFIL_CATORCE:
             case PERFIL_QUINCE:
-                return (SqlSessionFactory) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.MYBATIS_SSFACTORY + String.valueOf(profile.id()));
+                WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+                if (webApplicationContext == null) {
+                    return null;
+                } else {
+                    return (SqlSessionFactory) webApplicationContext
+                            .getBean(Constantes.ContextObjectName.MYBATIS_SSFACTORY + String.valueOf(profile.id()));
+                }
             default:
                 return null;
         }
@@ -305,21 +329,9 @@ public class SpringJDBCConfig {
     }
 
     private <M> M getMapper(final Class<M> classMapper) {
-        // no soporta cierre manual
-        @SuppressWarnings("resource")
         SqlSessionTemplate sessionTemplate = new SqlSessionTemplate(getSSFactoryByProfile());
         return sessionTemplate.getMapper(classMapper);
     }
-
-    /*
-     * @Bean(name = "paramGSDAO")
-     * 
-     * @RequestScope public ParamGSMapper createParamGSDAO() { return getMapper(ParamGSMapper.class); }
-     * 
-     * @Bean(name = "indexClienteCCDAO")
-     * 
-     * @RequestScope public IndexClienteCCMapper createIndexClienteCCDAO() { return getMapper(IndexClienteCCMapper.class); }
-     */
 
     @Bean(name = "abonadoArticuloCCDAO")
     @RequestScope
@@ -399,73 +411,73 @@ public class SpringJDBCConfig {
         return getMapper(ProvisionRAMapper.class);
     }
 
-    @Bean(name = "iVAlmacenCCDAO")
+    @Bean(name = "ivAlmacenCCDAO")
     @RequestScope
     public IVAlmacenCCMapper createIVAlmacenCCDAO() {
         return getMapper(IVAlmacenCCMapper.class);
     }
 
-    @Bean(name = "iVArticulosCCDAO")
+    @Bean(name = "ivArticulosCCDAO")
     @RequestScope
     public IVArticulosCCMapper createIVArticulosCCDAO() {
         return getMapper(IVArticulosCCMapper.class);
     }
 
-    @Bean(name = "iVCATArticulosCCDAO")
+    @Bean(name = "ivCATArticulosCCDAO")
     @RequestScope
     public IVCATArticulosCCMapper createIVCATArticulosCCDAO() {
         return getMapper(IVCATArticulosCCMapper.class);
     }
 
-    @Bean(name = "iVCTOAbonadoCCDAO")
+    @Bean(name = "ivCTOAbonadoCCDAO")
     @RequestScope
     public IVCTOAbonadoCCMapper createIVCTOAbonadoCCDAO() {
         return getMapper(IVCTOAbonadoCCMapper.class);
     }
 
-    @Bean(name = "iVCTOCCDAO")
+    @Bean(name = "ivCTOCCDAO")
     @RequestScope
     public IVCTOCCMapper createIVCTOCCDAO() {
         return getMapper(IVCTOCCMapper.class);
     }
 
-    @Bean(name = "iVCTOModeloCCDAO")
+    @Bean(name = "ivCTOModeloCCDAO")
     @RequestScope
     public IVCTOModeloCCMapper createIVCTOModeloCCDAO() {
         return getMapper(IVCTOModeloCCMapper.class);
     }
 
-    @Bean(name = "iVCTOTipoInstalacionCCDAO")
+    @Bean(name = "ivCTOTipoInstalacionCCDAO")
     @RequestScope
     public IVCTOTipoInstalacionCCMapper createIVCTOTipoInstalacionCCDAO() {
         return getMapper(IVCTOTipoInstalacionCCMapper.class);
     }
 
-    @Bean(name = "iVOrdenesCCDAO")
+    @Bean(name = "ivOrdenesCCDAO")
     @RequestScope
     public IVOrdenesCCMapper createIVOrdenesCCDAO() {
         return getMapper(IVOrdenesCCMapper.class);
     }
 
-    @Bean(name = "iVOrdenListaCCDAO")
+    @Bean(name = "ivOrdenListaCCDAO")
     @RequestScope
     public IVOrdenListaCCMapper createIVOrdenListaCCDAO() {
         return getMapper(IVOrdenListaCCMapper.class);
     }
 
-    @Bean(name = "iVProveedorCCDAO")
+    @Bean(name = "ivProveedorCCDAO")
     @RequestScope
     public IVProveedorCCMapper createIVProveedorCCDAO() {
         return getMapper(IVProveedorCCMapper.class);
     }
 
-    @Bean(name = "iVStocksAtributosCCDAO")
+    @Bean(name = "ivStocksAtributosCCDAO")
     @RequestScope
     public IVStocksAtributosCCMapper createIVStocksAtributosCCDAO() {
         return getMapper(IVStocksAtributosCCMapper.class);
     }
 
-    @Bean(name = "iVStocksCCDAO")
+    @Bean(name = "ivStocksCCDAO")
     @RequestScope
     public IVStocksCCMapper createIVStocksCCDAO() {
         return getMapper(IVStocksCCMapper.class);
@@ -711,13 +723,13 @@ public class SpringJDBCConfig {
         return getMapper(CuadrantesDescuentoMKMapper.class);
     }
 
-    @Bean(name = "gRPServicioConceptoDAO")
+    @Bean(name = "grpServicioConceptoDAO")
     @RequestScope
     public GRPServicioConceptoMapper createGRPServicioConceptoDAO() {
         return getMapper(GRPServicioConceptoMapper.class);
     }
 
-    @Bean(name = "gRPServicioBIDAO")
+    @Bean(name = "grpServicioBIDAO")
     @RequestScope
     public GRPServicioBIMapper createGRPServicioBIDAO() {
         return getMapper(GRPServicioBIMapper.class);
@@ -993,7 +1005,7 @@ public class SpringJDBCConfig {
         return getMapper(CarrierRAMapper.class);
     }
 
-    @Bean(name = "cDRClaseRADAO")
+    @Bean(name = "cdrClaseRADAO")
     @RequestScope
     public CDRClaseRAMapper createCDRClaseRADAO() {
         return getMapper(CDRClaseRAMapper.class);
@@ -1077,12 +1089,6 @@ public class SpringJDBCConfig {
         return getMapper(LogCCMapper.class);
     }
 
-    @Bean(name = "logNotificacionCCDAO")
-    @RequestScope
-    public LogNotificacionCCMapper createLogNotificacionCCDAO() {
-        return getMapper(LogNotificacionCCMapper.class);
-    }
-
     @Bean(name = "asignacionesSPDAO")
     @RequestScope
     public AsignacionesSPMapper createAsignacionesSPDAO() {
@@ -1095,19 +1101,19 @@ public class SpringJDBCConfig {
         return getMapper(AsignacionesUsuariosSPMapper.class);
     }
 
-    @Bean(name = "atributosDAO")
+    @Bean(name = "atributosCCDAO")
     @RequestScope
     public AtributosMapper createAtributosDAO() {
         return getMapper(AtributosMapper.class);
     }
 
-    @Bean(name = "bKInformesREDAO")
+    @Bean(name = "bkInformesREDAO")
     @RequestScope
     public BKInformesREMapper createBKInformesREDAO() {
         return getMapper(BKInformesREMapper.class);
     }
 
-    @Bean(name = "cATClienteDAO")
+    @Bean(name = "catClienteDAO")
     @RequestScope
     public CATClienteMapper createCATClienteDAO() {
         return getMapper(CATClienteMapper.class);
@@ -1119,7 +1125,7 @@ public class SpringJDBCConfig {
         return getMapper(EstadosSPMapper.class);
     }
 
-    @Bean(name = "gRPImpresionDAO")
+    @Bean(name = "grpImpresionDAO")
     @RequestScope
     public GRPImpresionMapper createGRPImpresionDAO() {
         return getMapper(GRPImpresionMapper.class);
@@ -1209,24 +1215,6 @@ public class SpringJDBCConfig {
         return getMapper(ServicioMasmovilExternalClientPRMapper.class);
     }
 
-    @Bean(name = "servicioPTVZapiPRDAO")
-    @RequestScope
-    public ServicioPTVZapiPRMapper createServicioPTVZapiPRDAO() {
-        return getMapper(ServicioPTVZapiPRMapper.class);
-    }
-
-    @Bean(name = "servicioFinetworkPRDAO")
-    @RequestScope
-    public ServicioFinetworkPRMapper createServicioFinetworkPRDAO() {
-        return getMapper(ServicioFinetworkPRMapper.class);
-    }
-
-    @Bean(name = "servicioOpenmovilPRDAO")
-    @RequestScope
-    public ServicioOpencablePRMapper createServicioOpenmovilPRDAO() {
-        return getMapper(ServicioOpencablePRMapper.class);
-    }
-
     @Bean(name = "servicioPTVMovilPRDAO")
     @RequestScope
     public ServicioPTVMovilPRMapper createServicioPTVMovilPRDAO() {
@@ -1245,7 +1233,7 @@ public class SpringJDBCConfig {
         return getMapper(ServicioPTVFtthPRMapper.class);
     }
 
-    @Bean(name = "iPTVPRDAO")
+    @Bean(name = "iptvPRDAO")
     @RequestScope
     public IPTVPRMapper createIPTVPRDAO() {
         return getMapper(IPTVPRMapper.class);
@@ -1269,13 +1257,7 @@ public class SpringJDBCConfig {
         return getMapper(ProvisionPRMapper.class);
     }
 
-    @Bean(name = "ipdLogPRDAO")
-    @RequestScope
-    public IPDLogPRMapper createIPDLogPRDAO() {
-        return getMapper(IPDLogPRMapper.class);
-    }
-
-    @Bean(name = "sIILogManualPRDAO")
+    @Bean(name = "siiLogManualPRDAO")
     @RequestScope
     public SIILogManualPRMapper createSIILogManualPRDAO() {
         return getMapper(SIILogManualPRMapper.class);
@@ -1365,7 +1347,7 @@ public class SpringJDBCConfig {
         return getMapper(IncidenciasSPMapper.class);
     }
 
-    @Bean(name = "pDARertornoSPDAO")
+    @Bean(name = "pdaRertornoSPDAO")
     @RequestScope
     public PDARertornoSPMapper createPDARertornoSPDAO() {
         return getMapper(PDARertornoSPMapper.class);
@@ -1435,12 +1417,6 @@ public class SpringJDBCConfig {
     @RequestScope
     public PatDescuLlamMKRAMapper createPatDescuLlamMKRADAO() {
         return getMapper(PatDescuLlamMKRAMapper.class);
-    }
-
-    @Bean(name = "servicioProvisionMKDAO")
-    @RequestScope
-    public ServicioProvisionMKMapper createServiciosProvisionMKDAO() {
-        return getMapper(ServicioProvisionMKMapper.class);
     }
 
     @Bean(name = "planTarifRADAO")
@@ -1521,9 +1497,48 @@ public class SpringJDBCConfig {
         return getMapper(QueueMQMapper.class);
     }
 
-    /*
-     * Clientes
-     */
+    // ================================
+    // Exclusivos be-gossan
+    // ================================
+    @Bean(name = "logNotificacionCCDAO")
+    @RequestScope
+    public LogNotificacionCCMapper createLogNotificacionCCDAO() {
+        return getMapper(LogNotificacionCCMapper.class);
+    }
+
+    @Bean(name = "servicioPTVZapiPRDAO")
+    @RequestScope
+    public ServicioPTVZapiPRMapper createServicioPTVZapiPRDAO() {
+        return getMapper(ServicioPTVZapiPRMapper.class);
+    }
+
+    @Bean(name = "servicioFinetworkPRDAO")
+    @RequestScope
+    public ServicioFinetworkPRMapper createServicioFinetworkPRDAO() {
+        return getMapper(ServicioFinetworkPRMapper.class);
+    }
+
+    @Bean(name = "servicioOpenmovilPRDAO")
+    @RequestScope
+    public ServicioOpencablePRMapper createServicioOpenmovilPRDAO() {
+        return getMapper(ServicioOpencablePRMapper.class);
+    }
+
+    @Bean(name = "ipdLogPRDAO")
+    @RequestScope
+    public IPDLogPRMapper createIPDLogPRDAO() {
+        return getMapper(IPDLogPRMapper.class);
+    }
+
+    @Bean(name = "servicioProvisionMKDAO")
+    @RequestScope
+    public ServicioProvisionMKMapper createServiciosProvisionMKDAO() {
+        return getMapper(ServicioProvisionMKMapper.class);
+    }
+
+    // ================================
+    // Clientes
+    // ================================
     @Bean(name = "avatelDatosClientesAbonadosPorComercialDAO")
     @RequestScope
     public AvatelDatosClientesAbonadosPorComercialMapper avatelDatosClientesAbonadosPorComercialDAO() {

@@ -26,7 +26,7 @@ public class IVStocksAtributosCCBusinessTest {
     private IVStocksAtributosCCBusiness iVStocksAtributosCCBusiness;
 
     @Mock
-    private IVStocksAtributosCCMapper iVStocksAtributosCCDAO;
+    private IVStocksAtributosCCMapper ivStocksAtributosCCDAO;
 
     @Mock
     private IVOrdenesCCMapper ivOrdenesCCDAO;

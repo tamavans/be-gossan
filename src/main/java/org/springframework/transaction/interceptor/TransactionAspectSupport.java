@@ -359,12 +359,6 @@ public abstract class TransactionAspectSupport implements BeanFactoryAware, Init
     }
 
     private PlatformTransactionManager determineQualifiedTransactionManager(String qualifier) {
-        // PlatformTransactionManager txManager = this.transactionManagerCache.get(qualifier);
-        // if (txManager == null) {
-        // txManager = BeanFactoryAnnotationUtils.qualifiedBeanOfType(this.beanFactory, PlatformTransactionManager.class, qualifier);
-        // this.transactionManagerCache.putIfAbsent(qualifier, txManager);
-        // }
-        // return txManager;
         return BeanFactoryAnnotationUtils.qualifiedBeanOfType(this.beanFactory, PlatformTransactionManager.class, qualifier);
     }
 
