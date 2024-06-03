@@ -62,3 +62,12 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
                (SELECT *
                   FROM VERSIONES
                  WHERE VERSION = '3.0');
+                 
+INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
+    SELECT G.ID, 'EDITAR_FECHA_CARGO_PAGO_MANUAL'
+      FROM GROUPS G
+     WHERE     NOT EXISTS
+                   (SELECT *
+                      FROM GROUP_AUTHORITIES
+                     WHERE     GROUP_ID = G.ID
+                           AND AUTHORITY = 'EDITAR_FECHA_CARGO_PAGO_MANUAL');

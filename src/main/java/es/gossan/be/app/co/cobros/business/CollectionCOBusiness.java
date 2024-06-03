@@ -1491,6 +1491,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         Date fechaUtil = fecCargo;
         Instant instant = fechaUtil.toInstant();
         LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+        
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.EDITAR_FECHA_CARGO_PAGO_MANUAL) && !fechaLocalDate.isEqual(LocalDate.now())) {
+        	throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        }
 
         if (fechaLocalDate.isAfter(LocalDate.now())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));
