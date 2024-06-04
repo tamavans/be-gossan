@@ -42,6 +42,7 @@ import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
@@ -64,7 +65,6 @@ import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
 import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.dto.mail.MailDTO;
-import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
@@ -184,7 +184,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
     @GetMapping(path = "/find4Home")
     public List<IncidenciasPasosSPDTO> obtenerPorID() {
         try {
-            UserDTO user = contextApp.getUser();
+            GosUserDTO user = contextApp.getUser();
             List<AsignacionesSPDTO> asignaciones = null;
             List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness.find(new AsignacionesUsuariosSPDTO(null, user.getUsername()));
             if (asigusu != null && !asigusu.isEmpty()) {

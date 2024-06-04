@@ -18,20 +18,20 @@ import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.conn.ConnectionProfile;
+import es.gossan.common.utils.conn.ConnectionProfileEnum;
 
 @Configuration
 public class LleidaNetConnectionFactory {
 
     private static final Logger logger = Logger.getLogger(LleidaNetConnectionFactory.class);
 
-    private static final Map<ConnectionProfile, LleidaNetConnector> cache;
+    private static final Map<ConnectionProfileEnum, LleidaNetConnector> cache;
 
     @Autowired
     private ContextApp contextApp;
 
     static {
-        cache = new TreeMap<ConnectionProfile, LleidaNetConnector>();
+        cache = new TreeMap<ConnectionProfileEnum, LleidaNetConnector>();
     }
 
     @Bean

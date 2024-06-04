@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.security.business.GossanUserDetailsBusiness;
+import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.be.security.dto.GosUserDTO;
-import es.gossan.common.dto.security.UserDTO;
+import es.gossan.be.security.dto.GosUserControllerDTO;
 import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
 
@@ -24,17 +24,17 @@ public class ControllerUserData {
     @Autowired
     private ContextApp contextApp;
     @Autowired
-    private GossanUserDetailsBusiness userDetailsService;
+    private GossanUserOracleDetailsManagerImpl gossanUserDetailsManager;
 
     @PostMapping(path = "/passwd/{oldPasswd}")
-    public void updatePasswd(@RequestBody UserDTO user, @PathVariable String oldPasswd) {
-        userDetailsService.changePassword(oldPasswd, user.getPassword());
+    public void updatePasswd(@RequestBody GosUserControllerDTO user, @PathVariable String oldPasswd) {
+        gossanUserDetailsManager.changePassword(oldPasswd, user.getPassword());
     }
 
     @PostMapping(path = "/personalData")
-    public void updatePersonalData(@RequestBody UserDTO user) {
+    public void updatePersonalData(@RequestBody GosUserControllerDTO user) {
         GosUserDTO guser = contextApp.getUser();
-        userDetailsService.updatePersonalNameFormUser(guser.getUsername(), user.getPersonalName());
+        gossanUserDetailsManager.updatePersonalNameFormUser(guser.getUsername(), user.getPersonalName());
     }
 
 }

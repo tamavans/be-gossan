@@ -33,6 +33,7 @@ import es.gossan.be.excel.IExcelFacade;
 import es.gossan.be.excel.ParserResultadosQueryToLibroExcelDTOEnum;
 import es.gossan.be.excel.dto.LibroExcelDTO;
 import es.gossan.be.security.GosSecurity;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
 import es.gossan.common.dto.app.ge.query.ParserQueryEnum;
@@ -46,7 +47,6 @@ import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.dto.app.re.informes.FieldTypeParser;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.security.DomainDTO;
-import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.dto.system.ColumnModel;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
@@ -291,7 +291,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
 
             for (FieldItemDTO paramLoop : queryParamList) {
                 if (StringUtils.equalsIgnoreCase(ReportingBusiness.PARAMETRO_DOMINIO, paramLoop.getName())) {
-                    UserDTO gu = contextApp.getUser();
+                    GosUserDTO gu = contextApp.getUser();
                     FieldItemDTO fieldItem = new FieldItemDTO();
                     fieldItem.setName(Constantes.App.PARAMETRO_DOMINIO);
                     if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {

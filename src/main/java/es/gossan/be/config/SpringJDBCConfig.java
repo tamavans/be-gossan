@@ -219,7 +219,7 @@ import es.gossan.be.mq.mapper.QueueMQMapper;
 import es.gossan.be.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.be.system.param.mapper.ParamGSMapper;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.conn.ConnectionProfile;
+import es.gossan.common.utils.conn.ConnectionProfileEnum;
 
 @Configuration
 @ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)
@@ -249,7 +249,7 @@ public class SpringJDBCConfig {
     @Bean(name = "txManager")
     @Scope("prototype")
     public DataSourceTransactionManager createTXManger() {
-        ConnectionProfile profile = contextApp.getProfile();
+        ConnectionProfileEnum profile = contextApp.getProfile();
 
         switch (profile) {
             case DEFAULT:
@@ -296,7 +296,7 @@ public class SpringJDBCConfig {
      * Genera un SqlSessionFactory necesaria por MyBatis para operar con la BD.
      */
     private SqlSessionFactory getSSFactoryByProfile() {
-        ConnectionProfile profile = contextApp.getProfile();
+        ConnectionProfileEnum profile = contextApp.getProfile();
 
         switch (profile) {
             case DEFAULT:

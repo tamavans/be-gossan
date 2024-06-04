@@ -22,9 +22,9 @@ import es.gossan.be.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
 import es.gossan.common.dto.app.sp.pda.GeoPositionPDASPDTO;
-import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
@@ -58,7 +58,7 @@ public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASP
     @PostMapping(path = "/tech")
     public GeoPositionPDASPDTO create(@RequestBody GeoPositionPDASPDTO dto) {
         try {
-            UserDTO user = contextApp.getUser();
+            GosUserDTO user = contextApp.getUser();
             List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness.find(new AsignacionesUsuariosSPDTO(null, user.getUsername()));
             if (asigusu != null && !asigusu.isEmpty()) {
                 dto.setCodTecnico(asigusu.get(0).getAsignacion().getId());

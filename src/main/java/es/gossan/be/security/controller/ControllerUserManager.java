@@ -2,10 +2,10 @@ package es.gossan.be.security.controller;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,15 +18,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.security.business.GossanUserDetailsBusiness;
+import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.be.security.dto.GosUserControllerDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.dto.security.GroupDTO;
-import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.dto.security.UserNodeData;
 import es.gossan.common.utils.BEURI;
 import springfox.documentation.annotations.ApiIgnore;
@@ -38,71 +37,79 @@ import springfox.documentation.annotations.ApiIgnore;
 public class ControllerUserManager {
 
     @Autowired
-    private GossanUserDetailsBusiness userDetailsService;
+    private GossanUserOracleDetailsManagerImpl gossanUserDetailsManager;
 
     @PostMapping(path = "/user/")
-    public void createUser(@RequestBody UserDTO user) {
+    public void createUser(@RequestBody GosUserControllerDTO user) {
         try {
-            userDetailsService.createUser(user);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
+            gossanUserDetailsManager.createUser(user.toGosUserDTO());
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof RuleException re) {
+                throw new UnprocessableEntity(re.getMessage());
+            } else if (e.getCause() instanceof ApiException ae) {
+                throw new UnprocessableEntity(ae.getMessage(), ae);
+            } else {
+                throw new InternalErrorException();
+            }
         } catch (Exception ex) {
             throw new InternalErrorException();
         }
     }
 
     @PutMapping(path = "/user/")
-    public void updateExtendsUser(@RequestBody UserDTO user) {
+    public void updateExtendsUser(@RequestBody GosUserControllerDTO user) {
         try {
-            userDetailsService.updateExtendsUser(GosUserDTO.build(user));
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
+            gossanUserDetailsManager.updateExtendsUser(user.toGosUserDTO());
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof ApiException ae) {
+                throw new UnprocessableEntity(ae.getMessage(), ae);
+            } else {
+                throw new InternalErrorException();
+            }
         } catch (Exception ex) {
             throw new InternalErrorException();
         }
     }
 
     @GetMapping(path = "/user/find-user-name/{username}")
-    public UserDTO findUserByUserName(@PathVariable String username) {
-        GosUserDTO gUser = userDetailsService.findUserByUserName(username);
-        if (gUser != null) {
-            return gUser.toUserDTO();
+    public GosUserControllerDTO findUserByUserName(@PathVariable String username) {
+        GosUserDTO gosUser = gossanUserDetailsManager.findUserByUserName(username);
+        if (gosUser != null) {
+            return new GosUserControllerDTO(gosUser);
         }
         return null;
     }
 
     @PostMapping(path = "/user/find")
     public List<UserNodeData> findUser(@RequestBody UserNodeData filtro) {
-        return userDetailsService.findUser(filtro);
+        return gossanUserDetailsManager.findUser(filtro);
     }
 
     @GetMapping(path = "/user/find-all")
-    public List<UserDTO> findAllUserNames() {
-        return userDetailsService.findAllUserNames().stream().map(u -> u.toUserDTO()).collect(Collectors.toList());
+    public List<GosUserControllerDTO> findAllUserNames() {
+        return gossanUserDetailsManager.findAllUserNames().stream().map(GosUserControllerDTO::new).toList();
     }
 
     @DeleteMapping(path = "/user/{username}")
     public void deleteUser(@PathVariable String username) {
-        userDetailsService.deleteUser(username);
+        gossanUserDetailsManager.deleteUser(username);
     }
 
     /** AUTH | GRUPOS **/
     @PostMapping(path = "/grupo/")
     public void createGroup(@RequestBody GroupDTO groupDTO) {
-        userDetailsService.createGroup(groupDTO.getGroup(), new ArrayList<>());
+        gossanUserDetailsManager.createGroup(groupDTO.getGroup(), new ArrayList<>());
     }
 
     @GetMapping(path = "/grupo/names")
     public List<String> findAllGroups() {
-        return userDetailsService.findAllGroups();
+        return gossanUserDetailsManager.findAllGroups();
     }
 
     @GetMapping(path = "/grupo/{grupo}/authorities")
     public List<String> findGroupAuthorities(@PathVariable String grupo) {
         List<String> authList = new ArrayList<>();
-        List<GrantedAuthority> grantedAuthList = userDetailsService.findGroupAuthorities(grupo);
+        List<GrantedAuthority> grantedAuthList = gossanUserDetailsManager.findGroupAuthorities(grupo);
         if (grantedAuthList != null && !grantedAuthList.isEmpty())
             for (GrantedAuthority ga : grantedAuthList) {
                 authList.add(ga.getAuthority());
@@ -113,95 +120,95 @@ public class ControllerUserManager {
 
     @DeleteMapping(path = "/grupo/{grupo}")
     public void deleteGroup(@PathVariable String grupo) {
-        userDetailsService.deleteGroup(grupo);
+        gossanUserDetailsManager.deleteGroup(grupo);
     }
 
     @DeleteMapping(path = "/grupo/{grupo}/user/{username}")
-    public void removeUserFromGroup(@PathVariable String username, @PathVariable String grupo) throws BusinessException, RuleException {
-        userDetailsService.removeUserFromGroup(username, grupo);
+    public void removeUserFromGroup(@PathVariable String username, @PathVariable String grupo) {
+        gossanUserDetailsManager.removeUserFromGroup(username, grupo);
     }
 
     @DeleteMapping(path = "/grupo/{grupo}/auth/{auth}")
-    public void removeGroupAuthority(@PathVariable String auth, @PathVariable String grupo) throws BusinessException, RuleException {
-        userDetailsService.removeGroupAuthority(grupo, new SimpleGrantedAuthority(auth));
+    public void removeGroupAuthority(@PathVariable String auth, @PathVariable String grupo) {
+        gossanUserDetailsManager.removeGroupAuthority(grupo, new SimpleGrantedAuthority(auth));
 
     }
 
     @PostMapping(path = "/grupo/{grupo}/user/{user}")
-    public void addUserToGroup(@PathVariable String user, @PathVariable String grupo) throws BusinessException, RuleException {
-        userDetailsService.addUserToGroup(user, grupo);
+    public void addUserToGroup(@PathVariable String user, @PathVariable String grupo) {
+        gossanUserDetailsManager.addUserToGroup(user, grupo);
     }
 
     @PostMapping(path = "/grupo/{grupo}/auth/{auth}")
-    public void addGroupAuthority(@PathVariable String grupo, @PathVariable String auth) throws BusinessException, RuleException {
-        userDetailsService.addGroupAuthority(grupo, new SimpleGrantedAuthority(auth));
+    public void addGroupAuthority(@PathVariable String grupo, @PathVariable String auth) {
+        gossanUserDetailsManager.addGroupAuthority(grupo, new SimpleGrantedAuthority(auth));
     }
 
     @GetMapping(path = "/auth/find-all")
     public List<String> findAllAuthorization() {
-        return userDetailsService.findAllAuthorization();
+        return gossanUserDetailsManager.findAllAuthorization();
     }
 
     @PostMapping(path = "/auth/{authority}/{username}")
     public void addAutorization(@PathVariable String username, @PathVariable String authority) {
-        userDetailsService.addAutorization(username, authority);
+        gossanUserDetailsManager.addAutorization(username, authority);
     }
 
     @DeleteMapping(path = "/auth/{authority}/{username}")
     public void removeUserFromAutorization(@PathVariable String username, @PathVariable String authority) {
-        userDetailsService.removeUserFromAutorization(username, authority);
+        gossanUserDetailsManager.removeUserFromAutorization(username, authority);
     }
 
     @GetMapping(path = "/auth/find-all-group-auth")
     public List<GroupDTO> findAllGroupsWithAuthorization() {
-        return userDetailsService.findAllGroupsWithAuthorization();
+        return gossanUserDetailsManager.findAllGroupsWithAuthorization();
     }
 
     /** DOMINIOS **/
     @PostMapping(path = "/domain/")
     public void crearDominio(@RequestBody DomainDTO domain) {
-        userDetailsService.crearDominio(domain);
+        gossanUserDetailsManager.crearDominio(domain);
     }
 
     @PutMapping(path = "/domain/")
     public void actualizarDominio(@RequestBody DomainDTO domain) {
-        userDetailsService.actualizarDominio(domain);
+        gossanUserDetailsManager.actualizarDominio(domain);
     }
 
     @DeleteMapping(path = "/domain/{id}")
     public void eliminarDomino(@PathVariable Long id) {
         DomainDTO d = new DomainDTO();
         d.setId(id);
-        userDetailsService.eliminarDomino(d);
+        gossanUserDetailsManager.eliminarDomino(d);
     }
 
     @GetMapping(path = "/domain/")
     public List<DomainDTO> obtenerDominios() {
-        return userDetailsService.obtenerDominios();
+        return gossanUserDetailsManager.obtenerDominios();
     }
 
     @PostMapping(path = "/domain/usuario")
-    public void anadirDominios(@RequestBody UserDTO usuario) {
-        userDetailsService.anadirDominios(GosUserDTO.build(usuario));
+    public void anadirDominios(@RequestBody GosUserDTO usuario) {
+        gossanUserDetailsManager.anadirDominios(usuario);
     }
 
     @PostMapping(path = "/domain/default/{id}/usuario/{username}")
     public void marcarDominioPorDefecto(@PathVariable Long id, @PathVariable String username) {
         DomainDTO d = new DomainDTO();
         d.setId(id);
-        userDetailsService.marcarDominioPorDefecto(d, GosUserDTO.build().withUsername(username));
+        gossanUserDetailsManager.marcarDominioPorDefecto(d, (GosUserDTO) GosUserDTO.withUsername(username).build());
     }
 
     @DeleteMapping(path = "/domain/{id}/usuario/{username}")
     public void eliminarDominoUsuario(@PathVariable Long id, @PathVariable String username) {
         DomainDTO d = new DomainDTO();
         d.setId(id);
-        userDetailsService.eliminarDominoUsuario(d, GosUserDTO.build().withUsername(username));
+        gossanUserDetailsManager.eliminarDominoUsuario(d, (GosUserDTO) GosUserDTO.withUsername(username).build());
     }
 
     @GetMapping(path = "/domain/usuario/{username}")
     public List<DomainDTO> dominiosDeUsuario(@PathVariable String username) {
-        return userDetailsService.dominiosDeUsuario(GosUserDTO.build().withUsername(username));
+        return gossanUserDetailsManager.dominiosDeUsuario((GosUserDTO) GosUserDTO.withUsername(username).build());
     }
 
 }

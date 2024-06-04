@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.security.JwtTokenUtil;
 import es.gossan.be.security.dto.GosUserDTO;
-import es.gossan.common.dto.security.UserDTO;
+import es.gossan.be.security.dto.GosUserControllerDTO;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
@@ -19,15 +19,15 @@ public class UserInfoController {
     private JwtTokenUtil jwtTokenUtil;
 
     @Autowired
-    private UserDetailsService userDetailsService;
+    private UserDetailsService gossanUserDetailsManager;
 
     @GetMapping(path = "/user-info")
     @PreAuthorize("isAuthenticated()")
-    public UserDTO getAuthenticatedUser(HttpServletRequest request) {
+    public GosUserControllerDTO getAuthenticatedUser(HttpServletRequest request) {
         String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         String username = jwtTokenUtil.getUsernameFromToken(token);
-        GosUserDTO guser = (GosUserDTO) userDetailsService.loadUserByUsername(username);
-        return guser.toUserDTO();
+        GosUserDTO gosUser = (GosUserDTO) gossanUserDetailsManager.loadUserByUsername(username);
+        return new GosUserControllerDTO(gosUser);
     }
 
 }

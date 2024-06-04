@@ -1,7 +1,5 @@
 package es.gossan.be.config;
 
-import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,13 +47,7 @@ public class SpringAppConfig {
     @Bean(name = "utilsMessages")
     @RequestScope
     public IUtilsMessages getMessageUtils() {
-        String locale = "";
-        Map<String, Object> map = contextApp.userInfo();
-        if (map != null) {
-            locale = (String) map.get(Constantes.Securty.Jwt.CLAIM_KEY_LANG);
-        }
-
-        return UtilsMessagesEnum.inverse(locale);
+        return UtilsMessagesEnum.inverse(contextApp.getRequestLocale());
     }
 
     /**

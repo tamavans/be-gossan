@@ -13,24 +13,23 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.conn.ConnectionProfile;
+import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-@Component
-public class ContextApp {
+@Component("contextApp")
+public class ContextApp implements IContextApp {
 
-    public ConnectionProfile getProfile() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof GosUserDTO) {
-            GosUserDTO gosuser = (GosUserDTO) authentication.getPrincipal();
-            if (gosuser != null) {
-                return gosuser.getConnectionProfile();
-            }
+    @Override
+    public ConnectionProfileEnum getProfile() {
+        GosUserDTO gosUser = getUser();
+        if (gosUser != null) {
+            return gosUser.getConnectionProfile();
         }
         return null;
     }
 
+    @Override
     public Map<String, Object> userInfo() {
         Map<String, Object> map = null;
         ServletRequestAttributes servlet = null;
@@ -47,6 +46,7 @@ public class ContextApp {
         return map;
     }
 
+    @Override
     public String getRequestLocale() {
         Map<String, Object> map = userInfo();
         if (map != null) {
@@ -55,18 +55,16 @@ public class ContextApp {
         return "es";
     }
 
-    /**
-     * 
-     * @return Devuelve el usuario autenticado. Si no existe devuelve null.
-     */
+    @Override
     public GosUserDTO getUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof GosUserDTO) {
-            return (GosUserDTO) authentication.getPrincipal();
+        Authentication authentication = getUserAuthenticated();
+        if (authentication != null && authentication.getPrincipal() instanceof GosUserDTO gosUser) {
+            return gosUser;
         }
         return null;
     }
 
+    @Override
     public Optional<DomainDTO> getDomain() {
         GosUserDTO user = getUser();
         if (user != null && user.getDominios() != null && !user.getDominios().isEmpty()) {
@@ -81,11 +79,7 @@ public class ContextApp {
         return Optional.empty();
     }
 
-    /**
-     * Devuelve el objeto derivado del proceso de autenticación. Contiene todos los permisos del usuario.
-     * 
-     * @return objeto perfil de permisos del usuario.
-     */
+    @Override
     public Authentication getUserAuthenticated() {
         return SecurityContextHolder.getContext().getAuthentication();
     }

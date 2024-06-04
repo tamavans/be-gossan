@@ -29,7 +29,7 @@ public class AuthenticationFixedTokenFilter extends OncePerRequestFilter {
     private AntPathRequestMatcher antMatcher = new AntPathRequestMatcher(PUSH_MATCHER);
 
     @Autowired
-    private UserDetailsService userDetailsService;
+    private UserDetailsService gossanUserDetailsManager;
 
     @Autowired(required = false)
     private List<FixedTokenConfig> fixedTokenConfig;
@@ -47,7 +47,7 @@ public class AuthenticationFixedTokenFilter extends OncePerRequestFilter {
         if (!StringUtils.isBlank(authToken) && fixedTokenConfig != null && !fixedTokenConfig.isEmpty()) {
             for (FixedTokenConfig tokenItem : fixedTokenConfig) {
                 if (tokenItem.getToken().equals(authToken) && checkIp(ip, tokenItem)) {
-                    UserDetails user = userDetailsService.loadUserByUsername(tokenItem.getUsername());
+                    UserDetails user = gossanUserDetailsManager.loadUserByUsername(tokenItem.getUsername());
                     if (user != null) {
                         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null,
                                 user.getAuthorities());

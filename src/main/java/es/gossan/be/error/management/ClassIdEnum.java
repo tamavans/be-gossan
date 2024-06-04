@@ -20,7 +20,7 @@ import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IntroCarteraCOBusiness;
 import es.gossan.be.app.sp.data.business.AsignacionesSPBusiness;
-import es.gossan.be.security.business.GossanUserDetailsBusiness;
+import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 
 public enum ClassIdEnum {
 
@@ -79,7 +79,7 @@ public enum ClassIdEnum {
     /**
      * Class: {@link CollectionCOBusiness}
      */
-    CLASS_0013("0013", GossanUserDetailsBusiness.class.getName()),
+    CLASS_0013("0013", GossanUserOracleDetailsManagerImpl.class.getName()),
     /**
      * Class: {@link FacturaBIBusiness}
      */

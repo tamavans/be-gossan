@@ -1,202 +1,156 @@
 package es.gossan.be.security.dto;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
-import java.util.stream.Collectors;
+import java.util.Map;
 
-import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.SpringSecurityCoreVersion;
 import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.util.Assert;
+import org.springframework.security.core.userdetails.User;
 
 import es.gossan.common.dto.security.DomainDTO;
-import es.gossan.common.dto.security.UserDTO;
-import es.gossan.common.utils.conn.ConnectionProfile;
+import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.common.utils.security.GosPermisosEnum;
 
-public final class GosUserDTO extends UserDTO implements UserDetails, CredentialsContainer {
+public final class GosUserDTO extends User implements Serializable {
+
+    private static final long serialVersionUID = 214760282550356411L;
 
     /**
-     * 
+     * Nombre y apellidos del usuario.
      */
-    private static final long serialVersionUID = -6360105211946112202L;
+    private String personalName;
 
-    private final Set<GrantedAuthority> authorities;
+    /**
+     * DataSource al que se conecta el usuario.
+     */
+    private ConnectionProfileEnum connectionProfile;
+    private List<DomainDTO> dominios;
+    private Map<Long, DomainDTO> dominiosMap;
+    private Date lastPasswordResetDate;
 
-    private GosUserDTO(Set<GrantedAuthority> authorities) {
-        this.authorities = authorities;
-        setAccountNonExpired(true);
-        setAccountNonLocked(true);
-        setCredentialsNonExpired(true);
+    /**
+     * Indica si la autenticación del usuario se realiza desde AAD.
+     */
+    private boolean authAzureActiveDirectory = false;
+
+    /**
+     * Indica si es usuario de sistemas.
+     */
+    private boolean systemUser;
+
+    public GosUserDTO(String username, //
+            String password, //
+            Collection<? extends GrantedAuthority> authorities) {
+
+        super(username, password, //
+                true, //
+                true, //
+                true, //
+                true, //
+                authorities);
     }
 
-    public static final GosUserDTO build() {
-        return new GosUserDTO(Collections.emptySet());
+    public GosUserDTO(String username, //
+            String password, //
+            boolean enabled, //
+            boolean accountNonExpired, //
+            boolean credentialsNonExpired, //
+            boolean accountNonLocked, //
+            Collection<? extends GrantedAuthority> authorities, //
+            ConnectionProfileEnum connectionProfile, //
+            String personalName) {
 
+        super(username, //
+                password, //
+                enabled, //
+                accountNonExpired, //
+                credentialsNonExpired, //
+                accountNonLocked, //
+                authorities);
+
+        this.connectionProfile = connectionProfile;
+        this.personalName = personalName;
     }
 
-    public static final GosUserDTO build(UserDTO user) {
+    public ConnectionProfileEnum getConnectionProfile() {
+        return connectionProfile;
+    }
 
-        GosUserDTO gu = null;
-        if (user.getAuths() != null) {
-            gu = new GosUserDTO(user.getAuths().stream().parallel().map(auth -> new SimpleGrantedAuthority(auth)).collect(Collectors.toSet()));
+    public String getPersonalName() {
+        return personalName;
+    }
+
+    public void setPersonalName(String personalName) {
+        this.personalName = personalName;
+    }
+
+    public List<DomainDTO> getDominios() {
+        return dominios;
+    }
+
+    public void setDominios(List<DomainDTO> dominios) {
+        this.dominios = dominios;
+
+        if (dominios != null && !dominios.isEmpty()) {
+
+            dominiosMap = new HashMap<>();
+
+            for (DomainDTO d : dominios) {
+                dominiosMap.put(d.getId(), d);
+            }
         } else {
-            gu = new GosUserDTO(Collections.unmodifiableSet(new HashSet<>(AuthorityUtils.NO_AUTHORITIES)));
-        }
-        gu.setUsername(user.getUsername());
-        gu.setPassword(user.getPassword());
-        gu.setEnabled(user.isEnabled());
-        gu.setAccountNonExpired(user.isAccountNonExpired());
-        gu.setCredentialsNonExpired(user.isCredentialsNonExpired());
-        gu.setAccountNonLocked(user.isAccountNonLocked());
-        gu.setLastPasswordResetDate(user.getLastPasswordResetDate());
-        gu.setPersonalName(user.getPersonalName());
-        gu.setMail(user.getMail());
-        gu.setPhone(user.getPhone());
-        gu.setDominios(user.getDominios());
-        gu.setConnectionProfile(user.getConnectionProfile());
-
-        return gu;
-    }
-
-    public static final GosUserDTO build(List<GrantedAuthority> auths) {
-        return new GosUserDTO(Collections.unmodifiableSet(sortAuthorities(auths)));
-    }
-
-    private static SortedSet<GrantedAuthority> sortAuthorities(Collection<? extends GrantedAuthority> authorities) {
-        Assert.notNull(authorities, "Cannot pass a null GrantedAuthority collection");
-        // Ensure array iteration order is predictable (as per
-        // UserDetails.getAuthorities() contract and SEC-717)
-        SortedSet<GrantedAuthority> sortedAuthorities = new TreeSet<GrantedAuthority>(new AuthorityComparator());
-
-        for (GrantedAuthority grantedAuthority : authorities) {
-            Assert.notNull(grantedAuthority, "GrantedAuthority list cannot contain any null elements");
-            sortedAuthorities.add(grantedAuthority);
-        }
-
-        return sortedAuthorities;
-    }
-
-    private static class AuthorityComparator implements Comparator<GrantedAuthority>, Serializable {
-        private static final long serialVersionUID = SpringSecurityCoreVersion.SERIAL_VERSION_UID;
-
-        public int compare(GrantedAuthority g1, GrantedAuthority g2) {
-            // Neither should ever be null as each entry is checked before adding it to
-            // the set.
-            // If the authority is null, it is a custom authority and should precede
-            // others.
-            if (g2.getAuthority() == null) {
-                return -1;
-            }
-
-            if (g1.getAuthority() == null) {
-                return 1;
-            }
-
-            return g1.getAuthority().compareTo(g2.getAuthority());
+            dominiosMap = null;
         }
     }
 
-    @Override
-    public void eraseCredentials() {
-        setPassword(null);
+    public Map<Long, DomainDTO> getDominiosMap() {
+        return dominiosMap;
     }
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return authorities;
+    public Date getLastPasswordResetDate() {
+        return lastPasswordResetDate;
     }
 
-    public GosUserDTO withUsername(String username) {
-        this.setUsername(username);
-        return this;
+    public void setLastPasswordResetDate(Date lastPasswordResetDate) {
+        this.lastPasswordResetDate = lastPasswordResetDate;
     }
 
-    public GosUserDTO withPassword(String password) {
-        this.setPassword(password);
-        return this;
+    public boolean isAuthAzureActiveDirectory() {
+        return authAzureActiveDirectory;
     }
 
-    public GosUserDTO withEnabled(boolean enabled) {
-        this.setEnabled(enabled);
-        return this;
+    public void setAuthAzureActiveDirectory(boolean authAzureActiveDirectory) {
+        this.authAzureActiveDirectory = authAzureActiveDirectory;
     }
 
-    public GosUserDTO withAccountNonExpired(boolean accountNonExpired) {
-        this.setAccountNonExpired(accountNonExpired);
-        return this;
+    public boolean isSystemUser() {
+        return systemUser;
     }
 
-    public GosUserDTO withCredentialsNonExpired(boolean credentialsNonExpired) {
-        this.setCredentialsNonExpired(credentialsNonExpired);
-        return this;
+    public void setSystemUser(boolean systemUser) {
+        this.systemUser = systemUser;
     }
 
-    public GosUserDTO withAccountNonLocked(boolean accountNonLocked) {
-        this.setAccountNonLocked(accountNonLocked);
-        return this;
+    public static GosUserDTO createFakeFullAuthorities(ConnectionProfileEnum sessionProfile) {
+        StringBuilder sbuild = new StringBuilder();
+
+        for (GosPermisosEnum p : GosPermisosEnum.values()) {
+            sbuild.append(",").append(p.name());
+        }
+
+        return createFake(sessionProfile, AuthorityUtils.commaSeparatedStringToAuthorityList(sbuild.toString().substring(1)));
     }
 
-    public GosUserDTO withLastPasswordResetDate(Date lastPasswordResetDate) {
-        this.setLastPasswordResetDate(lastPasswordResetDate);
-        return this;
+    public static GosUserDTO createFakeNoAuthorities(ConnectionProfileEnum sessionProfile) {
+        return createFake(sessionProfile, AuthorityUtils.NO_AUTHORITIES);
     }
 
-    public GosUserDTO withPersonalName(String personalName) {
-        this.setPersonalName(personalName);
-        return this;
-    }
-
-    public GosUserDTO withMail(String mail) {
-        this.setMail(mail);
-        return this;
-    }
-
-    public GosUserDTO withPhone(String phone) {
-        this.setPhone(phone);
-        return this;
-    }
-
-    public GosUserDTO withSessionProfile(ConnectionProfile connProfile) {
-        setConnectionProfile(connProfile);
-        return this;
-    }
-
-    public GosUserDTO withDominios(List<DomainDTO> dominios) {
-        this.setDominios(dominios);
-        return this;
-    }
-
-    public UserDTO toUserDTO() {
-        UserDTO user = new UserDTO();
-        user.setUsername(this.getUsername());
-        user.setPassword(this.getPassword());
-        user.setEnabled(this.isEnabled());
-        user.setAccountNonExpired(this.isAccountNonExpired());
-        user.setCredentialsNonExpired(this.isCredentialsNonExpired());
-        user.setAccountNonLocked(this.isAccountNonLocked());
-        user.setAuths(new ArrayList<>());
-        user.setPersonalName(this.getPersonalName());
-        user.setMail(this.getMail());
-        user.setPhone(this.getPhone());
-        user.setDominios(this.getDominios());
-        user.setConnectionProfile(this.getConnectionProfile());
-
-        if (this.getAuthorities() != null)
-            for (GrantedAuthority a : this.getAuthorities())
-                user.getAuths().add(a.getAuthority());
-        return user;
+    public static GosUserDTO createFake(ConnectionProfileEnum sessionProfile, Collection<? extends GrantedAuthority> authorities) {
+        return new GosUserDTO("system", "", true, false, true, false, authorities, sessionProfile, "system");
     }
 
     @Override
@@ -207,14 +161,38 @@ public final class GosUserDTO extends UserDTO implements UserDetails, Credential
         sb.append("Password: [PROTECTED]; ");
         sb.append("Enabled: ").append(isEnabled()).append("; ");
         sb.append("AccountNonExpired: ").append(this.isAccountNonExpired()).append("; ");
-        sb.append("credentialsNonExpired: ").append(this.isCredentialsNonExpired()).append("; ");
+        sb.append("CredentialsNonExpired: ").append(this.isCredentialsNonExpired()).append("; ");
         sb.append("AccountNonLocked: ").append(this.isAccountNonLocked()).append("; ");
+        sb.append("ConnectionProfile: ").append(connectionProfile).append("; ");
+        sb.append("LastPasswordResetDate: ").append(lastPasswordResetDate).append("; ");
+        sb.append("AuthAzureActiveDirectory: ").append(authAzureActiveDirectory).append("; ");
+        sb.append("SystemUser: ").append(systemUser).append("; ");
 
-        if (!authorities.isEmpty()) {
-            sb.append("Granted Authorities: ");
+        if (dominios == null) {
+            sb.append("Dominios: ").append(dominios).append("; ");
+        } else {
+            sb.append("Dominios: [");
 
             boolean first = true;
-            for (GrantedAuthority auth : authorities) {
+            for (DomainDTO dominio : dominios) {
+                if (!first) {
+                    sb.append(",");
+                }
+                first = false;
+
+                sb.append(dominio.getName());
+            }
+
+            sb.append("]; ");
+        }
+
+        if (getAuthorities() == null) {
+            sb.append("Authorities: ").append(getAuthorities()).append("; ");
+        } else {
+            sb.append("Authorities: [");
+
+            boolean first = true;
+            for (GrantedAuthority auth : getAuthorities()) {
                 if (!first) {
                     sb.append(",");
                 }
@@ -222,11 +200,10 @@ public final class GosUserDTO extends UserDTO implements UserDetails, Credential
 
                 sb.append(auth);
             }
-        } else {
-            sb.append("Not granted any authorities");
+
+            sb.append("]; ");
         }
 
         return sb.toString();
     }
-
 }

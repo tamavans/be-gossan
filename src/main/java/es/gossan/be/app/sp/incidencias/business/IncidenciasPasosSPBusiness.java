@@ -81,7 +81,6 @@ import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.dto.mail.MailDTO;
-import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
@@ -1260,7 +1259,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_TEC_INCIDENCIAS_SEARCH);
         // null o 1
         if (param == null || StringUtils.isBlank(param.getValor()) || "1".equalsIgnoreCase(param.getValor())) {
-            UserDTO user = contextApp.getUser();
+            GosUserDTO user = contextApp.getUser();
             List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness.find(new AsignacionesUsuariosSPDTO(null, user.getUsername()));
             if (asigusu != null && !asigusu.isEmpty()) {
                 dto.setAsignaciones(new ArrayList<>());
@@ -1271,7 +1270,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         } else {
             // 2 por codigo responsable+
             if ("2".equalsIgnoreCase(param.getValor())) {
-                UserDTO user = contextApp.getUser();
+                GosUserDTO user = contextApp.getUser();
                 List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness
                         .find(new AsignacionesUsuariosSPDTO(null, user.getUsername()));
                 if (asigusu != null && !asigusu.isEmpty()) {

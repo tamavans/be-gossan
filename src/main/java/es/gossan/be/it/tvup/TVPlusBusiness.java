@@ -28,6 +28,7 @@ import es.gossan.be.core.exceptions.BusinessErrorCode;
 import es.gossan.be.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
@@ -39,7 +40,6 @@ import es.gossan.common.dto.app.it.tvup.UserTVPlusAbstractDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusReadDTO;
 import es.gossan.common.dto.security.DomainDTO;
-import es.gossan.common.dto.security.UserDTO;
 import es.gossan.common.utils.GosConnectionException;
 import es.gossan.common.utils.HTTPUtils;
 import jakarta.annotation.PostConstruct;
@@ -92,7 +92,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
 
     private String getToken(boolean forceNew) {
         String token = null;
-        UserDTO gsuser = contextApp.getUser();
+        GosUserDTO gsuser = contextApp.getUser();
         if (gsuser != null) {
             token = manageToken.get(gsuser.getConnectionProfile().name());
             if (StringUtils.isBlank(token) || forceNew) {
@@ -261,7 +261,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
 
     public void addDomainCarrier(UserTVPlusDTO dto) {
         // se añade el dominio del usuario como carrier.
-        UserDTO guser = contextApp.getUser();
+        GosUserDTO guser = contextApp.getUser();
         if (guser != null) {
             List<DomainDTO> li = guser.getDominios();
             if (li != null && !li.isEmpty()) { // nos quedamos con el por defecto, si no tiene con el primero.

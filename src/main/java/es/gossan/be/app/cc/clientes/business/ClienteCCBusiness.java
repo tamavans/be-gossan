@@ -1179,7 +1179,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
 
         GosUserDTO user = contextApp.getUser();
-        if (user.getDominiosComoMapa() != null && !user.getDominiosComoMapa().isEmpty()) {
+        if (user.getDominiosMap() != null && !user.getDominiosMap().isEmpty()) {
             Long domain = null;
             try {
                 domain = getDao().comprobarDominio(dto);
@@ -1187,7 +1187,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
 
-            if (domain == null || !user.getDominiosComoMapa().containsKey(domain))
+            if (domain == null || !user.getDominiosMap().containsKey(domain))
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
     }
