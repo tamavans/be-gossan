@@ -29,12 +29,25 @@ INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
                            AND AUTHORITY = 'MOSTRAR_VERSIONES')
            AND NOT EXISTS
                    (SELECT *
-                      FROM VERSIONES
-                     WHERE VERSION = '2.1');
+                      FROM GROUP_AUTHORITIES
+                     WHERE     AUTHORITY = 'MOSTRAR_VERSIONES');
 
 ALTER TABLE USERS ADD (SYSTEM NUMBER (1) DEFAULT 0 NOT NULL);
 
 UPDATE USERS SET SYSTEM = 1 WHERE UPPER(USERNAME) = 'GOSSAN';
+
+INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
+    SELECT G.ID, 'EDITAR_FECHA_CARGO_PAGO_MANUAL'
+      FROM GROUPS G
+     WHERE     NOT EXISTS
+                   (SELECT *
+                      FROM GROUP_AUTHORITIES
+                     WHERE     GROUP_ID = G.ID
+                           AND AUTHORITY = 'EDITAR_FECHA_CARGO_PAGO_MANUAL')
+			AND NOT EXISTS
+                   (SELECT *
+                      FROM GROUP_AUTHORITIES
+                     WHERE     AUTHORITY = 'EDITAR_FECHA_CARGO_PAGO_MANUAL');
 
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
@@ -45,6 +58,10 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
                   FROM VERSIONES
                  WHERE VERSION = '2.1');
 
+-----------------
+-- Versión 2.2 --
+-----------------
+
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
     SELECT '2.2', SYSDATE
@@ -54,6 +71,10 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
                   FROM VERSIONES
                  WHERE VERSION = '2.2');
 
+-----------------
+-- Versión 3.0 --
+-----------------
+
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
     SELECT '3.0', SYSDATE
@@ -62,12 +83,3 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
                (SELECT *
                   FROM VERSIONES
                  WHERE VERSION = '3.0');
-                 
-INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
-    SELECT G.ID, 'EDITAR_FECHA_CARGO_PAGO_MANUAL'
-      FROM GROUPS G
-     WHERE     NOT EXISTS
-                   (SELECT *
-                      FROM GROUP_AUTHORITIES
-                     WHERE     GROUP_ID = G.ID
-                           AND AUTHORITY = 'EDITAR_FECHA_CARGO_PAGO_MANUAL');
