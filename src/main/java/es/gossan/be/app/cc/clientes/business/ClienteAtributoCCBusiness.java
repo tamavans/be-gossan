@@ -23,7 +23,6 @@ import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
-
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 
 @Component("clienteAtributoCCBusiness")
@@ -57,7 +56,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         if (user != null) {
             dto.setUsername(user.getUsername());
         }
-        
+
         dto.setCodPassTokenSave(System.currentTimeMillis());
     }
 
@@ -69,29 +68,23 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         if (user != null) {
             dto.setUsername(user.getUsername());
         }
-        
+
         ClienteAtributoCCDTO dtoDb = null;
         try {
-        	dtoDb = new ClienteAtributoCCDTO();
-        	dtoDb.setId(dto.getId());
-        	dtoDb.getAtributo().setId(dto.getAtributo().getId());
-        	dtoDb.getCliente().setId(dto.getCliente().getId());
-        	dtoDb = getDao().getById(dtoDb);
+            dtoDb = new ClienteAtributoCCDTO();
+            dtoDb.setId(dto.getId());
+            dtoDb.getAtributo().setId(dto.getAtributo().getId());
+            dtoDb.getCliente().setId(dto.getCliente().getId());
+            dtoDb = getDao().getById(dtoDb);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
-        
+
         if (dtoDb.getCodPassToken() != null && !dtoDb.getCodPassToken().equals(dto.getCodPassToken())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
         }
-        
-        dto.setUserData(dtoDb);
+
         dto.setCodPassTokenSave(System.currentTimeMillis());
-    }
-    
-    @Override
-    protected void afterModify(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
-    	dto.setUserData(null);
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)

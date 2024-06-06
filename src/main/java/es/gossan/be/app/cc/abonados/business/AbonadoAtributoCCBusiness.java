@@ -25,8 +25,8 @@ import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
-import es.gossan.common.utils.Constantes;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 
 @Component("abonadoAtributoCCBusiness")
 @RequestScope
@@ -101,7 +101,7 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         if (!StringUtils.isBlank(dto.getValue()) && dto.getValue().length() > MAX_LENGTH_VALUE) {
             throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0007, "value", MAX_LENGTH_VALUE);
         }
-        
+
         dto.setCodPassTokenSave(System.currentTimeMillis());
     }
 
@@ -120,29 +120,23 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         if (!StringUtils.isBlank(dto.getValue()) && dto.getValue().length() > MAX_LENGTH_VALUE) {
             throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0007, "value", MAX_LENGTH_VALUE);
         }
-        
+
         AbonadoAtributoCCDTO dtoDb = null;
         try {
-        	dtoDb = new AbonadoAtributoCCDTO();
-        	dtoDb.setId(dto.getId());
-        	dtoDb.getAtributo().setId(dto.getAtributo().getId());
-        	dtoDb.getAbonado().setId(dto.getAbonado().getId());
-        	dtoDb = getDao().getById(dtoDb);
+            dtoDb = new AbonadoAtributoCCDTO();
+            dtoDb.setId(dto.getId());
+            dtoDb.getAtributo().setId(dto.getAtributo().getId());
+            dtoDb.getAbonado().setId(dto.getAbonado().getId());
+            dtoDb = getDao().getById(dtoDb);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
-        
+
         if (dtoDb.getCodPassToken() != null && !dtoDb.getCodPassToken().equals(dto.getCodPassToken())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
         }
-        
-        dto.setUserData(dtoDb);
+
         dto.setCodPassTokenSave(System.currentTimeMillis());
-    }
-    
-    @Override
-    protected void afterModify(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
-    	dto.setUserData(null);
     }
 
     @Override

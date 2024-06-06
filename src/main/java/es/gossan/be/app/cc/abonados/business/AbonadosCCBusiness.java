@@ -604,8 +604,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return bi;
     }
 
-    private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
-        super.beforeModify(dto);
+    @Override
+    protected void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
+        super.beforeModify(dto, original);
 
         validar(dto, original);
 
@@ -687,7 +688,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeModify(dto, original);
     }
 
-    private AbonadosCCDTO doModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessInternalException {
+    @Override
+    protected AbonadosCCDTO doModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessInternalException {
 
         if (original.getFecBaja() != null && !gosSecurity.tienePermiso(GosPermisosEnum.EDITAR_BAJA_ABONADO)) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
@@ -747,8 +749,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return dto;
     }
 
-    private void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
-        super.afterModify(dto);
+    @Override
+    protected void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
+        super.afterModify(dto, original);
 
         // "instalado" indica si se acaba de instalar el abonado, si ya estaba instalado devuelve false
         boolean instalado = instalarYmodificarBIAbonado(dto);
@@ -2765,13 +2768,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadosCCDTO modify(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
         if (abonado == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
 
         if (abonado.getId() == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, ID);
 
         return modifySync.execute(abonado.getId(), abonado, dto -> {
-            AbonadosCCDTO modify;
             AbonadosCCDTO original;
 
             try {
@@ -2781,22 +2783,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
 
-            securityModify(dto);
-            beforeModify(dto, original);
-
-            try {
-                modify = doModify(dto, original);
-            } catch (RuleException | BusinessException e) {
-                throw e;
-            } catch (BusinessInternalException e) {
-                errOracle(e);
-
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
-            }
-
-            afterModify(dto, original);
-
-            return modify;
+            return super.modify(dto, original);
         });
     }
 

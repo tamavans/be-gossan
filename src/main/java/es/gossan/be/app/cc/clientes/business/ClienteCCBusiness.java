@@ -1,6 +1,5 @@
 package es.gossan.be.app.cc.clientes.business;
 
-import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -451,7 +450,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
         return modifySync.execute(cliente.getId(), cliente, dto -> {
-            ClienteCCDTO modify;
             ClienteCCDTO original;
 
             try {
@@ -460,27 +458,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
 
-            securityModify(dto);
-            beforeModify(dto, original);
-
-            try {
-                modify = doModify(dto, original);
-            } catch (RuleException | BusinessException e) {
-                throw e;
-            } catch (BusinessInternalException e) {
-                errOracle(e);
-
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
-            }
-
-            afterModify(dto, original);
-
-            return modify;
+            return super.modify(dto, original);
         });
     }
 
-    private void beforeModify(ClienteCCDTO dto, ClienteCCDTO original) throws RuleException, BusinessException, ApiException {
-        super.beforeModify(dto);
+    @Override
+    protected void beforeModify(ClienteCCDTO dto, ClienteCCDTO original) throws RuleException, BusinessException, ApiException {
+        super.beforeModify(dto, original);
 
         checkBirthDateIsValid(dto.getFecNacimiento());
 
@@ -489,39 +473,27 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         configureClienteCCBusiness.setUpForUpdate(dto, original);
     }
 
-    private ClienteCCDTO doModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException, ApiException {
+    @Override
+    protected ClienteCCDTO doModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws BusinessInternalException {
 
         dto.setUpdated(Boolean.FALSE);
 
         if (!clienteOriginal.equals(dto)) {
             if (clienteOriginal.getFecBaja() != null) {
-                try {
-                    super.doModify(dto);
-                } catch (BusinessInternalException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-                }
+                super.doModify(dto);
+                clientesBIBusiness.modify(toBIDTO(dto));
             } else {
                 clienteOriginal.setFecHasta(new Date());
-                try {
-                    super.doModify(clienteOriginal);
-                } catch (BusinessInternalException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-                }
-                ClienteCCDTO newCliente = new ClienteCCDTO();
-                try {
-                    BeanUtils.copyProperties(newCliente, dto);
+                super.doModify(clienteOriginal);
 
-                    newCliente.setFecAlta(clienteOriginal.getFecAlta());
-                    newCliente.setFecDesde(new Date());
-                    newCliente.setFecHasta(null);
-                    newCliente.setCodSec(null);
-                    dto = super.doCreate(newCliente);
-                } catch (BusinessInternalException | IllegalAccessException | InvocationTargetException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-                }
+                dto.setFecAlta(clienteOriginal.getFecAlta());
+                dto.setFecDesde(new Date());
+                dto.setFecHasta(null);
+                dto.setCodSec(null);
+                dto = super.doCreate(dto);
 
                 // ojo con las fechas
-                clientesBIBusiness.modify(toBIDTO(newCliente));
+                clientesBIBusiness.modify(toBIDTO(dto));
 
                 dto.setUpdated(Boolean.TRUE);
             }
@@ -531,8 +503,9 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         return dto;
     }
 
-    private void afterModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException, ApiException {
-        super.afterModify(dto);
+    @Override
+    protected void afterModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws RuleException, BusinessException, ApiException {
+        super.afterModify(dto, clienteOriginal);
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {

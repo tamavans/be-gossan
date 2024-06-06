@@ -146,39 +146,43 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    protected void beforeModify(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException, ApiException {
+    public AbonadoArticuloCCDTO modify(AbonadoArticuloCCDTO dto) throws BusinessException, RuleException, ApiException {
         try {
-            super.beforeModify(dto);
+            if (dto == null)
+                throw new ApiException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0001);
 
-            inicializar(dto, true);
+            if (dto.getId() == null)
+                throw new ApiException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_ID);
 
-            validarCreateModify(dto, true);
-
-            AbonadoArticuloCCDTO dtoBD = getDao().getById(dto);
-
-            // Almaceno el dto recuperado para usarlo durante el proceso
-            dto.setUserData(dtoBD);
-
-            dto.setArticulo(dtoBD.getArticulo());
-
-            // Si originalmente fue definido un almacén no permitidos modificar las unidades ni el almacén
-            if (dtoBD.getCodAlmacen() != null) {
-                dto.setNumUnidades(dtoBD.getNumUnidades());
-                dto.setCodAlmacen(dtoBD.getCodAlmacen());
-            }
-
-            if (dto.getArticulo().getNumAtributos() != 0) {
-                dto.setRefArticulo(dtoBD.getRefArticulo());
-            }
+            return super.modify(dto, getDao().getById(dto));
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
-    protected AbonadoArticuloCCDTO doModify(AbonadoArticuloCCDTO dto) throws BusinessInternalException {
-        AbonadoArticuloCCDTO dtoBD = (AbonadoArticuloCCDTO) dto.getUserData();
+    protected void beforeModify(AbonadoArticuloCCDTO dto, AbonadoArticuloCCDTO dtoBD) throws RuleException, BusinessException, ApiException {
+        super.beforeModify(dto, dtoBD);
 
+        inicializar(dto, true);
+
+        validarCreateModify(dto, true);
+
+        dto.setArticulo(dtoBD.getArticulo());
+
+        // Si originalmente fue definido un almacén no permitidos modificar las unidades ni el almacén
+        if (dtoBD.getCodAlmacen() != null) {
+            dto.setNumUnidades(dtoBD.getNumUnidades());
+            dto.setCodAlmacen(dtoBD.getCodAlmacen());
+        }
+
+        if (dto.getArticulo().getNumAtributos() != 0) {
+            dto.setRefArticulo(dtoBD.getRefArticulo());
+        }
+    }
+
+    @Override
+    protected AbonadoArticuloCCDTO doModify(AbonadoArticuloCCDTO dto, AbonadoArticuloCCDTO dtoBD) throws BusinessInternalException {
         // Solo permitimos la modificación si no está desinstalado o se ha rehabilitado
         if (dtoBD.getFecDesinst() == null || dto.getFecDesinst() == null) {
             return super.doModify(dto);
@@ -188,10 +192,8 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    protected void afterModify(AbonadoArticuloCCDTO dto) throws RuleException, BusinessException, ApiException {
-        super.afterModify(dto);
-
-        AbonadoArticuloCCDTO dtoBD = (AbonadoArticuloCCDTO) dto.getUserData();
+    protected void afterModify(AbonadoArticuloCCDTO dto, AbonadoArticuloCCDTO dtoBD) throws RuleException, BusinessException, ApiException {
+        super.afterModify(dto, dtoBD);
 
         // Solo devolvemos los articulos al almacen si no ha sido desinstalado previamente
         if (dtoBD.getFecDesinst() == null && dto.getFecDesinst() != null)
@@ -199,8 +201,6 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
         // Si el artículo se desinstala volvemos a tomarlo del almacén
         else if (dtoBD.getFecDesinst() != null && dto.getFecDesinst() == null)
             tomarArticuloDelAlmacen(dto);
-
-        dto.setUserData(null);
     }
 
     @Override
