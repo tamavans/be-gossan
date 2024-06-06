@@ -278,18 +278,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         super.setDao(abonadosCCDAO);
     }
 
-    private boolean activeAleaOnOff = false;
-
     @PostConstruct
     @Override
     public void init() {
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
-            activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
-        } catch (BusinessException e) {
-            activeAleaOnOff = false;
-            logger.error(e.getMessage(), e);
-        }
+        // No hacemos nada
     }
 
     @Override
@@ -1856,6 +1848,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     private void provisionParaBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
+        boolean activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
+
         if (activeAleaOnOff && !StringUtils.isBlank(dto.getIdProvision()) && dto.getCodProvision() != null) {
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
             accion.setFecEjecucion(dto.getFecBaja());
@@ -2036,6 +2031,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         eliminarBajaProvision(dto);
 
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
+        boolean activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
+
         if (activeAleaOnOff && !StringUtils.isBlank(dto.getIdProvision()) && dto.getCodProvision() != null) {
             AccionesProgramadasPRDTO filtro = new AccionesProgramadasPRDTO();
             filtro.setTxtRequest(createJSONObject(dto));
@@ -2171,6 +2169,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.REHABILITAR_ABONADO);
 
         eliminarBajaProvision(origen);
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
+        boolean activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
 
         if (activeAleaOnOff && !StringUtils.isBlank(origen.getIdProvision()) && origen.getCodProvision() != null) {
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();

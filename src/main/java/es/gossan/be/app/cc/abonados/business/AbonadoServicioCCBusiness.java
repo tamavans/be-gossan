@@ -5,8 +5,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +46,7 @@ import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
 import es.gossan.common.dto.app.pr.TipoAccionProgramada;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
+import jakarta.annotation.PostConstruct;
 
 @Component("abonadoServicioCCBusiness")
 @RequestScope
@@ -59,12 +58,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     public static final long SUSPENSION_ABONADO = -999l;
     public static final long SERVICIO_BONIFICACION_ONLY = 31l;
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -665052472539871380L;
-
-    // private IOperacionesQEBusiness operacionesQEBusiness;
 
     @Autowired
     private SystemConfig systemConfig;
@@ -93,19 +87,10 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         super.setDao(abonadoServicioCCDAO);
     }
 
-    private boolean activeAleaOnOff = false;
-
     @Override
     @PostConstruct
     public void init() {
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
-            activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
-            param = null;
-        } catch (BusinessException e) {
-            activeAleaOnOff = false;
-            logger.error(e.getMessage(), e);
-        }
+        // No hacemos nada
     }
 
     @Override
@@ -399,6 +384,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             sbi.setIndProrrate(0);
             abonadosServicioBIBusiness.altaSuspension(sbi);
 
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
+            boolean activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
+
             if (activeAleaOnOff && dto.getAbonado().getCodProvision() != null) {
                 altaAccionGenerica(dto);
             }
@@ -478,6 +466,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                         "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
             }
+
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
+            boolean activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
 
             if (activeAleaOnOff && dto.getAbonado().getCodProvision() != null) {
                 actualizarAcciones(dto);
@@ -614,6 +605,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
                         "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
             }
+
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
+            boolean activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
 
             if (activeAleaOnOff && dto.getAbonado().getCodProvision() != null) {
                 eliminarAccion(dto);
