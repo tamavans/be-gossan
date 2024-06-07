@@ -83,3 +83,16 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
                (SELECT *
                   FROM VERSIONES
                  WHERE VERSION = '3.0');
+
+-----------------
+-- Versión 3.1 --
+-----------------
+
+-- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
+INSERT INTO VERSIONES (VERSION, FEC_DESDE)
+    SELECT '3.1', SYSDATE
+      FROM DUAL
+     WHERE NOT EXISTS
+               (SELECT *
+                  FROM VERSIONES
+                 WHERE VERSION = '3.1');

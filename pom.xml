@@ -2,14 +2,14 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.gossan</groupId>
 	<artifactId>be-gossan</artifactId>
-	<version>3.0</version>
+	<version>3.1</version>
 	<packaging>war</packaging>
 	<dependencies>
 		<!-- gossan -->
 		<dependency>
 			<groupId>es.gossan</groupId>
 			<artifactId>common-gossan</artifactId>
-			<version>3.0</version>
+			<version>3.1</version>
 			<exclusions>
 				<!-- Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts -->
 				<exclusion>
