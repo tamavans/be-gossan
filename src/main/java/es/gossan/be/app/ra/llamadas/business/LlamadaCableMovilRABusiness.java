@@ -37,7 +37,6 @@ public class LlamadaCableMovilRABusiness extends AdapterBasicBusiness<LlamadaCab
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Date findIniLlamada(LlamadaCableMovilRADTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getNumLlamante())) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

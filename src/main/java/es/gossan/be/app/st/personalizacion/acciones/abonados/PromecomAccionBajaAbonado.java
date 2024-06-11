@@ -27,7 +27,6 @@ public class PromecomAccionBajaAbonado extends BasicAccionBajaAbonado {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.realizarAccion(dto);
         Double d = carteraCOBusiness.deudaTotalCliente(new CarteraCODTO().setCodClienteObject(dto.getCliente().getId()));

@@ -479,7 +479,6 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<ServiciosMKDTO> servicios) throws RuleException, BusinessException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
             for (ServiciosMKDTO item : servicios) {
@@ -489,7 +488,6 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan de parametros");
@@ -508,7 +506,6 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -521,7 +518,6 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ServiciosMKDTO> obtenerServiciosSinAsignar() throws BusinessException {
         try {
             return getDao().obtenerServiciosSinAsignar();

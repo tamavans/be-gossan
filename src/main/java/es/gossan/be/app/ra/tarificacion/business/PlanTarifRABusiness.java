@@ -68,7 +68,6 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public StreamDTO exportarPlanTarifarioCSV(PlanTarifRADTO dto) throws BusinessException, ApiException {
         String[] listCodigos = null;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -176,102 +175,7 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
                 + String.valueOf(importe.getCodVigencia()) + ";" + String.valueOf(importe.getCodTipImporte()) + ";");
     }
 
-    // @Transactional(rollbackFor = BusinessInternalException.class)
-    // public StreamDTO exportarPlanTarifarioEXCEL(PlanTarifRADTO dto) throws BusinessException {
-    // String[] listCodigos = null;
-    // RequestPlanTarifario request = new RequestPlanTarifario();
-    // request.setList(new ArrayList<RequestPlanTarifario.PlanTarifExcel>());
-    //
-    // if (dto == null || StringUtils.isBlank(dto.getCodPlantarif())) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception("Faltan parámetros"));
-    // }
-    // Long tipo = null;
-    // if (dto.getIndTarificacion() != null) {
-    // tipo = dto.getIndTarificacion().longValue();
-    // }
-    //
-    // if (tipo == null) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception("Faltan parámetros"));
-    // }
-    //
-    // if (dto.getIndTarificacion() == null) {
-    // try {
-    // dto = getDao().getById(dto);
-    // } catch (Exception e) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-    // }
-    // }
-    //
-    // if (dto.getIndTarificacion() != null && dto.getIndTarificacion().intValue() == 3 && tipo.intValue() != 0) {
-    // // Venta sobre carrier
-    // List<CarrierRADTO> list;
-    // try {
-    // list = carrierRABusiness.findAll(null);
-    // } catch (RuleException e) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-    // }
-    // if (list != null && !list.isEmpty()) {
-    // listCodigos = new String[list.size()];
-    // for (int x = 0, max = listCodigos.length; x < max; x++) {
-    // listCodigos[x] = String.valueOf(list.get(x).getId());
-    // }
-    // }
-    // } else {
-    // listCodigos = new String[] { dto.getCodPlantarif() };
-    // }
-    //
-    // if (listCodigos != null) {
-    // AsigImportesRADTO asignacion = new AsigImportesRADTO();
-    // try {
-    // asignacion.setCodTipImporte(tipo);
-    // } catch (Exception ex) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-    // }
-    // VigenciaImportesRADTO vigencia = new VigenciaImportesRADTO();
-    //
-    // for (String codigo : listCodigos) {
-    // List<AsigImportesRADTO> list = null;
-    // Date fecha = null;
-    //
-    // asignacion.setPlantarif(new PlanTarifRADTO(codigo));
-    // asignacion.setFiltrarTipoLlamada(false);
-    // list = asigImportesRABusiness.findExportar(asignacion);
-    // if (list != null && !list.isEmpty()) {
-    // for (AsigImportesRADTO item : list) {
-    // vigencia.setCodPlanTarif(item.getPlantarif().getCodPlantarif());
-    // vigencia.setCodTipLlamada(item.getTipollamada().getId());
-    // vigencia.setCodVigencia(item.getCodVigencia());
-    // fecha = vigenciaImportesRABusiness.findExportar(vigencia);
-    // request.getList().add(request.crearItem(codigo, item, fecha));
-    // }
-    // }
-    //
-    // asignacion.setFiltrarTipoLlamada(true);
-    // list = asigImportesRABusiness.findExportar(asignacion);
-    // if (list != null && !list.isEmpty()) {
-    // for (AsigImportesRADTO item : list) {
-    // vigencia.setCodPlanTarif(item.getPlantarif().getCodPlantarif());
-    // vigencia.setCodTipLlamada(item.getTipollamada().getId());
-    // vigencia.setCodVigencia(item.getCodVigencia());
-    // fecha = vigenciaImportesRABusiness.findExportar(vigencia);
-    // request.getList().add(request.crearItem(codigo, item, fecha));
-    // }
-    // }
-    // }
-    //
-    // }
-    //
-    // // pasar a excel...
-    // try {
-    // request.setTipo(TipoParser.EXPORTAR_PLAN_TARIFARIO);
-    // return excelFacade.exportarExcel(request);
-    // } catch (ExcelException e) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-    // }
-    // }
-
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PlanTarifExportDTO> exportarPlanTarifario(PlanTarifRADTO dto) throws BusinessException, ApiException {
         String[] listCodigos = null;
         List<PlanTarifExportDTO> response = new ArrayList<>();

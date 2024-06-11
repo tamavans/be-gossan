@@ -153,7 +153,6 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void anadirPermiso(InformesREDTO dto) throws RuleException, BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getFichero())) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan Parámetros");
@@ -176,7 +175,6 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarPermiso(InformesREDTO dto) throws RuleException, BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getFichero())) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan Parámetros");
@@ -191,7 +189,6 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> listarPermisos() throws BusinessException {
         try {
             return getDao().listarPermisos();

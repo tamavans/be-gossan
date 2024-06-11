@@ -57,7 +57,6 @@ public class IncidenciasAtributosSPBusiness extends AdapterBasicBusiness<Inciden
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public List<IncidenciasAtributosSPDTO> obtenerAtributosIncidenciasParteTrabajo(IncidenciasAtributosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetro");

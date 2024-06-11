@@ -208,7 +208,6 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<IVStocksAtributosCCDTO> entities) throws BusinessException, RuleException {
         try {
             if (entities != null && !entities.isEmpty()) {
@@ -326,7 +325,6 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IVStocksAtributosCCDTO> findByArticulo(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto == null)
@@ -355,7 +353,6 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarAlmacen2Almacen(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto == null)
@@ -396,7 +393,6 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IVStocksAtributosCCDTO> findWithAbonado(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto == null)

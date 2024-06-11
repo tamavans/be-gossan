@@ -116,7 +116,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modificarFacturaInmediata(AbonadosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getFactura() == null || dto.getFactura().getId() == null || dto.getFactura().getOldNumFactInterno() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Falta parámetros");
@@ -129,7 +128,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarAbonadoCliente(AbonadosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -150,7 +148,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
      * Recupera la última entrada en bi y la pone a baja, a los servicios opcionales con mayor codsec no terminados antes de la baja, se les aplcia.
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void baja(AbonadosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -209,7 +206,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitar(AbonadosBIDTO dto) throws BusinessException {
 
         ClientesBIDTO cliente = new ClientesBIDTO();
@@ -269,7 +265,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void anularBaja(AbonadosBIDTO dto) throws BusinessException {
 
         try {
@@ -289,7 +284,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void desinstalar(AbonadosBIDTO dto) throws BusinessException, RuleException {
         // tiene histórico
         Long count;

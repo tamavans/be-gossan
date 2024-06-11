@@ -46,7 +46,6 @@ public class FacturaSimulacionConceptoBIBusiness extends AdapterBasicBusiness<Fa
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public int deleteAll() throws BusinessException {
         try {
             return getDao().deleteAll();

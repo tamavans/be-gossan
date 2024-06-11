@@ -236,7 +236,6 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitarAbonadoCargos(CargosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -249,7 +248,6 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarAbonadoCliente(CargosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null || dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -262,7 +260,6 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void createAll(List<CargosBIDTO> newCargos) throws BusinessException, RuleException, ApiException {
 
         if (newCargos != null)

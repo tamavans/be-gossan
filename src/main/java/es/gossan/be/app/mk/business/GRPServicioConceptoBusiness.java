@@ -86,7 +86,6 @@ public class GRPServicioConceptoBusiness extends AdapterBasicBusiness<GRPServici
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void delete(GRPServicioConceptoDTO dto) throws BusinessException, RuleException, ApiException {
         super.delete(dto);
         if ((dto.getConcepto() == null || dto.getConcepto().getId() == null)
@@ -96,7 +95,6 @@ public class GRPServicioConceptoBusiness extends AdapterBasicBusiness<GRPServici
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public GRPServicioConceptoDTO obtenerIntervalo(GRPServicioConceptoDTO dto) throws BusinessException {
         GRPServicioConceptoDTO ele = null;
         List<GRPServicioConceptoDTO> list = null;

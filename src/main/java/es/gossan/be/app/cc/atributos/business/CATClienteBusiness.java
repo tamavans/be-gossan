@@ -73,7 +73,6 @@ public class CATClienteBusiness extends AdapterBasicBusiness<CATClienteDTO, CATC
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public CATClienteDTO obtenerCatCliente(CATClienteDTO criteria) throws BusinessException {
         if (criteria == null || criteria.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -87,7 +86,6 @@ public class CATClienteBusiness extends AdapterBasicBusiness<CATClienteDTO, CATC
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public CATClienteDTO obtenerCatClientePorNumFactInterno(Long numFactInterno) throws BusinessException {
         if (numFactInterno == null) {
             return null;

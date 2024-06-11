@@ -53,7 +53,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public PeriodosBIDTO obtenerPrimerPeriodoNoFacturado(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodIntroCartera() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan Parametros");
@@ -67,7 +66,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Date obtenerFechaMaximaPeriodo(PeriodosBIDTO dto) throws BusinessException {
         Date date = null;
         if (dto == null || dto.getCodCiclo() == null) {
@@ -90,7 +88,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void generarPeriodos(GenPeriodoDTO dto) throws BusinessException, RuleException {
         if (dto == null || dto.getCiclo() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
@@ -343,7 +340,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public PeriodosBIDTO obtenerPeriodoAlarma(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
@@ -356,7 +352,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodosEnRAPorClientes(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null || dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
@@ -369,7 +364,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodosPendienteCliente(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
@@ -382,7 +376,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public PeriodosBIDTO obtenerSiguientePeriodoCliente(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
@@ -395,7 +388,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public PeriodosBIDTO obtenerSiguientePeriodoAFacturarCliente(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
@@ -408,7 +400,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodosClienteFecDesde(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCiclo() == null || dto.getCodCliente() == null || dto.getFecDesde() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parmetros: cliente, ciclo, fecdesde");
@@ -421,7 +412,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodoActualCiclo(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCiclo() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parmetros: ciclo");
@@ -434,7 +424,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodoActual(PeriodosBIDTO dto) throws BusinessException {
         try {
             return getDao().obtenerPeriodoActual(dto);
@@ -444,7 +433,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodoFechaCliente(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getFecDesde() == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parmetros: ciclo");
@@ -457,7 +445,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PeriodosBIDTO> obtenerPeriodoMes(PeriodosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getFecDesde() == null || dto.getCodCiclo() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parmetros: ciclo");
@@ -470,7 +457,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> obtenerPeriodosFecha(PeriodosBIDTO dto) throws BusinessException {
         if (dto != null && dto.getFecDesde() != null) {
             try {
@@ -483,7 +469,6 @@ public class PeriodosBIBusiness extends AdapterBasicBusiness<PeriodosBIDTO, Peri
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> obtenerPeriodosRangoFechas(PeriodosBIDTO dto) throws BusinessException {
         if (dto != null && dto.getFecDesde() != null && dto.getFecHasta() != null) {
             try {

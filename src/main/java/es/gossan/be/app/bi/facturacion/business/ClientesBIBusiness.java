@@ -50,7 +50,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void marcarClienteNoFacturado(ClientesBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getFecDesde() == null || dto.getCiclo() == null || dto.getCiclo().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -94,7 +93,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateDir(ClientesBIDTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getTxtCalle()) || StringUtils.isBlank(dto.getCodPostal()) || dto.getLocalidad() == null
                 || dto.getLocalidad().getId() == null || dto.getLocalidad().getProvinciaGEDTO() == null
@@ -110,7 +108,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void bajaCliente(ClientesBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getFecBaja() == null || dto.getFecDesde() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -132,7 +129,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void duplicarCliente(ClientesBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodPeriodo() == null || dto.getFecDesde() == null || dto.getFecHasta() == null || dto.getCiclo() == null
                 || dto.getCiclo().getId() == null || dto.getId() == null) {
@@ -152,7 +148,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
      * @throws ApiException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void generarPeriodosClienteAltaAbonado(ClientesBIDTO cliente) throws BusinessException, ApiException {
         try {
             generaPeriodoClienteSync.execute(getId(cliente), cliente, (dto) -> {
@@ -217,7 +212,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void generarPeriodosClienteCambioAbonado(ClientesBIDTO dto) throws BusinessException {
 
         // duplicar cliente para el periodo de instalación
@@ -251,7 +245,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long comprobarClientePeriodoFacturado(ClientesBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodPeriodo() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros consulta bi cliente");
@@ -264,7 +257,6 @@ public class ClientesBIBusiness extends AdapterBasicBusiness<ClientesBIDTO, Clie
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClientesBIDTO> findBasic(ClientesBIDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

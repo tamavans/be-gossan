@@ -80,7 +80,6 @@ public class NotificacionesSPBusiness extends AdapterBasicBusiness<Notificacione
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public NotificacionesSPDTO obtenerNotificacion(NotificacionesSPDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

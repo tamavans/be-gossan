@@ -390,13 +390,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void lanzarNotificaciones(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException, ApiException {
         lanzarNotificaciones(dto, "");
     }
 
-    // no debería ser transactional, no debe tirar la transacción el no poder notificar
-    // @Transactional(rollbackFor = BusinessInternalException.class)
     @Override
     public void lanzarNotificaciones(IncidenciasPasosSPDTO dto, String preSubject) throws BusinessException, RuleException, ApiException {
         ParamGSDTO param = null;
@@ -864,7 +861,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     /**
      * {@inheritDoc}
      */
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void avanzarIncidencia(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getIncidencia() != null && dto.getIncidencia().getId() != null) {
             try {
@@ -885,7 +881,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void anvanzarIncidenciaTrabajo(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getIncidencia() != null && dto.getIncidencia().getId() != null && dto.getTrabajo() != null
                 && dto.getTrabajo().getId() != null && dto.getCodSeq() != null) {
@@ -909,7 +904,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IncidenciasPasosSPDTO> obtenerIncidenciasPorTrabajo(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getTrabajo() != null && dto.getTrabajo().getId() != null && dto.getNumdias() != null
                 && dto.getNumdias().longValue() > 0) {
@@ -927,7 +921,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IncidenciasPasosSPDTO> obtenerHistorico(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getIncidencia() != null && dto.getIncidencia().getId() != null) {
             try {
@@ -944,7 +937,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IncidenciasPasosSPDTO> calendarioIncidencias(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getIniCal() != null && dto.getFinCal() != null) {
             try {
@@ -966,7 +958,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     /**
      * {@inheritDoc}
      */
@@ -983,7 +974,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IncidenciasPasosSPDTO> find4Home(IncidenciasPasosSPDTO dto) throws BusinessException {
         List<IncidenciasPasosSPDTO> list = null;
         if (dto == null) {
@@ -1027,7 +1017,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerCodSecMax(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
@@ -1135,7 +1124,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
      * @throws BusinessException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void loadExtraData(List<IncidenciasPasosSPDTO> list, int ini, int max) throws BusinessException {
         Map<Long, ClienteCCDTO> cacheCliente = new HashMap<>();
         Map<Long, AbonadosCCDTO> cacheAbonado = new HashMap<>();
@@ -1229,7 +1217,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long incidenciasAbiertasImpagados(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getFecIntroduccion() == null || dto.getIncidencia() == null || dto.getIncidencia().getCliente() == null
                 || dto.getIncidencia().getCliente().getId() == null) {
@@ -1254,7 +1241,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IncidenciasPasosSPDTO> searchTech(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.APP_TEC_INCIDENCIAS_SEARCH);
         // null o 1

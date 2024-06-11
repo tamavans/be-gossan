@@ -59,6 +59,7 @@ import es.gossan.common.utils.validate.EmailValidator;
 
 @Component("emaginaNadal21Business")
 @RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class EmaginaNadal21Business implements IEmaginaNadal21Business {
 
     private static final long CODI_RETORN_DESCO_CAMPANYA_TV_NADAL_21 = 27l;

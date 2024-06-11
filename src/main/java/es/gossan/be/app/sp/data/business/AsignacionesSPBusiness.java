@@ -153,7 +153,6 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public List<AsignacionesSPDTO> getComboManager(AsignacionesSPDTO criteria) throws RuleException, BusinessException {
         List<AsignacionesSPDTO> list = null;
 
@@ -166,7 +165,6 @@ public class AsignacionesSPBusiness extends AdapterBasicBusiness<AsignacionesSPD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public List<AsignacionesSPDTO> obtenerAsignacionesIncidencias(AsignacionesSPDTO dto) throws BusinessException, ApiException {
 
         if (dto == null)

@@ -35,7 +35,6 @@ public class DatosGeneralesCOBusiness extends AdapterBasicBusiness<DatosGenerale
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public DatosGeneralesCODTO obtenerDatos() throws BusinessException, ApiException {
         try {
             List<DatosGeneralesCODTO> l = this.find(null);

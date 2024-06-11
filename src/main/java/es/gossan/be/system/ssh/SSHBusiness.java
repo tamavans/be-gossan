@@ -7,8 +7,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Serializable;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +30,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.SSHUtils;
 import es.gossan.common.utils.UtilsEnum;
+import jakarta.annotation.PostConstruct;
 
 @Component("sshBusiness")
 @Scope("prototype")
@@ -147,7 +146,6 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean comprobarEstadoProceso() {
         boolean estado = false;
 
@@ -164,13 +162,11 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void arrancarProcesoFactuacion() throws BusinessException, RuleException {
         ejecutarComando(FinalParamGSEnum.BI_STARTSERVER);
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void pararProcesoFactuacion() throws BusinessException, RuleException {
         try {
             String procesoId = getProcesoId(comandoGetOnline);
@@ -183,7 +179,6 @@ public class SSHBusiness implements ISSHBusiness, Serializable {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void pararProcesoFactuacionBackground() throws BusinessException, RuleException {
 
         if (StringUtils.isNotBlank(comandoGetOnline) && StringUtils.isNotBlank(comandoStopServer)) {

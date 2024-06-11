@@ -55,7 +55,6 @@ public class PaqueteAgrupacionesMKBusiness extends AdapterBasicBusiness<PaqueteA
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void borrarPorPaquete(PaqueteAgrupacionesMKDTO dto) throws BusinessException {
         if (dto == null || dto.getPaquete() == null || dto.getPaquete().getId() == null || dto.getPaquete().getId().intValue() <= 0) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parmaetros");

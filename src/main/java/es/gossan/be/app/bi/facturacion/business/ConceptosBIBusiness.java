@@ -250,7 +250,6 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public List<Long> obtenerCtaContables(ConceptosBIDTO dto) throws BusinessException {
         try {
             return getDao().obtenerCtaContables(dto);
@@ -260,7 +259,6 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public List<ConceptosBIDTO> obtenerConceptosPorTipo(ConceptosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getTipConcepto() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -273,7 +271,6 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public void actualizarPorServicio(ConceptosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || StringUtils.isBlank(dto.getName()) || dto.getIndAdelantado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -287,7 +284,6 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public void actualizarProducto(ConceptosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || StringUtils.isBlank(dto.getName()) || dto.getIndAdelantado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -301,7 +297,6 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Double obtenerImpuesto(ConceptosBIDTO dto, final Long catImpositiva, final Long codProvincia) throws BusinessException {
         try {
             return getDao().obtenerImpuesto(new ConceptosBIDTO(dto.getId()) {

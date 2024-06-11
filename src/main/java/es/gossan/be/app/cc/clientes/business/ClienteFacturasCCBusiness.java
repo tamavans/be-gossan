@@ -164,7 +164,6 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     private boolean seUsaEnOtrasFormasDePago(ClienteFacturasCCDTO dto) throws BusinessException {
         try {
             return getDao().seUsaEnOtrasFormasDePago(dto) > 0;
@@ -174,7 +173,6 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> validarDelete(ClienteFacturasCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || dto.getContador() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

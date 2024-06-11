@@ -3,6 +3,10 @@ package es.gossan.be.app.pr.business;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.FelixTemplatePRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
@@ -13,6 +17,9 @@ import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.common.dto.app.pr.FelixTemplatePRDTO;
 
+@Component("felixTemplatePRBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class FelixTemplatePRBusiness extends AdapterBasicBusiness<FelixTemplatePRDTO, FelixTemplatePRMapper> implements IFelixTemplatePRBusiness {
 
     /**

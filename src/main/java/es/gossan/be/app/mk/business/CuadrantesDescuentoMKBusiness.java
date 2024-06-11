@@ -159,7 +159,6 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> obtenerPaqueteCuadrante(CuadrantesDescuentoMKDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -173,7 +172,6 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> obtenerAgrupacionCuadrante(CuadrantesDescuentoMKDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -186,7 +184,6 @@ public class CuadrantesDescuentoMKBusiness extends AdapterBasicBusiness<Cuadrant
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarPorServicio(CuadrantesDescuentoMKDTO dto) throws BusinessException {
         if (dto == null || dto.getServicio() == null || dto.getServicio().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

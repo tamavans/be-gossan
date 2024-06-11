@@ -69,7 +69,7 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
+    @Override
     public List<AgrupacionesMKDTO> obtenerAgrupacionesPaquete(PaqueteAgrupacionesMKDTO dto) throws RuleException, BusinessException {
         List<AgrupacionesMKDTO> res = null;
 
@@ -88,7 +88,6 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AgrupacionesMKDTO> obtenerOfertas(AgrupacionesMKDTO dto) throws RuleException, BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
@@ -103,7 +102,6 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Map<Long, List<CuadrantesDescuentoMKDTO>> obtenerOfertasPorServicio(AgrupacionesMKDTO dto) throws RuleException, BusinessException {
         try {
             if (dto == null) {
@@ -172,7 +170,6 @@ public class AgrupacionesMKBusiness extends AdapterBasicBusiness<AgrupacionesMKD
      * @throws ApiException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void aplicarModificaciones(AgrupacionesMKDTO dto, List<AgrupacionesDescuentosMKDTO> eliminar)
             throws BusinessException, RuleException, ApiException {
         if (dto == null) {

@@ -17,8 +17,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import jakarta.xml.bind.JAXB;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +60,7 @@ import es.gossan.it.aeat.sii.v1_1.EstadoRegistroType;
 import es.gossan.it.aeat.sii.v1_1.RespuestaExpedidaType;
 import es.gossan.it.aeat.sii.v1_1.RespuestaLRFEmitidasType;
 import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
+import jakarta.xml.bind.JAXB;
 
 @Component("aeatSIIBusiness")
 @RequestScope
@@ -190,7 +189,6 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<SIILogManualPRDTO> generarXMLSii(Integer ejercicio, String periodo, String numFactura, Long numSerie, String fileName)
             throws BusinessException, RuleException, ApiException {
 
@@ -332,7 +330,6 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> procesarRespuestaXMLSii(String nombreFichero, byte[] responseByte) throws BusinessException, ApiException {
 
         saveFileLog(null, nombreFichero, responseByte);

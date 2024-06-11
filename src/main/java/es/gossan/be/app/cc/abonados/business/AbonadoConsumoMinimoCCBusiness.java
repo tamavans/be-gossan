@@ -35,7 +35,6 @@ public class AbonadoConsumoMinimoCCBusiness extends AdapterBasicBusiness<Abonado
     public void init() {
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoConsumoMinimoCCDTO> obtenerVigente(AbonadoConsumoMinimoCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {
@@ -48,7 +47,6 @@ public class AbonadoConsumoMinimoCCBusiness extends AdapterBasicBusiness<Abonado
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarAbonadoCliente(AbonadoConsumoMinimoCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {

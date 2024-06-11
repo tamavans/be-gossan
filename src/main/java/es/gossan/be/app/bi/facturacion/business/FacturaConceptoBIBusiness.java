@@ -60,7 +60,6 @@ public class FacturaConceptoBIBusiness extends AdapterBasicBusiness<FacturaConce
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modificarConcepto(FacturaConceptoBIDTO dto) throws RuleException, BusinessException {
         beforeModify(dto);
         try {

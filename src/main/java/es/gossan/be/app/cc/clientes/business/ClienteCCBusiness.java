@@ -722,7 +722,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long siguienteCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
@@ -741,7 +740,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long anteriorCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
@@ -760,7 +758,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> obtenerHistoricoCliente(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> list = null;
         if (dto == null || dto.getId() == null) {
@@ -775,7 +772,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> obtenerJerarquiaTotal(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> padres = null;
         List<ClienteCCDTO> hijos = null;
@@ -879,7 +875,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
      *            </ul>
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void bajaLogicaCliente(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.BAJA_CLIENTE)) {
@@ -921,7 +916,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
      *            </ul>
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
 
         if (!gosSecurity.tienePermiso(GosPermisosEnum.REHABILITAR_CLIENTE)) {
@@ -977,7 +971,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> threadFind(ClienteCCDTO dto) throws BusinessException {
         if (dto == null)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Faltan parámetros");
@@ -989,7 +982,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Boolean nombreUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getTxtNombre()) || StringUtils.isBlank(dto.getTxtApellido())
                 || StringUtils.isBlank(dto.getTxtLastApellido())) {
@@ -1039,7 +1031,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> buscarNombreUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNombre())) {
             try {
@@ -1052,7 +1043,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> buscarTelefono1Unico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumtelf1())) {
             try {
@@ -1065,7 +1055,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> buscarTelefono2Unico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumtelf2())) {
             try {
@@ -1078,7 +1067,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> buscarDNIUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtIndfiscal())) {
             try {
@@ -1091,7 +1079,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> buscarCCCUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtNumformatopago())) {
             try {
@@ -1104,7 +1091,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> buscarMAILUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && !StringUtils.isBlank(dto.getTxtEmail())) {
             try {
@@ -1117,7 +1103,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarReferenciasSEPA(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1131,7 +1116,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> obtenerClientesHijos(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCodClienteP() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1145,7 +1129,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void comprobarDominio(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1166,7 +1149,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean perteneceAUnaJerarquia(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1180,7 +1162,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void deshacerJerarquia(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1194,7 +1175,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> existeClientePotencial(ClienteCCDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
@@ -1207,7 +1187,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> existeDireccionClientePotencial(ClienteCCDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
@@ -1220,7 +1199,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
         List<ClienteAtributoCCDTO> vClienteAtributos;
 
@@ -1286,7 +1264,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteCCDTO clienteBasicoPorID(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1299,7 +1276,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Boolean clienteConPaqueteSeleccionado(ClienteCCDTO dto) throws BusinessException {
         Long count = null;
         if (dto == null || dto.getId() == null)
@@ -1318,7 +1294,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
      */
     @Deprecated(since = "2024-04-12", forRemoval = true)
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public String obtenerLocale(ClienteCCDTO cliente) {
         Locale locale = findLocale(cliente, null);
 
@@ -1326,13 +1301,11 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Locale findLocale(ClienteCCDTO cliente) {
         return findLocale(cliente, null);
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Locale findLocale(ClienteCCDTO cliente, Locale localeDefault) {
         try {
             ParamGSDTO vParam = null;
@@ -1368,7 +1341,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosCCDTO> obtenerAbonadosPaquetesBuscador(ClienteCCDTO cliente) throws BusinessException {
         List<AbonadosCCDTO> abonados = new ArrayList<>();
         try {
@@ -1390,7 +1362,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteCCDTO obtenerClienteMail(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null)
             return null;
@@ -1402,7 +1373,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerCategoriaImpostiva(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null)
             return null;
@@ -1414,7 +1384,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerZonaImpostiva(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null)
             return null;
@@ -1426,7 +1395,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> buscarClienteIPD(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || StringUtils.isBlank(cliente.getTxtIndfiscal()))
             return Collections.emptyList();
@@ -1459,7 +1427,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteCCDTO> findBasic(ClienteCCDTO cliente) throws BusinessException {
         GosUserDTO gu = contextApp.getUser();
         if (gu.getDominios() != null && !gu.getDominios().isEmpty()) {
@@ -1474,7 +1441,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Optional<DomainDTO> obtenerDominio(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1493,7 +1459,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long minCliente() throws BusinessException {
         try {
             ClienteCCDTO cliente = new ClienteCCDTO();
@@ -1510,7 +1475,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long maxCliente() throws BusinessException {
         try {
             ClienteCCDTO cliente = new ClienteCCDTO();

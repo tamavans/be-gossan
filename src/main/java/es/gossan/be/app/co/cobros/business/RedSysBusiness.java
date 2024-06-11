@@ -18,6 +18,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.annotation.RequestScope;
@@ -53,7 +54,7 @@ import es.gossan.common.utils.UtilsEnum;
 
 @Component("redSysBusiness")
 @RequestScope
-@Transactional(rollbackFor = BusinessInternalException.class)
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class RedSysBusiness implements IRedSysBusiness {
 
     private static final Logger logger = Logger.getLogger(RedSysBusiness.class);

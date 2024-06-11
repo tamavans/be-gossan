@@ -6,15 +6,12 @@ import java.util.Properties;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.CATClienteDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -27,7 +24,6 @@ import es.gossan.common.utils.ProcesoImpresionConfig;
 
 @Component("configMailBusiness")
 @RequestScope
-@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ConfigMailBusiness implements IConfigMailBusiness {
 
     @Autowired

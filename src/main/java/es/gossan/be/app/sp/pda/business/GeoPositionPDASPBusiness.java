@@ -45,7 +45,6 @@ public class GeoPositionPDASPBusiness extends AdapterBasicBusiness<GeoPositionPD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Date> comboFecha(GeoPositionPDASPDTO dto) throws BusinessException {
         if (dto == null || dto.getCodTecnico() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -58,7 +57,6 @@ public class GeoPositionPDASPBusiness extends AdapterBasicBusiness<GeoPositionPD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<GeoPositionPDASPDTO> obtenerPosicionTecnicos() throws BusinessException {
         try {
             return getDao().obtenerPosicionTecnicos();

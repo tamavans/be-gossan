@@ -19,10 +19,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeSet;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.Marshaller;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,6 +67,9 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
+import jakarta.annotation.PostConstruct;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Marshaller;
 
 /**
  * Consideraciones: Se genera un fichero por cada forma de pago. Si se marca tip_docum8 será obligatorio indicar una formade pago.
@@ -203,8 +202,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
             logger.error(ex.getMessage(), ex);
         }
     }
-
-    // @Transactional(rollbackFor = BusinessInternalException.class)
 
     @Override
     public void doRemesa(GenDebitoDTO dto) throws BusinessException, RuleException {

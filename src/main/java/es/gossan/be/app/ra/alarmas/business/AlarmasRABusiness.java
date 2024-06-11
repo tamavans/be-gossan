@@ -156,7 +156,6 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
      * 
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AlarmasRADTO> obtenerAlarmasSMS(AlarmasRADTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -169,7 +168,6 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AlarmasRADTO> obtenerAvisosPendientes() throws BusinessException {
         try {
             return getDao().obtenerAvisosPendientes();
@@ -182,7 +180,6 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateProcesoEnvioAlarmaCliente(AlarmasRADTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -198,7 +195,6 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateProcesoEnvioAlarma(AlarmasRADTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -214,7 +210,6 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AlarmasRADTO> obtenerAlamarmas4ProcesoEnvio(AlarmasRADTO dto) throws BusinessException {
         if (dto != null && dto.getAlarmasSeleccionadas() != null && !dto.getAlarmasSeleccionadas().isEmpty()) {
             for (AlarmasRADTO item : dto.getAlarmasSeleccionadas()) {
@@ -231,7 +226,6 @@ public class AlarmasRABusiness extends AdapterBasicBusiness<AlarmasRADTO, Alarma
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void borrarBaja(AlarmasRADTO dto) throws BusinessException {
         if (dto == null || dto.getCodProvision() == null || dto.getCodAbonado() == null || dto.getCliente() == null
                 || dto.getCliente().getId() == null) {

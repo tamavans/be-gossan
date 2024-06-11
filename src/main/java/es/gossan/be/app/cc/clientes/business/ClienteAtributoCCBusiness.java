@@ -87,7 +87,6 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         dto.setCodPassTokenSave(System.currentTimeMillis());
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0001);
@@ -123,7 +122,6 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         return dto;
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteAtributoCCDTO> obtenerAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException, RuleException {
         List<ClienteAtributoCCDTO> resultado = null;
         try {
@@ -144,7 +142,6 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         // No queremos lanzar ningún error si el resultado es nulo
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteAtributoCCDTO> obtenerHistoricoAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException {
         List<ClienteAtributoCCDTO> list = null;
 
@@ -170,7 +167,6 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public String findMaxValue(ClienteAtributoCCDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Paramaetros");

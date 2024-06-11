@@ -133,7 +133,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
      * @throws ApiException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public long generarComunicacionesDevoluciones() throws BusinessException, RuleException, ApiException {
 
         long numAvisos = 0;
@@ -456,7 +455,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
      * @throws RuleException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public long avanzarIncidenciasEnBloque(ComunicacionesDTO dto) throws BusinessException {
         long contador = 0;// contador de incidencias procesadas
         List<IncidenciasPasosSPDTO> incidencias = null;

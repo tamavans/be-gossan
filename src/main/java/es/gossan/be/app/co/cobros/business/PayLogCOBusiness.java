@@ -40,7 +40,6 @@ public class PayLogCOBusiness extends AdapterBasicBusiness<PayLogCODTO, PayLogCO
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long estado(PayLogCODTO dto) throws BusinessException {
         if (dto == null || dto.getCodCartera() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");

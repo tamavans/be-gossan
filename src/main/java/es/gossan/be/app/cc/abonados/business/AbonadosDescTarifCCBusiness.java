@@ -51,7 +51,6 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> descuentosPorFechas(AbonadosDescTarifCCDTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -74,7 +73,6 @@ public class AbonadosDescTarifCCBusiness extends AdapterBasicBusiness<AbonadosDe
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosDescTarifCCDTO> obtenerDescuentosAbonado(AbonadosDescTarifCCDTO dto) throws BusinessException, ApiException {
 
         if (dto == null)

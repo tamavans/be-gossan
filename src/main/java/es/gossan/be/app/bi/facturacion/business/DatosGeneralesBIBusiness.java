@@ -36,7 +36,6 @@ public class DatosGeneralesBIBusiness extends AdapterBasicBusiness<DatosGenerale
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public DatosGeneralesBIDTO obtenerDatosGenerales() throws BusinessException {
         DatosGeneralesBIDTO dato = null;
         List<DatosGeneralesBIDTO> list = null;

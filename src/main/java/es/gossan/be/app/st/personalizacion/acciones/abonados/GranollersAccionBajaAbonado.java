@@ -21,7 +21,6 @@ public class GranollersAccionBajaAbonado extends BasicAccionBajaAbonado {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.realizarAccion(dto);
         super.realizarAccionGenerica(dto, STTipoAccionEnum.BAJA);

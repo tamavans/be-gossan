@@ -35,7 +35,6 @@ public class PDARertornoSPBusiness extends AdapterBasicBusiness<PDARertornoSPDTO
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PDARertornoSPDTO> obtenerPDARetornoParteTrabajo(PDARertornoSPDTO dto) throws BusinessException {
         if (dto == null || dto.getCodIncidencia() == null || dto.getCodSeq() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");

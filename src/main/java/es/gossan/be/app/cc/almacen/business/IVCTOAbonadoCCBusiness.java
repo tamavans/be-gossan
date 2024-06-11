@@ -95,7 +95,6 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void baja(IVCTOAbonadoCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -132,7 +131,6 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void saveAll(List<IVCTOAbonadoCCDTO> list) throws RuleException, BusinessException, ApiException {
         if (list != null) {
             for (IVCTOAbonadoCCDTO item : list) {

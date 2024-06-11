@@ -126,7 +126,6 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public boolean exists(PenalizacionAbonadoCCDTO dto) throws RuleException, BusinessException {
         Long total = null;
         try {
@@ -138,7 +137,6 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Double calcularImportePenalizacion(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException, ApiException {
 
         Double importe = null;
@@ -169,7 +167,6 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Double calcularImportePenalizacionSinImpuestos(PenalizacionAbonadoCCDTO dto, Date fechaBaja) throws BusinessException, ApiException {
 
         Double importe = null;
@@ -192,7 +189,6 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Date calcularFechaFinPenalizacion(PenalizacionAbonadoCCDTO dto) throws BusinessException {
         if (dto == null || dto.getFecDesde() == null)
             return null;
@@ -208,7 +204,6 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Long diasRestantePenalizacion(PenalizacionAbonadoCCDTO dto, Date fecha) throws BusinessException {
         if (dto == null || dto.getFecDesde() == null)
             return null;
@@ -224,13 +219,11 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Long diasRestantePenalizacion(PenalizacionAbonadoCCDTO dto) throws BusinessException {
         return diasRestantePenalizacion(dto, new Date());
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public Long diasTotalesPenalizacion(PenalizacionAbonadoCCDTO dto) throws BusinessException {
         return diasRestantePenalizacion(dto, dto.getFecDesde());
     }

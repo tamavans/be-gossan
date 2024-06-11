@@ -38,7 +38,6 @@ public class ImpuestoBIBusiness extends AdapterBasicBusiness<ImpuestoBIDTO, Impu
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public ImpuestoBIDTO obtenerImpuestoConcepto(ImpuestoBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodConcepto() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error parametros");
@@ -63,7 +62,6 @@ public class ImpuestoBIBusiness extends AdapterBasicBusiness<ImpuestoBIDTO, Impu
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double obtenerImpuestoServicio(ImpuestoBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodServicio() == null || dto.getCodCatImpositiva() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error parametros");

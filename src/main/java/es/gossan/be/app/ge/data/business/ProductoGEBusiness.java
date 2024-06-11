@@ -86,7 +86,6 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long existenProductosNombre(ProductoGEDTO dto) throws BusinessException {
         try {
             return getDao().existenProductosNombre(dto);
@@ -96,7 +95,6 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long existenProductosServicios(ProductoGEDTO dto) throws BusinessException {
         try {
             return getDao().existenProductosServicios(dto);
@@ -106,7 +104,6 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long existenProductosPaquetes(ProductoGEDTO dto) throws BusinessException {
         try {
             return getDao().existenProductosPaquetes(dto);
@@ -116,7 +113,6 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long existenProductosPlanTarif(ProductoGEDTO dto) throws BusinessException {
         try {
             return getDao().existenProductosPlanTarif(dto);
@@ -126,7 +122,6 @@ public class ProductoGEBusiness extends AdapterBasicBusiness<ProductoGEDTO, Prod
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long existenProductosConcepto(ProductoGEDTO dto) throws BusinessException {
         try {
             return getDao().existenProductosConcepto(dto);

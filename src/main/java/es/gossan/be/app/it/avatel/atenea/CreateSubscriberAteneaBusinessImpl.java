@@ -54,7 +54,6 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
     @Autowired
     private IUtilsMessages utilsMessages;
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void create(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException, ApiException {
 
         Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(subscriber.getCliente().getId()));
@@ -79,7 +78,6 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void fixSubscriber(AbonadosCCDTO subscriber, String orderId) throws RuleException, BusinessException, ApiException {
         AbonadosCCDTO createSubscriber = prepareMigrateSubscriber(subscriber);
         abonadosCCBusiness.updateMigraManual(createSubscriber);

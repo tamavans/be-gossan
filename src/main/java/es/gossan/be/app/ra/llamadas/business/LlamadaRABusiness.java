@@ -67,7 +67,6 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarAbonadoCliente(LlamadaRADTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -98,7 +97,6 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<LlamadaRADTO> numLlamadasPorCarrierMesCurso() throws BusinessException {
         try {
             int diasMesCurso = Constantes.Llamadas.DIAS_MES_CURSO;
@@ -126,7 +124,6 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<LlamadaRADTO> minNumLlamadasPorCarrierMesAnterior() throws BusinessException {
         List<LlamadaRADTO> resultado = new ArrayList<>();
         try {

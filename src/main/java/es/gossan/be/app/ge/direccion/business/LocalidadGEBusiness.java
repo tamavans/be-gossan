@@ -83,7 +83,6 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessException.class)
     public List<LocalidadGEDTO> obtenerCombo(LocalidadGEDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");

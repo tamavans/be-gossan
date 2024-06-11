@@ -124,7 +124,6 @@ public class OperacionesCajaCOBusiness extends AdapterBasicBusiness<OperacionesC
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public double calcularTotalEnCaja(OperacionesCajaCODTO dto) throws BusinessException {
         double total = 0.0;
         List<OperacionesCajaCODTO> list;

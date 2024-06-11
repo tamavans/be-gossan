@@ -77,7 +77,6 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long facturasProcesadas(FacturaSimulacionBIDTO dto) throws BusinessException {
         try {
             if (dto == null) {
@@ -92,7 +91,6 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<FacturaBIDTO> findLikeFactura(FacturaBIDTO dto) throws BusinessException {
         try {
             if (dto == null) {
@@ -123,7 +121,6 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public int borrarTodasSimulaciones() throws BusinessException {
         try {
             facturaSimulacionAbonadoBIBusiness.deleteAll();
@@ -137,7 +134,6 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     // @RequestMapping(path = "/simularFactura", method = RequestMethod.POST)
     public void crearFactura(FacturaSimulacionBIDTO factura) throws BusinessException, RuleException {
         if (factura == null || factura.getCodPeriodo() == null || factura.getCodCliente() == null)
@@ -152,7 +148,6 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public FacturaSimulacionBIDTO totalesFacturas(FacturaSimulacionBIDTO dto) throws BusinessException {
         try {
             return getDao().totalesFacturas(dto);
@@ -164,7 +159,6 @@ public class FacturaSimulacionBIBusiness extends AdapterBasicBusiness<FacturaSim
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void deleteCiclo(FacturaSimulacionBIDTO dto) throws BusinessException {
         try {
             getDao().deleteCiclo(dto);

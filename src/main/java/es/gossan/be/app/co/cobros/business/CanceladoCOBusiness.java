@@ -43,7 +43,6 @@ public class CanceladoCOBusiness extends AdapterBasicBusiness<CanceladoCODTO, Ca
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double totalDeudaCancelada(CanceladoCODTO dto) throws BusinessException, ApiException {
         Double deuda = null;
 
@@ -63,7 +62,6 @@ public class CanceladoCOBusiness extends AdapterBasicBusiness<CanceladoCODTO, Ca
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CanceladoCODTO> obtenerDeudaCancelada(CanceladoCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0017, GenericErrorEnum.ERROR_0001);
@@ -79,7 +77,6 @@ public class CanceladoCOBusiness extends AdapterBasicBusiness<CanceladoCODTO, Ca
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateCambioFactura(CanceladoCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0017, GenericErrorEnum.ERROR_0001);
@@ -98,7 +95,6 @@ public class CanceladoCOBusiness extends AdapterBasicBusiness<CanceladoCODTO, Ca
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerNumEjecucion() throws BusinessException {
         try {
             return getDao().obtenerNumEjecucion();

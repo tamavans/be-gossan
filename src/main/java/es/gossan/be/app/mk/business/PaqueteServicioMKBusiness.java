@@ -279,7 +279,6 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
             for (PaqueteServicioMKDTO item : servicios) {
@@ -288,7 +287,6 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void createAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException {
         if (servicios != null && !servicios.isEmpty()) {
             for (PaqueteServicioMKDTO item : servicios) {
@@ -297,7 +295,6 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void borrarPorPaquete(PaqueteServicioMKDTO dto) throws BusinessException {
         if (dto == null || dto.getPaquete() == null || dto.getPaquete().getId() == null || dto.getPaquete().getId().intValue() <= 0) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parmaetros");
@@ -310,7 +307,6 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<PaqueteServicioMKDTO> findByAbonadoPackages(PaqueteServicioMKDTO dto) throws BusinessException {
         if (dto == null || dto.getPaquete() == null || dto.getPaquete().getId() == null || dto.getPaquete().getId().intValue() <= 0
                 || dto.getId() == null) {
@@ -325,7 +321,6 @@ public class PaqueteServicioMKBusiness extends AdapterBasicBusiness<PaqueteServi
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void borrarPorPaqueteServicio(PaqueteServicioMKDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");

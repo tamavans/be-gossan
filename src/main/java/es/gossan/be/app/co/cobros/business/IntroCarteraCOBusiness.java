@@ -113,7 +113,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IntroCarteraCODTO> obtenerCodIncidencias(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -133,7 +132,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IntroCarteraCODTO> obtenerDatosPago(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -175,7 +173,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IntroCarteraCODTO> obtenerDatosDesaplicarPago(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -199,7 +196,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateIncidencia(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -216,7 +212,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarCaja(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -233,7 +228,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerIndDesaplicado(IntroCarteraCODTO dto) throws BusinessException, ApiException {
         Long cod = null;
 
@@ -252,7 +246,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateIntroCarteraDesplicar(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -269,7 +262,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Double> obtenerImporteIncidencia(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -286,7 +278,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateCambioFactura(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -309,7 +300,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateRefinanciacion(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -329,7 +319,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void addCargo(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -350,7 +339,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
 
     // actualiza el campo observaciones
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void fixTxtObsDesaplicado(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -367,7 +355,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long totalMovimientos() throws BusinessException {
         try {
             return getDao().totalMovimientos();
@@ -377,7 +364,6 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IntroCarteraCODTO> findPagoRemesa(IntroCarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)

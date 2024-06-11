@@ -58,7 +58,6 @@ public class AsigImportesRABusiness extends AdapterBasicBusiness<AsigImportesRAD
         return list;
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<AsigImportesRADTO> dtoList) throws BusinessException, RuleException, ApiException {
         if (dtoList != null && !dtoList.isEmpty()) {
             for (AsigImportesRADTO imp : dtoList) {

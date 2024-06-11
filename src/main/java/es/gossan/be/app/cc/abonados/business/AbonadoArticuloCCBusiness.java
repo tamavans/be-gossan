@@ -315,7 +315,6 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarProcesoEnvio(AbonadoArticuloCCDTO dto) throws BusinessException, ApiException {
         try {
             if (dto == null)
@@ -331,7 +330,6 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoArticuloCCDTO> obtenerArticulosInstalados(AbonadoArticuloCCDTO dto) throws BusinessException, ApiException {
         try {
             if (dto == null)

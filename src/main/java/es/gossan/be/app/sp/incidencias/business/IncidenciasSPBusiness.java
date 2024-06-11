@@ -76,7 +76,6 @@ public class IncidenciasSPBusiness extends AdapterBasicBusiness<IncidenciasSPDTO
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarAbonadoCliente(IncidenciasSPDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getCliente() == null
                 || dto.getCliente().getId() == null) {
@@ -92,7 +91,6 @@ public class IncidenciasSPBusiness extends AdapterBasicBusiness<IncidenciasSPDTO
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long tieneIncidencias(IncidenciasSPDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
@@ -106,7 +104,6 @@ public class IncidenciasSPBusiness extends AdapterBasicBusiness<IncidenciasSPDTO
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long tieneIncidenciasPendientes(IncidenciasSPDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
@@ -120,7 +117,6 @@ public class IncidenciasSPBusiness extends AdapterBasicBusiness<IncidenciasSPDTO
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateAbono(IncidenciasSPDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");

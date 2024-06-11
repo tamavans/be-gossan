@@ -132,7 +132,6 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public long bloqueado(ClienteBloqueoCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -145,7 +144,6 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void bloquearPorIncidencia(ClienteBloqueoCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCodIncidencia() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");

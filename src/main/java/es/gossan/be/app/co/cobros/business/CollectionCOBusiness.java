@@ -171,7 +171,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void desaplicarFacturaAbono(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto != null && dto.getNumfactinterno() != null) {
@@ -191,7 +190,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
         if (dto != null && dto.getNumfactinterno() != null) {
@@ -298,7 +296,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public long desaplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
         Long resultadoReturn = 0l;
@@ -585,7 +582,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long ingresoACuenta(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
         Long codCartera = null;
         if (dto != null) {
@@ -708,7 +704,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * @throws BusinessException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double amortizar(CollectionsCODTO dto) throws BusinessException {
         Double importeAmortizado = 0d;
 
@@ -1028,7 +1023,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double refinanciarDeuda(CollectionsCODTO dto) throws BusinessException, RuleException {
         Double resultado = null;
         try {
@@ -1271,7 +1265,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
         validateFecCargo(dto.getFecCargo());
@@ -1491,9 +1484,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         Date fechaUtil = fecCargo;
         Instant instant = fechaUtil.toInstant();
         LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
-        
+
         if (!gosSecurity.tienePermiso(GosPermisosEnum.EDITAR_FECHA_CARGO_PAGO_MANUAL) && !fechaLocalDate.isEqual(LocalDate.now())) {
-        	throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
         if (fechaLocalDate.isAfter(LocalDate.now())) {

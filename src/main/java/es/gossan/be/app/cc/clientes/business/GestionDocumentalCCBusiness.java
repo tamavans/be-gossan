@@ -147,7 +147,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modificarEstado(GestionDocumentalCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getId() == null || dto.getIndEstado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -179,7 +178,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> obtenerComboTipos(GestionDocumentalCCDTO dto) throws BusinessException {
         try {
             return getDao().obtenerComboTipos(dto);
@@ -189,7 +187,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambioCliente(GestionDocumentalCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

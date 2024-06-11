@@ -15,19 +15,19 @@ import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 
 @Component("devolucionesBancariasBusiness")
 @Scope("prototype")
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class DevolucionesBancariasBusiness implements IDevolucionesBancariasBussines {
 
     @Autowired
     private IDevolucionesBancarias componenteDevoluciones;
 
     @Override
-    @Transactional(propagation = Propagation.SUPPORTS, rollbackFor = BusinessInternalException.class)
     public void comprobarRequisitos(DevolucionDTO dto) throws RuleException {
         componenteDevoluciones.comprobarRequisitos(dto);
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = BusinessInternalException.class)
+    @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRES_NEW)
     public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException, ApiException {
         return componenteDevoluciones.aplicarDevolucion(dto);
     }

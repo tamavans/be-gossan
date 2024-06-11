@@ -125,7 +125,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, FACTURA_ID);
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void update(List<CarteraCODTO> dto) throws RuleException, BusinessException, ApiException {
         if (dto != null && !dto.isEmpty()) {
             for (CarteraCODTO cartera : dto) {
@@ -135,7 +134,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> findCSBExtraordinario(CarteraCODTO dto) throws BusinessException {
         try {
             return getDao().findCSBExtraordinario(dto);
@@ -145,7 +143,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateCSBExtra(List<CarteraCODTO> list) throws BusinessException, ApiException {
         if (list != null && !list.isEmpty()) {
             for (CarteraCODTO dto : list) {
@@ -166,7 +163,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double deudaTotalCliente(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -182,7 +178,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double obtenerImporteClienteCartera(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -198,7 +193,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateDevolucion(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -213,7 +207,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void deleteByIntroCartera(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -228,7 +221,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateCambioFactura(CarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -251,7 +243,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateImporte(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -266,7 +257,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> obtenerDatosPago(CarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -305,7 +295,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerIdentificadorRefinanciacion() throws BusinessException {
         try {
             return getDao().obtenerIdentifRefinanciacion();
@@ -315,7 +304,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long existeEnCarteraPorNumFactInterno(CarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -335,7 +323,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> obtenerAbonoCarteraPorIDFactura(CarteraCODTO dto) throws BusinessException, ApiException {
 
         if (dto == null)
@@ -355,7 +342,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> obtenerAbonoCarteraPorCliente(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -371,7 +357,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> obtenerDarkSideCarteraPorCliente(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -387,7 +372,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> sepa(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -400,7 +384,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -413,7 +396,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -426,7 +408,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateFechaGeneracionCartera(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -441,7 +422,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void changeIBAN(CarteraUpdatePayInfoDTO dto) throws BusinessException {
         try {
             getDao().changeIBAN(dto);
@@ -451,7 +431,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void changeFormaPago(CarteraUpdatePayInfoDTO dto) throws BusinessException {
         try {
             getDao().changeFormaPago(dto);
@@ -461,7 +440,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void addCargo(CarteraCODTO dto) throws BusinessException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
@@ -483,7 +461,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarSistemaPago(CarteraCODTO dto) throws BusinessException, RuleException, ApiException {
 
         FormaPagoCODTO formapago = formaPagoCOBusiness.findById(new FormaPagoCODTO(dto.getIndFormapago()));

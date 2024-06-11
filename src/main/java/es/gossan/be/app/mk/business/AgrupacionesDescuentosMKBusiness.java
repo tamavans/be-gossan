@@ -57,7 +57,7 @@ public class AgrupacionesDescuentosMKBusiness extends AdapterBasicBusiness<Agrup
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
+    @Override
     public void desvincularCuadrantes(AgrupacionesDescuentosMKDTO dto) throws BusinessException {
         if (dto == null || dto.getCuadranteSelected() == null || dto.getAgrupacion() == null || dto.getAgrupacion().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");
@@ -70,7 +70,6 @@ public class AgrupacionesDescuentosMKBusiness extends AdapterBasicBusiness<Agrup
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void persistirRelacion(AgrupacionesDescuentosMKDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null || dto.getCuadrante() == null || dto.getAgrupacion() == null || dto.getAgrupacion().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

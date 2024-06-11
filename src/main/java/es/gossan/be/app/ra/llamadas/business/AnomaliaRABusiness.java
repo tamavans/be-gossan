@@ -48,7 +48,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void crearAnomaliaCliente(AnomaliaRADTO dto) throws BusinessException {
         if (dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Falta el parametro codigo de cliente");
@@ -60,7 +59,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void prepararRetasa(AnomaliaRADTO dto) throws BusinessException {
 
         if (dto.getCodCliente() == null) {
@@ -94,7 +92,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public int prepararRetasaPorBloques(AnomaliaRADTO dto) throws BusinessException {
         try {
             return this.getDao().prepararRetasaPorBloques(dto);
@@ -104,7 +101,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AnomaliaRADTO> obtenerCarriers(AnomaliaRADTO dto) throws BusinessException {
         try {
             // select DISTINCT(COD_CARRIER) AS COD_CARRIER from RA_ANOMALIA;
@@ -115,7 +111,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Date findIniLlamada(AnomaliaRADTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getNumMovil1())) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -128,7 +123,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long consultaTotalAnomalias(AnomaliaRADTO dto) throws BusinessException {
         try {
             return getDao().consultaTotalAnomalias(dto);
@@ -138,7 +132,6 @@ public class AnomaliaRABusiness extends AdapterBasicBusiness<AnomaliaRADTO, Anom
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AnomaliaRADTO> consultaAgrupadaAnomalias() throws BusinessException {
         try {
             return getDao().consultaAgrupadaAnomalias(new AnomaliaRADTO());

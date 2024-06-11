@@ -51,7 +51,6 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         // No hacemos nada
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadoAtributoCCDTO persistir(AbonadoAtributoCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0001);
@@ -153,7 +152,6 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         // No queremos lanzar ningún error si el resultado es nulo
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoAtributoCCDTO> obtenerAtributosAbonado(AbonadoAtributoCCDTO dto) throws BusinessException, RuleException {
         List<AbonadoAtributoCCDTO> resultado = null;
         try {
@@ -169,7 +167,6 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         return resultado;
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoAtributoCCDTO> obtenerHistoricoAtributosAbonado(AbonadoAtributoCCDTO dto) throws BusinessException {
         List<AbonadoAtributoCCDTO> list = null;
 

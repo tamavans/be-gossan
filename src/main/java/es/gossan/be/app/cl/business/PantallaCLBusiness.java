@@ -148,7 +148,6 @@ public class PantallaCLBusiness extends AdapterBasicBusiness<PantallaCLDTO, Pant
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void deleteAll(Long codAsistente) throws RuleException, BusinessException, ApiException {
 
         List<PantallaCLDTO> pantallas;

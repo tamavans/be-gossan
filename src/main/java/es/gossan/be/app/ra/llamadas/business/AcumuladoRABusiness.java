@@ -33,7 +33,6 @@ public class AcumuladoRABusiness extends AdapterBasicBusiness<AcumuladoRADTO, Ac
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cambiarAbonadoCliente(AcumuladoRADTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros");

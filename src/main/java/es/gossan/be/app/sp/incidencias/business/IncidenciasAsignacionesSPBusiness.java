@@ -34,7 +34,6 @@ public class IncidenciasAsignacionesSPBusiness extends AdapterBasicBusiness<Inci
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarIncidenciasAsignaciones(IncidenciasAsignacionesSPDTO dto) throws BusinessException {
         if (dto == null || dto.getIncidenciaPaso() == null || dto.getIncidenciaPaso().getIncidencia() == null
                 || dto.getIncidenciaPaso().getIncidencia().getId() == null || dto.getIncidenciaPaso().getCodSeq() == null) {
@@ -48,7 +47,6 @@ public class IncidenciasAsignacionesSPBusiness extends AdapterBasicBusiness<Inci
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void deleteIncidencia(long id) throws BusinessException {
         try {
             getDao().deleteIncidencia(id);

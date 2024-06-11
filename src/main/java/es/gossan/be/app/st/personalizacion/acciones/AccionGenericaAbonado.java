@@ -17,7 +17,6 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 public class AccionGenericaAbonado implements AccionEntidades<AbonadosCCDTO> {
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
     }
 

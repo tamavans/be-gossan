@@ -67,7 +67,6 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cerrarCaja(CabecerasCajaCODTO dto) throws BusinessException, RuleException, ApiException {
         GosUserDTO user = null;
 
@@ -131,7 +130,6 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<CabecerasCajaCODTO> obtenerCabecerasVacias(CabecerasCajaCODTO dto) throws BusinessException {
         if (dto == null || dto.getCaja() == null || dto.getCaja().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parametros");
@@ -144,7 +142,6 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean estaCabCajaCerrada(CabecerasCajaCODTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Fata id");
