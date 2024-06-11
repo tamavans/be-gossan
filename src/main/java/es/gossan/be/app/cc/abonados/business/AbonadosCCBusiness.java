@@ -2538,13 +2538,14 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void desinstalar(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
-        abonadosBIBusiness.desinstalar(new AbonadosBIDTO(dto.getId()));
         try {
             AbonadosCCDTO original = getDao().getById(new AbonadosCCDTO(dto.getId()));
 
             if (original.getFecBaja() != null) {
                 throw new ApiException("No se puede desinstalar un abonado si está en baja");
             }
+
+            abonadosBIBusiness.desinstalar(new AbonadosBIDTO(dto.getId()));
 
             dto.setCodPassTokenSave(System.currentTimeMillis());
             getDao().desinstalarAbonado(dto);
