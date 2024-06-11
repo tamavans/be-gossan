@@ -287,21 +287,20 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     protected void afterDelete(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterDelete(dto);
 
-        LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-        logDTO.setDescription("[abonado: " + String.valueOf(dto.getAbonado().getId()) + " servicio: " + String.valueOf(dto.getServicio().getId())
-                + " sec: " + String.valueOf(dto.getId()) + "] ");
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name());
-        logDTO.setClass(this.getClass());
-        logCCBusiness.create(logDTO);
-
         AbonadosServicioBIDTO filtro = new AbonadosServicioBIDTO();
         filtro.setCodAbonado(dto.getAbonado().getId());
         filtro.setCodServicio(dto.getServicio().getId());
         filtro.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
         filtro.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));
+
         AbonadosServicioBIDTO toDel = abonadosServicioBIBusiness.findCCMatch(filtro);
-        if (toDel == null && dto.getId() != null && dto.getId().intValue() == 1 && dto.getAbonado() != null
+
+        if (toDel == null //
+                && dto.getId() != null //
+                && dto.getId().intValue() == 1 //
+                && dto.getAbonado() != null //
                 && dto.getAbonado().getFecInstalacion() != null) {
+
             filtro.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getAbonado().getFecInstalacion()));
             toDel = abonadosServicioBIBusiness.findCCMatch(filtro);
         }
@@ -309,6 +308,20 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         if (toDel != null)
             abonadosServicioBIBusiness.delete(toDel);
 
+        LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
+        logDTO.setDescription(
+                String.format("[abonadoCC: %s servicioCC: %s secCC: %s] ", dto.getAbonado().getId(), dto.getServicio().getId(), dto.getId()));
+
+        if (toDel != null)
+            logDTO.setDescription(logDTO.getDescription()
+                    + String.format("[abonadoBI: %s servicioBI: %s secBI: %s] ", toDel.getCodAbonado(), toDel.getCodServicio(), toDel.getId()));
+        else
+            logDTO.setDescription(logDTO.getDescription() + String.format("[abonadoBI: %s servicioBI: %s secBI: %s] ", null, null, null));
+
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR.name());
+        logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
+        logDTO.setClass(this.getClass());
+        logCCBusiness.create(logDTO);
     }
 
     /**
