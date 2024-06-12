@@ -7,6 +7,8 @@ import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.ContextLoader;
+import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -27,6 +29,15 @@ public class ContextApp implements IContextApp {
             return gosUser.getConnectionProfile();
         }
         return null;
+    }
+
+    @Override
+    public boolean isValidConnectionProfile() {
+        ConnectionProfileEnum profile = getProfile();
+        String beanName = Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id());
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+
+        return webApplicationContext != null && webApplicationContext.containsBean(beanName);
     }
 
     @Override

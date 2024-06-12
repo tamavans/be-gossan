@@ -11,39 +11,32 @@ import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 public interface IGosLuceneBusiness {
 
     /**
-     * realiza la indexación de todos los indices de la aplicación. Crea un indice por esquema.
+     * Realiza la indexación de todos los clientes del esquema.
      */
     void indexar() throws BusinessException;
 
     /**
-     * busca un item en un indice determinado a partir del usuario logado .
-     * 
-     * @param query
-     * @return listado de resultados.
+     * Busca un cliente.
      */
     List<GosLuceneDataDTO> search(GosLuceneQueryDTO query) throws RuleException, BusinessException;
 
     /**
-     * busca un item en un indice determinado a partir del usuario logado .
-     * 
-     * @param query
-     * @return listado de resultados.
+     * Busca un cliente.
      */
     List<GosLuceneDataDTO> search(GosLuceneQueryDTO query, String[] fields) throws RuleException, BusinessException;
 
     /**
-     * Indexa un nuevo cliente.
-     * 
-     * @param cliente
+     * Indexa cliente nuevo.
      */
     void indexarCliente(ClienteCCDTO cliente);
 
-    /***
-     * Elimina el documento del cliente y lo crea de nuevo.
-     * 
-     * @param cliente
+    /**
+     * Actualiza el índice de un cliente.
      */
     void indexarClienteModificado(ClienteCCDTO cliente);
 
+    /**
+     * Elimina el índice de un cliente.
+     */
     void eliminarCliente(long codCliente);
 }

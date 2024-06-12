@@ -3,6 +3,7 @@ package es.gossan.be.system.lucene.business;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.SQLException;
@@ -17,7 +18,6 @@ import org.apache.log4j.Logger;
 import org.apache.lucene.analysis.core.SimpleAnalyzer;
 import org.apache.lucene.analysis.standard.ClassicAnalyzer;
 import org.apache.lucene.document.Document;
-import org.apache.lucene.index.CorruptIndexException;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
@@ -29,7 +29,6 @@ import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
-import org.apache.lucene.store.LockObtainFailedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -63,9 +62,6 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
 
     private static final String TOKEN_FUZZY = "~";
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -548731251320337753L;
 
     private static final Logger logger = Logger.getLogger(GosLuceneBusiness.class);
@@ -75,44 +71,49 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
     private static final Executor executor = Executors.newSingleThreadExecutor();
 
     private static String[] notFuzzyToken = new String[] { "AND", "OR", "NOT" };
+
     static {
         Arrays.sort(notFuzzyToken);
     }
 
     @Autowired(required = true)
-    private IUtilsMessages utilsMessages;
+    private transient IUtilsMessages utilsMessages;
     @Autowired(required = true)
     private IParamGSBusiness paramGSBusiness;
     @Autowired(required = true)
     @Qualifier("indexClienteCCDAO")
-    private IndexClienteCCMapper dao;
+    private transient IndexClienteCCMapper dao;
 
     @Override
     public void indexar() throws BusinessException {
 
         synchronized (GosLuceneBusiness.class) {
 
-            List<ClienteCCDTO> clientes = getForIndex();
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                File directorio = new File(param.getValor());
+            try {
+                List<ClienteCCDTO> clientes = getClientes();
+                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_URL);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    File directorio = new File(param.getValor());
 
-                if (directorio.exists()) {
-                    // borramos el indice existente, vamos a crear uno nuevo.
-                    for (File oldIndice : directorio.listFiles()) {
-                        oldIndice.delete();
+                    if (directorio.exists()) {
+                        // borramos el indice existente, vamos a crear uno nuevo.
+                        for (File oldIndice : directorio.listFiles()) {
+                            deleteFile(oldIndice);
+                        }
+                    } else {
+                        directorio.mkdirs();
                     }
+                    indexar(directorio, clientes);
                 } else {
-                    directorio.mkdirs();
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se encontró la ruta al fichero");
                 }
-                indexar(directorio, clientes);
-            } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se encontró la ruta al fichero");
+            } catch (IOException e) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
     }
 
-    private List<ClienteCCDTO> getForIndex() throws BusinessException {
+    private List<ClienteCCDTO> getClientes() throws BusinessException {
 
         List<ClienteCCDTO> list = null;
         try {
@@ -122,10 +123,8 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     addRelationsInfo(item);
                 }
             }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return list;
@@ -148,44 +147,24 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         cliente.setArticulosAbonados(dao.getRefSerieForIndex(filterCodCliente));
     }
 
-    private void indexar(File indexDir, List<ClienteCCDTO> clientes) throws BusinessException {
+    private void indexar(File indexDir, List<ClienteCCDTO> clientes) {
         IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new SimpleAnalyzer());
-        IndexWriter indexWriter = null;
-        Directory d = null;
-        try {
-            logger.info("Comienza la indexación del sistema");
-            d = FSDirectory.open(indexDir.toPath());
-            indexWriter = new IndexWriter(d, indexWriterConfig);
+
+        try (Directory d = FSDirectory.open(indexDir.toPath());
+
+                IndexWriter indexWriter = new IndexWriter(d, indexWriterConfig);) {
+
+            logger.info("Comienza la indexación de clientes");
 
             int indexedDocumentCount = indexDocsClientes(indexWriter, clientes);
 
             logger.info("Se han indexado: " + indexedDocumentCount + " registros de clientes");
-        } catch (CorruptIndexException e) {
-            logger.error(e.getMessage(), e);
-        } catch (LockObtainFailedException e) {
-            logger.error(e.getMessage(), e);
         } catch (IOException e) {
             logger.error(e.getMessage(), e);
-        } finally {
-            if (indexWriter != null) {
-                try {
-                    indexWriter.close();
-                } catch (IOException e) {
-                    logger.error(e);
-                }
-            }
-            if (d != null) {
-                try {
-                    d.close();
-                } catch (IOException e) {
-                    logger.error(e);
-                }
-            }
-
         }
     }
 
-    private int indexDocsClientes(IndexWriter writer, List<ClienteCCDTO> clientes) throws CorruptIndexException, IOException {
+    private int indexDocsClientes(IndexWriter writer, List<ClienteCCDTO> clientes) throws IOException {
         int i = 0;
         Document document = null;
         if (clientes != null && !clientes.isEmpty()) {
@@ -193,8 +172,6 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                 try {
                     document = LuceneParserCustomer.get.documentFrom(item);
                     writer.addDocument(document);
-                } catch (CorruptIndexException e) {
-                    throw e;
                 } catch (IOException e) {
                     throw e;
                 } catch (Exception ex) {
@@ -211,11 +188,12 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         return i;
     }
 
+    @Override
     public void indexarCliente(ClienteCCDTO cliente) {
         Path pathDirectory = pathDirectoryIndex();
         if (pathDirectory != null) {
             try {
-                executor.execute(new CreateCustomerLuceneRunnableImpl(pathDirectory, getForIndex(cliente.getId())));
+                executor.execute(new CreateCustomerLuceneRunnableImpl(pathDirectory, getCliente(cliente.getId())));
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
             }
@@ -234,7 +212,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         return null;
     }
 
-    private ClienteCCDTO getForIndex(long codCliente) throws BusinessException {
+    private ClienteCCDTO getCliente(long codCliente) throws BusinessException {
         ClienteCCDTO cliente = null;
         try {
             List<ClienteCCDTO> list = dao.getForIndex(new ClienteCCDTO(codCliente));
@@ -242,30 +220,23 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                 cliente = list.get(0);
                 addRelationsInfo(cliente);
             }
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return cliente;
     }
 
-    /***
-     * Actualiza el documento cliente
-     * 
-     * @param cliente
-     */
+    @Override
     public void indexarClienteModificado(ClienteCCDTO cliente) {
         Path pathDirectory = pathDirectoryIndex();
         if (pathDirectory != null) {
             try {
-                executor.execute(new UpdateCustomerLuceneRunnableImpl(pathDirectory, getForIndex(cliente.getId())));
+                executor.execute(new UpdateCustomerLuceneRunnableImpl(pathDirectory, getCliente(cliente.getId())));
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
             }
         }
-
     }
 
     @Override
@@ -287,13 +258,11 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
 
     @Override
     public List<GosLuceneDataDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
-
         File file = null;
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_URL);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             file = new File(param.getValor());
         }
-        param = null;
 
         List<GosLuceneDataDTO> resultados = new ArrayList<>();
 
@@ -315,10 +284,6 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                         limit = queryDTO.getQueryLimit();
                     }
 
-                    // FuzzyQuery
-
-                    // queryParser.setPhraseSlop(0);
-                    // queryParser.setLowercaseExpandedTerms(true);
                     Query query = queryParser.parse(queryDTO.getQueryString());
 
                     TopDocs topDocs = searcher.search(query, limit);
@@ -329,15 +294,15 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     if (hits.length == 0 && queryDTO.isActiveFuzzySearch()) {
                         logger.debug("fuzzy search active!");
                         String[] token = queryDTO.getQueryString().split(" ");
-                        String queryString = "";
+                        StringBuilder queryString = new StringBuilder();
                         if (token != null && token.length > 0) {
                             for (String item : token) {
                                 if (isFuzzyToken(item))
-                                    queryString += " " + item + TOKEN_FUZZY;
+                                    queryString.append(" " + item + TOKEN_FUZZY);
                             }
 
-                            if (!StringUtils.isBlank(queryString)) {
-                                query = queryParser.parse(queryString);
+                            if (!StringUtils.isBlank(queryString.toString())) {
+                                query = queryParser.parse(queryString.toString());
 
                                 topDocs = searcher.search(query, limit);
                                 hits = topDocs.scoreDocs;
@@ -351,19 +316,17 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     for (int i = 0; i < hits.length; i++) {
                         int docId = hits[i].doc;
                         Document d = searcher.doc(docId);
-                        // if (StringUtils.equalsIgnoreCase(GosLuDocumentEnum.CLIENTE.name(), d.get(GosLuDocumentEnum.class.getSimpleName()))) {
                         resultados.add(new GosLuceneDataDTO(LuceneParserCustomer.get.customerFrom(d)));
-                        // }
                     }
 
                     dr.close();
                     directory.close();
                 } catch (IOException e) {
                     logger.error(e.getMessage(), e);
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 } catch (ParseException e) {
                     logger.error(e.getMessage(), e);
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION, e);
                 }
             } else {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.SEARCH_EMPTY_QUERY_STRING));
@@ -373,7 +336,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                 logger.error("file is null");
             else
                 logger.error("file: " + file.getAbsoluteFile());
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe el índice");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No existe el índice");
         }
         return resultados;
     }
@@ -382,4 +345,14 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         return token.matches("\\w+:{0,1}\\w+") && Arrays.binarySearch(notFuzzyToken, token.toUpperCase()) < 0;
     }
 
+    private void deleteFile(File file) throws IOException {
+        if (Files.isDirectory(file.toPath())) {
+            File[] f = file.listFiles();
+            for (int i = 0; i < f.length; i++) {
+                deleteFile(f[i]);
+            }
+        }
+
+        Files.delete(file.toPath());
+    }
 }

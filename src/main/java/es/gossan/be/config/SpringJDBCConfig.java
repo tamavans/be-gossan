@@ -250,33 +250,13 @@ public class SpringJDBCConfig {
     @Scope("prototype")
     public DataSourceTransactionManager createTXManger() {
         ConnectionProfileEnum profile = contextApp.getProfile();
+        String beanName = Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id());
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
 
-        switch (profile) {
-            case DEFAULT:
-            case PERFIL_UNO:
-            case PERFIL_DOS:
-            case PERFIL_TRES:
-            case PERFIL_CUATRO:
-            case PERFIL_CINCO:
-            case PERFIL_SEIS:
-            case PERFIL_SIETE:
-            case PERFIL_OCHO:
-            case PERFIL_NUEVE:
-            case PERFIL_DIEZ:
-            case PERFIL_ONCE:
-            case PERFIL_DOCE:
-            case PERFIL_TRECE:
-            case PERFIL_CATORCE:
-            case PERFIL_QUINCE:
-                WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
-                if (webApplicationContext == null) {
-                    return null;
-                } else {
-                    return (DataSourceTransactionManager) webApplicationContext
-                            .getBean(Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id()));
-                }
-            default:
-                return null;
+        if (webApplicationContext != null && webApplicationContext.containsBean(beanName)) {
+            return (DataSourceTransactionManager) webApplicationContext.getBean(beanName);
+        } else {
+            return null;
         }
     }
 
@@ -297,35 +277,14 @@ public class SpringJDBCConfig {
      */
     private SqlSessionFactory getSSFactoryByProfile() {
         ConnectionProfileEnum profile = contextApp.getProfile();
+        String beanName = Constantes.ContextObjectName.MYBATIS_SSFACTORY + String.valueOf(profile.id());
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
 
-        switch (profile) {
-            case DEFAULT:
-            case PERFIL_UNO:
-            case PERFIL_DOS:
-            case PERFIL_TRES:
-            case PERFIL_CUATRO:
-            case PERFIL_CINCO:
-            case PERFIL_SEIS:
-            case PERFIL_SIETE:
-            case PERFIL_OCHO:
-            case PERFIL_NUEVE:
-            case PERFIL_DIEZ:
-            case PERFIL_ONCE:
-            case PERFIL_DOCE:
-            case PERFIL_TRECE:
-            case PERFIL_CATORCE:
-            case PERFIL_QUINCE:
-                WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
-                if (webApplicationContext == null) {
-                    return null;
-                } else {
-                    return (SqlSessionFactory) webApplicationContext
-                            .getBean(Constantes.ContextObjectName.MYBATIS_SSFACTORY + String.valueOf(profile.id()));
-                }
-            default:
-                return null;
+        if (webApplicationContext != null && webApplicationContext.containsBean(beanName)) {
+            return (SqlSessionFactory) webApplicationContext.getBean(beanName);
+        } else {
+            return null;
         }
-
     }
 
     private <M> M getMapper(final Class<M> classMapper) {

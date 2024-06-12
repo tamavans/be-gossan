@@ -13,7 +13,7 @@ import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 
 public class CreateCustomerLuceneRunnableImpl implements Runnable {
 
-    private static final Logger logger = Logger.getLogger(CreateIncidenceLuceneRunnableImpl.class);
+    private static final Logger logger = Logger.getLogger(CreateCustomerLuceneRunnableImpl.class);
 
     private Path pathDirectory;
     private ClienteCCDTO customer;

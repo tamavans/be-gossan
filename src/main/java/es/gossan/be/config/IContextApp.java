@@ -28,4 +28,9 @@ public interface IContextApp {
      * @return Devuelve el objeto derivado del proceso de autenticación. Contiene todos los permisos del usuario.
      */
     Authentication getUserAuthenticated();
+
+    /**
+     * @return Devuelve {@code true} si el perfil de conexión es válido, en caso contrario {@code false}.
+     */
+    boolean isValidConnectionProfile();
 }
