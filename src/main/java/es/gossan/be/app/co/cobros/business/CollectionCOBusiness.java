@@ -1267,7 +1267,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     @Override
     public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
-        validateFecCargo(dto.getFecCargo());
+        validateFecCargo(dto.getFecCargo(), CodigoProcesoPagoEnum.inverser(dto.getCodProceso()));
 
         IntroCarteraCODTO introCarteraReturn = null;
 
@@ -1480,7 +1480,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return introCarteraReturn != null && introCarteraReturn.getCodIntroCartera() != null ? introCarteraReturn.getCodIntroCartera() : null;
     }
 
-    private void validateFecCargo(Date fecCargo) throws RuleException {
+    private void validateFecCargo(Date fecCargo, CodigoProcesoPagoEnum codigoProcesoPago) throws RuleException {
         Date fechaUtil = fecCargo;
         Instant instant = fechaUtil.toInstant();
         LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
@@ -1489,7 +1489,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        if (fechaLocalDate.isAfter(LocalDate.now())) {
+        if (!codigoProcesoPago.equals(CodigoProcesoPagoEnum.PAGO_BANCARIO) && fechaLocalDate.isAfter(LocalDate.now())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));
         }
     }
