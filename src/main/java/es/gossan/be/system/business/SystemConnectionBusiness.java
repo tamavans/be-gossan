@@ -18,7 +18,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import com.mchange.v2.c3p0.ComboPooledDataSource;
 
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;

@@ -8,10 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;

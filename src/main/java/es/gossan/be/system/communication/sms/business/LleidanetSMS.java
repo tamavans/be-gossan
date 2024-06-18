@@ -20,8 +20,8 @@ import org.apache.log4j.Logger;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.RestUtils;

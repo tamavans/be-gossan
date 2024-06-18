@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 import es.gossan.be.core.BaseMapperInterface;
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 
 /**

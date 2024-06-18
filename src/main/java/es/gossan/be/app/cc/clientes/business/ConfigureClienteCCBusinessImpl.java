@@ -11,9 +11,9 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;

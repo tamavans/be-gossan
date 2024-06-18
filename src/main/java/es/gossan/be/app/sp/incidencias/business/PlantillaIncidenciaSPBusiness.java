@@ -10,10 +10,10 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.sp.incidencias.PlanIncAsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.PlantillaIncidenciaSPDTO;
 

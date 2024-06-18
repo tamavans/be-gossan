@@ -12,7 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
-import es.gossan.be.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.common.dto.app.ge.ProductoGEDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;

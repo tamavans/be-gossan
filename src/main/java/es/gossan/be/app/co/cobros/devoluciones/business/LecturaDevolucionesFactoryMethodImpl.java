@@ -10,10 +10,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.core.WrapperDTO;

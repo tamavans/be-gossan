@@ -8,7 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.it.seafile.mapper.ServicioSeafileMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.common.dto.app.it.seafile.ServicioSeafileDTO;
 
 @Component("servicioSeafileBusiness")

@@ -6,7 +6,7 @@ import java.util.List;
 import es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDTO;
 import es.gossan.be.clients.avatel.dto.clientes.ClienteCCLiteDTO;
 import es.gossan.be.core.BaseMapperInterface;
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 
 public interface AvatelDatosClientesAbonadosPorComercialMapper extends BaseMapperInterface<AvatelDatosClientesAbonadosPorComercialDTO> {
 

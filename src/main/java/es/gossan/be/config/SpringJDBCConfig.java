@@ -110,7 +110,6 @@ import es.gossan.be.app.ge.direccion.mapper.DireccionCCMapper;
 import es.gossan.be.app.ge.direccion.mapper.LocalidadGEMapper;
 import es.gossan.be.app.ge.direccion.mapper.PaisGEMapper;
 import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
-import es.gossan.be.app.ge.direccion.mapper.TipoCalleCCMapper;
 import es.gossan.be.app.ge.direccion.mapper.TipoDireccionCCMapper;
 import es.gossan.be.app.ge.query.mapper.ActionsGEMapper;
 import es.gossan.be.app.ge.query.mapper.QueryActionsGEMapper;
@@ -220,6 +219,7 @@ import es.gossan.be.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.be.system.param.mapper.ParamGSMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
 
 @Configuration
 @ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)

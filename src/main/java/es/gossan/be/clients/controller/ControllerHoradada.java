@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.clients.avatel.IHoradadaBusiness;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.clients.horadada.ContratarInternetPorDiaDTO;

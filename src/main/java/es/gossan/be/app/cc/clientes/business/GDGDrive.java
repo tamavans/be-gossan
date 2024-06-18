@@ -27,8 +27,8 @@ import com.google.api.services.drive.DriveScopes;
 import com.google.api.services.drive.model.File;
 import com.google.api.services.drive.model.FileList;
 
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 
 public class GDGDrive implements IGestionDocumentalStrategy {

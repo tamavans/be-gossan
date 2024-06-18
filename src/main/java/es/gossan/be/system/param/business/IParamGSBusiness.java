@@ -3,7 +3,7 @@ package es.gossan.be.system.param.business;
 import java.util.Date;
 
 import es.gossan.be.core.IBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.be.system.param.mapper.ParamGSMapper;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;

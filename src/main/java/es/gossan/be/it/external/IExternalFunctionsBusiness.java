@@ -1,6 +1,6 @@
 package es.gossan.be.it.external;
 
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.core.StreamDTO;
 
 public interface IExternalFunctionsBusiness {

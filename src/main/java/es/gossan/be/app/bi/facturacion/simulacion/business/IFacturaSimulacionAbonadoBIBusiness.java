@@ -2,7 +2,7 @@ package es.gossan.be.app.bi.facturacion.simulacion.business;
 
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionAbonadoBIMapper;
 import es.gossan.be.core.IBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionAbonadoBIDTO;
 
 /**

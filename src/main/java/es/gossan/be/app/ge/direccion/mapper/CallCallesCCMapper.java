@@ -3,7 +3,7 @@ package es.gossan.be.app.ge.direccion.mapper;
 import java.sql.SQLException;
 
 import es.gossan.be.core.BaseMapperInterface;
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.ge.direccion.CallCallesCCDTO;
 
 /**

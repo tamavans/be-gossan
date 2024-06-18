@@ -2,8 +2,8 @@ package es.gossan.be.system.ssh;
 
 import java.io.ByteArrayOutputStream;
 
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.utils.CallBackAction;
 

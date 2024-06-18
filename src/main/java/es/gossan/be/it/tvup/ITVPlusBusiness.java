@@ -2,8 +2,8 @@ package es.gossan.be.it.tvup;
 
 import java.util.List;
 
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.it.tvup.PlanTVPlusDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusAbstractDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusDTO;

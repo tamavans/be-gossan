@@ -24,9 +24,9 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.ra.llamadas.mapper.LlamadaRAMapper;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.GossanMapperException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
 import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;

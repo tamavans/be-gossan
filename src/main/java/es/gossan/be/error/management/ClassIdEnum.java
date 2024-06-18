@@ -21,8 +21,9 @@ import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IntroCarteraCOBusiness;
 import es.gossan.be.app.sp.data.business.AsignacionesSPBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
+import es.gossan.kernel.error.management.IClassIdEnum;
 
-public enum ClassIdEnum {
+public enum ClassIdEnum implements IClassIdEnum {
 
     /**
      * Class: generic

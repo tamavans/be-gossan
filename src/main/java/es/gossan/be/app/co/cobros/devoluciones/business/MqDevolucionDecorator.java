@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;

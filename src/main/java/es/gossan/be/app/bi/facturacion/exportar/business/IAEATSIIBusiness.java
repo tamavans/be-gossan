@@ -2,9 +2,9 @@ package es.gossan.be.app.bi.facturacion.exportar.business;
 
 import java.util.List;
 
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.pr.aeat.AEATSIIResponse;
 import es.gossan.common.dto.app.pr.aeat.SIILogManualPRDTO;
 import es.gossan.common.dto.core.WrapperDTO;

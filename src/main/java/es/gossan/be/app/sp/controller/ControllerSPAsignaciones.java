@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.sp.data.business.IAsignacionesSPBusiness;
 import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;

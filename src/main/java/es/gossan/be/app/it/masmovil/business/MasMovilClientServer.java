@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import es.gossan.be.app.it.GosServicesConn;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.it.telefonia.movil.ClienteTelfoniaDTO;
 import es.gossan.common.dto.app.it.telefonia.movil.LineaTelefonicaDTO;

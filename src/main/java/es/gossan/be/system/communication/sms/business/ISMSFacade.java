@@ -1,7 +1,7 @@
 package es.gossan.be.system.communication.sms.business;
 
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
 
 public interface ISMSFacade {

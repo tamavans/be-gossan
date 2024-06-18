@@ -13,7 +13,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;

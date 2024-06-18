@@ -1,7 +1,7 @@
 package es.gossan.be.app.it.intranet.business;
 
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.it.intranet.UserIntranetDTO;
 
 public interface IUserIntranetBusiness {

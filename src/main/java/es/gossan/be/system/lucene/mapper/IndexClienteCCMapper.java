@@ -3,7 +3,7 @@ package es.gossan.be.system.lucene.mapper;
 import java.sql.SQLException;
 import java.util.List;
 
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksAtributosCCDTO;

@@ -3,7 +3,7 @@ package es.gossan.be.it.sage;
 import java.util.List;
 import java.util.Set;
 
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.sage.dto.ConsultaNIFDTO;
 import es.gossan.sage.dto.ImpagoDTO;
 import es.gossan.sage.dto.SClienteDTO;

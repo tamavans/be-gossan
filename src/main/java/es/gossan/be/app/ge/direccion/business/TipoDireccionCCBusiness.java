@@ -8,7 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.TipoDireccionCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
 
 @Component("tipoDireccionCCBusiness")

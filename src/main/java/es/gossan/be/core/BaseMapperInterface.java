@@ -3,16 +3,15 @@ package es.gossan.be.core;
 import java.sql.SQLException;
 import java.util.List;
 
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.core.BasicDTO;
 
 /**
+ * Unificación de código: Esta clase se eliminará cuando se haya finalizado el proceso.
  * 
- * @author jmsanchezmartagon
- * 
- * @param <E>
- *            objeto de dominio.
+ * @deprecated
  */
+@Deprecated(forRemoval = true, since = "2024-06-17")
 public interface BaseMapperInterface<E extends BasicDTO> {
 
     /**

@@ -18,8 +18,8 @@ import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIB
 import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;

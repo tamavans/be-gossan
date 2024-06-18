@@ -6,7 +6,7 @@ import es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDT
 import es.gossan.be.clients.avatel.dto.clientes.ClienteCCLiteDTO;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
 import es.gossan.be.core.IBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 
 public interface IAvatelDatosClientesAbonadosPorComercialBusiness
         extends IBasicBusiness<AvatelDatosClientesAbonadosPorComercialDTO, AvatelDatosClientesAbonadosPorComercialMapper> {

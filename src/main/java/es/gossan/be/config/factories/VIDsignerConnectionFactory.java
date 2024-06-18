@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.context.ContextLoader;
 
 import es.gossan.be.app.it.vidsigner.connector.VIDsignerConnector;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.be.core.utils.CachePool;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;

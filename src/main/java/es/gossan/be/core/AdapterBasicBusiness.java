@@ -4,14 +4,20 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.GenericErrorEnum;
 import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
+/**
+ * Unificación de código: Esta clase se eliminará cuando se haya finalizado el proceso.
+ * 
+ * @deprecated
+ */
+@Deprecated(forRemoval = true, since = "2024-06-17")
 public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterface<E>> extends BasicBusiness<E, DAO> {
 
     @Autowired(required = true)

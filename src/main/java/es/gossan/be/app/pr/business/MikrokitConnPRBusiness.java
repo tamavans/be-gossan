@@ -8,7 +8,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.pr.mapper.MikrokitConnPRMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.common.dto.app.pr.MikrokitConnPRDTO;
 
 @Component("mikrokitConnPRBusiness")

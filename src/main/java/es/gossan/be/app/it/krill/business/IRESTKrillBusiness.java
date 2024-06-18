@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.PathVariable;
 
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.it.krillws.AddressProfileDTO;
 import es.gossan.common.dto.app.it.krillws.CPEModelDTO;
 import es.gossan.common.dto.app.it.krillws.CPEProfileDTO;

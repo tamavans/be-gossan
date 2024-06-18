@@ -2,8 +2,8 @@ package es.gossan.be.system.communication.sms.business;
 
 import java.util.List;
 
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 public interface IProveedorSMS {
 

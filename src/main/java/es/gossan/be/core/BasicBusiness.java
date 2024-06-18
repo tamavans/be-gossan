@@ -9,14 +9,14 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
-import es.gossan.be.core.exceptions.GossanMapperException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 /**
  * 
@@ -25,6 +25,12 @@ import es.gossan.common.utils.UtilsEnum;
  * @author jmsanchezmartagon
  * 
  */
+/**
+ * Unificación de código: Esta clase se eliminará cuando se haya finalizado el proceso.
+ * 
+ * @deprecated
+ */
+@Deprecated(forRemoval = true, since = "2024-06-17")
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterface<E>> implements IBasicBusiness<E, DAO>, Serializable {
 

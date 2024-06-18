@@ -2,8 +2,8 @@ package es.gossan.be.app.co.cobros.devoluciones.business;
 
 import java.util.List;
 
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 

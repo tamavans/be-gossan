@@ -4,7 +4,7 @@ import java.sql.SQLException;
 import java.util.Date;
 
 import es.gossan.be.core.BaseMapperInterface;
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaCableMovilRADTO;
 
 /**

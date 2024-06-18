@@ -6,7 +6,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.be.excel.dto.LibroExcelDTO;
 import es.gossan.excel.exception.ExcelException;
 

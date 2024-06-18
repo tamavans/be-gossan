@@ -14,11 +14,11 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.sp.data.business.AsignacionesSPBusiness.ClassErrorEnum;
 import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.ErrorManagement;
-import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.ErrorManagement;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
 
 @RunWith(MockitoJUnitRunner.class)

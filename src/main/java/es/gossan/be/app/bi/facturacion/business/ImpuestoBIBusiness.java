@@ -11,9 +11,9 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.mapper.ImpuestoBIMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.common.dto.app.bi.facturacion.ImpuestoBIDTO;
 
 @Component("impuestoBIBusiness")

@@ -2,7 +2,7 @@ package es.gossan.be.app.re.informes.mapper;
 
 import java.sql.SQLException;
 
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.re.informes.LogReportDTO;
 
 public interface LogReportingMapper {

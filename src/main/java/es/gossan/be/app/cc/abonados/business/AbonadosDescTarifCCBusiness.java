@@ -10,12 +10,12 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosDescTarifCCDTO;
 
 @Component("abonadosDescTarifCCBusiness")

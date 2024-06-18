@@ -14,7 +14,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;
 
-import es.gossan.be.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.dto.mail.MailDTO;

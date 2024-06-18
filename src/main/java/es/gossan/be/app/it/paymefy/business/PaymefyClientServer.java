@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import es.gossan.be.app.it.GosServicesConn;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.it.ErrorDTO;
 import es.gossan.common.dto.app.it.paymefy.InvoiceRequestDTO;
 import es.gossan.common.dto.app.it.paymefy.InvoiceUpdateRequestDTO;

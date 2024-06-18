@@ -3,9 +3,9 @@ package es.gossan.be.app.it.vidsigne.business;
 import java.io.Serializable;
 import java.util.List;
 
-import es.gossan.be.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.BusinessException;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.core.ItemDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;

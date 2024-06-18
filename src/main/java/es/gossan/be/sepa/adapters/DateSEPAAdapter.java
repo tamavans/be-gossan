@@ -5,8 +5,8 @@ import java.util.Date;
 
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 
 public class DateSEPAAdapter extends XmlAdapter<String, Date> {
 

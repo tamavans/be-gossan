@@ -2,7 +2,7 @@ package es.gossan.be.app.mk.business;
 
 import es.gossan.be.app.mk.mapper.GRPServicioConceptoMapper;
 import es.gossan.be.core.IBasicBusiness;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
 
 /**

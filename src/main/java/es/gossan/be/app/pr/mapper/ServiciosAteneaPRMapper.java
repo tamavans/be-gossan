@@ -4,7 +4,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import es.gossan.be.core.BaseMapperInterface;
-import es.gossan.be.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.pr.ServiciosAteneaPRDTO;
 
 public interface ServiciosAteneaPRMapper extends BaseMapperInterface<ServiciosAteneaPRDTO> {

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.RuleException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;

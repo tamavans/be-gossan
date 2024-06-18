@@ -2,8 +2,8 @@ package es.gossan.be.app.it.vidsigner.connector;
 
 import java.io.Serializable;
 
-import es.gossan.be.core.exceptions.BusinessErrorCode;
-import es.gossan.be.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.it.rest.client.ApiException;
 import es.gossan.it.vidsigner.client.api.TokenApi;
 import es.gossan.it.vidsigner.client.model.TokenRequestDTO;
