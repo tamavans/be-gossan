@@ -6,16 +6,17 @@ import java.util.List;
 import org.springframework.security.provisioning.GroupManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.dto.security.GroupDTO;
 import es.gossan.common.dto.security.UserNodeData;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 public interface GossanUserDetailsManager extends UserDetailsManager, GroupManager, Serializable {
 
     GosUserDTO findUserByUserName(String username);
 
-    void updateExtendsUser(GosUserDTO user);
+    void updateExtendsUser(GosUserDTO user) throws ApiException;
 
     void crearDominio(DomainDTO domain);
 

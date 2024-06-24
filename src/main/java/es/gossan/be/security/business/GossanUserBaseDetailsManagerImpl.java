@@ -21,12 +21,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.kernel.error.management.IClassErrorEnum;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.dto.security.GroupDTO;
 import es.gossan.common.dto.security.UserNodeData;
@@ -34,6 +29,11 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager implements GossanUserDetailsManager {
 
@@ -347,25 +347,21 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public void updateExtendsUser(final GosUserDTO user) {
-        try {
-            validateUser(user);
+    public void updateExtendsUser(final GosUserDTO user) throws ApiException {
+        validateUser(user);
 
-            getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
-                @Override
-                public void setValues(PreparedStatement ps) throws SQLException {
-                    ps.setString(1, user.getPassword());
-                    ps.setBoolean(2, user.isEnabled());
-                    ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
-                    ps.setString(4, user.getPersonalName());
-                    ps.setBoolean(5, user.isAuthAzureActiveDirectory());
-                    ps.setBoolean(6, user.isSystemUser());
-                    ps.setString(7, user.getUsername());
-                }
-            });
-        } catch (ApiException e) {
-            throw new DataIntegrityViolationException(e.getMessage(), e);
-        }
+        getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
+            @Override
+            public void setValues(PreparedStatement ps) throws SQLException {
+                ps.setString(1, user.getPassword());
+                ps.setBoolean(2, user.isEnabled());
+                ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
+                ps.setString(4, user.getPersonalName());
+                ps.setBoolean(5, user.isAuthAzureActiveDirectory());
+                ps.setBoolean(6, user.isSystemUser());
+                ps.setString(7, user.getUsername());
+            }
+        });
     }
 
     private void validateUser(GosUserDTO user) throws ApiException {
