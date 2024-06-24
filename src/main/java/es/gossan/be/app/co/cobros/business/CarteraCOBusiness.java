@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;

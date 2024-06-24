@@ -10,6 +10,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 public class GosUserControllerDTO implements Serializable {
 

@@ -24,7 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cajas.business.IOperacionesCajaCOBusiness;
@@ -42,7 +42,7 @@ import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;

@@ -33,11 +33,6 @@ import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.app.sp.data.business.IMensajesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IMailBusiness;
@@ -78,6 +73,11 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("comunicacionesBusiness")
 @RequestScope
@@ -340,7 +340,9 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             }
         }
 
-        if (StringUtils.indexOf(txtSMS, "|NUMFACTURA|") >= 0) {
+        if (StringUtils.indexOf(txtSMS, "|NUMFACTURA|") >= 0 //
+                && incidenciaPasos.getIncidencia().getFactura() != null //
+                && !StringUtils.isBlank(incidenciaPasos.getIncidencia().getFactura().getNumFactura())) {
             txtSMS = StringUtils.replace(txtSMS, "|NUMFACTURA|", incidenciaPasos.getIncidencia().getFactura().getNumFactura());
         }
 

@@ -24,7 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.it.krill.business.IRESTKrillBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.be.app.pr.business.IIPDLogPRBusiness;

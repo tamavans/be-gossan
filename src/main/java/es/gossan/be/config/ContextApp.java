@@ -12,10 +12,11 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.config.IContextApp;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 

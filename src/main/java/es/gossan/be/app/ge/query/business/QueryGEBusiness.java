@@ -33,7 +33,7 @@ import es.gossan.be.excel.IExcelFacade;
 import es.gossan.be.excel.ParserResultadosQueryToLibroExcelDTOEnum;
 import es.gossan.be.excel.dto.LibroExcelDTO;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
 import es.gossan.common.dto.app.ge.query.ParserQueryEnum;

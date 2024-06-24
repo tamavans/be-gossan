@@ -71,7 +71,7 @@ import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.DireccionClienteCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
-import es.gossan.be.app.cc.log.mapper.LogCCMapper;
+import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
 import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.be.app.cl.mapper.AccionAsignacionesCLMapper;
 import es.gossan.be.app.cl.mapper.AccionCLMapper;

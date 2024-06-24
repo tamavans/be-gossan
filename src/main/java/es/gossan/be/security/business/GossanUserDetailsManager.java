@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.security.provisioning.GroupManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.dto.security.GroupDTO;
 import es.gossan.common.dto.security.UserNodeData;

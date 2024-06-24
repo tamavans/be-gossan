@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 public enum CachePool {
 

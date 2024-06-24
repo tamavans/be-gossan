@@ -10,7 +10,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import jakarta.servlet.FilterChain;

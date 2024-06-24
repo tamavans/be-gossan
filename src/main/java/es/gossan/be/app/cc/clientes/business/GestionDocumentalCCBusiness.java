@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
-import es.gossan.be.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -28,7 +28,7 @@ import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;

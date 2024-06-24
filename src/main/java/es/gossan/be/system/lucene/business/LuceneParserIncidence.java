@@ -343,11 +343,13 @@ public enum LuceneParserIncidence {
             } else if (INVOICE_ID.name().equalsIgnoreCase(field.name())) {
                 if (incidencia.getIncidencia().getFactura() == null)
                     incidencia.getIncidencia().setFactura(new FacturaBIDTO());
+
                 incidencia.getIncidencia().getFactura().setId(Long.parseLong(field.stringValue()));
 
             } else if (INVOICE_NUMBER.name().equalsIgnoreCase(field.name())) {
                 if (incidencia.getIncidencia().getFactura() == null)
                     incidencia.getIncidencia().setFactura(new FacturaBIDTO());
+
                 incidencia.getIncidencia().getFactura().setNumFactura(field.stringValue());
 
             } else if (StringUtils.startsWith(field.name(), ATTR.name())) {

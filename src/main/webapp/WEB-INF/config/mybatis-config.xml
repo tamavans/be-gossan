@@ -215,7 +215,7 @@
         <typeAlias type="es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO"              alias="ConceptosCajaCODTO" />
         <typeAlias type="es.gossan.common.dto.app.co.cajas.MonedasCODTO"                    alias="MonedasCODTO" />
         <typeAlias type="es.gossan.common.dto.app.co.cajas.OperacionesCajaCODTO"            alias="OperacionesCajaCODTO" />
-        <typeAlias type="es.gossan.be.app.co.cobros.dto.CarteraUpdatePayInfoDTO"            alias="CarteraUpdatePayInfoDTO" />
+        <typeAlias type="es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO"            alias="CarteraUpdatePayInfoDTO" />
 
 
         <typeAlias type="es.gossan.common.dto.app.ge.query.QueryGEDTO"                      alias="QueryGEDTO" />

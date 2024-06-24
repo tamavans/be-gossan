@@ -7,7 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.security.GosPermisosEnum;
 

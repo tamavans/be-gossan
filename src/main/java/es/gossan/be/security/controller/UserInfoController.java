@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.security.JwtTokenUtil;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.security.dto.GosUserControllerDTO;
 import jakarta.servlet.http.HttpServletRequest;
 

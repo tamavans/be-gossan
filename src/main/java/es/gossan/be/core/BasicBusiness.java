@@ -9,13 +9,13 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
 
 /**
@@ -50,20 +50,21 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
     public E create(E dto) throws BusinessException, RuleException, ApiException {
         E create = null;
 
+        securityCreate(dto);
+        beforeCreate(dto);
+
         try {
-            securityCreate(dto);
-            beforeCreate(dto);
             create = doCreate(dto);
-            afterCreate(dto, create);
-        } catch (ApiException | BusinessException | RuleException e) { // Si se produce una excepción hay que borrar el id asignado.
+        } catch (BusinessInternalException e) {
             if (dto != null)
                 dto.setId(null);
-            throw e;
-        } catch (BusinessInternalException e) {
+
             errOracle(e);
 
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
+
+        afterCreate(dto, create);
 
         return create;
     }
@@ -73,16 +74,18 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      */
     @Override
     public void delete(E dto) throws BusinessException, RuleException, ApiException {
+        securityDelete(dto);
+        beforeDelete(dto);
+
         try {
-            securityDelete(dto);
-            beforeDelete(dto);
             doDelete(dto);
-            afterDelete(dto);
         } catch (BusinessInternalException e) {
             errOracle(e);
 
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
+
+        afterDelete(dto);
     }
 
     /**
@@ -90,37 +93,41 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
      */
     @Override
     public E modify(E dto) throws BusinessException, RuleException, ApiException {
+        E modify = null;
+
+        securityModify(dto);
+        beforeModify(dto);
+
         try {
-            E modify = null;
-
-            securityModify(dto);
-            beforeModify(dto);
             modify = doModify(dto);
-            afterModify(dto);
-
-            return modify;
         } catch (BusinessInternalException e) {
             errOracle(e);
 
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
+
+        afterModify(dto);
+
+        return modify;
     }
 
     protected E modify(E dto, E oldDto) throws BusinessException, RuleException, ApiException {
+        E modify = null;
+
+        securityModify(dto, oldDto);
+        beforeModify(dto, oldDto);
+
         try {
-            E modify = null;
-
-            securityModify(dto, oldDto);
-            beforeModify(dto, oldDto);
             modify = doModify(dto, oldDto);
-            afterModify(dto, oldDto);
-
-            return modify;
         } catch (BusinessInternalException e) {
             errOracle(e);
 
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
+
+        afterModify(dto, oldDto);
+
+        return modify;
     }
 
     /**
@@ -131,11 +138,13 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
         E find = null;
 
         beforeFindById(dto);
+
         try {
             find = doFindById(dto);
         } catch (BusinessInternalException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
+
         securityFindId(find);
         afterFindById(find);
 
@@ -151,11 +160,13 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
 
         securityFindAll(dto);
         beforeFindAll(dto);
+
         try {
             find = doFindAll();
         } catch (BusinessInternalException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
+
         afterFindAll(find);
 
         return find;
@@ -170,11 +181,13 @@ public abstract class BasicBusiness<E extends BasicDTO, DAO extends BaseMapperIn
 
         securityFind(dto);
         dto = beforeFind(dto);
+
         try {
             find = doFind(dto);
         } catch (BusinessInternalException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
+
         afterFind(find, dto);
 
         return find;

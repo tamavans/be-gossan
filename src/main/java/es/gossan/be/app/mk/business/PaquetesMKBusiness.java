@@ -14,7 +14,7 @@ import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteAgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteDominioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteGRPImpresionMKDTO;

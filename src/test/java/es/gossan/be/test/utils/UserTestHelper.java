@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.security.dto.GosUserControllerDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;

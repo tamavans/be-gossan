@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
-import es.gossan.be.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.co.cobros.business.IDatosGeneralesCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;

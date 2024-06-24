@@ -8,7 +8,7 @@ import java.util.Map;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
-import es.gossan.be.security.dto.GosUserDTO;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.utils.Constantes;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

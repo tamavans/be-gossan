@@ -236,28 +236,43 @@
     </select>
     
     <select id="findCSBExtraordinario" parameterType="CarteraCODTO" resultMap="carteraCSBExtraMapper">
-        SELECT A.COD_INTRO_CARTERA, A.cod_cliente,A.num_factinterno,A.num_factura,A.IND_REMESA_EXPRES,
-          A.txt_titular, (A.imp_debe-A.imp_haber)  as total, A.IND_FORMAPAGO, A.FEC_GENERACION
-        FROM co_cartera A,CO_FORMAPAGO B 
-        WHERE A.IND_FORMAPAGO =B.COD_FORMAPAGO 
-            AND B.COD_N19>0 
-            AND A.FEC_GENERACION IS NOT null
+        SELECT 
+        	CA.COD_INTRO_CARTERA, 
+        	CA.cod_cliente,
+        	CA.num_factinterno,
+        	CA.num_factura,
+        	CA.IND_REMESA_EXPRES,
+          	CA.txt_titular, 
+          	(CA.imp_debe-CA.imp_haber) as total, 
+          	CA.IND_FORMAPAGO, 
+          	CA.FEC_GENERACION,
+          	F.COD_NUM_SERIE as f_num_serie,
+          	C.COD_NUM_SERIE as c_num_serie
+        FROM CO_CARTERA CA
+			INNER JOIN CO_FORMAPAGO FP ON CA.IND_FORMAPAGO = FP.COD_FORMAPAGO
+			INNER JOIN CC_CLIENTES C ON CA.COD_CLIENTE = C.COD_CLIENTE
+			LEFT JOIN BI_FACTURA F ON CA.NUM_FACTINTERNO = F.NUM_FACTINTERNO 
+        WHERE C.COD_SEC = (SELECT MAX (C_.COD_SEC)
+                      		FROM CC_CLIENTES C_
+                     		WHERE C_.COD_CLIENTE = C.COD_CLIENTE) 
+            AND FP.COD_N19>0 
+            AND CA.FEC_GENERACION IS NOT null
             <if test="fecRemesa != null">
                 <![CDATA[
-                    AND to_date (to_char(A.FEC_GENERACION,'DD/MM/YYYY'),'DD/MM/YYYY' ) <= to_date(to_char(#{fecRemesa},'DD/MM/YYYY'),'DD/MM/YYYY')
+                    AND to_date (to_char(CA.FEC_GENERACION,'DD/MM/YYYY'),'DD/MM/YYYY' ) <= to_date(to_char(#{fecRemesa},'DD/MM/YYYY'),'DD/MM/YYYY')
                 ]]>
             </if> 
-            AND A.TXT_NUMFORMATOPAGO  IS NOT NULL
-            AND A.imp_debe>0
+            AND CA.TXT_NUMFORMATOPAGO  IS NOT NULL
+            AND CA.imp_debe>0
             <choose>
                     <when test="tipDocum != null and tipDocum == 8">
-                        AND a.TIP_DOCUM in (5,2,10,9,8)  
+                        AND CA.TIP_DOCUM in (5,2,10,9,8)  
                     </when>
                     <otherwise>
-                        AND a.TIP_DOCUM in (5,2,10,9)  
+                        AND CA.TIP_DOCUM in (5,2,10,9)  
                     </otherwise>
             </choose>
-        ORDER BY  A.FEC_GENERACION DESC
+        ORDER BY CA.FEC_GENERACION DESC
     </select>
     
     <select id="deudaTotalCliente" parameterType="CarteraCODTO" resultType="Double">
@@ -580,6 +595,16 @@
         <association property="factura" javaType="FacturaBIDTO">
             <result column="num_factinterno" property="id" javaType="Long" />
             <result column="num_factura" property="numFactura" javaType="String" />
+            <association property="numSerieBIDTO" javaType="NumSerieBIDTO">
+	            <result column="f_num_serie" property="id" javaType="long" />
+	        </association>
+        </association>
+        
+        <association property="cliente" javaType="ClientesBIDTO">
+            <result column="cod_cliente" property="id" javaType="Long" />
+            <association property="numSerie" javaType="NumSerieBIDTO">
+	            <result column="c_num_serie" property="id" javaType="long" />
+	        </association>
         </association>
     </resultMap>
 </mapper>

@@ -13,7 +13,8 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IDatosGeneralesBIBusiness;
-import es.gossan.be.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
 import es.gossan.be.error.management.ClassIdEnum;
@@ -152,7 +153,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
 
         if (dto.getConceptoDescuento() == null) {
             dto.setConceptoDescuento(dtoOld.getConceptoDescuento());
-        }
+    }
 
         if (dto.getConceptoCargoDevolucion() == null) {
             dto.setConceptoCargoDevolucion(dtoOld.getConceptoCargoDevolucion());

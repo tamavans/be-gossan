@@ -9,4 +9,11 @@
 	      init-method="init">
 		<property name="dao" ref="tipoCalleCCDAO" />
 	</bean>
+
+	<bean id="logCCBusiness"
+		  class="es.gossan.kernel.app.cc.log.business.LogCCBusiness" 
+		  scope="request"
+		  init-method="init">
+		<property name="dao" ref="logCCDAO" />
+	</bean>
 </beans>
