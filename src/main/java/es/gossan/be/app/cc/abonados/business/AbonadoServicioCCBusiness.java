@@ -161,7 +161,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         ServiciosMKDTO servicio = serviciosMKBusiness.findById(dto.getServicio());
 
         if (servicio != null && servicio.getIndFacturacion() != null
-                && servicio.getIndFacturacion().intValue() == PaqueteServicioTipoFacturacion.INICIAL.value()) {
+                && servicio.getIndFacturacion().getValue() == PaqueteServicioTipoFacturacion.INICIAL.value()) {
             if (dto.getNumCiclosAplicar() == null) {
                 dto.setNumCiclosAplicar(1l);
             }

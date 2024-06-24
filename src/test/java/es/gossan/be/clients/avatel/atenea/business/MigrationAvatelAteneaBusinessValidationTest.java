@@ -20,15 +20,15 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class MigrationAvatelAteneaBusinessValidationTest {
@@ -202,9 +202,9 @@ public class MigrationAvatelAteneaBusinessValidationTest {
 
         final PaqueteServicioMKDTO paqueteServicio = new PaqueteServicioMKDTO(new PaquetesMKDTO(migrationSubscriber.getPackageId()));
         paqueteServicio.setIndSelected(0);
-        paqueteServicio.setIndOpcional(1);
+        paqueteServicio.setIndOpcional(true);
         paqueteServicio.setServicio(new ServiciosMKDTO(1l, UUID.randomUUID().toString()));
-        paqueteServicio.setIndFacturable(1);
+        paqueteServicio.setIndFacturable(true);
         paqueteServicio.setImpPrecio(10d);
         paqueteServicio.setNumCiclosAplicar(1l);
         paqueteServicio.setNumCiclosFact(2l);

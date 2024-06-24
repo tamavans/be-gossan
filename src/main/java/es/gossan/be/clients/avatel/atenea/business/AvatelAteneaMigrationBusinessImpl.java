@@ -16,10 +16,6 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
@@ -28,6 +24,10 @@ import es.gossan.common.dto.app.pr.ProvisionEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("avatelAteneaMigrationBusiness")
 @RequestScope
@@ -146,7 +146,7 @@ public class AvatelAteneaMigrationBusinessImpl implements AvatelAteneaMigrationB
                 newService = new AbonadoServicioCCDTO();
                 newService.addService(entityService.getServicio());
                 newService.setAbonado(new AbonadosCCDTO(subscriber.getId()));
-                newService.setIndFacturable(entityService.getIndFacturable());
+                newService.setIndFacturable(Boolean.TRUE.equals(entityService.getIndFacturable()) ? 1 : 0);
                 newService.setFecDesde(subscriber.getFechaOperacion());
                 newService.setIndProrrateo(1);
                 newService.setNumCiclosAplicar(entityService.getNumCiclosAplicar());

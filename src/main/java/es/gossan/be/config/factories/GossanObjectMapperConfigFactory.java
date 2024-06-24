@@ -18,5 +18,4 @@ public class GossanObjectMapperConfigFactory {
         objectMapper.findAndRegisterModules();
         return objectMapper;
     }
-
 }

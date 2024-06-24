@@ -23,9 +23,6 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -35,6 +32,9 @@ import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.dto.app.pr.ProvisionEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class MigrationAvatelAteneaBusinessTest {
@@ -179,9 +179,9 @@ public class MigrationAvatelAteneaBusinessTest {
 
         final PaqueteServicioMKDTO paqueteServicio = new PaqueteServicioMKDTO(new PaquetesMKDTO(migrationSubscriber.getPackageId()));
         paqueteServicio.setIndSelected(0);
-        paqueteServicio.setIndOpcional(1);
+        paqueteServicio.setIndOpcional(true);
         paqueteServicio.setServicio(new ServiciosMKDTO(idOptionalService, "service_name"));
-        paqueteServicio.setIndFacturable(1);
+        paqueteServicio.setIndFacturable(true);
         paqueteServicio.setImpPrecio(10d);
         paqueteServicio.setNumCiclosAplicar(1l);
         paqueteServicio.setNumCiclosFact(2l);
@@ -205,7 +205,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
         Assertions.assertThat(newService.getFecDesde()).isEqualTo(UtilsEnum.instance.limpiarFecha(migrationSubscriber.getOperationDate()));
         Assertions.assertThat(newService.getFecHasta()).isNull();
-        Assertions.assertThat(newService.getIndFacturable()).isEqualTo(paqueteServicio.getIndFacturable());
+        Assertions.assertThat(newService.getIndFacturable()).isEqualTo(paqueteServicio.getIndFacturable() ? 1 : 0);
         Assertions.assertThat(newService.getIndProrrateo()).isEqualTo(1);
         Assertions.assertThat(newService.getImpPrecio()).isEqualTo(service.getAmount());
         Assertions.assertThat(newService.getNumCiclosAplicar()).isEqualTo(paqueteServicio.getNumCiclosAplicar());
@@ -236,9 +236,9 @@ public class MigrationAvatelAteneaBusinessTest {
 
         final PaqueteServicioMKDTO paqueteServicio = new PaqueteServicioMKDTO(new PaquetesMKDTO(migrationSubscriber.getPackageId()));
         paqueteServicio.setIndSelected(0);
-        paqueteServicio.setIndOpcional(1);
+        paqueteServicio.setIndOpcional(true);
         paqueteServicio.setServicio(new ServiciosMKDTO(idOptionalService, "service_name"));
-        paqueteServicio.setIndFacturable(1);
+        paqueteServicio.setIndFacturable(true);
         paqueteServicio.setImpPrecio(10d);
         paqueteServicio.setName(UUID.randomUUID().toString());
         paqueteServicio.setNumCiclosAplicar(1l);
@@ -263,7 +263,7 @@ public class MigrationAvatelAteneaBusinessTest {
 
         Assertions.assertThat(newService.getFecDesde()).isEqualTo(UtilsEnum.instance.limpiarFecha(migrationSubscriber.getOperationDate()));
         Assertions.assertThat(newService.getFecHasta()).isNull();
-        Assertions.assertThat(newService.getIndFacturable()).isEqualTo(paqueteServicio.getIndFacturable());
+        Assertions.assertThat(newService.getIndFacturable()).isEqualTo(paqueteServicio.getIndFacturable() ? 1 : 0);
         Assertions.assertThat(newService.getIndProrrateo()).isEqualTo(1);
         Assertions.assertThat(newService.getImpPrecio()).isEqualTo(paqueteServicio.getImpPrecio());
         Assertions.assertThat(newService.getNumCiclosAplicar()).isEqualTo(paqueteServicio.getNumCiclosAplicar());

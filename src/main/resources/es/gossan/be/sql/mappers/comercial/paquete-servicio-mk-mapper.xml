@@ -34,11 +34,11 @@
             #{fecDesde},
             #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
             #{impPrecio},
-            #{indFacturable},
-            #{indOpcional},
+            #{indFacturable, javaType=Boolean,jdbcType=NUMERIC},
+            #{indOpcional, javaType=Boolean,jdbcType=NUMERIC},
             #{numCiclosAplicar, javaType=long,jdbcType=NUMERIC},
             #{numCiclosFact},
-            #{indVisible, javaType=int,jdbcType=NUMERIC},
+            #{indVisible, javaType=Boolean,jdbcType=NUMERIC},
             #{indSelected, javaType=int,jdbcType=NUMERIC},
             #{numDurUnidades, javaType=int,jdbcType=NUMERIC},
             #{numDurTipo, javaType=int,jdbcType=NUMERIC}
@@ -52,11 +52,11 @@
             FEC_DESDE           =  #{fecDesde},
             FEC_HASTA           =  #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
             IMP_PRECIO          =  #{impPrecio},
-            IND_FACTURABLE      =  #{indFacturable},
-            IND_OPCIONAL        =  #{indOpcional},
+            IND_FACTURABLE      =  #{indFacturable, javaType=Boolean,jdbcType=NUMERIC},
+            IND_OPCIONAL        =  #{indOpcional, javaType=Boolean,jdbcType=NUMERIC},
             NUM_CICLOS_APLICAR  =  #{numCiclosAplicar, javaType=long,jdbcType=NUMERIC},
             NUM_CICLOS_FACT     =  #{numCiclosFact},
-            IND_VISIBLE         =  #{indVisible, javaType=int,jdbcType=NUMERIC},
+            IND_VISIBLE         =  #{indVisible, javaType=Boolean,jdbcType=NUMERIC},
             IND_SELECTED        =  #{indSelected, javaType=int,jdbcType=NUMERIC},
             NUM_DUR_UNIDADES    =  #{numDurUnidades, javaType=int,jdbcType=NUMERIC},
             NUM_DUR_TIPO        =  #{numDurTipo, javaType=int,jdbcType=NUMERIC}
@@ -301,9 +301,9 @@
         <result column="FEC_HASTA"                 property="fecHasta" javaType="Date" />
         
         <result column="IND_SELECTED"              property="indSelected" javaType="int" />
-        <result column="IND_OPCIONAL"              property="indOpcional" javaType="int" />
-        <result column="IND_FACTURABLE"            property="indFacturable" javaType="int" />
-        <result column="IND_VISIBLE"               property="indVisible" javaType="int" />
+        <result column="IND_OPCIONAL"              property="indOpcional" javaType="Boolean" />
+        <result column="IND_FACTURABLE"            property="indFacturable" javaType="Boolean" />
+        <result column="IND_VISIBLE"               property="indVisible" javaType="Boolean" />
         <result column="IMP_PRECIO"                property="impPrecio" javaType="double" />
 
         <result column="NUM_CICLOS_FACT"           property="numCiclosFact" javaType="long" />
@@ -331,8 +331,8 @@
         <result column="FEC_DESDE"                      property="fecDesde" javaType="Date" />
         <result column="FEC_HASTA"                      property="fecHasta" javaType="Date" />
         
-        <result column="IND_FACTURACION"                property="indFacturacion"       javaType="int" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable"      javaType="int" />
+        <result column="IND_FACTURACION"                property="indFacturacion"       javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
+        <result column="IND_PROVISONABLE"               property="indProvisonable"      typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
         
         <association property="conceptoCargo" javaType="ConceptosBIDTO">
             <result column="COD_CONCEPTO_CARGO"             property="id" javaType="long" />

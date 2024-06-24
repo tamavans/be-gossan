@@ -14,18 +14,12 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IDatosGeneralesBIBusiness;
 import es.gossan.be.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 import es.gossan.common.dto.app.co.cobros.ConceptoCobroEnum;
 import es.gossan.common.dto.app.co.cobros.ConceptosCODTO;
@@ -37,26 +31,40 @@ import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @Component("serviciosMKBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, ServiciosMKMapper> implements IServiciosMKBusiness {
 
+    private static final long serialVersionUID = 2475513908939583331L;
+
     private static final Logger logger = Logger.getLogger(ServiciosMKBusiness.class);
+
+    private static final String ID = "id";
+    private static final String NAME = "name";
+    private static final String FEC_DESDE = "fecDesde";
+    private static final String PRODUCTO = "producto";
+    private static final String PRODUCTO_ID = "producto.id";
+    private static final String IND_ADELANTADO = "IndAdelantado";
+    private static final String COD_GRUPO_SERVICIO = "codGrupoServicio";
+    private static final String IND_FACTURACION = "indFacturacion";
+    private static final String IND_PROVISIONABLE = "indProvisonable";
+    private static final String IND_VISIBLE_FACTURA = "indVisibleFactura";
 
     private static final String TOKEN_MONTH = "%MONTH%";
     private static final String TOKEN_MONTH3 = "%MONTH3%";
     private static final String TOKEN_TXT_TERMINAL = "%TXT_TERMINAL%";
 
-    /**
-     * serial uid
-     */
-    private static final long serialVersionUID = 2475513908939583331L;
-
     @Autowired
     private IConceptosBIBusiness conceptosBIBusiness;
-    // private IGRPServicioConceptoBusiness grpServicioConceptoBusiness;
     @Autowired
     private IDatosGeneralesBIBusiness datosGeneralesBIBusiness;
     @Autowired
@@ -74,6 +82,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -82,12 +91,10 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
 
         DatosGeneralesBIDTO datosGenerales = null;
 
-        validarYLimpiarDatosObl(dto);
+        validar(dto);
 
-        // obtener datos generales
         datosGenerales = datosGeneralesBIBusiness.obtenerDatosGenerales();
 
-        // crear los cuatro conceptos
         crearConceptos(dto, datosGenerales);
 
         Long codCtacontable = null;
@@ -104,85 +111,61 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
                 }
             }
         }
-        // crear los cuatro conceptos.
+
         dto.getConceptoCargo().setCodCtacontable(codCtacontable);
         conceptosBIBusiness.create(dto.getConceptoCargo());
 
         dto.getConceptoCargoDevolucion().setCodConceptoOrig(dto.getConceptoCargo().getId());
         dto.getConceptoCargoDevolucion().setCodCtacontable(codCtacontable);
+        conceptosBIBusiness.create(dto.getConceptoCargoDevolucion());
 
         dto.getConceptoDescuento().setCodConceptoOrig(dto.getConceptoCargo().getId());
         dto.getConceptoDescuento().setCodCtacontable(codCtacontable);
+        conceptosBIBusiness.create(dto.getConceptoDescuento());
 
         dto.getConceptoDescuentoDevolucion().setCodConceptoOrig(dto.getConceptoCargo().getId());
         dto.getConceptoDescuentoDevolucion().setCodCtacontable(codCtacontable);
-
-        conceptosBIBusiness.create(dto.getConceptoCargoDevolucion());
-        conceptosBIBusiness.create(dto.getConceptoDescuento());
         conceptosBIBusiness.create(dto.getConceptoDescuentoDevolucion());
 
-        // GRPServicioConceptoDTO servicioConcepto = new GRPServicioConceptoDTO();
-        //
-        // // cargo
-        // servicioConcepto.setConcepto(dto.getConceptoCargo());
-        // servicioConcepto.setCodSec(1l);
-        // servicioConcepto.setGrupoServicio(new GRPServicioBIDTO());
-        // servicioConcepto.getGrupoServicio().setId(dto.getCodGrupoServicio());
-        // servicioConcepto.setFecDesde(dto.getFecDesde());
-        // servicioConcepto.setFecHasta(dto.getFecHasta());
-        // grpServicioConceptoBusiness.create(servicioConcepto);
-        //
-        // // Devolucion cargo
-        // servicioConcepto = new GRPServicioConceptoDTO();
-        // servicioConcepto.setConcepto(dto.getConceptoCargoDevolucion());
-        // servicioConcepto.setCodSec(1l);
-        // servicioConcepto.setGrupoServicio(new GRPServicioBIDTO());
-        // servicioConcepto.getGrupoServicio().setId(dto.getCodGrupoServicio());
-        // servicioConcepto.setFecDesde(dto.getFecDesde());
-        // servicioConcepto.setFecHasta(dto.getFecHasta());
-        // grpServicioConceptoBusiness.create(servicioConcepto);
-        //
-        // // descuento
-        // servicioConcepto = new GRPServicioConceptoDTO();
-        // servicioConcepto.setConcepto(dto.getConceptoDescuento());
-        // servicioConcepto.setCodSec(1l);
-        // servicioConcepto.setGrupoServicio(new GRPServicioBIDTO());
-        // servicioConcepto.getGrupoServicio().setId(dto.getCodGrupoServicio());
-        // servicioConcepto.setFecDesde(dto.getFecDesde());
-        // servicioConcepto.setFecHasta(dto.getFecHasta());
-        // grpServicioConceptoBusiness.create(servicioConcepto);
-        //
-        // // devolucion descuento
-        // servicioConcepto = new GRPServicioConceptoDTO();
-        // servicioConcepto.setConcepto(dto.getConceptoDescuentoDevolucion());
-        // servicioConcepto.setCodSec(1l);
-        // servicioConcepto.setGrupoServicio(new GRPServicioBIDTO());
-        // servicioConcepto.getGrupoServicio().setId(dto.getCodGrupoServicio());
-        // servicioConcepto.setFecDesde(dto.getFecDesde());
-        // servicioConcepto.setFecHasta(dto.getFecHasta());
-        // grpServicioConceptoBusiness.create(servicioConcepto);
-
-        dto.setIndProvisonable(0);
-        // dto.setIndActivo(1);
+        dto.setIndProvisonable(false);
 
         if (dto.getIndVisibleFactura() == null) {
-            dto.setIndVisibleFactura(0);
+            dto.setIndVisibleFactura(false);
         }
     }
 
     @Override
     protected void beforeModify(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
-        validarYLimpiarDatosObl(dto);
-        if (dto.getIndVisibleFactura() == null) {
-            dto.setIndVisibleFactura(0);
+        validar(dto);
+
+        if (dto.getIndProvisonable() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, IND_PROVISIONABLE);
+        if (dto.getIndVisibleFactura() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, IND_VISIBLE_FACTURA);
+
+        ServiciosMKDTO dtoOld = this.findById(dto);
+
+        if (dto.getConceptoCargo() == null) {
+            dto.setConceptoCargo(dtoOld.getConceptoCargo());
+        }
+
+        if (dto.getConceptoDescuento() == null) {
+            dto.setConceptoDescuento(dtoOld.getConceptoDescuento());
+        }
+
+        if (dto.getConceptoCargoDevolucion() == null) {
+            dto.setConceptoCargoDevolucion(dtoOld.getConceptoCargoDevolucion());
+        }
+
+        if (dto.getConceptoDescuentoDevolucion() == null) {
+            dto.setConceptoDescuentoDevolucion(dtoOld.getConceptoDescuentoDevolucion());
         }
     }
 
     @Override
     protected void afterModify(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterModify(dto);
-        // dto.getIndFacturacion()
 
         boolean modificado = false;
 
@@ -201,12 +184,12 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
                 }
 
                 if (dto.getIndAdelantado() != null
-                        && (concepto.getIndAdelantado() == null || !dto.getIndAdelantado().equals(concepto.getIndAdelantado().intValue()))) {
-                    concepto.setIndAdelantado(dto.getIndAdelantado().longValue());
+                        && (concepto.getIndAdelantado() == null || !dto.getIndAdelantado().getValue().equals(concepto.getIndAdelantado()))) {
+                    concepto.setIndAdelantado(dto.getIndAdelantado().getValue().longValue());
                     modificado = true;
                 }
 
-                if (dto.getIndFacturacion() != null && dto.getIndFacturacion().intValue() == 1) {
+                if (dto.getIndFacturacion() != null && dto.getIndFacturacion().getValue() == 1) {
                     if (Boolean.TRUE.equals(dto.getAnadirEtiquetaMes())) {
                         if (!StringUtils.contains(concepto.getName(), TOKEN_MONTH)) {
                             concepto.setName(concepto.getName().trim() + " " + TOKEN_MONTH);
@@ -230,7 +213,7 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
                             modificado = true;
                         }
                     }
-                } else {
+                } else if (dto.getIndFacturacion() != null && dto.getIndFacturacion().getValue() == 1) {
                     // eliminamos la etiqueta
                     if (StringUtils.contains(concepto.getName(), TOKEN_MONTH)) {
                         concepto.setName(StringUtils.replace(concepto.getName(), TOKEN_MONTH, StringUtils.EMPTY).trim());
@@ -274,36 +257,35 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         }
     }
 
-    /**
-     * @param dto
-     * @throws RuleException
-     */
-    private void validarYLimpiarDatosObl(ServiciosMKDTO dto) throws RuleException {
-        if (dto == null || StringUtils.isBlank(dto.getName())) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_NOMBRE));
-        }
+    private void validar(ServiciosMKDTO dto) throws ApiException {
 
-        if (dto.getProducto() == null || dto.getProducto().getId() == null || dto.getProducto().getId() <= 0) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_PRODUCTO));
-        }
-
-        if (dto.getFecDesde() == null) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_FEC_DESDE));
-        }
+        if (StringUtils.isBlank(dto.getName()))
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, NAME);
+        if (dto.getFecDesde() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, FEC_DESDE);
+        if (dto.getProducto() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, PRODUCTO);
+        if (dto.getProducto().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, PRODUCTO_ID);
+        if (dto.getIndAdelantado() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, IND_ADELANTADO);
+        if (dto.getCodGrupoServicio() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, COD_GRUPO_SERVICIO);
+        if (dto.getIndFacturacion() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, IND_FACTURACION);
 
         dto.setName(StringUtils.trim(dto.getName()));
     }
 
-    /**
-     * @param dto
-     * @param datosGenerales
-     */
     private void crearConceptos(ServiciosMKDTO dto, DatosGeneralesBIDTO datosGenerales) {
-        ConceptosBIDTO concepto = null;
-        GRPServicioConceptoDTO grp = null;
+        setConceptoCargo(dto, datosGenerales);
+        setConceptoDevolucionCargo(dto, datosGenerales);
+        setConceptoDescuentoCargo(dto, datosGenerales);
+        setConceptoDevolucionDescuentoCargo(dto, datosGenerales);
+    }
 
-        // Concepto cargo ########################################
-        concepto = new ConceptosBIDTO();
+    private void setConceptoCargo(ServiciosMKDTO dto, DatosGeneralesBIDTO datosGenerales) {
+        ConceptosBIDTO concepto = new ConceptosBIDTO();
         if (Boolean.TRUE.equals(dto.getAnadirEtiquetaMes())) {
             if (dto.getName().trim().length() > 92) {
                 concepto.setName(dto.getName().trim().substring(0, 92) + " " + TOKEN_MONTH);
@@ -334,26 +316,26 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
 
         // 1 Cargo a cliente debe pagar
         // 3, --Cargo; 2 - descuento
-        concepto.setTipConcepto(dto.getTipoConcepto());
-        if (dto.getTipoConcepto() != null && dto.getTipoConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+        concepto.setTipConcepto(dto.getTipoConcepto().getValue().longValue());
+        if (dto.getTipoConcepto() != null && dto.getTipoConcepto() == TipoConceptoEnum.CARGOS) {
             concepto.setIndDebe(1l);// El cliente paga
         } else {
             // 0 Se Abona al cliente
             concepto.setIndDebe(0l);
         }
 
-        concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
+        concepto.setTipConcepto(TipoConceptoEnum.CARGOS.getValue().longValue());
         concepto.setCodCtacontable(null);
         concepto.setCodModulo(3l);
         concepto.setIndActivo(1l);
-        concepto.setIndAdelantado(dto.getIndAdelantado().longValue()); // modo cobro
+        concepto.setIndAdelantado(dto.getIndAdelantado().getValue().longValue()); // modo cobro
         concepto.setConceptoCobros(
                 new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
                         : ConceptoCobroEnum.ABONO.getValue()));
         concepto.setIndRedondeoFinal(datosGenerales.getNumMonedaPrecision());
         concepto.setIndSinprorrateo(null);
 
-        grp = new GRPServicioConceptoDTO();
+        GRPServicioConceptoDTO grp = new GRPServicioConceptoDTO();
         grp.setConcepto(concepto);
         grp.setGrupoServicio(new GRPServicioBIDTO());
         grp.getGrupoServicio().setId(dto.getCodGrupoServicio());
@@ -361,9 +343,10 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
 
         concepto.setGrpservicios(Arrays.asList(grp));
         dto.setConceptoCargo(concepto);
+    }
 
-        // ##### Concepto devolución cargo ########################################
-        concepto = new ConceptosBIDTO();
+    private void setConceptoDevolucionCargo(ServiciosMKDTO dto, DatosGeneralesBIDTO datosGenerales) {
+        ConceptosBIDTO concepto = new ConceptosBIDTO();
         concepto.setName(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DEVOLUCION_CARGO, dto.getName()));
         if (concepto.getName().trim().length() > 100) {
             concepto.setName(concepto.getName().trim().substring(0, 99));
@@ -371,26 +354,25 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         concepto.setProducto(dto.getProducto());
 
         // 3, --Cargo; 2 - descuento
-        if (dto.getTipoConcepto() != null && dto.getTipoConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+        if (dto.getTipoConcepto() != null && dto.getTipoConcepto() == TipoConceptoEnum.CARGOS) {
             concepto.setIndDebe(0l);
         } else {
             // 0 Abono ; 1 Cargo a cliente (debe pagarnos)
             concepto.setIndDebe(1l);
         }
 
-        concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
+        concepto.setTipConcepto(TipoConceptoEnum.CARGOS.getValue().longValue());
         concepto.setCodCtacontable(null);
         concepto.setCodModulo(3l);
         concepto.setIndActivo(1l);
-        // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
-        concepto.setIndAdelantado(dto.getIndAdelantado().longValue()); // modo cobro
+        concepto.setIndAdelantado(dto.getIndAdelantado().getValue().longValue()); // modo cobro
         concepto.setConceptoCobros(
                 new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
                         : ConceptoCobroEnum.ABONO.getValue()));
         concepto.setIndRedondeoFinal(datosGenerales.getNumMonedaPrecision());
         concepto.setIndSinprorrateo(null);
 
-        grp = new GRPServicioConceptoDTO();
+        GRPServicioConceptoDTO grp = new GRPServicioConceptoDTO();
         grp.setConcepto(concepto);
         grp.setGrupoServicio(new GRPServicioBIDTO());
         grp.getGrupoServicio().setId(dto.getCodGrupoServicio());
@@ -399,9 +381,10 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         concepto.setGrpservicios(Arrays.asList(grp));
 
         dto.setConceptoCargoDevolucion(concepto);
+    }
 
-        // ##### Concepto Descuento cargo ########################################
-        concepto = new ConceptosBIDTO();
+    private void setConceptoDescuentoCargo(ServiciosMKDTO dto, DatosGeneralesBIDTO datosGenerales) {
+        ConceptosBIDTO concepto = new ConceptosBIDTO();
         concepto.setName(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO, dto.getName()));
         if (concepto.getName().trim().length() > 100) {
             concepto.setName(concepto.getName().trim().substring(0, 99));
@@ -409,26 +392,25 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         concepto.setProducto(dto.getProducto());
 
         // 3, --Cargo; 2 - descuento
-        if (dto.getTipoConcepto() != null && dto.getTipoConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+        if (dto.getTipoConcepto() != null && dto.getTipoConcepto() == TipoConceptoEnum.CARGOS) {
             concepto.setIndDebe(0l);
         } else {
             // 0 Abono ; 1 Cargo a cliente (debe pagarnos)
             concepto.setIndDebe(1l);
         }
 
-        concepto.setTipConcepto(TipoConcepto.DESCUENTO.getValue());
+        concepto.setTipConcepto(TipoConceptoEnum.DESCUENTO.getValue().longValue());
         concepto.setCodCtacontable(null);
         concepto.setCodModulo(3l);
         concepto.setIndActivo(1l);
-        // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
-        concepto.setIndAdelantado(dto.getIndAdelantado().longValue()); // modo cobro
+        concepto.setIndAdelantado(dto.getIndAdelantado().getValue().longValue()); // modo cobro
         concepto.setConceptoCobros(
                 new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
                         : ConceptoCobroEnum.ABONO.getValue()));
         concepto.setIndRedondeoFinal(datosGenerales.getNumMonedaPrecision());
         concepto.setIndSinprorrateo(null);
 
-        grp = new GRPServicioConceptoDTO();
+        GRPServicioConceptoDTO grp = new GRPServicioConceptoDTO();
         grp.setConcepto(concepto);
         grp.setGrupoServicio(new GRPServicioBIDTO());
         grp.getGrupoServicio().setId(dto.getCodGrupoServicio());
@@ -437,9 +419,10 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         concepto.setGrpservicios(Arrays.asList(grp));
 
         dto.setConceptoDescuento(concepto);
+    }
 
-        // ##### Concepto Devolucion Descuento cargo ########################################
-        concepto = new ConceptosBIDTO();
+    private void setConceptoDevolucionDescuentoCargo(ServiciosMKDTO dto, DatosGeneralesBIDTO datosGenerales) {
+        ConceptosBIDTO concepto = new ConceptosBIDTO();
         concepto.setName(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO_DEV, dto.getName()));
         if (concepto.getName().trim().length() > 100) {
             concepto.setName(concepto.getName().trim().substring(0, 99));
@@ -447,26 +430,25 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         concepto.setProducto(dto.getProducto());
 
         // 3, --Cargo; 2 - descuento
-        if (dto.getTipoConcepto() != null && dto.getTipoConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+        if (dto.getTipoConcepto() != null && dto.getTipoConcepto() == TipoConceptoEnum.CARGOS) {
             concepto.setIndDebe(1l);
         } else {
             // 0 Abono ; 1 Cargo a cliente (debe pagarnos)
             concepto.setIndDebe(0l);
         }
 
-        concepto.setTipConcepto(TipoConcepto.DESCUENTO.getValue());
+        concepto.setTipConcepto(TipoConceptoEnum.DESCUENTO.getValue().longValue());
         concepto.setCodCtacontable(null);
         concepto.setCodModulo(3l);
         concepto.setIndActivo(1l);
-        // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
-        concepto.setIndAdelantado(dto.getIndAdelantado().longValue()); // modo cobro
+        concepto.setIndAdelantado(dto.getIndAdelantado().getValue().longValue()); // modo cobro
         concepto.setConceptoCobros(
                 new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
                         : ConceptoCobroEnum.ABONO.getValue()));
         concepto.setIndRedondeoFinal(datosGenerales.getNumMonedaPrecision());
         concepto.setIndSinprorrateo(null);
 
-        grp = new GRPServicioConceptoDTO();
+        GRPServicioConceptoDTO grp = new GRPServicioConceptoDTO();
         grp.setConcepto(concepto);
         grp.setGrupoServicio(new GRPServicioBIDTO());
         grp.getGrupoServicio().setId(dto.getCodGrupoServicio());
@@ -475,7 +457,6 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         concepto.setGrpservicios(Arrays.asList(grp));
 
         dto.setConceptoDescuentoDevolucion(concepto);
-
     }
 
     @Override
@@ -488,15 +469,18 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    public List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan de parametros");
-        }
+    public List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0001);
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0002, ID);
+        if (dto.getId().longValue() <= 0)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0005, ID);
 
         try {
             return getDao().obtenerPaquetes(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -506,14 +490,14 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
     }
 
     @Override
-    public List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) throws BusinessException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+    public List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0023, GenericErrorEnum.ERROR_0001);
+
         try {
             return getDao().obtenerServiciosVigentes(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -522,8 +506,13 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         try {
             return getDao().obtenerServiciosSinAsignar();
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
+    }
+
+    @Override
+    protected void beforeDelete(ServiciosMKDTO dto) throws RuleException, BusinessException, ApiException {
+        super.beforeDelete(dto);
     }
 
     @Override
@@ -533,7 +522,6 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         CuadrantesDescuentoMKDTO c = new CuadrantesDescuentoMKDTO();
         c.setServicio(dto);
         cuadrantesDescuentoMKBusiness.eliminarPorServicio(c);
-        c = null;
 
         if (dto.getConceptoCargo() != null && dto.getConceptoCargo().getId() != null && !conceptosBIBusiness.enUso(dto.getConceptoCargo()))
             conceptosBIBusiness.delete(dto.getConceptoCargo());
@@ -553,12 +541,10 @@ public class ServiciosMKBusiness extends AdapterBasicBusiness<ServiciosMKDTO, Se
         LogCCDTO logDTO = new LogCCDTO();
         logDTO.setCodAbonado(null);
         logDTO.setCodCliente(null);
-        logDTO.setDescription("Servicio [id: " + String.valueOf(dto.getId()) + "] ");
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR_SERVICIO.name());
+        logDTO.setDescription("Servicio [id: " + dto.getId() + "] ");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR_SERVICIO.name());
         logDTO.setTxtDetalle(UtilsEnum.instance.toStringObject(dto, false));
         logDTO.setClass(ServiciosMKBusiness.class);
         logCCBusiness.create(logDTO);
-
     }
-
 }

@@ -18,10 +18,6 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IPaquetesMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
@@ -37,23 +33,25 @@ import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
+import es.gossan.common.utils.dto.enums.IndAdelantadoEnum;
+import es.gossan.common.utils.dto.enums.IndFacturacionEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("parlemCatalogSincronizeBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronizeBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 1883200201494320923L;
 
     private static Logger logger = Logger.getLogger(ParlemCatalogSincronizeBusiness.class);
 
     private static final long COD_PRODUCTO_GENERAL = 5l;
-    private static final int MODO_COBRO_ADELANTADO = 1;
     private static final long COD_GRP_SERVICIO_21 = 1l;
-    private static final int IND_FACTURACION_PERIODICA = 1;
 
     @Autowired
     private IParlemCatalogPRBusiness parlemCatalogPRBusiness;
@@ -124,8 +122,8 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         paquete.setProducto(new ProductoGEDTO(COD_PRODUCTO_GENERAL));
         paquete.setFecDesde(parlemCatalog.getTimeWindowStartDate());
         paquete.setFecHasta(parlemCatalog.getTimeWindowEndDate());
-        paquete.setIndMostrar(1);
-        paquete.setIndTelefonia(0);
+        paquete.setIndMostrar(true);
+        paquete.setIndTelefonia(false);
 
         if (parlemCatalog.getCodPaquete() != null) {
             paquetesMKBusiness.modify(paquete);
@@ -180,15 +178,15 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         servicio.setProducto(new ProductoGEDTO(COD_PRODUCTO_GENERAL));
         servicio.setFecDesde(fecDesde);
         servicio.setFecHasta(fecHasta);
-        servicio.setIndFacturacion(IND_FACTURACION_PERIODICA);
+        servicio.setIndFacturacion(IndFacturacionEnum.PERIODICA);
         servicio.setAnadirEtiquetaAbonado(false);
         servicio.setAnadirEtiquetaMes(false);
         servicio.setAnadirEtiquetaTriMes(false);
-        servicio.setIndAdelantado(MODO_COBRO_ADELANTADO);
+        servicio.setIndAdelantado(IndAdelantadoEnum.ADELANTADO);
         servicio.setCodGrupoServicio(COD_GRP_SERVICIO_21);
-        servicio.setTipoConcepto(tipConcepto.getValue());
+        servicio.setTipoConcepto(TipoConceptoEnum.fromValue((int) tipConcepto.getValue()));
         servicio.setCodCtacontable(null);
-        servicio.setIndVisibleFactura(1);
+        servicio.setIndVisibleFactura(true);
 
         if (codServicioOld != null) {
             serviciosMKBusiness.modify(servicio);
@@ -203,10 +201,10 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         paqueteServicioNew.setImpPrecio(impPrecio);
         paqueteServicioNew.setFecDesde(fecDesde);
         paqueteServicioNew.setFecHasta(fecHasta);
-        paqueteServicioNew.setIndOpcional(indOpcional);
+        paqueteServicioNew.setIndOpcional(indOpcional == 1);
         paqueteServicioNew.setCuandoAplica(true);
         paqueteServicioNew.setTiempoAplicacion(true);
-        paqueteServicioNew.setIndFacturable(1);
+        paqueteServicioNew.setIndFacturable(true);
         paqueteServicioNew.setNumCiclosFact(1l);
 
         if (codServicioOld != null) {

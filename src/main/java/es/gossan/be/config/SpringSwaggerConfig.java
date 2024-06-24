@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Configuration;
 
 import com.google.common.base.Predicates;
 
+import es.gossan.common.utils.dto.enums.IndAdelantadoEnum;
+import es.gossan.common.utils.dto.enums.IndFacturacionEnum;
 import springfox.documentation.builders.PathSelectors;
 import springfox.documentation.builders.RequestHandlerSelectors;
 import springfox.documentation.service.ApiInfo;
@@ -28,69 +30,139 @@ public class SpringSwaggerConfig {
 
     @Bean
     public Docket apiUsuario() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.security.controller"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Cliente")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Autenticacion");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.security.controller")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Cliente")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Autenticacion");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiCC() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.cc.controller"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Cliente")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Cliente");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.cc.controller")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Cliente")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Cliente");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiIncidencias() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.sp.controller"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Incidencias")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Incidencias");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.sp.controller")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Incidencias")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Incidencias");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiFacturacionCobros() {
-        return new Docket(DocumentationType.SWAGGER_2).select()
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select()
                 .apis(Predicates.or(RequestHandlerSelectors.basePackage("es.gossan.be.app.bi.controllers"),
-                        RequestHandlerSelectors.basePackage("es.gossan.be.app.co.cobros.controllers")))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Facturación y Cobros")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Facturacion");
+                        RequestHandlerSelectors.basePackage("es.gossan.be.app.co.cobros.controllers"))) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Facturación y Cobros")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Facturacion");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiFacturacionLlamadas() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.ra.controller"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Llamadas")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Telefonia");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.ra.controller")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Llamadas")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Telefonia");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiFacturacionPaquetes() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.mk.controllers"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Paquetes")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Paquetes");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.mk.controllers")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Paquetes")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Paquetes");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiGeneral() {
-        return new Docket(DocumentationType.SWAGGER_2).select()
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select()
                 .apis(Predicates.or(RequestHandlerSelectors.basePackage("es.gossan.be.app.re.informes.controller"),
-                        RequestHandlerSelectors.basePackage("es.gossan.be.app.ge.controller")))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API General")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("General");
+                        RequestHandlerSelectors.basePackage("es.gossan.be.app.ge.controller"))) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API General")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("General");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiSistemasProvision() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.pr.controller"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Sistemas provision")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Sistemas provision");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.app.pr.controller")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Sistemas provision")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Sistemas provision");
+
+        return directModelSubstitute(docket);
     }
 
     @Bean
     public Docket apiSistema() {
-        return new Docket(DocumentationType.SWAGGER_2).select().apis(RequestHandlerSelectors.basePackage("es.gossan.be.system"))
-                .paths(PathSelectors.any()).build().apiInfo(apiInfo("API Sistema")).securitySchemes(Arrays.asList(apiKey()))
-                .securityContexts(Arrays.asList(securityContext())).groupName("Sistema");
+        Docket docket = new Docket(DocumentationType.SWAGGER_2) //
+                .select() //
+                .apis(RequestHandlerSelectors.basePackage("es.gossan.be.system")) //
+                .paths(PathSelectors.any()) //
+                .build() //
+                .apiInfo(apiInfo("API Sistema")) //
+                .securitySchemes(Arrays.asList(apiKey())) //
+                .securityContexts(Arrays.asList(securityContext())) //
+                .groupName("Sistema");
+
+        return directModelSubstitute(docket);
     }
 
     private ApiInfo apiInfo(String nameAPI) {
@@ -112,4 +184,14 @@ public class SpringSwaggerConfig {
         return Arrays.asList(new SecurityReference("mykey", authorizationScopes));
     }
 
+    /**
+     * Establece en el modelo de datos los sustituos de determinadas clases, por ejemplo, propiedades transformadas a enumerados que originalmente
+     * eran tratadas como enteros.
+     */
+    private Docket directModelSubstitute(Docket docket) {
+        docket.directModelSubstitute(IndFacturacionEnum.class, Integer.class);
+        docket.directModelSubstitute(IndAdelantadoEnum.class, Integer.class);
+
+        return docket;
+    }
 }

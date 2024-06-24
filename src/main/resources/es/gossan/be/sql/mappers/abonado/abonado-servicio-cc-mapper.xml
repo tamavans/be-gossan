@@ -618,8 +618,8 @@
         <result column="FEC_DESDE"                      property="fecDesde" javaType="Date" />
         <result column="FEC_HASTA"                      property="fecHasta" javaType="Date" />
         
-        <result column="IND_FACTURACION"                property="indFacturacion" javaType="int" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable" javaType="int" />
+        <result column="IND_FACTURACION"                property="indFacturacion" javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
+        <result column="IND_PROVISONABLE"               property="indProvisonable" typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
         
         <association property="conceptoCargo" javaType="ConceptosBIDTO">
             <result column="COD_CONCEPTO_CARGO"             property="id" javaType="long" />

@@ -20,9 +20,9 @@ public interface IPaqueteServicioMKBusiness extends IBasicBusiness<PaqueteServic
 
     void createAll(List<PaqueteServicioMKDTO> servicios) throws BusinessException, RuleException, ApiException;
 
-    void borrarPorPaquete(PaqueteServicioMKDTO dto) throws BusinessException;
+    void borrarPorPaquete(PaqueteServicioMKDTO dto) throws BusinessException, ApiException;
 
-    List<PaqueteServicioMKDTO> findByAbonadoPackages(PaqueteServicioMKDTO dto) throws BusinessException;
+    List<PaqueteServicioMKDTO> findByAbonadoPackages(PaqueteServicioMKDTO dto) throws BusinessException, ApiException;
 
-    void borrarPorPaqueteServicio(PaqueteServicioMKDTO dto) throws BusinessException;
+    void borrarPorPaqueteServicio(PaqueteServicioMKDTO dto) throws BusinessException, ApiException;
 }

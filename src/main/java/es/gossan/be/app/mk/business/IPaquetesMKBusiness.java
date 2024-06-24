@@ -4,8 +4,9 @@ import java.util.List;
 
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.core.IBasicBusiness;
-import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 
 /**
  * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
@@ -14,5 +15,5 @@ import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
  */
 public interface IPaquetesMKBusiness extends IBasicBusiness<PaquetesMKDTO, PaquetesMKMapper> {
 
-    List<PaquetesMKDTO> obtenerPaquetes4Agrupacion(PaquetesMKDTO dto) throws BusinessException;
+    List<PaquetesMKDTO> obtenerPaquetes4Agrupacion(PaquetesMKDTO dto) throws ApiException, BusinessException;
 }

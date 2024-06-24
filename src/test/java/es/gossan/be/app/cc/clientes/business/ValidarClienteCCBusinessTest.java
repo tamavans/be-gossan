@@ -3,6 +3,7 @@ package es.gossan.be.app.cc.clientes.business;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
@@ -22,11 +23,6 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.test.utils.ClienteTestHelper;
@@ -50,6 +46,11 @@ import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ValidarClienteCCBusinessTest {
@@ -674,8 +675,6 @@ public class ValidarClienteCCBusinessTest {
         dto.setName(null);
         // when
         validarClienteCCBusinessImpl.checkForUpdate(dto, ClienteTestHelper.build.createValid());
-
-        // Throwable error = Assertions.catchThrowable(() -> validarClienteCCBusinessImpl.checkForUpdate(dto, ClienteTestHelper.build.createValid()));
     }
 
     @Test(expected = BusinessException.class)
@@ -685,7 +684,7 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
-        given(contextApp.getUser()).willReturn(UserTestHelper.build.user());
+        lenient().when(contextApp.getUser()).thenReturn(UserTestHelper.build.user());
         doThrow(new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Failed UserIntranet")).when(userIntranetBusiness)
                 .checkForUpdate(any(UserIntranetDTO.class), any(UserIntranetDTO.class));
 
@@ -700,7 +699,7 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
-        given(contextApp.getUser()).willReturn(UserTestHelper.build.user());
+        lenient().when(contextApp.getUser()).thenReturn(UserTestHelper.build.user());
         doThrow(new RuleException("Failed UserIntranet")).when(userIntranetBusiness).checkForUpdate(any(UserIntranetDTO.class),
                 any(UserIntranetDTO.class));
 
@@ -715,7 +714,7 @@ public class ValidarClienteCCBusinessTest {
         final ClienteCCDTO dto = ClienteTestHelper.build.createValid();
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
-        given(contextApp.getUser()).willReturn(UserTestHelper.build.user());
+        lenient().when(contextApp.getUser()).thenReturn(UserTestHelper.build.user());
 
         // when
         validarClienteCCBusinessImpl.checkForUpdate(dto, dto);

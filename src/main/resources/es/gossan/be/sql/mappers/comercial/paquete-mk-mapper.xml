@@ -25,11 +25,11 @@
             #{producto.id},
             #{fecDesde},
             #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            #{indMostrar, javaType=Integer, jdbcType=NUMERIC},
+            #{indMostrar, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
             #{name},
-            #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
+            #{indTelefonia, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
             #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
-            #{tasaAutodeclaracion, javaType=Integer, jdbcType=NUMERIC}
+            #{tasaAutodeclaracion, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean}
         )
     </insert>
     
@@ -37,13 +37,13 @@
          UPDATE MK_PAQUETES
         <set>
             TXT_PAQUETE = #{name},
-            IND_MOSTRAR = #{indMostrar, javaType=Integer, jdbcType=NUMERIC},
+            IND_MOSTRAR = #{indMostrar, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
             COD_PRODUCTO = #{producto.id, javaType=Long, jdbcType=NUMERIC},
-            IND_TELEFONIA = #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
+            IND_TELEFONIA = #{indTelefonia, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
             COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
             FEC_DESDE = #{fecDesde},
             FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            TASA_AUTODECLARACION = #{tasaAutodeclaracion, javaType=Integer, jdbcType=NUMERIC}
+            TASA_AUTODECLARACION = #{tasaAutodeclaracion, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>
@@ -235,9 +235,9 @@
         <result column="TXT_PAQUETE"           property="name"                    javaType="String" />
         <result column="FEC_DESDE"             property="fecDesde"                javaType="Date" />
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
-        <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
-        <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Integer" />
+        <result column="IND_MOSTRAR"           property="indMostrar"              typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
+        <result column="IND_TELEFONIA"         property="indTelefonia"            typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
@@ -257,9 +257,9 @@
         <result column="TXT_PAQUETE"           property="name"                    javaType="String" />
         <result column="FEC_DESDE"             property="fecDesde"                javaType="Date" />
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
-        <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
-        <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Integer" />
+        <result column="IND_MOSTRAR"           property="indMostrar"              typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
+        <result column="IND_TELEFONIA"         property="indTelefonia"            typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
@@ -309,13 +309,13 @@
         <id property="id" column="COD_SERVICIO" />
         <result column="COD_SERVICIO"                   property="id" javaType="long" />
         <result column="TXT_SERVICIO"                   property="name" javaType="String" />
-         <result column="TXT_CLASE_PROVISION"                   property="txtClaseProvision" javaType="String" />
+         <result column="TXT_CLASE_PROVISION"           property="txtClaseProvision" javaType="String" />
         
-        <result column="serv_FEC_DESDE"                      property="fecDesde" javaType="Date" />
-        <result column="serv_FEC_HASTA"                      property="fecHasta" javaType="Date" />
+        <result column="serv_FEC_DESDE"                 property="fecDesde" javaType="Date" />
+        <result column="serv_FEC_HASTA"                 property="fecHasta" javaType="Date" />
         
-        <result column="IND_FACTURACION"                property="indFacturacion" javaType="int" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable" javaType="int" />
+        <result column="IND_FACTURACION"                property="indFacturacion" javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
+        <result column="IND_PROVISONABLE"               property="indProvisonable" typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
     </resultMap>
     
 

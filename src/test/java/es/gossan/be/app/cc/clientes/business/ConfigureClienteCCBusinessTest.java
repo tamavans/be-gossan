@@ -18,8 +18,6 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.test.utils.UserTestHelper;
@@ -34,6 +32,8 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConfigureClienteCCBusinessTest {
@@ -111,7 +111,7 @@ public class ConfigureClienteCCBusinessTest {
         final ClienteCCDTO dto = new ClienteCCDTO();
 
         // when
-        when(clienteCCDAO.nextId()).thenThrow(new GossanMapperException());
+        when(clienteCCDAO.nextId()).thenThrow(new GossanMapperException(null, null));
 
         configureClienteCCBusinessImpl.setUpForNew(dto);
     }

@@ -18,9 +18,9 @@ public interface IServiciosMKBusiness extends IBasicBusiness<ServiciosMKDTO, Ser
 
     void modifyAll(List<ServiciosMKDTO> servicios) throws RuleException, BusinessException, ApiException;
 
-    List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException;
+    List<String> obtenerPaquetes(ServiciosMKDTO dto) throws BusinessException, ApiException;
 
-    List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) throws BusinessException;
+    List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) throws BusinessException, ApiException;
 
     List<ServiciosMKDTO> obtenerServiciosSinAsignar() throws BusinessException;
 }

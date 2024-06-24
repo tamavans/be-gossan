@@ -35,13 +35,12 @@
             #{fecDesde},
             #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
             1,
-            #{indFacturacion},
-            #{indProvisonable},
+            #{indFacturacion, javaType=Integer, jdbcType=NUMERIC, typeHandler=es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler, jdbcType=NUMERIC},
+            #{indProvisonable, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
             #{txtClaseProvision, javaType=String, jdbcType=VARCHAR},
             #{name},
-            #{indVisibleFactura}
+            #{indVisibleFactura, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean}
         )
-        
     </insert>
     
 
@@ -55,11 +54,11 @@
             COD_PRODUCTO                =   #{producto.id},
             FEC_DESDE                   =   #{fecDesde},
             FEC_HASTA                   =   #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            IND_FACTURACION             =   #{indFacturacion},
-            IND_PROVISONABLE            =   #{indProvisonable},
+            IND_FACTURACION             =   #{indFacturacion, javaType=Integer, jdbcType=NUMERIC, typeHandler=es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler},
+            IND_PROVISONABLE            =   #{indProvisonable, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
             TXT_CLASE_PROVISION         =   #{txtClaseProvision, javaType=String, jdbcType=VARCHAR},
             TXT_SERVICIO                =   #{name},
-            IND_VISIBLE_FACTURA         =   #{indVisibleFactura} 
+            IND_VISIBLE_FACTURA         =   #{indVisibleFactura, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean} 
         </set>
         WHERE COD_SERVICIO = #{id}
     </update>
@@ -298,10 +297,10 @@
         <result column="FEC_DESDE"                      property="fecDesde" javaType="Date" />
         <result column="FEC_HASTA"                      property="fecHasta" javaType="Date" />
         
-        <result column="IND_VISIBLE_FACTURA"            property="indVisibleFactura" javaType="Integer" />
+        <result column="IND_VISIBLE_FACTURA"            property="indVisibleFactura" typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
         
-        <result column="IND_FACTURACION"                property="indFacturacion" javaType="int" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable" javaType="int" />
+        <result column="IND_FACTURACION"                property="indFacturacion" javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
+        <result column="IND_PROVISONABLE"               property="indProvisonable" typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
         
         <association property="conceptoCargo" javaType="ConceptosBIDTO">
             <result column="COD_CONCEPTO_CARGO"             property="id" javaType="long" />

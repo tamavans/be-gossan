@@ -25,9 +25,6 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
 import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -38,6 +35,9 @@ import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @RunWith(MockitoJUnitRunner.class)
 public class AvatelAteneaBusinessImplConfirmTest {
@@ -105,7 +105,7 @@ public class AvatelAteneaBusinessImplConfirmTest {
         final PaqueteServicioMKDTO selectedService = new PaqueteServicioMKDTO(new PaquetesMKDTO(packageId));
         selectedService.setIndSelected(1);
         selectedService.setServicio(new ServiciosMKDTO(45l));
-        selectedService.setIndOpcional(1);
+        selectedService.setIndOpcional(true);
         given(paqueteServicioMKBusiness.find(argThat(ps -> ps.getPaquete().getId().equals(packageId))))
                 .willReturn(Collections.singletonList(selectedService));
 

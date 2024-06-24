@@ -13,12 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteAgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteDominioMKDTO;
@@ -28,15 +23,27 @@ import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @Component("paquetesMKBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, PaquetesMKMapper> implements IPaquetesMKBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = -8213567965398688242L;
+
+    private static final String ID = "id";
+    private static final String NAME = "name";
+    private static final String FEC_DESDE = "fecDesde";
+    private static final String PRODUCTO = "producto";
+    private static final String PRODUCTO_ID = "producto.id";
+    private static final String COD_AGRUPACION = "codAgrupacion";
 
     @Autowired
     private ContextApp contextApp;
@@ -59,12 +66,12 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
     protected void beforeCreate(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
-
         validate(dto);
     }
 
@@ -102,7 +109,6 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     @Override
     protected void beforeModify(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto);
-
         validate(dto);
     }
 
@@ -121,9 +127,12 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     @Override
     protected void beforeDelete(PaquetesMKDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
-        if (dto.getId() == null || dto.getId().longValue() < 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+
+        if (dto.getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0002, ID);
+
+        if (dto.getId().longValue() <= 0)
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0005, ID);
 
         try {
             Long value = getDao().comprobarPaqueteEnUso(dto);
@@ -131,10 +140,8 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_PAQUETE_MK_VAL_ELIMINAR, dto.getName(),
                         String.valueOf(value)));
             }
-        } catch (SQLException sqle) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sqle);
-        } catch (GossanMapperException gosex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), gosex);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         GosUserDTO user = contextApp.getUser();
@@ -152,7 +159,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
                 }
             }
 
-            if (!paqueteEnDominio) {
+            if (Boolean.FALSE.equals(paqueteEnDominio)) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
             }
         }
@@ -200,36 +207,37 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
         super.beforeFindById(dto);
 
         GosUserDTO user = contextApp.getUser();
-        ;
         if (user != null && !user.getDominios().isEmpty()) {
             dto.setListadoDominio(user.getDominios());
         }
     }
 
     @Override
-    public List<PaquetesMKDTO> obtenerPaquetes4Agrupacion(PaquetesMKDTO dto) throws BusinessException {
-        if (dto == null || dto.getCodAgrupacion() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
+    public List<PaquetesMKDTO> obtenerPaquetes4Agrupacion(PaquetesMKDTO dto) throws ApiException, BusinessException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0001);
+        if (dto.getCodAgrupacion() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0002, COD_AGRUPACION);
+
         try {
             return getDao().obtenerPaquetes4Agrupacion(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     private void validate(PaquetesMKDTO dto) throws ApiException {
         if (StringUtils.isBlank(dto.getName()))
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "name"));
-
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0002, NAME);
         if (dto.getFecDesde() == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
-
-        if (dto.getProducto() == null || dto.getProducto().getId() == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "producto"));
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0002, FEC_DESDE);
+        if (dto.getProducto() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0002, PRODUCTO);
+        if (dto.getProducto().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0022, GenericErrorEnum.ERROR_0002, PRODUCTO_ID);
 
         if (dto.getIndMostrar() == null) {
-            dto.setIndMostrar(1);
+            dto.setIndMostrar(true);
         }
 
         if (dto.getIndTelefonia() == null) {
