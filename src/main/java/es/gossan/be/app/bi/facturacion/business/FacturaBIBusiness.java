@@ -35,7 +35,6 @@ import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.bi.process.business.IProcessBusiness;
 import es.gossan.be.app.bi.process.dto.ProcessDTO;
 import es.gossan.be.app.bi.process.dto.STRegCargos;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICanceladoCOBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
@@ -45,20 +44,11 @@ import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.BonoSocialException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.utils.RangoFechas;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
@@ -70,7 +60,6 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaSubvencioBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ImpuestoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ModoFacturaEnum;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
@@ -96,8 +85,19 @@ import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 @Component("facturaBIBusiness")
 @RequestScope
@@ -630,7 +630,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         FacturaConceptoBIDTO cargoAAbonar;
 
         for (FacturaConceptoBIDTO facturaConceptoLoop : listConceptosOriginales) {
-            if (facturaConceptoLoop.getTipConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+            if (facturaConceptoLoop.getTipConcepto().longValue() == TipoConceptoEnum.CARGOS.getValue()) {
 
                 cargoAAbonar = mapCargosAAbonar.get(facturaConceptoLoop.getIndOrden());
 
@@ -726,7 +726,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0009, CONCEPTOS_IND_ORDEN, facturaConceptoLoop.getIndOrden());
             }
 
-            if (facturaConceptoOriginal.getTipConcepto().longValue() != TipoConcepto.CARGOS.getValue()) {
+            if (facturaConceptoOriginal.getTipConcepto().longValue() != TipoConceptoEnum.CARGOS.getValue()) {
                 throw new ApiException(ClassIdEnum.CLASS_0014, ClassErrorEnum.ERROR_1001);
             }
         }
@@ -792,9 +792,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         FacturaConceptoBIDTO cargo;
 
         for (FacturaConceptoBIDTO facturaConceptoLoop : listConceptosOriginales) {
-            if (facturaConceptoLoop.getTipConcepto().longValue() == TipoConcepto.IMPUESTO.getValue()) {
+            if (facturaConceptoLoop.getTipConcepto().longValue() == TipoConceptoEnum.IMPUESTO.getValue()) {
                 listImpuestosOriginales.add(facturaConceptoLoop);
-            } else if (facturaConceptoLoop.getTipConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+            } else if (facturaConceptoLoop.getTipConcepto().longValue() == TipoConceptoEnum.CARGOS.getValue()) {
 
                 cargo = mapCargosAAbonarPorIndOrden.get(facturaConceptoLoop.getIndOrden());
 
@@ -1242,11 +1242,11 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 // si el concepto es un iva pasamos de él o bien si es un descuento relacionado con otro concpeto (al crear la factura, si aplica un
                 // descuento lo quita de imp_factura del concpeto destino del descuento y crea un descuento con el descuento correspondiente.) De este
                 // modo evitamos la modificación de conceptos de descuentos ya aplicados sobre el importe de los conceptos.
-                if (item.getTipConcepto() != null && (item.getTipConcepto().intValue() == TipoConcepto.CARGOS.getValue()
-                        || (item.getTipConcepto().intValue() == TipoConcepto.DESCUENTO.getValue()
+                if (item.getTipConcepto() != null && (item.getTipConcepto().intValue() == TipoConceptoEnum.CARGOS.getValue()
+                        || (item.getTipConcepto().intValue() == TipoConceptoEnum.DESCUENTO.getValue()
                                 && (item.getIndOrdenrel() == null || item.getIndOrdenrel().intValue() == 0)))) {
 
-                    if (item.getTipConcepto().intValue() == TipoConcepto.CARGOS.getValue()) {
+                    if (item.getTipConcepto().intValue() == TipoConceptoEnum.CARGOS.getValue()) {
                         indOrdenTipo3++;
                     }
 
@@ -1267,7 +1267,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                     ele.setIndOrden(null); // para tratarlo como un concepto nuevo
                                     toDel.add(item);
                                     // hay que eliminar si existiera el descuento asociado
-                                    if (item.getTipConcepto().intValue() == TipoConcepto.CARGOS.getValue()) {
+                                    if (item.getTipConcepto().intValue() == TipoConceptoEnum.CARGOS.getValue()) {
                                         referenciasDescuentoRel.add(indOrdenTipo3);
                                     }
                                 } else {
@@ -1277,7 +1277,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                             || !item.getImpConcepto().equals(ele.getImpConcepto())) {
 
                                         // hay que eliminar si existiera el descuento asociado
-                                        if (item.getTipConcepto().intValue() == TipoConcepto.CARGOS.getValue()
+                                        if (item.getTipConcepto().intValue() == TipoConceptoEnum.CARGOS.getValue()
                                                 && (!item.getNumUnidades().equals(ele.getNumUnidades())
                                                         || !item.getImpConcepto().equals(ele.getImpConcepto()))) {
                                             referenciasDescuentoRel.add(indOrdenTipo3);
@@ -1300,7 +1300,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                     if (!encontrado) {
                         toDel.add(item);
                         // hay que eliminar si existiera el descuento asociado
-                        if (item.getTipConcepto().intValue() == TipoConcepto.CARGOS.getValue()) {
+                        if (item.getTipConcepto().intValue() == TipoConceptoEnum.CARGOS.getValue()) {
                             referenciasDescuentoRel.add(indOrdenTipo3);
                         }
                     } else {
@@ -1319,7 +1319,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                     }
 
                 } else {
-                    if (item.getTipConcepto().intValue() == TipoConcepto.IMPUESTO.getValue()) {
+                    if (item.getTipConcepto().intValue() == TipoConceptoEnum.IMPUESTO.getValue()) {
                         mimpuestos.put(item.getCodConcepto(), item);
                     } else {
                         descu.add(item);
@@ -1430,7 +1430,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 }
 
                 // Caso que sea un concepto de descuento.
-                if (concepto.getTipConcepto().longValue() == TipoConcepto.DESCUENTO.getValue()) {
+                if (concepto.getTipConcepto().longValue() == TipoConceptoEnum.DESCUENTO.getValue()) {
                     item.setFlagDto(1);
                     item.setValDto(item.getImpFacturable());
                     item.setNumUnidades(0d);
@@ -1476,7 +1476,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                         fconcepto.setIndOrden(-1l); // le ponemos los id despues
                         fconcepto.setCodConcepto(impuesto.getCodConcepto());
                         fconcepto.setCodTipllamada(0l);
-                        fconcepto.setTipConcepto(TipoConcepto.IMPUESTO.getValue());
+                        fconcepto.setTipConcepto(TipoConceptoEnum.IMPUESTO.getValue().longValue());
                         concepto = conceptosBIBusiness.findById(new ConceptosBIDTO(impuesto.getCodConcepto()));
                         fconcepto.setDesConcepto(concepto.getName());
                         fconcepto.setCodProducto(

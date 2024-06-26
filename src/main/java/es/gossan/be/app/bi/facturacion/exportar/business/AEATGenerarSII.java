@@ -19,17 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.TipoIdentificacionEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.it.aeat.sii.v1_1.ClaveTipoComunicacionType;
 import es.gossan.it.aeat.sii.v1_1.ClaveTipoFacturaType;
 import es.gossan.it.aeat.sii.v1_1.CountryType2;
@@ -41,6 +36,11 @@ import es.gossan.it.aeat.sii.v1_1.ObjectFactory;
 import es.gossan.it.aeat.sii.v1_1.SujetaType;
 import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
 import es.gossan.it.aeat.sii.v1_1.TipoOperacionSujetaNoExentaType;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("aeatGenerarSII")
 @Scope("prototype")
@@ -244,10 +244,10 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         List<FacturaConceptoBIDTO> impuestos = new ArrayList<>(3);
 
         for (FacturaConceptoBIDTO concepto : totalConceptos) {
-            if (concepto.getTipConcepto().longValue() == TipoConcepto.CARGOS.getValue()) {
+            if (concepto.getTipConcepto().longValue() == TipoConceptoEnum.CARGOS.getValue()) {
                 conceptosBase.put(concepto.getIndOrden(), concepto);
                 exentos.put(concepto.getIndOrden(), concepto);
-            } else if (concepto.getTipConcepto().longValue() == TipoConcepto.IMPUESTO.getValue()) {
+            } else if (concepto.getTipConcepto().longValue() == TipoConceptoEnum.IMPUESTO.getValue()) {
                 impuestos.add(concepto);
             }
         }
@@ -342,7 +342,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
 
     private double obtenerImporteConcepto(FacturaConceptoBIDTO concepto) {
         int signo = 1;
-        if (concepto.getTipConcepto().longValue() == TipoConcepto.CARGOS.getValue() && concepto.getIndDebe() == 0) {
+        if (concepto.getTipConcepto().longValue() == TipoConceptoEnum.CARGOS.getValue() && concepto.getIndDebe() == 0) {
             signo = -1;
         }
         return concepto.getImpFacturable() * signo;

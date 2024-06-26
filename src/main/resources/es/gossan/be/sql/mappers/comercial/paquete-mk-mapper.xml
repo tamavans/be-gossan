@@ -25,11 +25,11 @@
             #{producto.id},
             #{fecDesde},
             #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            #{indMostrar, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
+            #{indMostrar, javaType=Boolean, jdbcType=NUMERIC},
             #{name},
-            #{indTelefonia, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
+            #{indTelefonia, javaType=Boolean, jdbcType=NUMERIC},
             #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
-            #{tasaAutodeclaracion, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean}
+            #{tasaAutodeclaracion, javaType=Boolean, jdbcType=NUMERIC}
         )
     </insert>
     
@@ -37,13 +37,13 @@
          UPDATE MK_PAQUETES
         <set>
             TXT_PAQUETE = #{name},
-            IND_MOSTRAR = #{indMostrar, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
+            IND_MOSTRAR = #{indMostrar, javaType=Boolean, jdbcType=NUMERIC},
             COD_PRODUCTO = #{producto.id, javaType=Long, jdbcType=NUMERIC},
-            IND_TELEFONIA = #{indTelefonia, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean},
+            IND_TELEFONIA = #{indTelefonia, javaType=Boolean, jdbcType=NUMERIC},
             COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
             FEC_DESDE = #{fecDesde},
             FEC_HASTA = #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
-            TASA_AUTODECLARACION = #{tasaAutodeclaracion, typeHandler=es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler, jdbcType=NUMERIC, javaType=Boolean}
+            TASA_AUTODECLARACION = #{tasaAutodeclaracion, javaType=Boolean, jdbcType=NUMERIC}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>
@@ -53,7 +53,7 @@
         WHERE COD_PAQUETE= #{id}
     </delete>
 
-	<select id="getById" parameterType="PaquetesMKDTO"  resultMap="mapByIdPaqueteMK">
+	<select id="getById" parameterType="PaquetesMKDTO"  resultMap="mapPaqueteMK">
 		SELECT p.FEC_DESDE,
 		       p.FEC_HASTA,
 		       p.COD_PAQUETE,
@@ -64,29 +64,29 @@
 		       p.COD_PENALIZACION,
 		       p.TASA_AUTODECLARACION,
 		       prod.DES_PRODUCTO,
-		       ps.COD_SERVICIO,
-		       ps.COD_PAQUETE,
-		       ps.COD_SEC,
-		       ps.IND_OPCIONAL,
-		       ps.IND_FACTURABLE,
-		       ps.FEC_DESDE   AS ps_FEC_DESDE,
-		       ps.FEC_HASTA   AS ps_FEC_HASTA,
-		       ps.IMP_PRECIO,
-		       ps.NUM_CICLOS_FACT,
-		       ps.NUM_CICLOS_APLICAR,
-		       ps.IND_VISIBLE,
-		       serv.TXT_SERVICIO,
-		       serv.COD_PRODUCTO,
-		       serv.COD_CONCEPTO_CARGO,
-		       serv.COD_CONCEPTO_DEVOLUCION,
-		       serv.COD_CONCEPTO_DESCUENTO,
-		       serv.COD_CONCEPTO_DEV_DESCUENTO,
-		       serv.IND_FACTURACION,
-		       serv.IND_PROVISONABLE,
-		       serv.IND_ACTIVO,
-		       serv.FEC_DESDE AS serv_FEC_DESDE,
-		       serv.FEC_HASTA AS serv_FEC_HASTA,
-		       serv.TXT_CLASE_PROVISION
+		       ps.COD_SERVICIO PS_COD_SERVICIO,
+		       ps.COD_PAQUETE PS_COD_PAQUETE,
+		       ps.COD_SEC PS_COD_SEC,
+		       ps.IND_OPCIONAL PS_IND_OPCIONAL,
+		       ps.IND_FACTURABLE PS_IND_FACTURABLE,
+		       ps.FEC_DESDE PS_FEC_DESDE,
+		       ps.FEC_HASTA PS_FEC_HASTA,
+		       ps.IMP_PRECIO PS_IMP_PRECIO,
+		       ps.NUM_CICLOS_FACT PS_NUM_CICLOS_FACT,
+		       ps.NUM_CICLOS_APLICAR PS_NUM_CICLOS_APLICAR,
+		       ps.IND_VISIBLE PS_IND_VISIBLE,
+		       serv.TXT_SERVICIO PS_SV_TXT_SERVICIO,
+		       serv.COD_PRODUCTO PS_SV_COD_PRODUCTO,
+		       serv.COD_CONCEPTO_CARGO PS_SV_COD_CONCEPTO_CARGO,
+		       serv.COD_CONCEPTO_DEVOLUCION PS_SV_COD_CONCEPTO_DEVOLUCION,
+		       serv.COD_CONCEPTO_DESCUENTO PS_SV_COD_CONCEPTO_DESCUENTO,
+		       serv.COD_CONCEPTO_DEV_DESCUENTO PS_SV_COD_CONCEPTO_DEV_DESCUENTO,
+		       serv.IND_FACTURACION PS_SV_IND_FACTURACION,
+		       serv.IND_PROVISONABLE PS_SV_IND_PROVISONABLE,
+		       serv.IND_ACTIVO PS_SV_IND_ACTIVO,
+		       serv.FEC_DESDE PS_SV_FEC_DESDE,
+		       serv.FEC_HASTA PS_SV_FEC_HASTA,
+		       serv.TXT_CLASE_PROVISION PS_SV_TXT_CLASE_PROVISION
 		  FROM MK_PAQUETES  p
 		       LEFT JOIN GE_PRODUCTO prod ON p.cod_producto = prod.cod_producto
 		       LEFT JOIN
@@ -235,9 +235,9 @@
         <result column="TXT_PAQUETE"           property="name"                    javaType="String" />
         <result column="FEC_DESDE"             property="fecDesde"                javaType="Date" />
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
-        <result column="IND_MOSTRAR"           property="indMostrar"              typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        <result column="IND_TELEFONIA"         property="indTelefonia"            typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
+        <result column="IND_MOSTRAR"           property="indMostrar"              javaType="Boolean"		jdbcType="NUMERIC"/>
+        <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="Boolean"		jdbcType="NUMERIC"/>
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Boolean"		jdbcType="NUMERIC"/>
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
@@ -249,74 +249,8 @@
 			<id property="id" column="COD_PENALIZACION" />
 			<result column="COD_PENALIZACION"      property="id"        javaType="long" />
         </association>
+        
+        <collection property="servicios" ofType="PaqueteServicioMKDTO" resultMap="es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper.mapPaqueteServicioMK" columnPrefix="PS_"/>
     </resultMap>
     
-    <resultMap id="mapByIdPaqueteMK" type="PaquetesMKDTO">
-        <id property="id" column="COD_PAQUETE" />
-        <result column="COD_PAQUETE"           property="id"                      javaType="long" />
-        <result column="TXT_PAQUETE"           property="name"                    javaType="String" />
-        <result column="FEC_DESDE"             property="fecDesde"                javaType="Date" />
-        <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
-        <result column="IND_MOSTRAR"           property="indMostrar"              typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        <result column="IND_TELEFONIA"         property="indTelefonia"            typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        
-        <association property="producto"  javaType="ProductoGEDTO">
-            <id property="id" column="COD_PRODUCTO" />
-            <result column="COD_PRODUCTO"      property="id"        javaType="long" />
-            <result column="DES_PRODUCTO"      property="name"      javaType="String" />
-        </association>
-        
-        <association property="penalizacion"  javaType="PenalizacionCCDTO">
-			<id property="id" column="COD_PENALIZACION" />
-			<result column="COD_PENALIZACION"      property="id"        javaType="long" />
-        </association>
-        
-        <collection property="servicios" ofType="PaqueteServicioMKDTO" resultMap="mapPaqueteServicioMK">
-        </collection>
-    </resultMap>
-    
-     <!-- Result Maps -->
-    <resultMap id="mapPaqueteServicioMK" type="PaqueteServicioMKDTO">
-        <id column="COD_PAQUETE" />
-        <id column="COD_SEC" />
-        <id column="COD_SERVICIO" />
-        
-        <result column="COD_SEC"                   property="id" javaType="long" />
-        
-        <result column="ps_FEC_DESDE"                 property="fecDesde" javaType="Date" />
-        <result column="ps_FEC_HASTA"                 property="fecHasta" javaType="Date" />
-        
-        <result column="IND_OPCIONAL"              property="indOpcional" javaType="int" />
-        <result column="IND_FACTURABLE"            property="indFacturable" javaType="int" />
-        <result column="IMP_PRECIO"                property="impPrecio" javaType="double" />
-
-        <result column="NUM_CICLOS_FACT"           property="numCiclosFact" javaType="long" />
-        <result column="NUM_CICLOS_APLICAR"        property="numCiclosAplicar" javaType="long" />
-        <result column="IND_VISIBLE"               property="indVisible" javaType="int" />
-            
-        <association property="paquete" javaType="PaquetesMKDTO">
-            <id property="id" column="COD_PAQUETE" />
-            <result column="COD_PAQUETE"      property="id" javaType="long" />
-        </association>
-
-        <association property="servicio" javaType="ServiciosMKDTO" resultMap="mapServicioMK" />
-     
-    </resultMap>
-    
-    <!-- Mapping copiado de servicios (modificado)-->
-    <resultMap id="mapServicioMK" type="ServiciosMKDTO">
-        <id property="id" column="COD_SERVICIO" />
-        <result column="COD_SERVICIO"                   property="id" javaType="long" />
-        <result column="TXT_SERVICIO"                   property="name" javaType="String" />
-         <result column="TXT_CLASE_PROVISION"           property="txtClaseProvision" javaType="String" />
-        
-        <result column="serv_FEC_DESDE"                 property="fecDesde" javaType="Date" />
-        <result column="serv_FEC_HASTA"                 property="fecHasta" javaType="Date" />
-        
-        <result column="IND_FACTURACION"                property="indFacturacion" javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable" typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-    </resultMap>
-    
-
 </mapper>

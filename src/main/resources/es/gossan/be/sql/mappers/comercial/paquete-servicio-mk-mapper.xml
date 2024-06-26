@@ -103,7 +103,7 @@
     
     <select id="getById" parameterType="PaqueteServicioMKDTO" resultMap="mapPaqueteServicioMK">
         SELECT 
-            ps.COD_SERVICIO as SV_COD_SERVICIO,
+            ps.COD_SERVICIO,
             ps.COD_PAQUETE,
             ps.COD_SEC,
             ps.IND_OPCIONAL,
@@ -117,6 +117,7 @@
             ps.IND_SELECTED,
             ps.NUM_DUR_UNIDADES,
             ps.NUM_DUR_TIPO,
+            serv.COD_SERVICIO as SV_COD_SERVICIO,
             serv.TXT_SERVICIO as SV_TXT_SERVICIO,
             serv.COD_PRODUCTO as SV_COD_PRODUCTO,
             serv.COD_CONCEPTO_CARGO as SV_COD_CONCEPTO_CARGO,
@@ -154,7 +155,7 @@
 
     <select id="getAll" resultMap="mapPaqueteServicioMK">
         SELECT 
-            ps.COD_SERVICIO as SV_COD_SERVICIO,
+            ps.COD_SERVICIO,
             ps.COD_PAQUETE,
             ps.COD_SEC,
             ps.IND_OPCIONAL,
@@ -168,6 +169,7 @@
             ps.IND_SELECTED,
             ps.NUM_DUR_UNIDADES,
             ps.NUM_DUR_TIPO,
+            serv.COD_SERVICIO as SV_COD_SERVICIO,
             serv.TXT_SERVICIO as SV_TXT_SERVICIO,
             serv.COD_PRODUCTO as SV_COD_PRODUCTO,
             serv.COD_CONCEPTO_CARGO as SV_COD_CONCEPTO_CARGO,
@@ -190,7 +192,7 @@
 
     <select id="find" parameterType="PaqueteServicioMKDTO" resultMap="mapPaqueteServicioMK">
        SELECT 
-            ps.COD_SERVICIO as SV_COD_SERVICIO,
+            ps.COD_SERVICIO,
             ps.COD_PAQUETE,
             ps.COD_SEC,
             ps.IND_OPCIONAL,
@@ -204,6 +206,7 @@
             ps.IND_SELECTED,
             ps.NUM_DUR_UNIDADES,
             ps.NUM_DUR_TIPO,
+            serv.COD_SERVICIO as SV_COD_SERVICIO,
             serv.TXT_SERVICIO as SV_TXT_SERVICIO,
             serv.COD_PRODUCTO as SV_COD_PRODUCTO,
             serv.COD_CONCEPTO_CARGO as SV_COD_CONCEPTO_CARGO,
@@ -268,10 +271,11 @@
     </select>
     
     <select id="findByAbonadoPackages" parameterType="PaqueteServicioMKDTO" resultMap="mapPaqueteServicioMK">
-	    select cod_servicio as SV_COD_SERVICIO,
+	    select cod_servicio,
 	           cod_paquete,
 	           COD_SEC,
-	           IND_FACTURABLE
+	           IND_FACTURABLE,
+	           COD_SERVICIO as SV_COD_SERVICIO
 		    from mk_paquete_servicio 
 		    where cod_paquete = #{paquete.id}
 		        and (ind_opcional = 0  or  (ind_opcional=1 and cod_servicio in ( 
@@ -293,7 +297,7 @@
     <resultMap id="mapPaqueteServicioMK" type="PaqueteServicioMKDTO">
         <id column="COD_SEC" />
         <id column="COD_PAQUETE" />
-        <id column="SV_COD_SERVICIO" />
+        <id column="COD_SERVICIO" />
         
         <result column="COD_SEC"                   property="id" javaType="long" />
         
@@ -301,9 +305,9 @@
         <result column="FEC_HASTA"                 property="fecHasta" javaType="Date" />
         
         <result column="IND_SELECTED"              property="indSelected" javaType="int" />
-        <result column="IND_OPCIONAL"              property="indOpcional" javaType="Boolean" />
-        <result column="IND_FACTURABLE"            property="indFacturable" javaType="Boolean" />
-        <result column="IND_VISIBLE"               property="indVisible" javaType="Boolean" />
+        <result column="IND_OPCIONAL"              property="indOpcional" javaType="Boolean"	jdbcType="NUMERIC" />
+        <result column="IND_FACTURABLE"            property="indFacturable" javaType="Boolean"	jdbcType="NUMERIC" />
+        <result column="IND_VISIBLE"               property="indVisible" javaType="Boolean"	jdbcType="NUMERIC" />
         <result column="IMP_PRECIO"                property="impPrecio" javaType="double" />
 
         <result column="NUM_CICLOS_FACT"           property="numCiclosFact" javaType="long" />
@@ -317,49 +321,7 @@
             <result column="COD_PAQUETE"      property="id" javaType="long" />
         </association>
 
-        <association property="servicio" javaType="ServiciosMKDTO" resultMap="mapServicioMK" columnPrefix="SV_" />
-     
+        <association property="servicio" javaType="ServiciosMKDTO" resultMap="es.gossan.be.app.mk.mapper.ServiciosMKMapper.mapServicioMK" columnPrefix="SV_" />
     </resultMap>
-    
-    <!-- Mapping copiado de servicios -->
-    <resultMap id="mapServicioMK" type="ServiciosMKDTO">
-        <id property="id" column="COD_SERVICIO" />
-        <result column="COD_SERVICIO"                   property="id" javaType="long" />
-        <result column="TXT_SERVICIO"                   property="name" javaType="String" />
-        <result column="TXT_CLASE_PROVISION"            property="txtClaseProvision" javaType="String" />
-        
-        <result column="FEC_DESDE"                      property="fecDesde" javaType="Date" />
-        <result column="FEC_HASTA"                      property="fecHasta" javaType="Date" />
-        
-        <result column="IND_FACTURACION"                property="indFacturacion"       javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable"      typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        
-        <association property="conceptoCargo" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_CARGO"             property="id" javaType="long" />
-            <result column="cargo_txt_concepto"             property="name" javaType="String" />
-        </association>
-        
-        <association property="conceptoCargoDevolucion" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_DEVOLUCION"        property="id" javaType="long" />
-            <result column="devcargo_txt_concepto"          property="name" javaType="String" />
-        </association>
-        
-        <association property="conceptoDescuento" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_DESCUENTO"         property="id" javaType="long" />
-            <result column="descuento_txt_concepto"         property="name" javaType="String" />
-        </association>
-        
-        <association property="conceptoDescuentoDevolucion" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_DEV_DESCUENTO"     property="id" javaType="long" />
-            <result column="devdescuento_txt_concepto"      property="name" javaType="String" />
-        </association>
-
-        <association property="producto" javaType="ProductoGEDTO">
-            <id property="id" column="COD_PRODUCTO" />
-            <result column="COD_PRODUCTO"      property="id" javaType="long" />
-            <result column="DES_PRODUCTO"      property="name" javaType="String" />
-        </association>
-    </resultMap>
-
 
 </mapper>

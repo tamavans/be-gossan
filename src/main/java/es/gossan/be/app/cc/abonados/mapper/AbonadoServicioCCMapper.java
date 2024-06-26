@@ -4,8 +4,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 import es.gossan.be.core.BaseMapperInterface;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 
 /**
  * * Contiene las operaciones básicas de la capa de persistencia para el dominio abonadoServicioCC. * *
@@ -59,6 +59,15 @@ public interface AbonadoServicioCCMapper extends BaseMapperInterface<AbonadoServ
      * @throws GossanMapperException
      */
     List<AbonadoServicioCCDTO> obtenerTodosPorAbonado(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
+
+    /**
+     * 
+     * @param dto
+     * @return
+     * @throws SQLException
+     * @throws GossanMapperException
+     */
+    Long validarBonificaionOnly(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 
     void deleteServiciosNoVinculados(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 

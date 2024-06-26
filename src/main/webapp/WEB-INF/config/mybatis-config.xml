@@ -276,14 +276,23 @@
         <typeAlias type="es.gossan.be.clients.avatel.dto.abonados.AbonadosCCLiteDTO"                        alias="AbonadosCCLiteDTO" />
                 
     </typeAliases>
-	
+
 	<typeHandlers>
-		<typeHandler javaType="boolean" 			handler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler"/>
-        <typeHandler javaType="java.lang.Boolean" 	handler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler"/>
-		<typeHandler javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" 	handler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
-		<typeHandler javaType="es.gossan.common.utils.dto.enums.IndAdelantadoEnum" 		handler="es.gossan.common.utils.dto.enums.IndAdelantadoEnumTypeHandler" />
-		<typeHandler javaType="es.gossan.common.utils.dto.enums.TipoConceptoEnum" 		handler="es.gossan.common.utils.dto.enums.TipoConceptoEnumTypeHandler" />
+		<typeHandler javaType="Boolean"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler"/>
+		
+		<typeHandler javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.utils.dto.enums.IndAdelantadoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.utils.dto.enums.IndAdelantadoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.utils.dto.enums.TipoConceptoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.utils.dto.enums.TipoConceptoEnumTypeHandler" />
 	</typeHandlers>
 
-   
 </configuration>

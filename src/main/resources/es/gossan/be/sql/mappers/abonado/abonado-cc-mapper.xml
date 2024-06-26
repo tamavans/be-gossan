@@ -365,7 +365,7 @@
             ab.FEC_INSTALACION,
             ab.FEC_DESDE,
             ab.FEC_HASTA,
-            ab.COD_PAQUETE,
+            ab.COD_PAQUETE PA_COD_PAQUETE,
             ab.COD_AGRUPACIONDESCUENTO,
             ab.COD_PLANTARIFARIO,
             ab.TXT_OBSERVACIONES,
@@ -385,8 +385,8 @@
             pt.des_plantarif,
             ciclo.DES_CICLO,
             tec.DES_TECNOLOGIA,
-            paq.TXT_PAQUETE,
-            paq.IND_TELEFONIA,
+            paq.TXT_PAQUETE PA_TXT_PAQUETE,
+            paq.IND_TELEFONIA PA_IND_TELEFONIA,
             dir.COD_TIPO_DIRECCION,
             dir.COD_TIPO_CALLE,
             dir.TXT_SOLO_CALLE,
@@ -467,7 +467,7 @@
         ab.FEC_INSTALACION,
         ab.FEC_DESDE,
         ab.FEC_HASTA,
-        ab.COD_PAQUETE,
+        ab.COD_PAQUETE PA_COD_PAQUETE,
         ab.COD_AGRUPACIONDESCUENTO,
         ab.COD_PLANTARIFARIO,
         ab.TXT_OBSERVACIONES,
@@ -486,8 +486,8 @@
         pt.des_plantarif,
         ciclo.DES_CICLO,
         tec.DES_TECNOLOGIA,
-        paq.TXT_PAQUETE,
-        paq.IND_TELEFONIA
+        paq.TXT_PAQUETE PA_TXT_PAQUETE,
+        paq.IND_TELEFONIA PA_IND_TELEFONIA
         FROM CC_ABONADOS ab
         LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
         LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
@@ -510,7 +510,7 @@
         ab.FEC_INSTALACION,
         ab.FEC_DESDE,
         ab.FEC_HASTA,
-        ab.COD_PAQUETE,
+        ab.COD_PAQUETE PA_COD_PAQUETE,
         ab.COD_AGRUPACIONDESCUENTO,
         ab.COD_PLANTARIFARIO,
         ab.TXT_OBSERVACIONES,
@@ -529,8 +529,8 @@
         pt.des_plantarif,
         ciclo.DES_CICLO,
         tec.DES_TECNOLOGIA,
-        paq.TXT_PAQUETE,
-        paq.IND_TELEFONIA,
+        paq.TXT_PAQUETE PA_TXT_PAQUETE,
+        paq.IND_TELEFONIA PA_IND_TELEFONIA,
         dir.COD_TIPO_DIRECCION,
         dir.COD_TIPO_CALLE,
         dir.TXT_SOLO_CALLE,
@@ -641,7 +641,7 @@
         ab.FEC_INSTALACION,
         ab.FEC_DESDE,
         ab.FEC_HASTA,
-        ab.COD_PAQUETE,
+        ab.COD_PAQUETE PA_COD_PAQUETE,
         ab.COD_AGRUPACIONDESCUENTO,
         ab.COD_PLANTARIFARIO,
         ab.TXT_OBSERVACIONES,
@@ -660,8 +660,8 @@
         pt.des_plantarif,
         ciclo.DES_CICLO,
         tec.DES_TECNOLOGIA,
-        paq.TXT_PAQUETE,
-        paq.IND_TELEFONIA
+        paq.TXT_PAQUETE PA_TXT_PAQUETE,
+        paq.IND_TELEFONIA PA_IND_TELEFONIA
         FROM CC_ABONADOS ab
         LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
         LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
@@ -749,7 +749,7 @@
             ab.FEC_INSTALACION,
             ab.FEC_DESDE,
             ab.FEC_HASTA,
-            ab.COD_PAQUETE,
+            ab.COD_PAQUETE PA_COD_PAQUETE,
             ab.COD_AGRUPACIONDESCUENTO,
             ab.COD_PLANTARIFARIO,
             ab.COD_DESCUENTOTARIFARIO,
@@ -769,8 +769,8 @@
             pt.des_plantarif,
             ciclo.DES_CICLO,
             tec.DES_TECNOLOGIA,
-            paq.TXT_PAQUETE,
-            paq.IND_TELEFONIA,
+            paq.TXT_PAQUETE PA_TXT_PAQUETE,
+            paq.IND_TELEFONIA PA_IND_TELEFONIA,
             dir.COD_TIPO_DIRECCION,
             dir.COD_TIPO_CALLE,
             dir.TXT_SOLO_CALLE,
@@ -1268,9 +1268,9 @@
             ab.FEC_HASTA, 
             ab.FEC_BAJA,
             ab.COD_CLIENTE,
-            ab.COD_PAQUETE,
-            paq.IND_TELEFONIA,
-            paq.TXT_PAQUETE
+            ab.COD_PAQUETE PA_COD_PAQUETE,
+            paq.IND_TELEFONIA PA_IND_TELEFONIA,
+            paq.TXT_PAQUETE PA_TXT_PAQUETE
         FROM CC_ABONADOS ab 
                 LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
         WHERE COD_ABONADO = #{id}
@@ -1807,7 +1807,7 @@
             ab.FEC_INSTALACION,
             ab.FEC_DESDE,
             ab.FEC_HASTA,
-            ab.COD_PAQUETE,
+            ab.COD_PAQUETE PA_COD_PAQUETE,
             ab.COD_AGRUPACIONDESCUENTO,
             ab.COD_PLANTARIFARIO,
             ab.TXT_OBSERVACIONES,
@@ -1866,7 +1866,7 @@
             ab.FEC_INSTALACION,
             ab.FEC_DESDE,
             ab.FEC_HASTA,
-            ab.COD_PAQUETE,
+            ab.COD_PAQUETE PA_COD_PAQUETE,
             ab.COD_AGRUPACIONDESCUENTO,
             ab.COD_PLANTARIFARIO,
             ab.TXT_OBSERVACIONES,
@@ -1908,7 +1908,7 @@
             ab.FEC_INSTALACION,
             ab.FEC_DESDE,
             ab.FEC_HASTA,
-            ab.COD_PAQUETE,
+            ab.COD_PAQUETE PA_COD_PAQUETE,
             ab.COD_AGRUPACIONDESCUENTO,
             ab.COD_PLANTARIFARIO,
             ab.TXT_OBSERVACIONES,
@@ -2030,12 +2030,7 @@
             <result column="COD_CLIENTE" property="id" javaType="long" />
         </association>
         
-        <association property="paquete" javaType="PaquetesMKDTO">
-            <result column="COD_PAQUETE" property="id" javaType="long" />
-            <result column="TXT_PAQUETE" property="name" javaType="String" />
-            <result column="IND_TELEFONIA" property="indTelefonia" javaType="int" />
-        </association>
-        
+        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.be.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
     </resultMap>
 
     <resultMap type="AbonadosCCDTO" id="basicAbonado">
@@ -2070,13 +2065,8 @@
         </association>
 
         <association property="direccion" javaType="DireccionCCDTO" resultMap="direccionMap" />
-        <!-- <result column="COD_DIRECCION" property="id" javaType="long" /> </association> -->
 
-        <association property="paquete" javaType="PaquetesMKDTO">
-            <result column="COD_PAQUETE" property="id" javaType="long" />
-            <result column="TXT_PAQUETE" property="name" javaType="String" />
-            <result column="IND_TELEFONIA" property="indTelefonia" javaType="int" />
-        </association>
+        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.be.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
 
         <association property="agrupaciones" javaType="AgrupacionesMKDTO">
             <result column="COD_AGRUPACIONDESCUENTO" property="id" javaType="long" />
@@ -2142,13 +2132,8 @@
         </association>
 
         <association property="direccion" javaType="DireccionCCDTO" resultMap="direccionMap" />
-        <!-- <result column="COD_DIRECCION" property="id" javaType="long" /> </association> -->
 
-        <association property="paquete" javaType="PaquetesMKDTO">
-            <result column="COD_PAQUETE" property="id" javaType="long" />
-            <result column="TXT_PAQUETE" property="name" javaType="String" />
-            <result column="IND_TELEFONIA" property="indTelefonia" javaType="int" />
-        </association>
+        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.be.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
 
         <association property="agrupaciones" javaType="AgrupacionesMKDTO">
             <result column="COD_AGRUPACIONDESCUENTO" property="id" javaType="long" />

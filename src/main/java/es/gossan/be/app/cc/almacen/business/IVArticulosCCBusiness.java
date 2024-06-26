@@ -20,19 +20,11 @@ import es.gossan.be.app.bi.facturacion.business.IDatosGeneralesBIBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
 import es.gossan.common.dto.app.co.cobros.ConceptoCobroEnum;
 import es.gossan.common.dto.app.co.cobros.ConceptosCODTO;
@@ -42,7 +34,15 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.mk.comercial.GRPServicioBIDTO;
 import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @Component("ivArticulosCCBusiness")
 @RequestScope
@@ -180,7 +180,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             // 3, --Cargo; 2 - descuento
             concepto.setIndDebe(1l);// El cliente paga
 
-            concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
+            concepto.setTipConcepto(TipoConceptoEnum.CARGOS.getValue().longValue());
             concepto.setCodCtacontable(dto.getCodCtacontable());
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
@@ -208,7 +208,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setProducto(new ProductoGEDTO(dto.getCodProducto()));
 
             concepto.setIndDebe(0l);
-            concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
+            concepto.setTipConcepto(TipoConceptoEnum.CARGOS.getValue().longValue());
             concepto.setCodCtacontable(dto.getCodCtacontable());
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
@@ -236,7 +236,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setProducto(new ProductoGEDTO(dto.getCodProducto()));
 
             concepto.setIndDebe(0l);
-            concepto.setTipConcepto(TipoConcepto.DESCUENTO.getValue());
+            concepto.setTipConcepto(TipoConceptoEnum.DESCUENTO.getValue().longValue());
             concepto.setCodCtacontable(dto.getCodCtacontable());
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
@@ -266,7 +266,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             // 3, --Cargo; 2 - descuento
             concepto.setIndDebe(1l);
 
-            concepto.setTipConcepto(TipoConcepto.DESCUENTO.getValue());
+            concepto.setTipConcepto(TipoConceptoEnum.DESCUENTO.getValue().longValue());
             concepto.setCodCtacontable(dto.getCodCtacontable());
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
@@ -378,11 +378,11 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
             conceptoLoop.setGrpservicios(grpServicioConceptoBusiness.find(grpServicioConceptoFind));
 
-            if (conceptoLoop.getTipConcepto() == TipoConcepto.CARGOS.getValue() && conceptoLoop.getIndDebe() == 0) {
+            if (conceptoLoop.getTipConcepto() == TipoConceptoEnum.CARGOS.getValue().longValue() && conceptoLoop.getIndDebe() == 0) {
                 conceptoLoop.setName(generarNombreConceptoCargoDevolucion(conceptoCargo.getName()));
-            } else if (conceptoLoop.getTipConcepto() == TipoConcepto.DESCUENTO.getValue() && conceptoLoop.getIndDebe() == 0) {
+            } else if (conceptoLoop.getTipConcepto() == TipoConceptoEnum.DESCUENTO.getValue().longValue() && conceptoLoop.getIndDebe() == 0) {
                 conceptoLoop.setName(generarNombreConceptoDescuento(conceptoCargo.getName()));
-            } else if (conceptoLoop.getTipConcepto() == TipoConcepto.DESCUENTO.getValue() && conceptoLoop.getIndDebe() == 1) {
+            } else if (conceptoLoop.getTipConcepto() == TipoConceptoEnum.DESCUENTO.getValue().longValue() && conceptoLoop.getIndDebe() == 1) {
                 conceptoLoop.setName(generarNombreConceptoDescuentoDevolucion(conceptoCargo.getName()));
             }
 

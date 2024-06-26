@@ -182,7 +182,19 @@
            AND COD_SERVICIO = -999
            AND COD_SEC = #{id}
     </select>
-
+    
+    <select id="validarBonificaionOnly" parameterType="AbonadoServicioCCDTO" resultType="long">
+        SELECT count(*) as total
+        FROM CC_ABONADO_SERVICIO ab
+        WHERE ab.cod_sec = ( SELECT MAX(sub.cod_sec)
+                             FROM CC_ABONADO_SERVICIO sub
+                             WHERE sub.cod_abonado = ab.cod_abonado
+                                  )
+              AND COD_SERVICIO = 31
+              AND FEC_HASTA IS NULL
+              AND COD_ABONADO = #{abonado.id}
+    </select>
+    
     <select id="getAll" resultMap="mapAbonadoServicio">
         SELECT 
             abs.COD_SEC,
@@ -597,8 +609,7 @@
             <result column="COD_ABONADO"      property="id"                 javaType="long" />
         </association>
         
-        <association property="servicio" columnPrefix="S_" resultMap="mapServicioMK">
-        </association>
+        <association property="servicio" columnPrefix="S_" resultMap="es.gossan.be.app.mk.mapper.ServiciosMKMapper.mapServicioMK" />
         
         <association property="motivoOper" javaType="MotivosOperGEDTO">
             <id property="id" column="COD_MOTIVO_OPER" />
@@ -606,46 +617,5 @@
             <result column="TXT_MOTIVO_OPER"  property="name"               javaType="String" />
         </association>
     </resultMap>
-   
-     
-    <!-- Result Maps servicio-mk-mapper.xml -->
-    <resultMap id="mapServicioMK" type="ServiciosMKDTO">
-        <id property="id" column="COD_SERVICIO" />
-        <result column="COD_SERVICIO"                   property="id" javaType="long" />
-        <result column="TXT_SERVICIO"                   property="name" javaType="String" />
-         <result column="TXT_CLASE_PROVISION"                   property="txtClaseProvision" javaType="String" />
-        
-        <result column="FEC_DESDE"                      property="fecDesde" javaType="Date" />
-        <result column="FEC_HASTA"                      property="fecHasta" javaType="Date" />
-        
-        <result column="IND_FACTURACION"                property="indFacturacion" javaType="es.gossan.common.utils.dto.enums.IndFacturacionEnum" typeHandler="es.gossan.common.utils.dto.enums.IndFacturacionEnumTypeHandler" />
-        <result column="IND_PROVISONABLE"               property="indProvisonable" typeHandler="es.gossan.common.utils.jackson.BooleanToIntegerTypeHandler" 	jdbcType="NUMERIC" 	javaType="Boolean" />
-        
-        <association property="conceptoCargo" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_CARGO"             property="id" javaType="long" />
-            <result column="cargo_txt_concepto"             property="name" javaType="String" />
-        </association>
-        
-        <association property="conceptoCargoDevolucion" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_DEVOLUCION"        property="id" javaType="long" />
-            <result column="devcargo_txt_concepto"          property="name" javaType="String" />
-        </association>
-        
-        <association property="conceptoDescuento" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_DESCUENTO"         property="id" javaType="long" />
-            <result column="descuento_txt_concepto"         property="name" javaType="String" />
-        </association>
-        
-        <association property="conceptoDescuentoDevolucion" javaType="ConceptosBIDTO">
-            <result column="COD_CONCEPTO_DEV_DESCUENTO"     property="id" javaType="long" />
-            <result column="devdescuento_txt_concepto"      property="name" javaType="String" />
-        </association>
-        
-        <association property="producto" javaType="ProductoGEDTO">
-            <id property="id" column="COD_PRODUCTO" />
-            <result column="COD_PRODUCTO"      property="id" javaType="long" />
-            <result column="DES_PRODUCTO"      property="name" javaType="String" />
-        </association>
-    </resultMap>
-           
+
 </mapper>

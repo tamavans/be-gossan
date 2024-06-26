@@ -130,7 +130,6 @@ import es.gossan.be.app.mk.mapper.PaqueteGRPImpresionMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteIncidenciaMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteRelacionMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
-import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.app.mk.mapper.PlanComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.RangoComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.RegCuadranteDescuentoMKMapper;
@@ -220,6 +219,7 @@ import es.gossan.be.system.param.mapper.ParamGSMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
+import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 
 @Configuration
 @ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)

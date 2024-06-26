@@ -15,20 +15,20 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.be.system.ssh.ISSHBusiness;
+import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
-import es.gossan.be.system.ssh.ISSHBusiness;
-import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.app.mk.comercial.GRPServicioConceptoDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 
 @Component("conceptosBIBusiness")
 @RequestScope
@@ -116,7 +116,7 @@ public class ConceptosBIBusiness extends AdapterBasicBusiness<ConceptosBIDTO, Co
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CONCEPTOS_FACTURACION_VAL_CONCEPTOCO));
         }
 
-        if (dto.getTipConcepto().longValue() == TipoConcepto.DESCUENTO.getValue() && dto.getCodConceptoOrig() == null) {
+        if (dto.getTipConcepto().longValue() == TipoConceptoEnum.DESCUENTO.getValue() && dto.getCodConceptoOrig() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CONCEPTOS_FACTURACION_VAL_CONCEPTOORIGEN));
         }
 

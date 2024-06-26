@@ -13,15 +13,10 @@ import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
@@ -33,6 +28,11 @@ import es.gossan.common.dto.app.it.paymefy.InvoiceDTO;
 import es.gossan.common.dto.app.it.paymefy.InvoiceRequestDTO;
 import es.gossan.common.dto.app.it.paymefy.PayerDTO;
 import es.gossan.common.dto.app.it.paymefy.PaymefyConstantes;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 /**
  * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
@@ -64,7 +64,7 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
         listInvoiceConcept = new ArrayList<>();
 
         for (FacturaConceptoBIDTO concepto : factura.getConceptos()) {
-            if (concepto.getTipConcepto() != TipoConcepto.DESCUENTO.getValue()) {
+            if (concepto.getTipConcepto() != TipoConceptoEnum.DESCUENTO.getValue().longValue()) {
                 invoiceConcept = new InvoiceConceptDTO();
 
                 invoiceConcept.setName(concepto.getDesConcepto().trim());

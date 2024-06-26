@@ -21,7 +21,6 @@ import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.be.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoConcepto;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 import es.gossan.common.dto.app.co.cobros.ConceptoCobroEnum;
 import es.gossan.common.dto.app.co.cobros.ConceptosCODTO;
@@ -135,7 +134,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
 
     private void sincronizeServicioCatalogo(ParlemCatalogPRDTO parlemCatalog) throws BusinessException, RuleException, ApiException {
         parlemCatalog.setCodServicio(sincronizeServicio(parlemCatalog.getDisplayName(), parlemCatalog.getTimeWindowStartDate(),
-                parlemCatalog.getTimeWindowEndDate(), parlemCatalog.getFinalPricePriceWithoutVatFinal(), TipoConcepto.CARGOS,
+                parlemCatalog.getTimeWindowEndDate(), parlemCatalog.getFinalPricePriceWithoutVatFinal(), TipoConceptoEnum.CARGOS,
                 parlemCatalog.getCodPaquete(), parlemCatalog.getCodServicio(), 0));
     }
 
@@ -151,7 +150,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
                 impPrecio = parlemCatalog.getDiscountsNumber();
 
             parlemCatalog.setCodServicioDescuento(sincronizeServicio("Descompte " + parlemCatalog.getDisplayName(),
-                    parlemCatalog.getTimeWindowStartDate(), parlemCatalog.getTimeWindowEndDate(), impPrecio, TipoConcepto.DESCUENTO,
+                    parlemCatalog.getTimeWindowStartDate(), parlemCatalog.getTimeWindowEndDate(), impPrecio, TipoConceptoEnum.DESCUENTO,
                     parlemCatalog.getCodPaquete(), parlemCatalog.getCodServicioDescuento(), 0));
 
         } else if (parlemCatalog.getCodServicioDescuento() != null) {
@@ -164,7 +163,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         }
     }
 
-    private long sincronizeServicio(String name, Date fecDesde, Date fecHasta, double impPrecio, TipoConcepto tipConcepto, long codPaquete,
+    private long sincronizeServicio(String name, Date fecDesde, Date fecHasta, double impPrecio, TipoConceptoEnum tipConcepto, long codPaquete,
             Long codServicioOld, Integer indOpcional) throws BusinessException, RuleException, ApiException {
         ServiciosMKDTO servicio;
 
@@ -287,7 +286,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
 
         concepto.setName(name);
         concepto.setProducto(new ProductoGEDTO(COD_PRODUCTO_GENERAL));
-        concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
+        concepto.setTipConcepto(TipoConceptoEnum.CARGOS.getValue().longValue());
         concepto.setIndDebe(indDebe);
         concepto.setIndAdelantado(1l);
         concepto.setCodModulo(3l);// Marketing
@@ -337,7 +336,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
         if (parlemCatalog.getOfferPriceDurationDaysPromotionalPrize() != null && parlemCatalog.getOfferPriceDurationDaysPromotionalPrize() > 0) {
 
             parlemCatalog.setCodServicioPromocion(sincronizeServicio("Promoció " + parlemCatalog.getDisplayName(),
-                    parlemCatalog.getTimeWindowStartDate(), parlemCatalog.getTimeWindowEndDate(), 0, TipoConcepto.DESCUENTO,
+                    parlemCatalog.getTimeWindowStartDate(), parlemCatalog.getTimeWindowEndDate(), 0, TipoConceptoEnum.DESCUENTO,
                     parlemCatalog.getCodPaquete(), parlemCatalog.getCodServicioPromocion(), 1));
 
         } else if (parlemCatalog.getCodServicioPromocion() != null) {
