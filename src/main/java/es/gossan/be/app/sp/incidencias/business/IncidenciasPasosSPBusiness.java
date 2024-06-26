@@ -22,8 +22,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
@@ -39,14 +37,7 @@ import es.gossan.be.app.sp.data.business.ITrabajosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
@@ -88,6 +79,15 @@ import es.gossan.common.utils.formatters.DireccionFormatter;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 @Component("incidenciasPasosSPBusiness")
 @RequestScope
@@ -502,14 +502,14 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
             if ((mdto.getMails() != null && !mdto.getMails().isEmpty()) || (mdto.getBccmails() != null && !mdto.getBccmails().isEmpty())) {
                 // parametros
-                map.put("incidencia", mdto.getSubject());
-                map.put("solo_incidencia", String.valueOf(dto.getIncidencia().getId()));
+                map.put(Constantes.Mail.Body.Incidencias.INCIDENCIA, mdto.getSubject());
+                map.put(Constantes.Mail.Body.Incidencias.SOLO_INCIDENCIA, String.valueOf(dto.getIncidencia().getId()));
 
-                map.put("cliente", utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CLIENTE) + sep
+                map.put(Constantes.Mail.Body.Incidencias.CLIENTE, utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CLIENTE) + sep
                         + String.valueOf(dto.getIncidencia().getCliente().getId()));
-                map.put("solo_cliente", String.valueOf(dto.getIncidencia().getCliente().getId()));
+                map.put(Constantes.Mail.Body.Incidencias.SOLO_CLIENTE, String.valueOf(dto.getIncidencia().getCliente().getId()));
 
-                map.put("nombre_cliente", dto.getIncidencia().getCliente().getTxtNombre());
+                map.put(Constantes.Mail.Body.Incidencias.NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getTxtNombre());
 
                 if (dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null) {
 
@@ -518,9 +518,9 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         dto.getIncidencia().setAbonado(abonadosCCBusiness.findById(dto.getIncidencia().getAbonado()));
                     }
 
-                    map.put("abonado", utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ABONADO) + sep
-                            + dto.getIncidencia().getAbonado().getTxtTerminal());
-                    map.put("direccion",
+                    map.put(Constantes.Mail.Body.Incidencias.ABONADO, utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ABONADO)
+                            + sep + dto.getIncidencia().getAbonado().getTxtTerminal());
+                    map.put(Constantes.Mail.Body.Incidencias.DIRECCION,
                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_DIRECCION) + sep
                                     + DireccionFormatter.generarDireccion(dto.getIncidencia().getAbonado().getDireccion(),
                                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_NUM),
@@ -536,7 +536,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         dto.setEstado(estadosSPBusiness.findById(dto.getEstado()));
                     }
 
-                    map.put("estado", utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ESTADO) + sep + dto.getEstado().getName());
+                    map.put(Constantes.Mail.Body.Incidencias.ESTADO,
+                            utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ESTADO) + sep + dto.getEstado().getName());
                 }
 
                 if (dto.getTrabajo() != null) {
@@ -545,7 +546,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         dto.setTrabajo(trabajosSPBusiness.findById(dto.getTrabajo()));
                     }
 
-                    map.put("trabajo",
+                    map.put(Constantes.Mail.Body.Incidencias.TRABAJO,
                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_TRABAJO) + sep + dto.getTrabajo().getName());
                 }
 
@@ -555,12 +556,13 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         dto.setPrioridad(prioridadesSPBusiness.findById(dto.getPrioridad()));
                     }
 
-                    map.put("prioridad",
+                    map.put(Constantes.Mail.Body.Incidencias.PRIORIDAD,
                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_PRIORIDAD) + sep + dto.getPrioridad().getName());
                 }
 
                 if (dto.getTipo() != null && !StringUtils.isBlank(dto.getTipo().getName())) {
-                    map.put("razon", utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_RAZON) + sep + dto.getTipo().getName());
+                    map.put(Constantes.Mail.Body.Incidencias.RAZON,
+                            utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_RAZON) + sep + dto.getTipo().getName());
                 }
 
                 if (dto.getFecCita() != null) {
@@ -569,32 +571,32 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         String aux = dto.getHoraCita().trim();
                         hora = aux.substring(0, 2) + ":" + aux.substring(2, 4) + ":" + aux.substring(4);
                     }
-                    map.put("cita", utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CITA) + sep + sdf.format(dto.getFecCita())
-                            + " " + hora);
+                    map.put(Constantes.Mail.Body.Incidencias.CITA, utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CITA) + sep
+                            + sdf.format(dto.getFecCita()) + " " + hora);
                 }
 
                 if (!StringUtils.isBlank(dto.getTxtDescripcion())) {
-                    map.put("descripcion",
+                    map.put(Constantes.Mail.Body.Incidencias.DESCRIPCION,
                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_DESCRIPCION) + sep + dto.getTxtDescripcion());
-                    map.put("solo_descripcion", dto.getTxtDescripcion());
+                    map.put(Constantes.Mail.Body.Incidencias.SOLO_DESCRIPCION, dto.getTxtDescripcion());
                 }
 
                 if (!StringUtils.isBlank(dto.getTxtAccion())) {
-                    map.put("accion_correctiva",
+                    map.put(Constantes.Mail.Body.Incidencias.ACCION_CORRECTIVA,
                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ACCION_CORRECTIVA) + sep + dto.getTxtAccion());
                 }
 
                 if (dto.getFecIntroduccion() != null) {
-                    map.put("solo_fecha_introduccion", sdf.format(dto.getFecIntroduccion()));
+                    map.put(Constantes.Mail.Body.Incidencias.SOLO_FECHA_INTRODUCCION, sdf.format(dto.getFecIntroduccion()));
                 }
 
                 if (dto.getIncidencia().getCliente().getCatCliente() != null
                         && !StringUtils.isBlank(dto.getIncidencia().getCliente().getCatCliente().getName())) {
-                    map.put("solo_txt_categoria_cliente", dto.getIncidencia().getCliente().getCatCliente().getName());
+                    map.put(Constantes.Mail.Body.Incidencias.SOLO_TXT_CATEGORIA_CLIENTE, dto.getIncidencia().getCliente().getCatCliente().getName());
                 }
 
                 if (dto.getIncidencia().getFactura() != null && !StringUtils.isBlank(dto.getIncidencia().getFactura().getNumFactura())) {
-                    map.put("factura", String.valueOf(dto.getIncidencia().getFactura().getNumFactura()));
+                    map.put(Constantes.Mail.Body.Incidencias.FACTURA, String.valueOf(dto.getIncidencia().getFactura().getNumFactura()));
                 }
 
                 AttachementDTO attach = new AttachementDTO();
