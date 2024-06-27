@@ -347,21 +347,25 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public void updateExtendsUser(final GosUserDTO user) throws ApiException {
-        validateUser(user);
+    public void updateExtendsUser(final GosUserDTO user) {
+        try {
+            validateUser(user);
 
-        getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps) throws SQLException {
-                ps.setString(1, user.getPassword());
-                ps.setBoolean(2, user.isEnabled());
-                ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
-                ps.setString(4, user.getPersonalName());
-                ps.setBoolean(5, user.isAuthAzureActiveDirectory());
-                ps.setBoolean(6, user.isSystemUser());
-                ps.setString(7, user.getUsername());
-            }
-        });
+            getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
+                @Override
+                public void setValues(PreparedStatement ps) throws SQLException {
+                    ps.setString(1, user.getPassword());
+                    ps.setBoolean(2, user.isEnabled());
+                    ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
+                    ps.setString(4, user.getPersonalName());
+                    ps.setBoolean(5, user.isAuthAzureActiveDirectory());
+                    ps.setBoolean(6, user.isSystemUser());
+                    ps.setString(7, user.getUsername());
+                }
+            });
+        } catch (ApiException e) {
+            throw new DataIntegrityViolationException(e.getMessage(), e);
+        }
     }
 
     private void validateUser(GosUserDTO user) throws ApiException {
