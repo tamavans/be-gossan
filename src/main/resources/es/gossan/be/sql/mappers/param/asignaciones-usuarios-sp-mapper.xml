@@ -31,6 +31,13 @@
         </where>
     </select>
     
+    <select id="exists" parameterType="AsignacionesUsuariosSPDTO" resultType="int">
+        SELECT count(*)
+        FROM SP_ASIGNACIONES_USUARIOS 
+        WHERE COD_ASIGNACION = #{asignacion.id}
+                AND USUARIO = #{usuario}
+    </select>
+    
      <!-- Result Maps  -->
     <resultMap id="asigUsuarioBasico" type="AsignacionesUsuariosSPDTO">
         <id column="USUARIO" />

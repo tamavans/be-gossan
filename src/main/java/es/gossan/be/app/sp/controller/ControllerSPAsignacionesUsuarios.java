@@ -19,14 +19,14 @@ import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import es.gossan.be.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.RuleException;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
@@ -76,6 +76,20 @@ public class ControllerSPAsignacionesUsuarios
         throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
+    @Override
+    @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
+    public AsignacionesUsuariosSPDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    @DeleteMapping(path = "/{id}")
+    public void delete(@PathVariable Long id) {
+        throw new ServiceUnavailableException();
+    }
+
     @DeleteMapping(path = "/{id}/{user}")
     public void delete(@PathVariable Long id, @PathVariable String user) {
         try {
@@ -88,12 +102,5 @@ public class ControllerSPAsignacionesUsuarios
             getLogger().error(e.getMessage(), e);
             throw new InternalErrorException();
         }
-    }
-
-    @ApiIgnore
-    @Override
-    @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
-    public AsignacionesUsuariosSPDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
-        throw new ServiceUnavailableException();
     }
 }
