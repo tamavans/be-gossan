@@ -14,13 +14,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.config.factories.CacheGSParamFactory;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @RestController
 @Scope("prototype")
@@ -31,6 +32,8 @@ public class ControllerGSParam {
 
     @Autowired(required = true)
     private IParamGSBusiness paramGSBusiness;
+    @Autowired(required = true)
+    private CacheGSParamFactory cacheGSParamFactory;
 
     public ControllerGSParam() {
         // No hacemos nada
@@ -125,4 +128,13 @@ public class ControllerGSParam {
         }
     }
 
+    @PostMapping(path = "/refresh")
+    public void refresh() {
+        try {
+            cacheGSParamFactory.refresh();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            throw new InternalErrorException();
+        }
+    }
 }

@@ -3484,6 +3484,9 @@ public class SpringWebSecureConfig {
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.SYSTEM.CONTROLLER_GSPARAM + "/search"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.SYSTEM.CONTROLLER_GSPARAM + "/refresh"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
                 )
 
                 // ControllerInstallInfo
