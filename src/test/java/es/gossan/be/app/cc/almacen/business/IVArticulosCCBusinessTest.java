@@ -15,7 +15,7 @@ import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.ErrorManagement;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
 
 @RunWith(MockitoJUnitRunner.class)

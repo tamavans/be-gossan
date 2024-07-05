@@ -1,7 +1,7 @@
 package es.gossan.be.app.ge.direccion.business;
 
 import es.gossan.be.app.ge.direccion.mapper.DireccionCCMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;

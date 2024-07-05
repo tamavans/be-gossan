@@ -3,7 +3,7 @@ package es.gossan.be.app.cc.abonados.business;
 import java.util.Date;
 
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;

@@ -43,7 +43,7 @@ import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;

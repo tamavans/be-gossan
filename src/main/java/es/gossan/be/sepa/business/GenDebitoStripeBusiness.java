@@ -41,7 +41,7 @@ import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.IMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;

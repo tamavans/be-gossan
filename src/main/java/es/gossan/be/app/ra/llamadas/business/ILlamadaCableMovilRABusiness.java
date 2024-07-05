@@ -3,7 +3,7 @@ package es.gossan.be.app.ra.llamadas.business;
 import java.util.Date;
 
 import es.gossan.be.app.ra.llamadas.mapper.LlamadaCableMovilRAMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaCableMovilRADTO;
 

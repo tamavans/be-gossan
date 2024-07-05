@@ -15,7 +15,7 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.mq.business.IMessageMQBusiness;
-import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
+import es.gossan.kernel.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;

@@ -16,7 +16,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.TipoCliente;

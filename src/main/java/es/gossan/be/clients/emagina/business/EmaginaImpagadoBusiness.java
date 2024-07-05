@@ -30,7 +30,7 @@ import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.communication.sms.business.ISMSFacade;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;

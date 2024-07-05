@@ -16,7 +16,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IZonaImpositivaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IZonaImpositivaProvinciaBIBusiness;
 import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

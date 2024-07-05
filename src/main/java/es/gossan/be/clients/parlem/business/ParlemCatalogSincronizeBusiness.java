@@ -18,7 +18,7 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IPaquetesMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;

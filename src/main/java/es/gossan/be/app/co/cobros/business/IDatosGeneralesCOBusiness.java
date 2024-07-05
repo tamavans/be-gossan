@@ -1,7 +1,7 @@
 package es.gossan.be.app.co.cobros.business;
 
 import es.gossan.be.app.co.cobros.mapper.DatosGeneralesCOMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.co.cobros.DatosGeneralesCODTO;

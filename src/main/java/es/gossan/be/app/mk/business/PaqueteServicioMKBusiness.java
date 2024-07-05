@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;

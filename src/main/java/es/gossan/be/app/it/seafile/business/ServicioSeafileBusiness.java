@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.it.seafile.mapper.ServicioSeafileMapper;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.common.dto.app.it.seafile.ServicioSeafileDTO;
 

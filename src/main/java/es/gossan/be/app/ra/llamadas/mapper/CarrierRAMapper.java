@@ -1,6 +1,6 @@
 package es.gossan.be.app.ra.llamadas.mapper;
 
-import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.common.dto.app.ra.llamadas.CarrierRADTO;
 
 /**

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
-import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
+import es.gossan.kernel.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;

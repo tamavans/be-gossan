@@ -13,7 +13,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
 import es.gossan.common.dto.app.co.cobros.PayLogCODTO;

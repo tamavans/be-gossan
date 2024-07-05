@@ -3,7 +3,7 @@ package es.gossan.be.app.co.cobros.business;
 import java.util.List;
 
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

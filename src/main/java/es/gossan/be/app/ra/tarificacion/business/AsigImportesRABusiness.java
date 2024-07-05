@@ -12,7 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.ra.tarificacion.mapper.AsigImportesRAMapper;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

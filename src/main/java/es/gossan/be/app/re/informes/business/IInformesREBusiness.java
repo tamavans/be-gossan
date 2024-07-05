@@ -3,7 +3,7 @@ package es.gossan.be.app.re.informes.business;
 import java.util.List;
 
 import es.gossan.be.app.re.informes.mapper.InformesREMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.re.informes.InformesREDTO;

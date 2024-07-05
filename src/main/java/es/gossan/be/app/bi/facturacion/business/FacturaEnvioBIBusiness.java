@@ -21,7 +21,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;

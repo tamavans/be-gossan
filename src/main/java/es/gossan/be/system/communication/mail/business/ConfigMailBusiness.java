@@ -12,7 +12,7 @@ import es.gossan.be.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.CATClienteDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;

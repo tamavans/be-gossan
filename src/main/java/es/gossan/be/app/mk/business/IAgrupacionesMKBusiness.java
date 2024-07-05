@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import es.gossan.be.app.mk.mapper.AgrupacionesMKMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;

@@ -3,7 +3,7 @@ package es.gossan.be.app.mk.mapper;
 import java.sql.SQLException;
 import java.util.List;
 
-import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 

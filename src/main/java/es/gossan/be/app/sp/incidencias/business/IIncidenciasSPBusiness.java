@@ -3,7 +3,7 @@ package es.gossan.be.app.sp.incidencias.business;
 import java.util.List;
 
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasSPMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 

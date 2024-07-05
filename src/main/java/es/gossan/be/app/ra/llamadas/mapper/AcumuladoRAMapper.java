@@ -2,7 +2,7 @@ package es.gossan.be.app.ra.llamadas.mapper;
 
 import java.sql.SQLException;
 
-import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.ra.llamadas.AcumuladoRADTO;
 

@@ -16,7 +16,7 @@ import es.gossan.be.app.bi.facturacion.mapper.AbonadosServicioBIMapper;
 import es.gossan.be.app.cc.abonados.business.AbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.AbonadoServicioCalcularFecha;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;

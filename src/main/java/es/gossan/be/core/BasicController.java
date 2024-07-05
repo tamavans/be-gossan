@@ -23,6 +23,8 @@ import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.kernel.core.BaseMapperInterface;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import io.swagger.annotations.ApiOperation;
@@ -30,12 +32,6 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 
-/**
- * Unificación de código: Esta clase se eliminará cuando se haya finalizado el proceso.
- * 
- * @deprecated
- */
-@Deprecated(forRemoval = true, since = "2024-06-17")
 public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapperInterface<DTO>, BUSINESS extends IBasicBusiness<DTO, DAO>> {
 
     private BUSINESS business;

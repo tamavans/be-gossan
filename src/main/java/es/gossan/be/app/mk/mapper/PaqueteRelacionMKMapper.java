@@ -1,6 +1,6 @@
 package es.gossan.be.app.mk.mapper;
 
-import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.common.dto.app.mk.comercial.PaqueteRelacionMKDTO;
 
 /**

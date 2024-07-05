@@ -1,7 +1,7 @@
 package es.gossan.be.app.ra.llamadas.business;
 
 import es.gossan.be.app.ra.llamadas.mapper.BolsasMinutosRAMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.common.dto.app.ra.llamadas.BolsasMinutosRADTO;
 
 /**

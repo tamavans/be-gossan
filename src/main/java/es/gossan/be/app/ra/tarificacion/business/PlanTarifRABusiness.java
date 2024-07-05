@@ -17,7 +17,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ra.llamadas.business.ICarrierRABusiness;
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

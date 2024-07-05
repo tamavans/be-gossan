@@ -14,7 +14,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.co.cajas.ControladorCajasEnum;
 import es.gossan.be.app.co.cajas.mapper.CajasCOMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -94,7 +94,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
      * Comprobamos si el la caja tiene operaciones abiertas obien ya tiene asignadas operaciones cerradas, en cualquiera de los casos expuestos
      * lanzamos un error de regla de negocio. (non-Javadoc)
      * 
-     * @see es.gossan.core.business.AdapterBasicBusiness#beforeDelete(es.gossan.core.dto.BasicDTO)
+     * @see es.gossan.kernel.core.AdapterBasicBusiness#beforeDelete(es.gossan.core.dto.BasicDTO)
      */
     @Override
     protected void beforeDelete(CajasCODTO dto) throws RuleException, BusinessException, ApiException {

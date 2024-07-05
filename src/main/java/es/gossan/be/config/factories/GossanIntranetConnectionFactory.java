@@ -14,7 +14,7 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.be.app.it.intranet.connector.GossanIntranetConnector;
 import es.gossan.be.config.ContextApp;
 import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.Constantes;

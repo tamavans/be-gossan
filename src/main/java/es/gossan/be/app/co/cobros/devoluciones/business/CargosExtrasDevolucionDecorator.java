@@ -15,7 +15,7 @@ import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
+import es.gossan.kernel.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;

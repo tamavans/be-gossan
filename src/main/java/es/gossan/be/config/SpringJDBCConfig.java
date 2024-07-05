@@ -71,7 +71,6 @@ import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.DireccionClienteCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
-import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
 import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.be.app.cl.mapper.AccionAsignacionesCLMapper;
 import es.gossan.be.app.cl.mapper.AccionCLMapper;
@@ -130,6 +129,7 @@ import es.gossan.be.app.mk.mapper.PaqueteGRPImpresionMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteIncidenciaMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteRelacionMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
+import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.app.mk.mapper.PlanComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.RangoComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.RegCuadranteDescuentoMKMapper;
@@ -215,11 +215,11 @@ import es.gossan.be.mq.mapper.ListenerMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.be.mq.mapper.QueueMQMapper;
 import es.gossan.be.system.lucene.mapper.IndexClienteCCMapper;
-import es.gossan.be.system.param.mapper.ParamGSMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
-import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
+import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 
 @Configuration
 @ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)

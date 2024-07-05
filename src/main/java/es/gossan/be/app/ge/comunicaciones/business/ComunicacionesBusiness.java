@@ -39,7 +39,7 @@ import es.gossan.be.system.communication.mail.business.IMailBusiness;
 import es.gossan.be.system.communication.mail.business.MailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.communication.sms.business.ISMSFacade;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;

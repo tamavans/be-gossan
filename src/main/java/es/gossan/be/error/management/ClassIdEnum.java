@@ -27,6 +27,7 @@ import es.gossan.be.app.sp.data.business.AsignacionesUsuariosSPBusiness;
 import es.gossan.be.app.sp.data.business.TrabajosSPBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.kernel.error.management.IClassIdEnum;
+import es.gossan.kernel.system.param.business.ParamGSBusiness;
 
 public enum ClassIdEnum implements IClassIdEnum {
 
@@ -138,6 +139,12 @@ public enum ClassIdEnum implements IClassIdEnum {
      * Class: {@link TrabajosSPBusiness}
      */
     CLASS_0026("0026", TrabajosSPBusiness.class.getName()),
+    /**
+     * Class: {@link ParamGSBusiness}
+     */
+    CLASS_0027("0027", ParamGSBusiness.class.getName()),
+
+    // Importante!! Actualizar esta misma clase en el resto de proyectos (Gosbilling, be-gossan y kernal).
 
     ;
 

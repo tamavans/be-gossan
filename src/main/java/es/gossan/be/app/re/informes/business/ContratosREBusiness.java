@@ -40,7 +40,7 @@ import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ContratosREMailDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;

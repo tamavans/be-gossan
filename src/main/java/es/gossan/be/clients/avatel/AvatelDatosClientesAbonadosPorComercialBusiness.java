@@ -13,7 +13,7 @@ import es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDT
 import es.gossan.be.clients.avatel.dto.clientes.ClienteCCLiteDTO;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;

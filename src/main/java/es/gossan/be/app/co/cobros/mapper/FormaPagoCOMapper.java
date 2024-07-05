@@ -2,7 +2,7 @@ package es.gossan.be.app.co.cobros.mapper;
 
 import java.sql.SQLException;
 
-import es.gossan.be.core.BaseMapperInterface;
+import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 

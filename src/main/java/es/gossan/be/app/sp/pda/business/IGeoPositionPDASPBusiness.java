@@ -4,7 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.sp.pda.GeoPositionPDASPDTO;
 

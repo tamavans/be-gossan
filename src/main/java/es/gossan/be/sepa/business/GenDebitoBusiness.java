@@ -50,7 +50,7 @@ import es.gossan.be.sepa.dto.PaymentInstructionInformation4;
 import es.gossan.be.sepa.dto.PaymentMethod2Code;
 import es.gossan.be.sepa.dto.SequenceType1Code;
 import es.gossan.be.system.communication.mail.business.IMailBusiness;
-import es.gossan.be.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;

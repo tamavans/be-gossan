@@ -7,13 +7,33 @@
 	      class="es.gossan.kernel.app.ge.direccion.business.TipoCalleCCBusiness"
 	      scope="request"
 	      init-method="init">
-		<property name="dao" ref="tipoCalleCCDAO" />
+	
+		<property name="dao"
+		          ref="tipoCalleCCDAO" />
 	</bean>
 
 	<bean id="logCCBusiness"
-		  class="es.gossan.kernel.app.cc.log.business.LogCCBusiness" 
-		  scope="request"
-		  init-method="init">
-		<property name="dao" ref="logCCDAO" />
+	      class="es.gossan.kernel.app.cc.log.business.LogCCBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="logCCDAO" />
+	</bean>
+
+	<bean id="cacheGSParamService"
+	      factory-bean="cacheGSParamFactory"
+	      factory-method="instanceCacheOfSession"
+	      scope="prototype"/>
+
+	<bean id="paramGSBusiness"
+	      class="es.gossan.kernel.system.param.business.ParamGSBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="paramGSDAO" />
+		<property name="cacheGSParamService"
+		          ref="cacheGSParamService" />
 	</bean>
 </beans>

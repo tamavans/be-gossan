@@ -3,7 +3,7 @@ package es.gossan.be.app.ge.direccion.business;
 import java.util.List;
 
 import es.gossan.be.app.ge.direccion.mapper.PaisGEMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
 

@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.core.BasicControllerKernel;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.direccion.TipoCalleCCDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.ge.direccion.business.ITipoCalleCCBusiness;
@@ -15,7 +15,7 @@ import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.GE.CONTROLLER_GE_TIPOCALLE)
-public class ControllerGETipoCalle extends BasicControllerKernel<TipoCalleCCDTO, TipoCalleCCMapper, ITipoCalleCCBusiness> {
+public class ControllerGETipoCalle extends BasicController<TipoCalleCCDTO, TipoCalleCCMapper, ITipoCalleCCBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerGETipoCalle.class);
 

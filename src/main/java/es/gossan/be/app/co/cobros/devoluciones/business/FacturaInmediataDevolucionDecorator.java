@@ -18,7 +18,7 @@ import es.gossan.be.app.co.cobros.business.IDatosGeneralesCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.system.param.business.IParamGSBusiness.Filters;
+import es.gossan.kernel.system.param.business.IParamGSBusiness.Filters;
 import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;

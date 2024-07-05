@@ -16,6 +16,8 @@ import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.config.IContextApp;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -94,5 +96,15 @@ public class ContextApp implements IContextApp {
     @Override
     public Authentication getUserAuthenticated() {
         return SecurityContextHolder.getContext().getAuthentication();
+    }
+
+    @Override
+    public <T> T getBean(String name, Class<T> requiredType) throws BusinessException {
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+
+        if (webApplicationContext == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "WebApplicationContext is null");
+
+        return webApplicationContext.getBean(name, requiredType);
     }
 }

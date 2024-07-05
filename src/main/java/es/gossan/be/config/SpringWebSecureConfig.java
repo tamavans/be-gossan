@@ -29,7 +29,8 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 @EnableWebMvc
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
-@ComponentScan(basePackages = "es.gossan.be.*")
+@ComponentScan(basePackages = "es.gossan.be.*") // En gosbilling se usa <context:component-scan>
+@ComponentScan(basePackages = "es.gossan.kernel.*") // En gosbilling se usa <context:component-scan>
 public class SpringWebSecureConfig {
     public SpringWebSecureConfig() {
         System.out.println("------------------ SpringSecureConfig ------------------");

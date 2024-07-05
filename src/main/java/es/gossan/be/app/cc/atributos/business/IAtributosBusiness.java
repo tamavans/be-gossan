@@ -1,7 +1,7 @@
 package es.gossan.be.app.cc.atributos.business;
 
 import es.gossan.be.app.cc.atributos.mapper.AtributosMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 
 /**

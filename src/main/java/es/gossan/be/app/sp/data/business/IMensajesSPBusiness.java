@@ -1,7 +1,7 @@
 package es.gossan.be.app.sp.data.business;
 
 import es.gossan.be.app.sp.data.mapper.MensajesSPMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.common.dto.app.sp.incidencias.MensajesSPDTO;
 
 /**

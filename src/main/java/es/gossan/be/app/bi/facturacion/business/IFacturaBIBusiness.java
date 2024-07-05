@@ -5,7 +5,7 @@ import java.util.List;
 
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;

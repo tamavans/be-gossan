@@ -4,7 +4,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;

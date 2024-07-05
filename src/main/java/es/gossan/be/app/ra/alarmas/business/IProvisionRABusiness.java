@@ -1,7 +1,7 @@
 package es.gossan.be.app.ra.alarmas.business;
 
 import es.gossan.be.app.ra.alarmas.mapper.ProvisionRAMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.common.dto.app.ra.alarmas.ProvisionRADTO;
 
 /**

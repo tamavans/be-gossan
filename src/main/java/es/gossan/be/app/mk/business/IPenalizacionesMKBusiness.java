@@ -1,7 +1,7 @@
 package es.gossan.be.app.mk.business;
 
 import es.gossan.be.app.mk.mapper.PenalizacionesMKMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.common.dto.app.mk.comercial.PenalizacionesMKDTO;
 
 /**

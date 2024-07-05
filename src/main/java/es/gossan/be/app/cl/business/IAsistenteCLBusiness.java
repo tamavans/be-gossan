@@ -1,7 +1,7 @@
 package es.gossan.be.app.cl.business;
 
 import es.gossan.be.app.cl.mapper.AsistenteCLMapper;
-import es.gossan.be.core.IBasicBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.cc.callcenter.AsistenteCLDTO;
 
