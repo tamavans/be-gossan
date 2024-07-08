@@ -16,21 +16,11 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IAbonadosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IAbonadosServicioBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
-import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -46,6 +36,16 @@ import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
 import es.gossan.common.dto.app.pr.TipoAccionProgramada;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 
 @Component("abonadoServicioCCBusiness")
@@ -59,6 +59,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     public static final long SERVICIO_BONIFICACION_ONLY = 31l;
 
     private static final long serialVersionUID = -665052472539871380L;
+
+    private static final String FALTAN_PARAMETROS = "Faltan parámetros";
+    private static final String FALTAN_DATOS = "Faltan datos";
 
     @Autowired
     private SystemConfig systemConfig;
@@ -130,9 +133,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             codSec = getDao().exsteAbonadoServicio(dto);
             dto.setId(codSec + 1);
         } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (GossanMapperException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
         dto.setFecHasta(getDefaultFecHasta(dto));
     }
@@ -190,10 +193,10 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
     private void configurarDescuento(AbonadoServicioCCDTO dto) throws RuleException {
         if (dto.getIndTipoDescuento() == null) {
-            dto.setIndTipoDescuento(TipoDescuentoServicio.SIN_DESCUENTO.value());
+            dto.setIndTipoDescuento(TipoDescuentoServicio.SIN_DESCUENTO.getValue());
             dto.setNumDescuento(null);
         } else {
-            switch (TipoDescuentoServicio.of(dto.getIndTipoDescuento())) {
+            switch (TipoDescuentoServicio.fromValue(dto.getIndTipoDescuento())) {
                 case SIN_DESCUENTO:
                     dto.setNumDescuento(null);
                     break;
@@ -219,9 +222,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         super.afterCreate(dto, created);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-        logDTO.setDescription("[abonado: " + String.valueOf(dto.getAbonado().getId()) + " servicio: " + String.valueOf(dto.getServicio().getId())
-                + " sec: " + String.valueOf(dto.getId()) + "] ");
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name());
+        logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " servicio: " + dto.getServicio().getId() + " sec: " + dto.getId() + "] ");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name());
         logDTO.setClass(this.getClass());
         logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
         logCCBusiness.create(logDTO);
@@ -254,9 +256,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         super.afterModify(dto);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-        logDTO.setDescription("[abonado: " + String.valueOf(dto.getAbonado().getId()) + " servicio: " + String.valueOf(dto.getServicio().getId())
-                + " sec: " + String.valueOf(dto.getId()) + "] ");
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
+        logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " servicio: " + dto.getServicio().getId() + " sec: " + dto.getId() + "] ");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name());
         logDTO.setClass(this.getClass());
         logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
         logCCBusiness.create(logDTO);
@@ -272,12 +273,12 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             try {
                 list = getDao().obtenerServiciosVigentesAbonados(dto);
             } catch (SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             } catch (GossanMapperException sql) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "No se ha informado el código del abonado.");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "No se ha informado el código del abonado.");
         }
         return list;
     }
@@ -341,13 +342,13 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     @Override
     public void eliminarSuspensiones(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         dto.setServicio(new ServiciosMKDTO(SUSPENSION_ABONADO, null));
         try {
             getDao().deleteServicioAbonado(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -378,7 +379,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             try {
                 doCreate(dto);
             } catch (BusinessInternalException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
 
             AbonadosServicioBIDTO sbi = new AbonadosServicioBIDTO();
@@ -404,13 +405,13 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
             logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " ; suspension: " + dto.getId() + " ]");
-            logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ALTA_SUSPENSION.name());
+            logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ALTA_SUSPENSION.name());
             logDTO.setClass(this.getClass());
             logDTO.setTxtDetalle(StringUtils.substring(UtilsEnum.instance.toStringObject(dto), 0, 3000));
             logCCBusiness.create(logDTO);
 
         } catch (SQLException | GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -420,7 +421,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             suspension.setServicio(new ServiciosMKDTO(SUSPENSION_ABONADO, null));
             return getDao().exsteAbonadoServicio(suspension) + 1;
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -451,7 +452,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             try {
                 doModify(dto);
             } catch (BusinessInternalException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
 
             AbonadosServicioBIDTO asbiFindCCMatch = new AbonadosServicioBIDTO();
@@ -471,8 +472,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
                 sbi.setIndProrrate(0);
                 abonadosServicioBIBusiness.modificarSuspension(sbi);
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                        "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
             }
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
@@ -486,26 +486,25 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
             logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " ; suspension: " + dto.getId() + " ]");
-            logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR_SUSPENSION.name());
+            logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR_SUSPENSION.name());
             logDTO.setClass(this.getClass());
             logDTO.setTxtDetalle(StringUtils.substring(UtilsEnum.instance.toStringObject(dto), 0, 3000));
             logCCBusiness.create(logDTO);
 
         } catch (SQLException | GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public List<AbonadoServicioCCDTO> findBasic(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
         }
         try {
             return getDao().findBasic(dto);
         } catch (SQLException | GossanMapperException e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -521,7 +520,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
                 + "\",\"idserv\":\"" + dto.getId() + "\"%");
         filtro.setIndAjuste(0);
         List<AccionesProgramadasPRDTO> list = accionesProgramadasPRBusiness.find(filtro);
-        filtro = null;
 
         // 3 posibilidades: 0 1 o 2 registros
         if (list != null && !list.isEmpty()) {
@@ -588,7 +586,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     public void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         try {
             if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null || dto.getId() == null) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                         "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
             }
 
@@ -608,8 +606,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             if (sbi != null) {
                 abonadosServicioBIBusiness.eliminarSuspension(sbi);
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                        "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString());
             }
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
@@ -623,32 +620,15 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
             logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " ; suspension: " + dto.getId() + " ]");
-            logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR_SUSPENSION.name());
+            logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR_SUSPENSION.name());
             logDTO.setClass(this.getClass());
             logDTO.setTxtDetalle(StringUtils.substring(UtilsEnum.instance.toStringObject(dto), 0, 3000));
             logCCBusiness.create(logDTO);
 
         } catch (BusinessInternalException | SQLException | GossanMapperException e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
-
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     */
-    // private void registrarOperacion(AbonadoServicioCCDTO dto, long codOperacion) throws BusinessException, RuleException {
-    // OperacionesQEDTO operaciones = new OperacionesQEDTO();
-    // operaciones.setCodCodigo(dto.getAbonado().getId());
-    // operaciones.setCodSec(dto.getId());
-    // operaciones.setCodSecundario(SUSPENSION_ABONADO);
-    // operaciones.setCodTabla(3l);
-    // operaciones.setFecOperacion(new Date());
-    // operaciones.setCodOperacion(codOperacion);
-    //
-    // operacionesQEBusiness.create(operaciones);
-    // }
 
     /**
      * {@inheritDoc}
@@ -658,9 +638,9 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         try {
             return this.getDao().obtenerSuspensiones(dto);
         } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (GossanMapperException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
     }
 
@@ -673,16 +653,12 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
      */
     private void validarSuspension(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, SQLException, GossanMapperException {
         if (dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "No se ha informado el código del abonado");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "No se ha informado el código del abonado");
         }
 
         if (dto.getFecDesde() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUSPESION_FECHA_DESDE));
         }
-        //
-        // if (dto.getFecHasta() == null) {
-        // throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUSPESION_FECHA_HASTA));
-        // }
 
         if (dto.getFecHasta() != null
                 && UtilsEnum.instance.limpiarFecha(dto.getFecHasta()).before(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()))) {
@@ -699,24 +675,24 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     @Override
     public List<AbonadoServicioCCDTO> obtenerTodosPorAbonado(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerTodosPorAbonado(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public void deleteServiciosNoVinculados(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             getDao().deleteServiciosNoVinculados(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -724,34 +700,34 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     public Long obtenerCiclosPendientes(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getServicio() == null || dto.getServicio().getId() == null || dto.getAbonado() == null
                 || dto.getAbonado().getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_DATOS);
         try {
             return getDao().obtenerCiclosPendientes(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public List<AbonadoServicioCCDTO> findRequiredServices(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             return getDao().findRequiredServices(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public void eliminarSuspensionesVigenteYFuturas(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_DATOS);
         try {
             getDao().eliminarSuspensionesVigenteYFuturas(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
         abonadosServicioBIBusiness.eliminarSuspensionesVigenteYFuturas(new AbonadosServicioBIDTO().setCodAbonadoObject(dto.getAbonado().getId()));
     }
@@ -759,11 +735,11 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     @Override
     public void cerrarSuspension(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_DATOS);
         try {
             getDao().cerrarSuspension(dto);
         } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
         abonadosServicioBIBusiness.cerrarSuspension(new AbonadosServicioBIDTO().setCodAbonadoObject(dto.getAbonado().getId()));
     }

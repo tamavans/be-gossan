@@ -16,7 +16,6 @@ import es.gossan.be.app.bi.facturacion.mapper.AbonadosServicioBIMapper;
 import es.gossan.be.app.cc.abonados.business.AbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.AbonadoServicioCalcularFecha;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
-import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.core.SystemConfig;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
@@ -24,6 +23,7 @@ import es.gossan.common.dto.app.cc.abonados.TipoDescuentoServicio;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -36,10 +36,10 @@ import es.gossan.kernel.core.exceptions.RuleException;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosServicioBIDTO, AbonadosServicioBIMapper>
         implements IAbonadosServicioBIBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = 2782134382581183899L;
+
+    private static final String FALTAN_PARAMETROS = "Faltan parámetros";
 
     @Autowired
     private SystemConfig systemConfig;
@@ -61,6 +61,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -97,15 +98,11 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
             dto.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));
         }
         if (dto.getIndTipoDescuento() == null) {
-            dto.setIndTipoDescuento(TipoDescuentoServicio.SIN_DESCUENTO.value());
+            dto.setIndTipoDescuento(TipoDescuentoServicio.SIN_DESCUENTO.getValue());
             dto.setNumDescuento(null);
         } else {
-            switch (TipoDescuentoServicio.of(dto.getIndTipoDescuento())) {
-                case SIN_DESCUENTO:
-                    dto.setNumDescuento(null);
-                    break;
-                default: // no hya validacioens se supone que han pasado las de cc
-                    break;
+            if (TipoDescuentoServicio.fromValue(dto.getIndTipoDescuento()) == TipoDescuentoServicio.SIN_DESCUENTO) {
+                dto.setNumDescuento(null);
             }
         }
 
@@ -132,7 +129,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     protected void beforeModify(AbonadosServicioBIDTO dto) throws RuleException, BusinessException, ApiException {
 
         if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
 
         if (dto.getNumContadorDesc() == null) {
@@ -161,15 +158,11 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
             dto.setFecHasta(UtilsEnum.instance.limpiarFecha(dto.getFecHasta()));
         }
         if (dto.getIndTipoDescuento() == null) {
-            dto.setIndTipoDescuento(TipoDescuentoServicio.SIN_DESCUENTO.value());
+            dto.setIndTipoDescuento(TipoDescuentoServicio.SIN_DESCUENTO.getValue());
             dto.setNumDescuento(null);
         } else {
-            switch (TipoDescuentoServicio.of(dto.getIndTipoDescuento())) {
-                case SIN_DESCUENTO:
-                    dto.setNumDescuento(null);
-                    break;
-                default: // no hya validacioens se supone que han pasado las de cc
-                    break;
+            if (TipoDescuentoServicio.fromValue(dto.getIndTipoDescuento()) == TipoDescuentoServicio.SIN_DESCUENTO) {
+                dto.setNumDescuento(null);
             }
         }
     }
@@ -178,21 +171,21 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     protected void beforeDelete(AbonadosServicioBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getCodAbonado() == null || dto.getCodSec() == null || dto.getCodServicio() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
     }
 
     @Override
     protected void beforeFindById(AbonadosServicioBIDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
     }
 
     @Override
     public List<AbonadosServicioBIDTO> findSinCodSec(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             return getDao().findSinCodSec(dto);
@@ -211,7 +204,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     public void rehaiblitarProrrateo(AbonadosServicioBIDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             getDao().updateRehabilitacionProrrateo(dto);
@@ -223,7 +216,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void altaSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getFecDesde() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
 
@@ -250,7 +243,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void modificarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getFecDesde() == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             if (dto.getFecDesde() != null) {
@@ -268,7 +261,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void cerrarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             getDao().cerrarSuspension(dto);
@@ -280,7 +273,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void eliminarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             doDelete(dto);
@@ -292,7 +285,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             getDao().eliminarSuspensionesVigenteYFuturas(dto);
@@ -304,7 +297,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void eliminarPorAbonado(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             getDao().eliminarPorAbonado(dto);
@@ -316,7 +309,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     @Override
     public void deleteServiciosNoVinculados(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         }
         try {
             getDao().deleteServiciosNoVinculados(dto);
@@ -329,7 +322,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     public AbonadosServicioBIDTO findCCMatch(AbonadosServicioBIDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getFecDesde() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
         try {
             List<AbonadosServicioBIDTO> list = getDao().findCCMatch(dto);
             if (list != null && !list.isEmpty())
