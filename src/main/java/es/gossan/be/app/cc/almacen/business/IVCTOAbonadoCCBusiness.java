@@ -11,17 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVCTOAbonadoCCMapper;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.cc.almacen.EstadosPuertosCTOEnum;
+import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.formatters.DireccionFormatter;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
-import es.gossan.common.dto.app.cc.almacen.EstadosPuertosCTOEnum;
-import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.formatters.DireccionFormatter;
 
 @Component("ivCTOAbonadoCCBusiness")
 @RequestScope
@@ -41,12 +41,13 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
     protected void beforeFindById(IVCTOAbonadoCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCto() == null || dto.getCto().getId() == null || dto.getPuerto() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
@@ -60,7 +61,7 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
 
     @Override
     protected void beforeModify(IVCTOAbonadoCCDTO dto) throws RuleException, BusinessException {
-
+        // Indicar por qué está vacío y no llama a la superclase
     }
 
     @Override
@@ -97,7 +98,7 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
     @Override
     public void baja(IVCTOAbonadoCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         try {
             List<IVCTOAbonadoCCDTO> listaBaja = find(new IVCTOAbonadoCCDTO().add(dto.getAbonado()));
             if (listaBaja != null && !listaBaja.isEmpty()) {
@@ -121,12 +122,12 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
                     item.setAbonado(new AbonadosCCDTO());
                     item.setFecIntro(new Date());
                     item.setDescription(observaciones);
-                    item.setEstado(EstadosPuertosCTOEnum.BAJA.valor());
+                    item.setEstado(EstadosPuertosCTOEnum.BAJA.getValue());
                     modify(item);
                 }
             }
         } catch (RuleException re) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, re);
         }
     }
 
@@ -143,19 +144,19 @@ public class IVCTOAbonadoCCBusiness extends AdapterBasicBusiness<IVCTOAbonadoCCD
     private void required2Save(IVCTOAbonadoCCDTO item) throws BusinessException, RuleException, ApiException {
         IVCTOAbonadoCCDTO old = null;
         if (item.getCto() == null || item.getCto().getId() == null || item.getEstado() == null
-                || EstadosPuertosCTOEnum.inverse(item.getEstado().intValue()) == null || item.getPuerto() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        if (item.getEstado().intValue() == EstadosPuertosCTOEnum.OCUPADO.valor()
+                || EstadosPuertosCTOEnum.fromValue(item.getEstado()) == null || item.getPuerto() == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+        if (item.getEstado().intValue() == EstadosPuertosCTOEnum.OCUPADO.getValue()
                 && (item.getAbonado() == null || item.getAbonado().getId() == null)) {
-            // "No se puede marcar un puerto como bloqueado"
-            throw new RuleException(
+
+            throw new RuleException( // "No se puede marcar un puerto bloqueado"
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_ABONADO_PUERTO_BLOQUEADO, String.valueOf(item.getPuerto())));
         }
         old = findById(item);
-        if (old.getEstado().intValue() == EstadosPuertosCTOEnum.OCUPADO.valor()
-                && item.getEstado().intValue() != EstadosPuertosCTOEnum.OCUPADO.valor()) {
-            // throw new RuleException("No se puede modificar un puerto bloqueado");
-            throw new RuleException(
+        if (old.getEstado().intValue() == EstadosPuertosCTOEnum.OCUPADO.getValue()
+                && item.getEstado().intValue() != EstadosPuertosCTOEnum.OCUPADO.getValue()) {
+
+            throw new RuleException( // "No se puede modificar un puerto bloqueado"
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_CTO_ABONADO_PUERTO_BLOQUEADO_MODIF, String.valueOf(item.getPuerto())));
         }
     }

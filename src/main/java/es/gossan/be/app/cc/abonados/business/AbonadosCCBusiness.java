@@ -41,8 +41,6 @@ import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.app.cc.almacen.business.IIVCTOAbonadoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.be.app.it.avatel.atenea.CreateAteneaFactory;
@@ -56,21 +54,10 @@ import es.gossan.be.app.ra.llamadas.business.ILlamadaCableMovilRABusiness;
 import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
@@ -132,6 +119,19 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.DismissLineService;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 
 @Component("abonadosCCBusiness")
@@ -517,7 +517,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         if (dto.getCto() != null && dto.getCto().getCto().getId() != null) {
             dto.getCto().setAbonado(dto);
-            dto.getCto().setEstado(EstadosPuertosCTOEnum.OCUPADO.valor());
+            dto.getCto().setEstado(EstadosPuertosCTOEnum.OCUPADO.getValue());
             dto.getCto().setFecIntro(new Date());
             ivCTOAbonadoCCBusiness.modify(dto.getCto());
         }
@@ -816,7 +816,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 // eliminamos referencias.
                 filtro = new IVCTOAbonadoCCDTO();
                 IVCTOAbonadoCCDTO item = elist.get(0);
-                filtro.setEstado(EstadosPuertosCTOEnum.BAJA.valor());
+                filtro.setEstado(EstadosPuertosCTOEnum.BAJA.getValue());
                 filtro.setCto(item.getCto());
                 filtro.setPuerto(item.getPuerto());
 
@@ -833,7 +833,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             if (dto.getCto().getCto() != null && dto.getCto().getCto().getId() != null && dto.getCto().getPuerto() != null) {
                 dto.setDescription("");
                 dto.getCto().setAbonado(dto);
-                dto.getCto().setEstado(EstadosPuertosCTOEnum.OCUPADO.valor());
+                dto.getCto().setEstado(EstadosPuertosCTOEnum.OCUPADO.getValue());
                 dto.getCto().setFecIntro(new Date());
                 ivCTOAbonadoCCBusiness.modify(dto.getCto());
             }
