@@ -29,6 +29,8 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.common.utils.security.DigestUtilsEnum;
+import es.gossan.common.utils.security.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.error.management.GenericErrorEnum;
@@ -165,6 +167,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                 gosUser.getPersonalName());
 
         g.setAuthAzureActiveDirectory(gosUser.isAuthAzureActiveDirectory());
+        g.setDigestPasswd(DigestUtilsEnum.instance.getStringMessageDigest(passWord, AlgorithmDigest.SHA1));
 
         try {
             g.setDominios(this.dominiosDeUsuario(g));
@@ -172,7 +175,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
             logger.error(ex.getMessage(), ex);
 
             g = new GosUserDTO(gosUser.getUsername(), //
-                    gosUser.getPassword(), //
+                    passWord, //
                     false, //
                     false, //
                     false, //
