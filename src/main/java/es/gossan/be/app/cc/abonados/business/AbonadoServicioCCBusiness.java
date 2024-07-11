@@ -6,21 +6,18 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.bi.facturacion.business.IAbonadosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IAbonadosServicioBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
-import es.gossan.be.core.SystemConfig;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -54,23 +51,18 @@ import jakarta.annotation.PostConstruct;
 public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServicioCCDTO, AbonadoServicioCCMapper>
         implements IAbonadoServicioCCBusiness {
 
-    private static final Logger logger = Logger.getLogger(AbonadoServicioCCBusiness.class);
     public static final long SUSPENSION_ABONADO = -999l;
-    public static final long SERVICIO_BONIFICACION_ONLY = 31l;
 
     private static final long serialVersionUID = -665052472539871380L;
 
     private static final String FALTAN_PARAMETROS = "Faltan parámetros";
     private static final String FALTAN_DATOS = "Faltan datos";
+    private static final String LOG_DESCRIPTION_SUSPENSION = "[abonado: %s ; suspension: %s ]";
 
-    @Autowired
-    private SystemConfig systemConfig;
     @Autowired
     private ILogCCBusiness logCCBusiness;
     @Autowired
     private IAbonadosServicioBIBusiness abonadosServicioBIBusiness;
-    @Autowired
-    private IAbonadosBIBusiness abonadosBIBusiness;
     @Autowired
     private IServiciosMKBusiness serviciosMKBusiness;
     @Autowired
@@ -82,7 +74,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     @Autowired
     private IOperacionesLogGEBusiness operacionesLogGEBusiness;
     @Autowired
-    private AbonadoServicioCalcularFecha abonadoServicioCalcularFecha;
+    private transient AbonadoServicioCalcularFecha abonadoServicioCalcularFecha;
 
     @Override
     @Autowired(required = true)
@@ -128,16 +120,16 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
         configurarDescuento(dto);
 
-        long codSec = 0l;
-        try {
-            codSec = getDao().exsteAbonadoServicio(dto);
-            dto.setId(codSec + 1);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-        } catch (GossanMapperException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
-        }
         dto.setFecHasta(getDefaultFecHasta(dto));
+
+        validarSolapeDeFechas(dto);
+
+        // Establecemos el id solo cuando hemos finalizado las validaciones
+        try {
+            dto.setId(getDao().exsteAbonadoServicio(dto) + 1);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
     }
 
     @Override
@@ -222,7 +214,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         super.afterCreate(dto, created);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-        logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " servicio: " + dto.getServicio().getId() + " sec: " + dto.getId() + "] ");
+        logDTO.setDescription(String.format("[abonado: %s servicio: %s sec: %s] ", dto.getAbonado().getId(), dto.getServicio().getId(), dto.getId()));
         logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name());
         logDTO.setClass(this.getClass());
         logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
@@ -249,6 +241,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
 
         configurarDescuento(dto);
+
+        validarSolapeDeFechas(dto);
     }
 
     @Override
@@ -256,16 +250,13 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         super.afterModify(dto);
 
         LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-        logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " servicio: " + dto.getServicio().getId() + " sec: " + dto.getId() + "] ");
+        logDTO.setDescription(String.format("[abonado: %s servicio: %s sec: %s] ", dto.getAbonado().getId(), dto.getServicio().getId(), dto.getId()));
         logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name());
         logDTO.setClass(this.getClass());
         logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
         logCCBusiness.create(logDTO);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<AbonadoServicioCCDTO> obtenerServiciosVigentesAbonados(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
         List<AbonadoServicioCCDTO> list = null;
@@ -324,9 +315,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         logCCBusiness.create(logDTO);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void altaSuspension(List<AbonadoServicioCCDTO> list) throws RuleException, BusinessException, ApiException {
         if (list != null && !list.isEmpty()) {
@@ -336,9 +324,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eliminarSuspensiones(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
@@ -352,9 +337,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void altaSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         try {
@@ -404,7 +386,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ALTA_SUSPENSION);
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-            logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " ; suspension: " + dto.getId() + " ]");
+            logDTO.setDescription(String.format(LOG_DESCRIPTION_SUSPENSION, dto.getAbonado().getId(), dto.getId()));
             logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ALTA_SUSPENSION.name());
             logDTO.setClass(this.getClass());
             logDTO.setTxtDetalle(StringUtils.substring(UtilsEnum.instance.toStringObject(dto), 0, 3000));
@@ -425,9 +407,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         try {
@@ -485,7 +464,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.EDITAR_SUSPENSION);
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-            logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " ; suspension: " + dto.getId() + " ]");
+            logDTO.setDescription(String.format(LOG_DESCRIPTION_SUSPENSION, dto.getAbonado().getId(), dto.getId()));
             logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR_SUSPENSION.name());
             logDTO.setClass(this.getClass());
             logDTO.setTxtDetalle(StringUtils.substring(UtilsEnum.instance.toStringObject(dto), 0, 3000));
@@ -511,7 +490,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     private void actualizarAcciones(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
         eliminarAccion(dto);
         altaAccionGenerica(dto);
-
     }
 
     private void eliminarAccion(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -538,9 +516,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             if (accionesDesde.ejecutada() && (accionesHasta == null || !accionesHasta.ejecutada())) {
                 crearAccion(dto, new Date(), TipoAccionProgramada.ACTIVAR, true);
             }
-
         }
-
     }
 
     private String createJSONObject(AbonadoServicioCCDTO dto) {
@@ -579,9 +555,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException, ApiException {
         try {
@@ -619,7 +592,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ELIMINAR_SUSPENSION);
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto.getAbonado());
-            logDTO.setDescription("[abonado: " + dto.getAbonado().getId() + " ; suspension: " + dto.getId() + " ]");
+            logDTO.setDescription(String.format(LOG_DESCRIPTION_SUSPENSION, dto.getAbonado().getId(), dto.getId()));
             logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR_SUSPENSION.name());
             logDTO.setClass(this.getClass());
             logDTO.setTxtDetalle(StringUtils.substring(UtilsEnum.instance.toStringObject(dto), 0, 3000));
@@ -630,9 +603,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<AbonadoServicioCCDTO> buscarSuspension(AbonadoServicioCCDTO dto) throws BusinessException {
         try {
@@ -644,13 +614,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
     }
 
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws GossanMapperException
-     * @throws SQLException
-     */
     private void validarSuspension(AbonadoServicioCCDTO dto) throws BusinessException, RuleException, SQLException, GossanMapperException {
         if (dto.getAbonado() == null || dto.getAbonado().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "No se ha informado el código del abonado");
@@ -679,6 +642,18 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         }
         try {
             return getDao().obtenerTodosPorAbonado(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    @Override
+    public Long validarBonificaionOnly(AbonadoServicioCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FALTAN_PARAMETROS);
+        }
+        try {
+            return getDao().validarBonificaionOnly(dto);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
@@ -741,7 +716,20 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
+
         abonadosServicioBIBusiness.cerrarSuspension(new AbonadosServicioBIDTO().setCodAbonadoObject(dto.getAbonado().getId()));
+    }
+
+    private void validarSolapeDeFechas(AbonadoServicioCCDTO dto) throws BusinessException, RuleException {
+        try {
+            if (this.getDao().solapeDeFechasGenerico(dto) > 0)
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA,
+                        dto.getServicio().getName() != null ? dto.getServicio().getName() : dto.getServicio().getId().toString()));
+        } catch (SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        } catch (GossanMapperException sql) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
+        }
     }
 
     private void validar(AbonadoServicioCCDTO dto) throws ApiException {
@@ -754,12 +742,17 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         if (dto.getId() == null) { // Creación abonado servicio
 
             // Valores requeridos función configurarValoresDefectoServicioPaquete
-            if (StringUtils.isBlank(dto.getTxtConcepto()) || dto.getImpPrecio() == null) {
-                if (dto.getAbonado() == null || dto.getAbonado().getPaquete() == null || dto.getAbonado().getPaquete().getId() == null)
-                    throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonado.paquete.id"));
+            if ((StringUtils.isBlank(dto.getTxtConcepto()) //
+                    || dto.getImpPrecio() == null) //
+                    && (dto.getAbonado() == null //
+                            || dto.getAbonado().getPaquete() == null //
+                            || dto.getAbonado().getPaquete().getId() == null)) {
+
+                throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "abonado.paquete.id"));
             }
         } else { // Modificación abonado servicio
 
         }
     }
+
 }
