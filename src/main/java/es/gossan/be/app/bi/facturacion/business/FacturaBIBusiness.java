@@ -43,13 +43,11 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.core.exceptions.BonoSocialException;
 import es.gossan.be.core.utils.RangoFechas;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
@@ -89,6 +87,7 @@ import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -98,6 +97,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("facturaBIBusiness")
 @RequestScope
@@ -2437,6 +2437,18 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * Pasa a cobro todas las facturas de un derminado ciclo.
      */
     private void pasoACobrosCiclo(FacturaBIDTO dto) throws SQLException, GossanMapperException, BusinessException, RuleException, ApiException {
+        LogCCDTO logcc = new LogCCDTO();
+        logcc.setCodCliente(dto.getCodCliente() != null ? String.valueOf(dto.getCodCliente()) : StringUtils.EMPTY);
+        logcc.setCodAbonado(null);
+        logcc.setTxtOperacion(ILogCCBusiness.OPERACION.PASO_COBRO.name());
+        logcc.setClass(FacturaBIBusiness.class);
+        logcc.setDescription("INICIO PASO A COBRO PERIODO [" + dto.getCodPeriodo() + "]");
+        logcc.setTxtDetalle(String.format("#periodo:%s#cliente:%s#codClienteDesde:%s#codClienteHasta:%s", dto.getCodPeriodo(),
+                dto.getCodCliente() != null ? dto.getCodCliente() : StringUtils.EMPTY,
+                dto.getCodClienteDesde() != null ? dto.getCodClienteDesde() : StringUtils.EMPTY,
+                dto.getCodClienteHasta() != null ? dto.getCodClienteHasta() : StringUtils.EMPTY));
+        logCCBusiness.create(logcc);
+
         FacturaBIDTO filter = new FacturaBIDTO();
         filter.setIndPacobros(0);
         filter.setCodPeriodo(dto.getCodPeriodo());
@@ -2450,12 +2462,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             }
         }
 
-        LogCCDTO logcc = new LogCCDTO();
-        logcc.setCodCliente(String.valueOf(dto.getCodCliente()));
-        logcc.setCodAbonado(null);
         logcc.setTxtOperacion(ILogCCBusiness.OPERACION.PASO_COBRO.name());
-        logcc.setClass(FacturaBIBusiness.class);
-        logcc.setDescription("PASO A COBRO PERIODO [" + dto.getCodPeriodo() + "]");
+        logcc.setDescription("FIN PASO A COBRO PERIODO [" + dto.getCodPeriodo() + "]");
         logCCBusiness.create(logcc);
     }
 
