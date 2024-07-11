@@ -230,7 +230,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
                                         if (listPeriodos != null && !listPeriodos.isEmpty()) {
                                             for (PeriodosBIDTO item : listPeriodos) {
                                                 periodos.add(new ItemDTO<>(item.getId(),
-                                                        utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                                        utilsMessages.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                                                                 String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()),
                                                                 sdf.format(item.getFecHasta()))));
                                             }
