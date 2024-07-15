@@ -15,14 +15,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.be.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
@@ -37,6 +30,13 @@ import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.IClassErrorEnum;
 
 @Component("ivOrdenesCCBusiness")
 @RequestScope
@@ -132,12 +132,11 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
             dto.setArticulos(ivOrdenListaCCBusiness.find(filtro));
 
             if (dto.getIndOrden() != null && dto.getCodOrigen() != null) {
-                switch (TipoOrdenesEnum.inverse(dto.getIndOrden())) {
+                switch (TipoOrdenesEnum.fromValue(dto.getIndOrden())) {
                     case PROVEEDOR_ALMACEN:
                         dto.setProveedorOrig(ivProveedorCCBusiness.findById(new IVProveedorCCDTO(dto.getCodOrigen(), null)));
                         break;
-                    case ALMACEN_CLIENTE:
-                    case ALMACEN_ALMACEN:
+                    case ALMACEN_CLIENTE, ALMACEN_ALMACEN:
                         dto.setAlmacenOrig(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen(), null, null)));
                         break;
                     case CLIENTE_ALMACEN:
@@ -149,9 +148,8 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
             }
 
             if (dto.getIndOrden() != null && dto.getCodDestino() != null) {
-                switch (TipoOrdenesEnum.inverse(dto.getIndOrden())) {
-                    case PROVEEDOR_ALMACEN:
-                    case ALMACEN_ALMACEN:
+                switch (TipoOrdenesEnum.fromValue(dto.getIndOrden())) {
+                    case PROVEEDOR_ALMACEN, ALMACEN_ALMACEN:
                         dto.setAlmacenDest(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodDestino(), null, null)));
                         break;
                     case ALMACEN_CLIENTE:
@@ -170,7 +168,7 @@ public class IVOrdenesCCBusiness extends AdapterBasicBusiness<IVOrdenesCCDTO, IV
     @Override
     protected void securityCreate(IVOrdenesCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.securityCreate(dto);
-        switch (TipoOrdenesEnum.inverse(dto.getIndOrden())) {
+        switch (TipoOrdenesEnum.fromValue(dto.getIndOrden())) {
             case PROVEEDOR_ALMACEN:
                 if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_ORDEN_PROVEEDOR)) {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));

@@ -18,17 +18,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.app.cc.almacen.business.IIVOrdenesCCBusiness;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.mq.business.IMessageMQBusiness;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
@@ -47,14 +38,20 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.formatters.PeriodosFormatter;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
 
 @Component("cargosBIBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBIMapper> implements ICargosBIBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = -5611199036653450248L;
 
     @Autowired
@@ -78,6 +75,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -125,9 +123,9 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(dto.getCodAbonado() != null ? String.valueOf(dto.getCodAbonado()) : null);
         item.setCodCliente(dto.getCodCliente() != null ? String.valueOf(dto.getCodCliente()) : null);
-        item.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name());
+        item.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name());
         item.setClass(CargosBIBusiness.class);
-        item.setDescription(" c:" + String.valueOf(dto.getCodCliente()) + " nej:" + String.valueOf(dto.getId()));
+        item.setDescription(" c:" + dto.getCodCliente() + " nej:" + dto.getId());
         logCCBusiness.create(item);
 
         if (dto.getConcepto() != null && StringUtils.isBlank(dto.getTxtConcepto())) {
@@ -143,7 +141,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
             orden.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
             orden.setFecFin(new Date());
             orden.setFecOrden(new Date());
-            orden.setArticulos(new ArrayList<IVOrdenListaCCDTO>());
+            orden.setArticulos(new ArrayList<>());
 
             IVOrdenListaCCDTO linea = new IVOrdenListaCCDTO();
             orden.getArticulos().add(linea);
@@ -180,7 +178,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(dto.getCodAbonado() != null ? String.valueOf(dto.getCodAbonado()) : null);
         item.setCodCliente(dto.getCodCliente() != null ? String.valueOf(dto.getCodCliente()) : null);
-        item.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
+        item.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name());
         item.setClass(CargosBIBusiness.class);
         item.setDescription(String.format(" c: %d nej: %d", dto.getCodCliente(), dto.getId()));
         logCCBusiness.create(item);
@@ -198,7 +196,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(dto.getCodAbonado() != null ? String.valueOf(dto.getCodAbonado()) : null);
         item.setCodCliente(dto.getCodCliente() != null ? String.valueOf(dto.getCodCliente()) : null);
-        item.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name());
+        item.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR.name());
         item.setClass(CargosBIBusiness.class);
         item.setDescription(String.format(" c: %d nej: %d", dto.getCodCliente(), dto.getId()));
         logCCBusiness.create(item);
@@ -212,7 +210,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
             orden.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
             orden.setFecFin(new Date());
             orden.setFecOrden(new Date());
-            orden.setArticulos(new ArrayList<IVOrdenListaCCDTO>());
+            orden.setArticulos(new ArrayList<>());
 
             IVOrdenListaCCDTO linea = new IVOrdenListaCCDTO();
             orden.getArticulos().add(linea);
@@ -238,24 +236,24 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     @Override
     public void rehabilitarAbonadoCargos(CargosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             getDao().rehabilitarAbonadoCargos(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public void cambiarAbonadoCliente(CargosBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null || dto.getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             getDao().cambiarAbonadoCliente(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -269,7 +267,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
                 try {
                     doCreate(cargo);
                 } catch (BusinessInternalException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             }
         log4CreateAll(newCargos);
@@ -295,14 +293,6 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         if (dto.getNumUnidades() == null || dto.getNumUnidades() < 0) {
             throw new RuleException("El número de unidades es obligatorio y debe ser mayor que o igual a 0 ");
         }
-        // if (dto.getIndDebe() == null || dto.getIndDebe().intValue() != 0 && dto.getIndDebe().intValue() != 1) {
-        // throw new RuleException("El indDebe es obligatorio {0,1} ");
-        // }
-        //
-        // if (dto.getIndFacturable() == null || dto.getIndFacturable().intValue() != 0 && dto.getIndFacturable().intValue() != 1) {
-        // throw new RuleException("El IndFacturable es obligatorio {0,1} ");
-        // }
-
     }
 
     private void preparedCargo(CargosBIDTO dto) {
@@ -353,7 +343,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         LogCCDTO item = new LogCCDTO();
         item.setCodAbonado(null);
         item.setCodCliente(null);
-        item.setTxtOperacion(LogCCBusiness.OPERACION.CREAR_TODOS.name());
+        item.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR_TODOS.name());
         item.setClass(CargosBIBusiness.class);
         item.setDescription(String.format(" Create All BI Cargos, total : %d", listado != null ? listado.size() : 0));
         logCCBusiness.create(item);
@@ -364,7 +354,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         try {
             messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
         } catch (JsonProcessingException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
