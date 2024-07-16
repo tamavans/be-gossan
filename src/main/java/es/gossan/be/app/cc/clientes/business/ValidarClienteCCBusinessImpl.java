@@ -302,7 +302,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
 
         String deshabilitarValidacionFiscal = paramGSBusiness.obtenerValor(FinalParamGSEnum.BE_DESHABILITAR_VALIDACION_FISCAL);
         if (StringUtils.isBlank(deshabilitarValidacionFiscal)) {
-            switch (TipoIdentificacionEnum.inverse(dto.getTipoIdentificador().getId().longValue())) {
+            switch (TipoIdentificacionEnum.fromValue(dto.getTipoIdentificador().getId().longValue())) {
                 case NIF:
                     if (!ValidateCIFNIF.instance.validateNIF(dto.getTxtIndfiscal())) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID));
