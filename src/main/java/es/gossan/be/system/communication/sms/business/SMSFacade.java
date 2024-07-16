@@ -7,18 +7,19 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
 import es.gossan.common.dto.app.cc.sms.TipoProveedorSMS;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("smsFacade")
 @RequestScope
@@ -31,16 +32,18 @@ public class SMSFacade implements ISMSFacade {
     private IUtilsMessages utilsMessages;
 
     public SMSFacade() {
+        // No hacemos nada
     }
 
     public void init() {
+        // No hacemos nada
     }
 
     public void enviar(SMSDTO smsdto) throws BusinessException, RuleException {
         IProveedorSMS proveedor = null;
 
         if (smsdto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         if (StringUtils.isBlank(smsdto.getDestinatario()) || !UtilsEnum.instance.esTelefonoMovil(smsdto.getDestinatario())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_DESTINATARIO));
@@ -52,7 +55,7 @@ public class SMSFacade implements ISMSFacade {
             // mirar en gsPAram
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SMS_PROVEEDOR);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
-                smsdto.setTipo(TipoProveedorSMS.inverse(param.getValor()));
+                smsdto.setTipo(TipoProveedorSMS.fromValue(param.getValor()));
             } else {
                 // Añadir el resto de tipos
                 smsdto.setTipo(TipoProveedorSMS.BULKSMS);
@@ -63,7 +66,7 @@ public class SMSFacade implements ISMSFacade {
         if (proveedor != null) {
             proveedor.enviarSMS(smsdto.getDestinatario(), smsdto.getMensaje(), smsdto.isCertificado());
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
     }
 
@@ -74,7 +77,7 @@ public class SMSFacade implements ISMSFacade {
         // mirar en gsPAram
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SMS_PROVEEDOR);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
-            smsdto.setTipo(TipoProveedorSMS.inverse(param.getValor()));
+            smsdto.setTipo(TipoProveedorSMS.fromValue(param.getValor()));
         } else {
             // Añadir el resto de tipos
             smsdto.setTipo(TipoProveedorSMS.BULKSMS);
@@ -84,7 +87,7 @@ public class SMSFacade implements ISMSFacade {
         if (proveedor != null) {
             smsdto.setResultadoConsulta(proveedor.consultaCreditos());
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         return smsdto;
     }
@@ -94,7 +97,11 @@ public class SMSFacade implements ISMSFacade {
         IProveedorSMS proveedor = null;
         switch (tipo) {
             case BULKSMS: {
-                String user = null, pass = null, urlEnvio = null, urlConsulta = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
+
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BULK_SMS_USER);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     user = param.getValor();
@@ -119,7 +126,13 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case MENSATEK: {
-                String user = null, pass = null, urlEnvio = null, urlConsulta = null, remitente = null, report = null, mailReport = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
+                String remitente = null;
+                String report = null;
+                String mailReport = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MENSATEK_USER);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -160,7 +173,10 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case ESENDEX: {
-                String user = null, pass = null, urlEnvio = null, account = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String account = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ESENDEX_USER);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -212,7 +228,8 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case LLEIDANET: {
-                String url = null, user = null;
+                String url = null;
+                String user = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDANET_SMS_URL);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -249,7 +266,12 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case TXTLOCAL: {
-                String user = null, pass = null, urlEnvio = null, urlConsulta = null, remitente = null, apiKey = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
+                String remitente = null;
+                String apiKey = null;
                 Boolean test;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TXTLOCAL_SMS_USER);
@@ -298,7 +320,12 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case XTRATELECOM: {
-                String user = null, pass = null, urlEnvio = null, urlConsulta = null, remitente = null, mail = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
+                String remitente = null;
+                String mail = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.XTRATELECOM_SMS_USER);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -337,7 +364,11 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case ALMANSA: {
-                String user = null, pass = null, urlEnvio = null, urlConsulta = null, remitente = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
+                String remitente = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALMANSA_SMS_USER);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -371,7 +402,10 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case AIRENETWORKS: {
-                String user = null, pass = null, urlEnvio = null, urlConsulta = null;
+                String user = null;
+                String pass = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.AIRENETWORKS_SMS_USER);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -398,7 +432,10 @@ public class SMSFacade implements ISMSFacade {
                 break;
 
             case SMSUP: {
-                String apiKey = null, nombreProveedor = null, urlEnvio = null, urlConsulta = null;
+                String apiKey = null;
+                String nombreProveedor = null;
+                String urlEnvio = null;
+                String urlConsulta = null;
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SMSUP_SMS_APIKEY);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -429,5 +466,4 @@ public class SMSFacade implements ISMSFacade {
         }
         return proveedor;
     }
-
 }
