@@ -23,7 +23,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.be.test.utils.UserTestHelper;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
-import es.gossan.common.dto.app.cc.clientes.TipoCliente;
+import es.gossan.common.dto.app.cc.clientes.TipoHerenciaClienteEnum;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
@@ -80,7 +80,7 @@ public class ConfigureClienteCCBusinessTest {
         Assertions.assertThat(dto.getIndAlta()).isEqualTo(0);
 
         Assertions.assertThat(dto.getIndFacturable()).isEqualTo(1);
-        Assertions.assertThat(dto.getCodTipcliente()).isEqualTo(TipoCliente.SIN_HIJOS.getValue());
+        Assertions.assertThat(dto.getCodTipcliente()).isEqualTo(TipoHerenciaClienteEnum.SIN_HIJOS.getValue());
 
         Assertions.assertThat(dto.getNumDiasvenc()).isEqualTo("1");
         assertNotNull(dto.getCodPassTokenSave());
@@ -212,14 +212,14 @@ public class ConfigureClienteCCBusinessTest {
     public void should_withChild_When_setupNewWithChild() throws BusinessException, SQLException, GossanMapperException {
         // given
         final ClienteCCDTO dto = new ClienteCCDTO();
-        dto.setCodTipcliente(TipoCliente.CON_HIJOS.getValue());
+        dto.setCodTipcliente(TipoHerenciaClienteEnum.CON_HIJOS.getValue());
         given(clienteCCDAO.nextId()).willReturn(CUSTOMER_ID);
 
         // when
         configureClienteCCBusinessImpl.setUpForNew(dto);
 
         // then
-        Assertions.assertThat(dto.getCodTipcliente()).isEqualTo(TipoCliente.CON_HIJOS.getValue());
+        Assertions.assertThat(dto.getCodTipcliente()).isEqualTo(TipoHerenciaClienteEnum.CON_HIJOS.getValue());
 
     }
 

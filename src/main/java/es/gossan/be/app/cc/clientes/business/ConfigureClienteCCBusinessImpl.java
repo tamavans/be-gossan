@@ -19,7 +19,7 @@ import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
-import es.gossan.common.dto.app.cc.clientes.TipoCliente;
+import es.gossan.common.dto.app.cc.clientes.TipoHerenciaClienteEnum;
 import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
@@ -71,8 +71,8 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
             dto.setIndFacturable(1);
         }
 
-        if (dto.getCodTipcliente() == null || dto.getCodTipcliente() != TipoCliente.CON_HIJOS.getValue()) {
-            dto.setCodTipcliente(TipoCliente.SIN_HIJOS.getValue());
+        if (dto.getCodTipcliente() == null || dto.getCodTipcliente() != TipoHerenciaClienteEnum.CON_HIJOS.getValue()) {
+            dto.setCodTipcliente(TipoHerenciaClienteEnum.SIN_HIJOS.getValue());
         }
 
         if (dto.getDomain() == null) {

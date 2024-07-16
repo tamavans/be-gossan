@@ -63,7 +63,7 @@ import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GRPImpresionDTO;
-import es.gossan.common.dto.app.cc.clientes.TipoCliente;
+import es.gossan.common.dto.app.cc.clientes.TipoHerenciaClienteEnum;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
@@ -278,7 +278,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         if (dto.getCodClienteP() != null) {
             ClienteCCDTO cliente = new ClienteCCDTO();
             cliente.setCodClienteP(dto.getCodClienteP());
-            cliente.setCodTipcliente(TipoCliente.CON_HIJOS.getValue());
+            cliente.setCodTipcliente(TipoHerenciaClienteEnum.CON_HIJOS.getValue());
             try {
                 getDao().updateSubnivel(cliente);
             } catch (GossanMapperException e) {
@@ -1233,7 +1233,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             dto.setCiclo(new CiclosBIDTO(Long.parseLong(param.getValor())));
         }
 
-        dto.setCodTipcliente(TipoCliente.SIN_HIJOS.getValue());
+        dto.setCodTipcliente(TipoHerenciaClienteEnum.SIN_HIJOS.getValue());
         dto.setNumDiasvenc("1");
         dto.setFecAlta(new Date());
         dto.setFecDesde(UtilsEnum.instance.limpiarFecha(new Date()));
