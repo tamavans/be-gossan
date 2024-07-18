@@ -24,8 +24,8 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
-import es.gossan.common.utils.RestUtils;
 import es.gossan.common.utils.UtilsMessagesEnum;
+import es.gossan.helpers.http.RestUtils;
 
 public class LleidanetSMS implements IProveedorSMS {
 

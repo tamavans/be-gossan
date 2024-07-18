@@ -32,7 +32,7 @@ import es.gossan.common.dto.app.it.krillws.LineaProfileDTO;
 import es.gossan.common.dto.app.it.krillws.PBXDTO;
 import es.gossan.common.dto.app.it.krillws.TVProfileDTO;
 import es.gossan.common.dto.core.ResponseDTO;
-import es.gossan.common.utils.RestUtils;
+import es.gossan.helpers.http.RestUtils;
 import jakarta.annotation.PostConstruct;
 
 @Component("krillBusiness")

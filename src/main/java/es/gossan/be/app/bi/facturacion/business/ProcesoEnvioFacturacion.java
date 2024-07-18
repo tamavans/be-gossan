@@ -29,17 +29,11 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogNotificacionCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.MailDataBuilder;
 import es.gossan.be.system.communication.mail.business.IEnvioFacturasMailBusiness;
 import es.gossan.be.system.communication.mail.business.IMailBusiness;
 import es.gossan.be.system.communication.mail.business.MailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
@@ -54,11 +48,17 @@ import es.gossan.common.dto.mail.AttachementDTO;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.GosConnectionException;
-import es.gossan.common.utils.HTTPUtils;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.helpers.http.GosConnectionException;
+import es.gossan.helpers.http.HTTPUtils;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("procesoEnvioFacturacion")
 @RequestScope

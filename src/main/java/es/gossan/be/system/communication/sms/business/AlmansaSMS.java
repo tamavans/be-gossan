@@ -17,9 +17,9 @@ import org.apache.hc.core5.http.NameValuePair;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.apache.log4j.Logger;
 
+import es.gossan.helpers.http.HTTPUtils;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.common.utils.HTTPUtils;
 
 public class AlmansaSMS implements IProveedorSMS {
 

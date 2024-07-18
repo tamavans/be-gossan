@@ -15,15 +15,15 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.helpers.http.GosConnectionException;
+import es.gossan.helpers.http.GosRuleConnectionException;
+import es.gossan.helpers.http.HTTPUtils;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.utils.GosConnectionException;
-import es.gossan.common.utils.GosRuleConnectionException;
-import es.gossan.common.utils.HTTPUtils;
 
 public class GosServicesConn {
 

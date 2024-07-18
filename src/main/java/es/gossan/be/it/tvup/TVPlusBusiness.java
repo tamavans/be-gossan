@@ -24,12 +24,6 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.it.tvup.LoginTVPlusDTO;
@@ -40,8 +34,14 @@ import es.gossan.common.dto.app.it.tvup.UserTVPlusAbstractDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusDTO;
 import es.gossan.common.dto.app.it.tvup.UserTVPlusReadDTO;
 import es.gossan.common.dto.security.DomainDTO;
-import es.gossan.common.utils.GosConnectionException;
-import es.gossan.common.utils.HTTPUtils;
+import es.gossan.helpers.http.GosConnectionException;
+import es.gossan.helpers.http.HTTPUtils;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 
 /**
