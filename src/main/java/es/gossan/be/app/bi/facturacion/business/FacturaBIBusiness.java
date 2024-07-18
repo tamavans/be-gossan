@@ -1880,7 +1880,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                 if (ele.getIndDesaplicado() == null || ele.getIndDesaplicado().longValue() != 1) {
                                     throw new RuleException(
                                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_ABONO_PAGO_PDTE,
-                                                    CodigoProcesoPagoEnum.inverser(ele.getCodOrigenIntro().intValue()).getName()));
+                                                    FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_ABONO_PAGO_PDTE_INTRO_CARTERA_ORIGEN
+                                                            + CodigoProcesoPagoEnum.fromValue(ele.getCodOrigenIntro().intValue()).getValue()));
                                 }
                             }
                         }
@@ -2283,7 +2284,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                     cpay.setFecCargo(new Date());
                     cpay.setFecIntro(new Date());
                     cpay.setRealizaPago(3);
-                    cpay.setCodProceso(modoPago != null ? modoPago.getId() : CodigoProcesoPagoEnum.PAGO_MANUAL.getId()); // 3
+                    cpay.setCodProceso(modoPago != null ? modoPago.getValue() : CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()); // 3
                     cpay.setTxtObservaciones(descripcion);
                     cpay.setCheckBloqueaoCliente(Boolean.FALSE);
                     collectionCOBusiness.vfnPagos(cpay);
@@ -2513,7 +2514,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         intro.setCodCabeceraCaja(null);
         intro.setCodCliente(factura.getCodCliente());
         intro.setCodIncidencia(null);
-        intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PASO_COBROS.getId());
+        intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PASO_COBROS.getValue());
         intro.setCodRemesa(null);
         intro.setFactura(factura);
         intro.setFecDesaplicacion(null);
@@ -2689,7 +2690,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                     cartera.getTipDocum(), //
                                     importePago, //
                                     cartera.getFactura(), //
-                                    CodigoProcesoPagoEnum.inverser(Integer.parseInt(paramSubvencionSerieMetodoPagoPasoCobroPago.getValor())));
+                                    CodigoProcesoPagoEnum.fromValue(Integer.parseInt(paramSubvencionSerieMetodoPagoPasoCobroPago.getValor())));
                         }
 
                         if (bonoSocialBIBusiness.tipoDocumentoPermitido(tdoc)) {
@@ -2745,7 +2746,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         c.setFecCargo(new Date());
         c.setFecIntro(new Date());
         c.setRealizaPago(3);
-        c.setCodProceso(codigoProcesoPago.getId());
+        c.setCodProceso(codigoProcesoPago.getValue());
         c.setCodIntroCartera(codCartera);
         c.setCheckBloqueaoCliente(Boolean.FALSE);
         collectionCOBusiness.vfnPagos(c);

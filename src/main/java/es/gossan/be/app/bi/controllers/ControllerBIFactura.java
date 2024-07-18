@@ -426,12 +426,12 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void pagarFactura(@PathVariable Long id, @PathVariable String type) {
         try {
             if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.PARLEM.name())) {
-                parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.inverseLiteral(type));
+                parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.fromValueLiteral(type));
             } else {
                 FacturaBIDTO factura = getBusiness().findById(new FacturaBIDTO(id));
 
                 if (factura != null) {
-                    getBusiness().pagar(factura, CodigoProcesoPagoEnum.inverseLiteral(type), StringUtils.EMPTY);
+                    getBusiness().pagar(factura, CodigoProcesoPagoEnum.fromValueLiteral(type), StringUtils.EMPTY);
                 }
             }
         } catch (RuleException re) {

@@ -55,7 +55,7 @@ public class FixDescriptionsDevolucion implements IDevolucionesBancarias {
             if (!StringUtils.isBlank(dto.getNumFactura())) {
                 intro = new IntroCarteraCODTO();
                 intro.setCodIntroCartera(null);
-                intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PAGO_BANCARIO.getId());
+                intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue());
                 intro.setMaxFecIntro(Boolean.TRUE);
                 intro.setFactura(new FacturaBIDTO());
                 // FACTURA NUM: 001062 FECHA: 01/02/20 14

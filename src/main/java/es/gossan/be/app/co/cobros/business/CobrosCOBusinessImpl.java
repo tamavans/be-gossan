@@ -12,10 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
@@ -29,6 +25,10 @@ import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("cobrosCOBusiness")
 @RequestScope
@@ -105,7 +105,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
         collections.setImporte(cartera.getImpDebe());
         collections.setCodRemesa(cartera.getId());
         collections.setCodCliente(cartera.getCodCliente());
-        collections.setCodProceso(CodigoProcesoPagoEnum.PAGO_TARJETA.getId());
+        collections.setCodProceso(CodigoProcesoPagoEnum.PAGO_TARJETA.getValue());
 
         collections.setCodFormaPago(cartera.getIndFormapago());
         collections.setTxtFormaPago(cartera.getTxtNumformatopago());
@@ -120,7 +120,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
 
         codIntroCartera = collectionCOBusiness.vfnPagos(collections);
         if (codIntroCartera == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGO_EN_TARJETA_ERROR_PAGO_EN_GOSSAN));
         }
     }
@@ -160,7 +160,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
                 sbuild.append("No se ha realizado ningún cargo.");
             }
 
-            param = new HashMap<String, String>();
+            param = new HashMap<>();
             param.put("resumen", sbuild.toString());
             param.put("proceso", "GOSBILLING CARGOS EN TARJETA");
 

@@ -457,8 +457,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                             canceladoCOBusiness.delete(new CanceladoCODTO().setIdObject(deudaCancelada.getId()));
 
                             // caso que sea una amorización o abono
-                            if ((intro.getCodOrigenIntro().intValue() == CodigoProcesoPagoEnum.AMORTIZACION.getId()
-                                    || intro.getCodOrigenIntro().intValue() == CodigoProcesoPagoEnum.ABONO.getId()) && list != null
+                            if ((intro.getCodOrigenIntro().intValue() == CodigoProcesoPagoEnum.AMORTIZACION.getValue()
+                                    || intro.getCodOrigenIntro().intValue() == CodigoProcesoPagoEnum.ABONO.getValue()) && list != null
                                     && list.size() == 2) {
                                 CanceladoCODTO abonoCancelado = list.get(0);
                                 if (abonoCancelado.getCodConcepto() == null
@@ -490,7 +490,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                                     // caso no existe se crea
                                     cartera = new CarteraCODTO();
-                                    if (intro.getCodOrigenIntro().intValue() == CodigoProcesoPagoEnum.AMORTIZACION.getId()
+                                    if (intro.getCodOrigenIntro().intValue() == CodigoProcesoPagoEnum.AMORTIZACION.getValue()
                                             && intro.getCodRefCartera() != null) {
                                         cartera.setId(intro.getCodRefCartera());
                                     } else {
@@ -603,22 +603,22 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.setCodAbonado(null);
             intro.setCodCliente(dto.getCodCliente());
             intro.setCodIncidencia(null);
-            intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.INGRESO_A_CUENTA.getId());
+            intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.INGRESO_A_CUENTA.getValue());
 
             if (dto.getCodProcesoSubtipo() == null) {
-                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TARJETA.getId());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TRANSFERENCIA.getId());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_CHEQUE.getId());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.STRIPE.getId());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getId());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getValue()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getId());
                 } else {
                     throw new ApiException(ClassIdEnum.CLASS_0012, ClassErrorEnum.ERROR_1001);
@@ -717,7 +717,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     CarteraCODTO deudaOriginal = null;
                     Double impDeudaInicial = null;
 
-                    dto.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getId());
+                    dto.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getValue());
 
                     deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dto.getCodIntroCartera()));
 
@@ -950,7 +950,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
 
         intro.setCodRefCartera(cartera.getId());
-        intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.AMORTIZACION.getId());
+        intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.AMORTIZACION.getValue());
         intro.setTipDocum(cartera.getTipDocum());
         intro.setImpDebe(0d);
         // uno de los dos siempre será 0
@@ -1067,7 +1067,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     intro.setCodCabeceraCaja(null);
                     intro.setCodCliente(dto.getCodCliente());
                     intro.setCodIncidencia(null);
-                    intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.REFINANCIACION.getId());
+                    intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.REFINANCIACION.getValue());
                     intro.setCodRemesa(null);
                     intro.setFactura(new FacturaBIDTO());
                     intro.setFecDesaplicacion(null);
@@ -1168,7 +1168,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             return;
         }
 
-        if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_BANCARIO.getId() || dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
+        if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue() || dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getValue()) {
             return;
         }
 
@@ -1222,12 +1222,12 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 invoiceUpdateRequest.setAmount(deuda);
             } else { // Doy la duda por pagada
 
-                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()) {
                     invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.STOP_CLAIM.name());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getValue()) {
                     invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
                     invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.CREDIT_CARD.name());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getValue()) {
                     invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
                     invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.BANK_TRANSFER.name());
                 } else {
@@ -1267,7 +1267,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     @Override
     public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
-        validateFecCargo(dto.getFecCargo(), CodigoProcesoPagoEnum.inverser(dto.getCodProceso()));
+        validateFecCargo(dto.getFecCargo(), CodigoProcesoPagoEnum.fromValue(dto.getCodProceso()));
 
         IntroCarteraCODTO introCarteraReturn = null;
 
@@ -1412,9 +1412,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     avanzarIncidencia(cartera);
 
                     if (dtoSync.getCodProceso() != null //
-                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.PASO_COBROS.getId()//
-                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getId()//
-                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.NO_ESPECIFICADO.getId()) {
+                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.PASO_COBROS.getValue()//
+                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue()//
+                            && dtoSync.getCodProceso().intValue() != CodigoProcesoPagoEnum.NO_ESPECIFICADO.getValue()) {
 
                         comunicacionesBusiness.notificarPago(cartera);
                     }
@@ -1427,7 +1427,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     if (dtoSync.getCodProceso() != null) {
 
-                        switch (CodigoProcesoPagoEnum.inverser(dtoSync.getCodProceso())) {
+                        switch (CodigoProcesoPagoEnum.fromValue(dtoSync.getCodProceso())) {
                             case PASO_COBROS:
                                 log.setTxtOperacion(ILogCCBusiness.OPERACION.PASO_COBRO.name());
                                 break;
@@ -1568,7 +1568,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.setFecIntro(new Date());
         }
 
-        if (dto.getCodProceso() != null && dto.getCodProceso().intValue() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+        if (dto.getCodProceso() != null && dto.getCodProceso().intValue() == CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()) {
             intro.setCodCabeceraCaja(findCabeceraCajaYControlBloqueo());
         } else {
             intro.setCodCabeceraCaja(null);
@@ -1651,7 +1651,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 create = true;
             } else {
                 create = introCarteraCreado.getCodOrigenIntro() != null
-                        && introCarteraCreado.getCodOrigenIntro().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getId();
+                        && introCarteraCreado.getCodOrigenIntro().intValue() != CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue();
             }
 
             if (create) {

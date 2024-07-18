@@ -569,7 +569,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 pago.setImporte(cartera.getImpDebe());
                                 pago.setCodRemesa(remesa.getId());
                                 pago.setCodCliente(cartera.getCodCliente());
-                                pago.setCodProceso(CodigoProcesoPagoEnum.PAGO_BANCARIO.getId());
+                                pago.setCodProceso(CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue());
 
                                 pago.setCodFormaPago(cartera.getIndFormapago());
                                 pago.setTxtFormaPago(cartera.getTxtNumformatopago());

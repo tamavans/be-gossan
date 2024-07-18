@@ -123,7 +123,7 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
     private CodigoProcesoPagoEnum getCodigoProcesoPago() throws BonoSocialException {
         try {
             ParamGSDTO paramGSDTO = paramGSBusiness.obtenerParametro(BONO_SOCIAL_CODIGO_PROCESO_PAGO);
-            return CodigoProcesoPagoEnum.inverser(Integer.valueOf(paramGSDTO.getValor().trim()));
+            return CodigoProcesoPagoEnum.fromValue(Integer.valueOf(paramGSDTO.getValor().trim()));
         } catch (Exception e) {
             logger.info("getCodigoProcesoPago ", e);
             throw new BonoSocialException("Error obteniendo el código de proceso de pago del bono social");

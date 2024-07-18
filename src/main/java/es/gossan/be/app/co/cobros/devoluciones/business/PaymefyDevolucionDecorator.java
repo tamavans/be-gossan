@@ -141,10 +141,10 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
         if (numFactInterno != null) {
             introCartera.addFactura(numFactInterno);
-            introCartera.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PASO_COBROS.getId());
+            introCartera.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PASO_COBROS.getValue());
         } else {
             introCartera.addNumFactura(numFactura); // Uso numFactura ya que podría ser una refinanciación
-            introCartera.setCodOrigenIntro((long) CodigoProcesoPagoEnum.REFINANCIACION.getId());
+            introCartera.setCodOrigenIntro((long) CodigoProcesoPagoEnum.REFINANCIACION.getValue());
         }
 
         listIntroCartera = introCarteraCOBusiness.find(introCartera);

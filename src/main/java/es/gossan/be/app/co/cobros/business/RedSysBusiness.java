@@ -29,12 +29,6 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.redsys.RedSysData;
 import es.gossan.be.app.co.cobros.redsys.RedSysResponseData;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
@@ -51,6 +45,12 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("redSysBusiness")
 @RequestScope
@@ -592,7 +592,7 @@ public class RedSysBusiness implements IRedSysBusiness {
         pago.setCodCliente(cartera.getCodCliente());
         pago.setImporte(cartera.getImpSaldo());
         pago.setRealizaPago(2);
-        pago.setCodProceso(CodigoProcesoPagoEnum.PAGO_TARJETA.getId()); // 3
+        pago.setCodProceso(CodigoProcesoPagoEnum.PAGO_TARJETA.getValue()); // 3
         pago.setCodFormaPago(0l);
         pago.setTxtFormaPago("");
         pago.setFecIntro(new Date());
@@ -767,11 +767,11 @@ public class RedSysBusiness implements IRedSysBusiness {
                 redSysResponse = responseEntity.getBody();
             }
         } catch (Exception e) {
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         if (redSysResponse == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Respuesta de RedSYS no recibida");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Respuesta de RedSYS no recibida");
         }
 
         return redSysResponse;

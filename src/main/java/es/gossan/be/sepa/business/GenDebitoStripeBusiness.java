@@ -236,7 +236,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                                             pago.setImporte(cartera.getImpDebe());
                                             pago.setCodRemesa(remesa.getId());
                                             pago.setCodCliente(cartera.getCodCliente());
-                                            pago.setCodProceso(CodigoProcesoPagoEnum.STRIPE.getId());
+                                            pago.setCodProceso(CodigoProcesoPagoEnum.STRIPE.getValue());
 
                                             pago.setCodFormaPago(cartera.getIndFormapago());
                                             pago.setTxtFormaPago(cartera.getTxtNumformatopago());

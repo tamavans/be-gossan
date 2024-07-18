@@ -119,7 +119,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
         collections.setFecCargo(new Date());
         collections.setFecIntro(new Date());
         collections.setRealizaPago(3);
-        collections.setCodProceso(modoPago.getId());
+        collections.setCodProceso(modoPago.getValue());
         collections.setCodIntroCartera(cartera.getId());
 
         collectionCOBusiness.vfnPagos(collections);
@@ -173,7 +173,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
             DevolucionDTO devolucion;
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
             intro.setFactura(factura);
-            intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PAGO_BANCARIO.getId());
+            intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue());
 
             List<IntroCarteraCODTO> listPagos = introCarteraCOBusiness.find(intro);
 
