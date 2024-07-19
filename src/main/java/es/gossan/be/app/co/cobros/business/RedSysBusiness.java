@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -80,6 +81,9 @@ public class RedSysBusiness implements IRedSysBusiness {
 
     private static final String TYPE_TRANSACTION_DELETE_REFERENCE = "44";
     private static final String ERROR_REFERENCIA_ESTA_DE_BAJA = "SIS0467";
+    private static final String DS_MERCHAN_PARAMETERS = "Ds_MerchantParameters";
+    private static final String DS_SIGNATURE_VERSION = "Ds_SignatureVersion";
+    private static final String DS_SIGNATURE = "Ds_Signature";
 
     private void deleteReference(Long codCliente) throws RuleException, BusinessException, ApiException {
         ClienteCCDTO cliente = null;
@@ -125,8 +129,8 @@ public class RedSysBusiness implements IRedSysBusiness {
         RestResponseDTO restResponse = null;
         RedSysResponseDTO redSysResponse = null;
 
-        if (cliente.getFormapago().getIndTipo() == FormaPagoEnum.TARJETA.getId() && StringUtils.isNotBlank(cliente.getTxtNumformatopago())
-                && cliente.getFecHastaNumFormatoPago() != null) {
+        if (Objects.equals(cliente.getFormapago().getIndTipo(), FormaPagoEnum.TARJETA.getValue())
+                && StringUtils.isNotBlank(cliente.getTxtNumformatopago()) && cliente.getFecHastaNumFormatoPago() != null) {
             pay = this.genDeleteReferenceWithSign(cliente, paramGSBusiness.obtenerValor(FinalParamGSEnum.RED_SYS_ACTION_REST));
             restRequest = new RestRequestDTO(pay.getParams());
 
@@ -208,10 +212,10 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         String jsonBase64 = rsData.get();
         payDTO.setParams(new ArrayList<>(3));
-        payDTO.getParams().add(new ParamDTO("Ds_MerchantParameters", jsonBase64));
+        payDTO.getParams().add(new ParamDTO(DS_MERCHAN_PARAMETERS, jsonBase64));
         pyLog.setTxtEnvio(payDTO.getString());
-        payDTO.getParams().add(new ParamDTO("Ds_SignatureVersion", RedSysData.ALGORITMO));
-        payDTO.getParams().add(new ParamDTO("Ds_Signature", rsData.signature(jsonBase64)));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE_VERSION, RedSysData.ALGORITMO));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE, rsData.signature(jsonBase64)));
 
         payLogCOBusiness.create(pyLog);
 
@@ -224,13 +228,13 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         formaPago = formaPagoCOBusiness.findById(new FormaPagoCODTO(cartera.getIndFormapago()));
 
-        if (formaPago.getIndTipo() == FormaPagoEnum.TARJETA.getId()) {
+        if (Objects.equals(formaPago.getIndTipo(), FormaPagoEnum.TARJETA.getValue())) {
             return cartera.getTxtNumformatopago();
         }
 
         cliente = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
 
-        if (cliente.getFormapago().getIndTipo() == FormaPagoEnum.TARJETA.getId()) {
+        if (Objects.equals(cliente.getFormapago().getIndTipo(), FormaPagoEnum.TARJETA.getValue())) {
             return cliente.getTxtNumformatopago();
         }
 
@@ -289,10 +293,10 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         String jsonBase64 = rsData.get();
         payDTO.setParams(new ArrayList<>(3));
-        payDTO.getParams().add(new ParamDTO("Ds_MerchantParameters", jsonBase64));
+        payDTO.getParams().add(new ParamDTO(DS_MERCHAN_PARAMETERS, jsonBase64));
         pyLog.setTxtEnvio(payDTO.getString());
-        payDTO.getParams().add(new ParamDTO("Ds_SignatureVersion", RedSysData.ALGORITMO));
-        payDTO.getParams().add(new ParamDTO("Ds_Signature", rsData.signature(jsonBase64)));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE_VERSION, RedSysData.ALGORITMO));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE, rsData.signature(jsonBase64)));
 
         payLogCOBusiness.create(pyLog);
 
@@ -357,10 +361,10 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         String jsonBase64 = rsData.get();
         payDTO.setParams(new ArrayList<>(3));
-        payDTO.getParams().add(new ParamDTO("Ds_MerchantParameters", jsonBase64));
+        payDTO.getParams().add(new ParamDTO(DS_MERCHAN_PARAMETERS, jsonBase64));
         pyLog.setTxtEnvio(payDTO.getString());
-        payDTO.getParams().add(new ParamDTO("Ds_SignatureVersion", RedSysData.ALGORITMO));
-        payDTO.getParams().add(new ParamDTO("Ds_Signature", rsData.signature(jsonBase64)));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE_VERSION, RedSysData.ALGORITMO));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE, rsData.signature(jsonBase64)));
 
         payLogCOBusiness.create(pyLog);
 
@@ -432,10 +436,10 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         String jsonBase64 = rsData.get();
         payDTO.setParams(new ArrayList<>(3));
-        payDTO.getParams().add(new ParamDTO("Ds_MerchantParameters", jsonBase64));
+        payDTO.getParams().add(new ParamDTO(DS_MERCHAN_PARAMETERS, jsonBase64));
         pyLog.setTxtEnvio(payDTO.getString());
-        payDTO.getParams().add(new ParamDTO("Ds_SignatureVersion", RedSysData.ALGORITMO));
-        payDTO.getParams().add(new ParamDTO("Ds_Signature", rsData.signature(jsonBase64)));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE_VERSION, RedSysData.ALGORITMO));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE, rsData.signature(jsonBase64)));
 
         payLogCOBusiness.create(pyLog);
 
@@ -519,10 +523,10 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         String jsonBase64 = rsData.get();
         payDTO.setParams(new ArrayList<>(3));
-        payDTO.getParams().add(new ParamDTO("Ds_MerchantParameters", jsonBase64));
+        payDTO.getParams().add(new ParamDTO(DS_MERCHAN_PARAMETERS, jsonBase64));
         pyLog.setTxtEnvio(payDTO.getString());
-        payDTO.getParams().add(new ParamDTO("Ds_SignatureVersion", RedSysData.ALGORITMO));
-        payDTO.getParams().add(new ParamDTO("Ds_Signature", rsData.signature(jsonBase64)));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE_VERSION, RedSysData.ALGORITMO));
+        payDTO.getParams().add(new ParamDTO(DS_SIGNATURE, rsData.signature(jsonBase64)));
 
         payLogCOBusiness.create(pyLog);
 
@@ -717,13 +721,13 @@ public class RedSysBusiness implements IRedSysBusiness {
     }
 
     private static class RestRequestDTO {
-        @JsonProperty("Ds_MerchantParameters")
+        @JsonProperty(DS_MERCHAN_PARAMETERS)
         public String dsMerchantParameters;
 
-        @JsonProperty("Ds_SignatureVersion")
+        @JsonProperty(DS_SIGNATURE_VERSION)
         public String dsSignatureVersion;
 
-        @JsonProperty("Ds_Signature")
+        @JsonProperty(DS_SIGNATURE)
         public String dsSignature;
 
         public RestRequestDTO() {
@@ -732,11 +736,11 @@ public class RedSysBusiness implements IRedSysBusiness {
 
         public RestRequestDTO(List<ParamDTO> param) {
             for (ParamDTO paramLoop : param) {
-                if (paramLoop.getKey().equalsIgnoreCase("Ds_MerchantParameters")) {
+                if (paramLoop.getKey().equalsIgnoreCase(DS_MERCHAN_PARAMETERS)) {
                     dsMerchantParameters = paramLoop.getValue();
-                } else if (paramLoop.getKey().equalsIgnoreCase("Ds_SignatureVersion")) {
+                } else if (paramLoop.getKey().equalsIgnoreCase(DS_SIGNATURE_VERSION)) {
                     dsSignatureVersion = paramLoop.getValue();
-                } else if (paramLoop.getKey().equalsIgnoreCase("Ds_Signature")) {
+                } else if (paramLoop.getKey().equalsIgnoreCase(DS_SIGNATURE)) {
                     dsSignature = paramLoop.getValue();
                 }
             }

@@ -63,7 +63,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
             formaPago = new FormaPagoCODTO();
         }
 
-        formaPago.setIndTipo(FormaPagoEnum.TARJETA.getId());
+        formaPago.setIndTipo(FormaPagoEnum.TARJETA.getValue());
 
         listFormaPago = formaPagoCOBusiness.find(formaPago);
 
