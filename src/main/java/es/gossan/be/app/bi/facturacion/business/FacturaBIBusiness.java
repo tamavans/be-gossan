@@ -1880,7 +1880,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                 if (ele.getIndDesaplicado() == null || ele.getIndDesaplicado().longValue() != 1) {
                                     throw new RuleException(
                                             utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_ABONO_PAGO_PDTE,
-                                                    FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_ABONO_PAGO_PDTE_INTRO_CARTERA_ORIGEN
+                                                    FinalKeyPropertiesEnum.ES_GOSSAN_GOSBILLING_INTRO_CARTERA_ORIGEN
                                                             + CodigoProcesoPagoEnum.fromValue(ele.getCodOrigenIntro().intValue()).getValue()));
                                 }
                             }

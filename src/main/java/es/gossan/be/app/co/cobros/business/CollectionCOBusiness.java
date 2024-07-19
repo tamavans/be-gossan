@@ -24,7 +24,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cajas.business.IOperacionesCajaCOBusiness;
@@ -32,18 +31,9 @@ import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
@@ -81,6 +71,16 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
+import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("collectionCOBusiness")
 @RequestScope
@@ -330,7 +330,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 Long resultado = 0l;
 
                 if (intro.getCodOrigenIntroSubtipo() != null
-                        && intro.getCodOrigenIntroSubtipo() == CodigoProcesoPagoSubTipoEnum.IMPORTE_COBRO_ADICIONAL.getId()) {
+                        && intro.getCodOrigenIntroSubtipo() == CodigoProcesoPagoSubTipoEnum.IMPORTE_COBRO_ADICIONAL.getValue().longValue()) {
 
                     desaplicarPagoActualizarCaja(intro);
 
@@ -607,19 +607,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
             if (dto.getCodProcesoSubtipo() == null) {
                 if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getValue());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TARJETA.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TARJETA.getValue());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TRANSFERENCIA.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TRANSFERENCIA.getValue());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_CHEQUE.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_CHEQUE.getValue());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.STRIPE.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.STRIPE.getValue());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getValue());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getValue()) {
-                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getId());
+                    intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getValue());
                 } else {
                     throw new ApiException(ClassIdEnum.CLASS_0012, ClassErrorEnum.ERROR_1001);
                 }
@@ -645,7 +645,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.setTxtObservaciones(dto.getTxtObservaciones());
             intro.setTxtTitular(dto.getTitular());
 
-            if (intro.getCodOrigenIntroSubtipo().intValue() == CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId()) {
+            if (intro.getCodOrigenIntroSubtipo().intValue() == CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getValue()) {
                 intro.setCodCabeceraCaja(findCabeceraCajaYControlBloqueo());
             } else {
                 intro.setCodCabeceraCaja(null);
@@ -1581,7 +1581,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         intro.setCodRemesa(dto.getCodRemesa());
 
         if (paraImporteAdicional)
-            intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.IMPORTE_COBRO_ADICIONAL.getId());
+            intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.IMPORTE_COBRO_ADICIONAL.getValue());
 
         introCarteraCOBusiness.create(intro);
 
