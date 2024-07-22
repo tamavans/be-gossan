@@ -1714,8 +1714,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             if (dto.getIndPacontable() != null && dto.getIndPacontable().intValue() == 1) {
                 dto.setIndPacontable(2);
             }
-            if (dto.getIndLibroIva() != null && dto.getIndLibroIva().intValue() == EstadoIvaFactura.ENVIADO_SII.getValor()) {
-                dto.setIndLibroIva(EstadoIvaFactura.MODIFICADO_SII.getValor());
+            if (dto.getIndLibroIva() != null && dto.getIndLibroIva().intValue() == EstadoIvaFactura.ENVIADO_SII.getValue()) {
+                dto.setIndLibroIva(EstadoIvaFactura.MODIFICADO_SII.getValue());
             }
             dto.setIndModificada(1);
             doModify(dto);

@@ -28,10 +28,6 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
 import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
@@ -57,15 +53,16 @@ import es.gossan.common.utils.Constantes.Atributos.Telefonia;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("avatelAteneaBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 4719391733548051510L;
 
     private static final Logger logger = Logger.getLogger(AvatelAteneaBusiness.class);
@@ -120,7 +117,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
             saveOrdenId(abonado, phoneTransaction.getTransactionId());
         }
 
-        if (abonado.getLockStatus() != null && abonado.getLockStatus().intValue() == AbonadoLockStatus.MIGRATING.value()) {
+        if (abonado.getLockStatus() != null && abonado.getLockStatus().intValue() == AbonadoLockStatus.MIGRATING.getValue()) {
             migration(abonado, UtilsEnum.instance.limpiarFecha(phoneTransaction.getOperationDate()));
         } else {
             install(abonado, UtilsEnum.instance.limpiarFecha(phoneTransaction.getOperationDate()));
@@ -300,10 +297,8 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
         try {
             AbonadoAtributoCCDTO ordenAttr = abonadoAtributoCCBusiness.findById(
                     new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.Atributos.Telefonia.MOVIL_ORDEN_ID)));
-            if (ordenAttr != null) {
-                if (StringUtils.isNotBlank(ordenAttr.getValue())) {
-                    return Optional.of(ordenAttr.getValue());
-                }
+            if (ordenAttr != null && StringUtils.isNotBlank(ordenAttr.getValue())) {
+                return Optional.of(ordenAttr.getValue());
             }
         } catch (Exception ex) {
             logger.warn(ex.getMessage(), ex);

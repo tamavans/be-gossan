@@ -24,13 +24,7 @@ import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.it.tvup.ITVPlusBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -54,6 +48,12 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaProcessBusiness")
 @RequestScope
@@ -100,9 +100,8 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
                 documento.setBinFichero(Base64.getDecoder().decode(dto.getCertificado()));
                 documento.setDescription("Estado: " + dto.getEstado());
-                documento.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
+                documento.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValue());
                 gestionDocumentalCCBusiness.modify(documento);
-                documento = null;
 
                 // Clausula Comercial
                 ClienteAtributoCCDTO atributo = new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.EMAGINA_CLAUSULA_COMERCIAL));
@@ -136,7 +135,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
                 List<GestionDocumentalCCDTO> list = gestionDocumentalCCBusiness.find(
                         new GestionDocumentalCCDTO().setCodClienteObject(cliente.getCodCliente()).setNameDoc(String.valueOf(dto.getIdDocumento()))
-                                .setTipoObject("VENTA_CONFIRMADA").setIndEstadoObject(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValor()));
+                                .setTipoObject("VENTA_CONFIRMADA").setIndEstadoObject(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValue()));
                 if (list != null && !list.isEmpty()) {
                     documento = list.get(0);
 
@@ -146,10 +145,9 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                     } else {
                         documento.setName("Contracte");
                     }
-                    documento.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
+                    documento.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValue());
                     gestionDocumentalCCBusiness.modify(documento);
                 }
-                list = null;
 
             } else {
                 documento.setDescription("NO ACEPTADO");
@@ -183,7 +181,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
         if (list == null || list.isEmpty()) {
             // configuración de abonado
-            abonado.setTxtTerminal("TVUP " + String.valueOf(basic.getId()));
+            abonado.setTxtTerminal("TVUP " + basic.getId());
             abonado.setFecInstalacion(new Date());
             abonado.setFechaOperacion(new Date());
             List<DireccionClienteCCDTO> direcciones = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(basic,
@@ -235,13 +233,12 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                 dto.setEmail(value.get());
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_TVPLUS_PLAN_FREE);
             if (p == null || StringUtils.isBlank(p.getValor())) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), FinalParamGSEnum.EMAGINA_TVPLUS_PLAN_FREE.name() + " null");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FinalParamGSEnum.EMAGINA_TVPLUS_PLAN_FREE.name() + " null");
             }
             dto.setPlan(p.getValor());
             dto.setUsername(StringUtils.substringAfterLast(UUID.randomUUID().toString(), "-"));
 
             dto = tvplusBusiness.createUser(dto);
-            // dto.setId("a32156498");
             AbonadoAtributoCCDTO atributo = new AbonadoAtributoCCDTO(
                     new AbonadosCCDTO(abonado.getId()).setClienteObject(new ClienteCCDTO(basic.getId())));
             atributo.setAtributo(new AtributosDTO(Constantes.Atributos.TV_PLUS_ID));

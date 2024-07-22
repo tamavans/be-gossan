@@ -28,12 +28,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.pr.business.ISIILogManualPRBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.EstadoIvaFactura;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -60,6 +54,12 @@ import es.gossan.it.aeat.sii.v1_1.EstadoRegistroType;
 import es.gossan.it.aeat.sii.v1_1.RespuestaExpedidaType;
 import es.gossan.it.aeat.sii.v1_1.RespuestaLRFEmitidasType;
 import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.xml.bind.JAXB;
 
 @Component("aeatSIIBusiness")
@@ -100,8 +100,6 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SII_PATH);
             if (param != null && !StringUtils.isBlank(param.getValor()))
                 siiPath = param.getValor();
-            param = null;
-
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -178,7 +176,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
         try (InputStream reader = Files.newInputStream(path)) {
             return JAXB.unmarshal(reader, EnvelopeSII.class);
         } catch (IOException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -325,7 +323,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
             } catch (IOException e1) {
                 logger.error(e1.getMessage());
             }
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -362,14 +360,14 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
             } catch (IOException e1) {
                 logger.error(e.getMessage());
             }
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         try {
             dto.setCodOrigen(codFileRequest);
             siiLogManualPRBusiness.create(dto);
         } catch (RuleException re) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, re);
         }
         return dto;
     }
@@ -383,7 +381,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
                     if (f.getCodigoErrorRegistro() == null || f.getCodigoErrorRegistro().longValue() != ERROR_FACTURA_DUPLICADA) {
                         try {
                             FacturaBIDTO fgos = new FacturaBIDTO();
-                            fgos.setIndLibroIva(EstadoIvaFactura.NO_ENVIADO.getValor());
+                            fgos.setIndLibroIva(EstadoIvaFactura.NO_ENVIADO.getValue());
 
                             // lo intentamos por id
                             try {

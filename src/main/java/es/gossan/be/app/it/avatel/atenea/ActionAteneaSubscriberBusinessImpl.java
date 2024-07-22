@@ -13,10 +13,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
@@ -34,15 +30,16 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.MsisdnObject;
 import es.gossan.it.atenea.model.TransactionIdObject;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("actionAteneaSubscriberBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscriberBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -6173226176675365271L;
 
     @Autowired
@@ -178,7 +175,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadosCCDTO updateSubscriber = new AbonadosCCDTO(subscriber.getId());
-        updateSubscriber.setLockStatus(AbonadoLockStatus.NO_PAYMENT.value());
+        updateSubscriber.setLockStatus(AbonadoLockStatus.NO_PAYMENT.getValue());
         abonadosCCBusiness.lockStatus(updateSubscriber);
 
         try {
@@ -194,7 +191,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         AteneaServiceFactory ateneaService = getAteneaService(subscriber);
 
         AbonadosCCDTO updateSubscriber = new AbonadosCCDTO(subscriber.getId());
-        updateSubscriber.setLockStatus(AbonadoLockStatus.LOST_PHONE.value());
+        updateSubscriber.setLockStatus(AbonadoLockStatus.LOST_PHONE.getValue());
         abonadosCCBusiness.lockStatus(updateSubscriber);
 
         try {
@@ -211,7 +208,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         abonadosCCBusiness.unLockStatus(new AbonadosCCDTO(subscriber.getId()));
 
         try {
-            if (subscriber.getLockStatus() != null && subscriber.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.value()) {
+            if (subscriber.getLockStatus() != null && subscriber.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.getValue()) {
                 ateneaService.createServicesLineService().unlockNonPayment(subscriber.getTxtTerminal());
             } else {
                 ateneaService.createServicesLineService().unLockLost(subscriber.getTxtTerminal());

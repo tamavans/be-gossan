@@ -268,7 +268,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 operacion.setImpOperacion(intro.getImpHaber() != null ? intro.getImpHaber() : intro.getImpDebe());
                 operacion.setCabecera(cabecerasCajaCOBusiness.findById(new CabecerasCajaCODTO(codCabeceraCaja)));
                 operacion.setConcepto(new ConceptosCajaCODTO(OperacionConceptosCajaEnum.ABONO.getValor()));
-                operacion.setIndOperacion(IndOperacionCajaEnum.SALIDA.getValor());
+                operacion.setIndOperacion(IndOperacionCajaEnum.SALIDA.getValue());
                 if (!StringUtils.isBlank(intro.getFactura().getNumFactura())) {
                     operacion.setDescription(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FACTURA_DESAPLICADA)
                             + intro.getFactura().getNumFactura());

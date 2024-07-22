@@ -12,10 +12,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoLockStatus;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
@@ -32,6 +28,10 @@ import es.gossan.it.atenea.model.line.create.CreateAdditionalLine;
 import es.gossan.it.atenea.model.line.create.CreateLine;
 import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
 import es.gossan.it.atenea.service.line.CreateLineService;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("createSubscriberAteneaBusiness")
 @RequestScope
@@ -108,9 +108,9 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
         }
     }
 
-    private AbonadosCCDTO prepareMigrateSubscriber(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+    private AbonadosCCDTO prepareMigrateSubscriber(AbonadosCCDTO subscriber) throws BusinessException {
         AbonadosCCDTO prepareSubscriber = new AbonadosCCDTO(subscriber.getId());
-        prepareSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+        prepareSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.getValue());
         prepareSubscriber.setCodComercial(subscriber.getCodComercial());
         prepareSubscriber.setCodAbonadoPadre(subscriber.getCodAbonadoPadre());
 

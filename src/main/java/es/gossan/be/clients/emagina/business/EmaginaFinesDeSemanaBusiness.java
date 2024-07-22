@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -38,15 +39,9 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IServicioProvisionMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
@@ -69,6 +64,12 @@ import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaFinesDeSemanaBusiness")
 @RequestScope
@@ -123,7 +124,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             List<PeriodosBIDTO> listPeriodos = periodosBIBusiness
                     .obtenerPeriodoActualCiclo(new PeriodosBIDTO().setCodCicloObject(Constantes.CICLO.MENSUAL));
             if (listPeriodos == null || listPeriodos.isEmpty()) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se encuentra periodo!");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se encuentra periodo!");
             }
 
             // preparamos el cargo extra.
@@ -131,9 +132,6 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             cargoContratacion.setConcepto(new ConceptosBIDTO(conceptoCargo));
             cargoContratacion.setPeriodo(listPeriodos.get(0));
             cargoContratacion.setImpCargo(importeServicio);
-            listPeriodos = null;
-            conceptoCargo = null;
-            importeServicio = null;
 
             // recuperar listas de acciones...
             List<AccionesProgramadasPRDTO> listaOff = recuperarAcciones(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA, true);
@@ -204,15 +202,13 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                     }
                 }
             }
-            listaOff = null;
-            mapOn = null;
 
             // 2 Activación ---
             if (listaOn != null && !listaOn.isEmpty()) {
 
                 Map<Long, String> cacheTemplate = new HashMap<>();
                 ServicioProvisionMKDTO fprov = new ServicioProvisionMKDTO();
-                fprov.setProvision(new SistemasProvisionPRDTO(new Long(AbonadoCodProvision.FELIX.value())));
+                fprov.setProvision(new SistemasProvisionPRDTO(new Long(AbonadoCodProvision.FELIX.getValue())));
                 fprov.setFiltroPaquetes(Arrays
                         .stream(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.PAQUETES_FINES_DE_SEMANA))).map(s -> {
                             try {
@@ -242,7 +238,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                         // cargar la plantilla de felix correspondiente al servicio
                         ab = new AbonadosCCDTO();
                         ab.setFpaquetes(fprov.getFiltroPaquetes());
-                        ab.setCodProvision(AbonadoCodProvision.FELIX.value());
+                        ab.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                         ab.setVigente(Boolean.TRUE);
                         ab.setId(dispositivoContratacionDiaria.getCodAbonado());
                         List<AbonadosCCDTO> abList = abonadosCCBusiness.findBasic(ab);
@@ -347,7 +343,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         if (biCli != null && biCli.getIndFacturado() != null && biCli.getIndFacturado().longValue() > 0) {
             GregorianCalendar gc = new GregorianCalendar();
             gc.setTime(cargo.getPeriodo().getFecHasta());
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+            gc.add(Calendar.DAY_OF_YEAR, 1);
             PeriodosBIDTO filtro = new PeriodosBIDTO();
             filtro.setFecDesde(gc.getTime());
             filtro.setCodCiclo(Constantes.CICLO.MENSUAL);
@@ -356,7 +352,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                 filtro = plist.get(0);
                 item.setPeriodo(filtro);
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                         "No se puede realizar la contratación por que hay periodo para el cargo");
             }
         }
@@ -367,7 +363,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
     private List<AccionesProgramadasPRDTO> recuperarAcciones(TipoAccionProgramada tipoAccion, boolean filtroNoEjecutada)
             throws BusinessException, RuleException, ApiException {
         AccionesProgramadasPRDTO filtro = new AccionesProgramadasPRDTO();
-        filtro.setCodProvision(AbonadoCodProvision.FELIX.value());
+        filtro.setCodProvision(AbonadoCodProvision.FELIX.getValue());
         filtro.setFecEjecucion(UtilsEnum.instance.limpiarFecha(new Date()));
         filtro.setIndAccion(tipoAccion.getId());
         if (filtroNoEjecutada)
@@ -375,7 +371,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         return accionesProgramadasPRBusiness.find(filtro);
     }
 
-    private Map<String, AccionesProgramadasPRDTO> mapearAccionesPorONT(List<AccionesProgramadasPRDTO> list) throws BusinessException, RuleException {
+    private Map<String, AccionesProgramadasPRDTO> mapearAccionesPorONT(List<AccionesProgramadasPRDTO> list) {
         if (list != null && !list.isEmpty()) {
             ObjectMapper omap = new ObjectMapper();
             omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -390,7 +386,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                 }
             }, v -> v));
         }
-        return null;
+        return Collections.emptyMap();
     }
 
     @Override
@@ -403,7 +399,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             Map<String, AccionesProgramadasPRDTO> map = null;
 
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
-            accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+            accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
             accion.setFiltrarNoEjecutada(true);
             accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
             accion.setFiltrarMayorfecEjecucion(hoy);
@@ -421,7 +417,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                         if (UtilsEnum.instance.limpiarFecha(d).equals(hoy)) {
 
                             accion = new AccionesProgramadasPRDTO();
-                            accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+                            accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                             accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
                             accion.setFecEjecucion(hoy);
                             accion.setFecIntro(hoy);
@@ -430,11 +426,11 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                             accionesProgramadasPRBusiness.create(accion);
 
                             accion = new AccionesProgramadasPRDTO();
-                            accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+                            accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                             accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getId());
                             GregorianCalendar gc = new GregorianCalendar();
                             gc.setTime(d);
-                            gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+                            gc.add(Calendar.DAY_OF_YEAR, 1);
                             accion.setFecEjecucion(UtilsEnum.instance.limpiarFecha(gc.getTime()));
                             accion.setTxtRequest(omap.writeValueAsString(info.getContrato()));
                             accionesProgramadasPRBusiness.create(accion);
@@ -444,7 +440,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                             Map<Long, String> cacheTemplate = new HashMap<>();
                             ServicioProvisionMKDTO fprov = new ServicioProvisionMKDTO();
-                            fprov.setProvision(new SistemasProvisionPRDTO(new Long(AbonadoCodProvision.FELIX.value())));
+                            fprov.setProvision(new SistemasProvisionPRDTO(new Long(AbonadoCodProvision.FELIX.getValue())));
                             fprov.setFiltroPaquetes(Arrays
                                     .stream(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.PAQUETES_FINES_DE_SEMANA)))
                                     .map(s -> {
@@ -464,7 +460,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                             AbonadosCCDTO ab = new AbonadosCCDTO();
                             ab.setFpaquetes(fprov.getFiltroPaquetes());
-                            ab.setCodProvision(AbonadoCodProvision.FELIX.value());
+                            ab.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                             ab.setVigente(Boolean.TRUE);
                             ab.setId(info.getContrato().getCodAbonado());
 
@@ -495,18 +491,15 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                                     List<PeriodosBIDTO> listPeriodos = periodosBIBusiness
                                             .obtenerPeriodoActualCiclo(new PeriodosBIDTO().setCodCicloObject(Constantes.CICLO.MENSUAL));
                                     if (listPeriodos == null || listPeriodos.isEmpty()) {
-                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se encuentra periodo!");
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se encuentra periodo!");
                                     }
 
                                     CargosBIDTO cargoContratacion = new CargosBIDTO();
                                     cargoContratacion.setConcepto(new ConceptosBIDTO(conceptoCargo));
                                     cargoContratacion.setPeriodo(listPeriodos.get(0));
-                                    listPeriodos = null;
                                     cargoContratacion.setImpCargo(importeServicio);
                                     cargoContratacion.setCodAbonado(info.getContrato().getCodAbonado());
                                     cargoContratacion.setCodCliente(info.getContrato().getCodCliente());
-                                    conceptoCargo = null;
-                                    importeServicio = null;
                                     aplicarCargo(cargoContratacion);
 
                                     // !!!!!!!!!!!!!!!!!!!!!!!!!!! TODO ACtivar provision en felix n
@@ -518,13 +511,13 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                                                             info.getContrato().getSerial(), felixTemplate))
                                                     .run();
                                 } else {
-                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se encuentra la plantilla de felix");
+                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se encuentra la plantilla de felix");
                                 }
                             }
                         } else {
                             if (d.after(hoy)) {
                                 accion = new AccionesProgramadasPRDTO();
-                                accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+                                accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                                 accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
                                 accion.setFecIntro(new Date());
                                 accion.setFecEjecucion(d);
@@ -532,11 +525,11 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                                 accionesProgramadasPRBusiness.create(accion);
 
                                 accion = new AccionesProgramadasPRDTO();
-                                accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+                                accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                                 accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getId());
                                 GregorianCalendar gc = new GregorianCalendar();
                                 gc.setTime(d);
-                                gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+                                gc.add(Calendar.DAY_OF_YEAR, 1);
                                 accion.setFecIntro(new Date());
                                 accion.setFecEjecucion(UtilsEnum.instance.limpiarFecha(gc.getTime()));
                                 accion.setTxtRequest(omap.writeValueAsString(info.getContrato()));
@@ -558,7 +551,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             return;
 
         if (info.getContrato() == null || info.getContrato().getCodCliente() == null || info.getContrato().getCodAbonado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
         }
 
         SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
@@ -570,10 +563,10 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         Date hoy = UtilsEnum.instance.limpiarFecha(new Date());
         GregorianCalendar gc = new GregorianCalendar();
         gc.setTime(hoy);
-        gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+        gc.add(Calendar.DAY_OF_YEAR, 1);
         Date mnyna = gc.getTime();
         AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
-        accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+        accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
         accion.setFiltrarNoEjecutada(true);
         accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
         accion.setFiltrarMayorfecEjecucion(mnyna);
@@ -583,7 +576,6 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         if (list != null && !list.isEmpty()) {
             map = list.stream().collect(Collectors.toMap(k -> sdf.format(k.getFecEjecucion()), v -> v));
         }
-        list = null;
 
         if (map != null && !map.isEmpty()) {
             for (Date d : info.getDias()) {
@@ -594,19 +586,17 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                         // borramos la operacion off
                         accion = new AccionesProgramadasPRDTO();
-                        accion.setCodProvision(AbonadoCodProvision.FELIX.value());
+                        accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                         accion.setFiltrarNoEjecutada(true);
                         accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getId());
                         gc.setTime(d);
-                        gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+                        gc.add(Calendar.DAY_OF_YEAR, 1);
                         accion.setFecEjecucion(UtilsEnum.instance.limpiarFecha(gc.getTime()));
                         accion.setTxtRequest(new StringBuilder().append("%codCliente\":").append(info.getContrato().getCodCliente())
                                 .append(",%codAbonado\":").append(info.getContrato().getCodAbonado()).append("%").toString());
                         list = accionesProgramadasPRBusiness.find(accion);
                         if (list != null && !list.isEmpty())
                             toDel.addAll(list);
-                        list = null;
-                        accion = null;
                     }
                 }
             }
@@ -657,13 +647,12 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             final Date hoy = UtilsEnum.instance.limpiarFecha(new Date());
             GregorianCalendar gc = new GregorianCalendar();
-            gc.set(GregorianCalendar.DAY_OF_MONTH, 1);
+            gc.set(Calendar.DAY_OF_MONTH, 1);
             final Date incioMes = gc.getTime();
-            gc = null;
 
             AbonadosCCDTO filtro = new AbonadosCCDTO();
             filtro.setFpaquetes(pfindesemana);
-            filtro.setCodProvision(AbonadoCodProvision.FELIX.value());
+            filtro.setCodProvision(AbonadoCodProvision.FELIX.getValue());
             filtro.setVigente(Boolean.TRUE);
             filtro.setCliente(cliente);
 
@@ -698,8 +687,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                         // liberamos conexiones.
 
                         AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
-                        accion.setCodProvision(AbonadoCodProvision.FELIX.value());
-                        // accion.setFiltrarNoEjecutada(true);
+                        accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                         accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
                         accion.setFiltrarMayorfecEjecucion(incioMes);
                         accion.setTxtRequest(new StringBuilder().append("%codCliente\":").append(contrato.getContrato().getCodCliente())
@@ -724,7 +712,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
     private void calcularDiasDisponibles(InfoContratacion contrato, final Date hoy) {
         GregorianCalendar gc = new GregorianCalendar();
         gc.setTime(hoy);
-        gc.add(GregorianCalendar.DAY_OF_YEAR, 31);
+        gc.add(Calendar.DAY_OF_YEAR, 31);
         Date maxDate = gc.getTime();
         gc.setTime(hoy);
         Date nextDay = gc.getTime();
@@ -737,7 +725,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             if (Collections.binarySearch(contrato.getDias(), nextDay, comparadorFechas) < 0) {
                 contrato.getDiasDisponibles().add(nextDay);
             }
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 1);
+            gc.add(Calendar.DAY_OF_YEAR, 1);
             nextDay = gc.getTime();
         }
 

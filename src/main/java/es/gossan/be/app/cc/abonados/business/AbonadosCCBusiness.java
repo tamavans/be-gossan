@@ -112,6 +112,7 @@ import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.messages.MessageAbonadoDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.DireccionFormatter;
 import es.gossan.common.utils.formatters.GosFormatter;
@@ -922,7 +923,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             Long domainId = getDao().obtenerDominio(dto);
@@ -1229,12 +1230,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     }
 
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
-     */
     private void actualizarConsumosMinimos(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getConsumosMinimos() != null && !dto.getConsumosMinimos().isEmpty()) {
             for (AbonadoConsumoMinimoCCDTO item : dto.getConsumosMinimos()) {
@@ -1537,7 +1532,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public Date obtenerFecDesdeInicial(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "FAltan parametros - fecdesdeinicial");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros - fecdesdeinicial");
         }
         try {
             return getDao().obtenerFecDesdeInicial(dto);
@@ -1905,7 +1900,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public Long consultaVersionesAbonadoPostFecBaja(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getFecBaja() == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             dto.setFecBaja(UtilsEnum.instance.limpiarFecha(dto.getFecBaja()));
@@ -1919,7 +1914,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     public Long consultaAbonadoVigenteFecBaja(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getId() == null || dto.getFecBaja() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         // la fecha de posicionarse en las 00:00:00
@@ -1936,7 +1931,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     public Long obtenerCodSec(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
@@ -1949,7 +1944,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public List<AbonadosCCDTO> obtenerAbonadosCombo(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
@@ -2200,7 +2195,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public List<AbonadosCCDTO> obtenerHistoricoAbonado(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerHistoricoAbonado(dto);
@@ -2385,7 +2380,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     public Long consultaSecEnBIAbonado(AbonadosCCDTO dto) throws BusinessException {
         Long result = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
@@ -2412,7 +2407,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public List<Long> obtenerTodoServiciosOpcionales(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerTodoServiciosOpcionales(dto);
@@ -2424,7 +2419,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public void actualizarAboandoIPTV(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getCodSec() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             getDao().actualizarAboandoIPTV(dto);
@@ -2453,7 +2448,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     public AbonadosCCDTO getMinimalById(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         if (dto.getCliente() == null) {
@@ -2606,7 +2601,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (dto.getId() == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
         }
-        if (dto.getLockStatus() == null || dto.getLockStatus().intValue() == AbonadoLockStatus.NO_LOCK.value()) {
+        if (dto.getLockStatus() == null || dto.getLockStatus().intValue() == AbonadoLockStatus.NO_LOCK.getValue()) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "lockStatus"));
         }
 
@@ -2616,7 +2611,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
-        if (dto.getLockStatus() != null && dto.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.value()) {
+        if (dto.getLockStatus() != null && dto.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.getValue()) {
             abonadoServicioCCBusiness.eliminarSuspensionesVigenteYFuturas(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId())));
             AbonadoServicioCCDTO suspension = new AbonadoServicioCCDTO(dto);
             suspension.setFecDesde(UtilsEnum.instance.limpiarFecha(new Date()));
@@ -2635,11 +2630,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             AbonadosCCDTO abonadoId = new AbonadosCCDTO(dto.getId());
             AbonadosCCDTO entity = getDao().getMinimalById(abonadoId);
 
-            if (entity.getLockStatus() != null && entity.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.value()) {
+            if (entity.getLockStatus() != null && entity.getLockStatus().intValue() == AbonadoLockStatus.NO_PAYMENT.getValue()) {
                 abonadoServicioCCBusiness.cerrarSuspension(new AbonadoServicioCCDTO(abonadoId));
             }
 
-            entity.setLockStatus(AbonadoLockStatus.NO_LOCK.value());
+            entity.setLockStatus(AbonadoLockStatus.NO_LOCK.getValue());
             getDao().updateLockStatus(dto);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
@@ -2649,11 +2644,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     public void updateMigraManual(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             AbonadosCCDTO subscriberToLock = new AbonadosCCDTO(dto.getId());
-            subscriberToLock.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+            subscriberToLock.setLockStatus(AbonadoLockStatus.MIGRATING.getValue());
             subscriberToLock.setCodComercial(dto.getCodComercial());
             getDao().updateMigraManual(subscriberToLock);
         } catch (Exception e) {

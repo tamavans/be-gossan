@@ -18,23 +18,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
@@ -48,6 +39,15 @@ import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.activation.MimetypesFileTypeMap;
 import jakarta.annotation.PostConstruct;
 
@@ -106,7 +106,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         }
 
         if (dto.getIndEstado() == null) {
-            dto.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
+            dto.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValue());
         }
     }
 
@@ -149,13 +149,13 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     @Override
     public void modificarEstado(GestionDocumentalCCDTO dto) throws BusinessException, ApiException {
         if (dto == null || dto.getId() == null || dto.getIndEstado() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
 
         try {
             getDao().modificarEstado(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
         try {
@@ -167,7 +167,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
             log.setClass(GestionDocumentalCCBusiness.class);
             logCCBusiness.create(log);
         } catch (RuleException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -182,19 +182,19 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         try {
             return getDao().obtenerComboTipos(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public void cambioCliente(GestionDocumentalCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             getDao().cambioCliente(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -205,7 +205,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
      */
     private void validar(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
         if (dto.getCodCliente() == null && dto.getCodCliente().longValue() <= 0) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Falta el código de cliente.");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Falta el código de cliente.");
         }
 
         if (StringUtils.isBlank(dto.getName())) {
@@ -288,7 +288,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                 try {
                     clienteMailBusiness.sendMail(mdto, param, adjunto);
                 } catch (MailGosException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             } else {
                 throw new NotFoundRequestException();
@@ -303,12 +303,12 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     @Override
     public List<GestionDocumentalCCDTO> obtenerDocumentosMigracion(GestionDocumentalCCDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
         try {
             return getDao().obtenerDocumentosMigracion(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

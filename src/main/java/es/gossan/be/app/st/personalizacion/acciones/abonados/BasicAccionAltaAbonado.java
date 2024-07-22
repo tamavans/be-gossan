@@ -12,10 +12,6 @@ import es.gossan.be.app.mk.business.IPaqueteIncidenciaMKBusiness;
 import es.gossan.be.app.sp.data.business.IAsignacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.app.st.personalizacion.acciones.AccionGenericaAbonado;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.abonados.STTipoAccionEnum;
 import es.gossan.common.dto.app.mk.comercial.PaqueteIncidenciaMKDTO;
@@ -28,6 +24,10 @@ import es.gossan.common.dto.app.sp.incidencias.PrioridadesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.ResultadoFinalSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 public abstract class BasicAccionAltaAbonado extends AccionGenericaAbonado {
 
@@ -47,7 +47,7 @@ public abstract class BasicAccionAltaAbonado extends AccionGenericaAbonado {
         logger.debug("Dentro de Accion Alta abonado: " + ((dto.getPaquete() == null) ? "{}" : String.valueOf(dto.getPaquete().getId())));
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null) {
             List<PaqueteIncidenciaMKDTO> list = paqueteIncidenciaMKBusiness
-                    .find(new PaqueteIncidenciaMKDTO().setIdObject(dto.getPaquete().getId()).setIndAccionObject(STTipoAccionEnum.ALTA.getValor()));
+                    .find(new PaqueteIncidenciaMKDTO().setIdObject(dto.getPaquete().getId()).setIndAccionObject(STTipoAccionEnum.ALTA.getValue()));
             logger.debug("busqueda finalizada: " + (list == null ? "{}" : String.valueOf(list.size())));
             if (list != null) {
                 for (PaqueteIncidenciaMKDTO item : list) {
@@ -62,11 +62,12 @@ public abstract class BasicAccionAltaAbonado extends AccionGenericaAbonado {
                     ipasos.setTipo(new TiposSPDTO(item.getCodTipo()));
                     ipasos.setResultadoFinal(new ResultadoFinalSPDTO(item.getCodResultado(), null));
                     if (!StringUtils.isBlank(item.getAsignaciones())) {
-                        ipasos.setAsignaciones(new ArrayList<AsignacionesSPDTO>());
+                        ipasos.setAsignaciones(new ArrayList<>());
                         for (String s : StringUtils.split(item.getAsignaciones(), ",")) {
                             try {
                                 ipasos.getAsignaciones().add(asignacionesSPBusiness.findById(new AsignacionesSPDTO(Long.parseLong(s))));
                             } catch (Exception e) {
+                                // No hacemos nada
                             }
                         }
                     }

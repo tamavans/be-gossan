@@ -2,6 +2,7 @@ package es.gossan.be.clients.avatel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -24,17 +25,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.it.krill.business.IRESTKrillBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.be.app.pr.business.IIPDLogPRBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
@@ -65,6 +59,13 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("horadadaBusiness")
 @RequestScope
@@ -147,8 +148,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         logDTO.setConcepto(StringUtils.trim(dto.getConcepto()));
         logDTO.setEmail(StringUtils.trim(dto.getEmail()));
         logDTO.setIndEstado(IPDEstados.ERROR_CONTRATAR.getValue());
-        // private Long codAccion;
-        // private Long codIncidencia;
 
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IPD_MIN_DIAS);
         diasMin = Integer.parseInt(param.getValor());
@@ -196,7 +195,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
             // Crear incidencia cliente no encontrado...
             IncidenciasPasosSPDTO incidencia = crearIncidencia(cliente, tipoIncidencia, dto, "#Cliente no existe");
             logDTO.setCodIncidencia(incidencia.getIncidencia().getId());
-            incidencia = null;
         } else {
             // 2 validaciones
             if (dto.getFecDesde() == null || dto.getFecHasta() == null || dto.getFecHasta().before(dto.getFecDesde())
@@ -206,9 +204,8 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                     || (dto.getDias() != null && (dto.getDias().intValue() <= 0 || dto.getDias().intValue() > diasMax))) {
                 // Crear inidencia cliente, datos de entrada incorrectos.
                 IncidenciasPasosSPDTO incidencia = crearIncidencia(cliente, tipoIncidencia, dto,
-                        "#Datos Incorrectos \n Rango Contratación [Min: " + String.valueOf(diasMin) + " Max: " + String.valueOf(diasMax) + "]");
+                        "#Datos Incorrectos \n Rango Contratación [Min: " + diasMin + " Max: " + String.valueOf(diasMax) + "]");
                 logDTO.setCodIncidencia(incidencia.getIncidencia().getId());
-                incidencia = null;
             } else {
 
                 // actualizar cliente
@@ -256,7 +253,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                                 .append(" - ").append(sdf.format(item.getFecHasta())).append("]").append("\n");
                     IncidenciasPasosSPDTO incidencia = crearIncidencia(cliente, tipoIncidencia, dto, sbuild.toString());
                     logDTO.setCodIncidencia(incidencia.getIncidencia().getId());
-                    incidencia = null;
                 } else {
                     // 5 validamos que el cliente exista en krill
                     KrillCustomerDTO kcustomer = null;
@@ -269,7 +265,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                         // error no existe krill
                         IncidenciasPasosSPDTO incidencia = crearIncidencia(cliente, tipoIncidencia, dto, "#Cliente no existe en Krill");
                         logDTO.setCodIncidencia(incidencia.getIncidencia().getId());
-                        incidencia = null;
                     } else {
                         if (kcustomer.getCpes() != null && kcustomer.getCpes().size() == 1) {
                             KrillCPEDTO kcpe = kcustomer.getCpes().get(0);
@@ -278,7 +273,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                             if (kcpe.getCpe() != null && kcpe.getCpe().isActive() && kcpe.getCpe().getExpiration_date() != null) {
                                 GregorianCalendar fhasta = new GregorianCalendar();
                                 fhasta.setTime(kcpe.getCpe().getExpiration_date());
-                                fhasta.add(GregorianCalendar.DAY_OF_YEAR, 1);
+                                fhasta.add(Calendar.DAY_OF_YEAR, 1);
                                 if (UtilsEnum.instance.equalsObject(fhasta.getTime(), dto.getFecDesde())) {
                                     kcpe.getCpe().setExpiration_date(dto.getFecHasta());
                                     krillBusiness.updateCPE(kcpe);
@@ -288,7 +283,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                             if (!ampliacion) {
                                 // 7 Programar la tarea
                                 AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
-                                accion.setCodProvision(AbonadoCodProvision.KRILL.value());
+                                accion.setCodProvision(AbonadoCodProvision.KRILL.getValue());
                                 accion.setFecEjecucion(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
                                 accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getId());
                                 accion.setIndAjuste(0);
@@ -301,7 +296,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                                 try {
                                     accion.setTxtRequest(mapper.writeValueAsString(jsonMap));
                                 } catch (JsonProcessingException e) {
-                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                 }
                                 accion = accionesProgramadasPRBusiness.create(accion);
 
@@ -320,7 +315,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                             // error varios cpes o sin cpes
                             IncidenciasPasosSPDTO incidencia = crearIncidencia(cliente, tipoIncidencia, dto, "#Varios CPE");
                             logDTO.setCodIncidencia(incidencia.getIncidencia().getId());
-                            incidencia = null;
                         }
                     }
 
@@ -339,7 +333,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IPD_COD_CONCEPTO);
         final Long codConcepto = Long.parseLong(param.getValor());
-        param = null;
 
         FacturaConceptoBIDTO concepto = new FacturaConceptoBIDTO();
         concepto.setCodConcepto(codConcepto);
@@ -348,7 +341,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         } else {
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IPD_DESC_CONCEPTO);
             concepto.setDesConcepto(param.getValor());
-            param = null;
         }
 
         concepto.setDesConcepto(
@@ -366,12 +358,12 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         fd.setFecVencimiento(new Date());
         fd.setFecEmision(new Date());
         fd.setModoFactura(ModoFacturaEnum.INMEDIATA.getValue());
-        List<FacturaConceptoBIDTO> c = new ArrayList<FacturaConceptoBIDTO>();
+        List<FacturaConceptoBIDTO> c = new ArrayList<>();
         concepto.setFactura(fd);
         concepto.setNumUnidades(1d);
         concepto.setImpConcepto(dto.getImporte() / 1.21);
         c.add(concepto);
-        idFactura = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
+        idFactura = facturaBIBusiness.crearFactura(bcliente, fd, c, ILogCCBusiness.OPERACION.CREAR_FACTURA);
         if (idFactura != null) {
             try {
                 UtilsEnum.instance.sleep(500);
@@ -389,7 +381,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
         IncidenciasPasosSPDTO dto = new IncidenciasPasosSPDTO();
         dto.setIncidencia(new IncidenciasSPDTO());
-        dto.setAsignaciones(new ArrayList<AsignacionesSPDTO>(incidenciaTipo.getAsignaciones()));
+        dto.setAsignaciones(new ArrayList<>(incidenciaTipo.getAsignaciones()));
         dto.setEstado(new EstadosSPDTO(EstadosSPEnum.INICIAL.getValue()));
         dto.setTipo(incidenciaTipo.getTipo());
         dto.setTrabajo(incidenciaTipo.getTrabajo());
@@ -424,7 +416,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         ParamGSDTO param = null;
         // Recuperar el listado de operaciones
         AccionesProgramadasPRDTO filter = new AccionesProgramadasPRDTO();
-        filter.setCodProvision(AbonadoCodProvision.KRILL.value());
+        filter.setCodProvision(AbonadoCodProvision.KRILL.getValue());
         filter.setFecEjecucion(UtilsEnum.instance.limpiarFecha(new Date()));
         filter.setFiltrarNoEjecutada(Boolean.TRUE);
         List<AccionesProgramadasPRDTO> list = accionesProgramadasPRBusiness.find(filter);
@@ -460,7 +452,6 @@ public class HoradadaBusiness implements IHoradadaBusiness {
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IPD_PROFILE);
             profile = param.getValor();
-            param = null;
 
             for (AccionesProgramadasPRDTO accion : list) {
                 accion.setIndError(EstadosAccionesProgramadas.ERROR.getValue());
@@ -497,7 +488,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                         }
                         try {
                             crearIncidencia(cliente, tipoIncidencia, null,
-                                    "#Error al activar CPE, comunicación con krill.\nCódigo acción: " + String.valueOf(accion.getId()));
+                                    "#Error al activar CPE, comunicación con krill.\nCódigo acción: " + accion.getId());
                         } catch (Exception e) {
                             logger.error(e.getMessage(), e);
                         }
@@ -508,8 +499,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                         cliente = new ClienteCCDTO(((Integer) jsonMap.get(JSON_COD_CLIENTE)).longValue());
                     }
                     try {
-                        crearIncidencia(cliente, tipoIncidencia, null,
-                                "#Error al activar CPE, no encontrado.\nCódigo acción: " + String.valueOf(accion.getId()));
+                        crearIncidencia(cliente, tipoIncidencia, null, "#Error al activar CPE, no encontrado.\nCódigo acción: " + accion.getId());
                     } catch (Exception e) {
                         logger.error(e.getMessage(), e);
                     }

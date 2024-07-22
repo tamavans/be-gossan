@@ -29,12 +29,6 @@ import es.gossan.be.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.it.vidsigner.connector.VIDsignerConnector;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
@@ -58,6 +52,12 @@ import es.gossan.it.vidsigner.client.model.SignatureTypeEnum;
 import es.gossan.it.vidsigner.client.model.SignerDTO;
 import es.gossan.it.vidsigner.client.model.TypeOfIdEnum;
 import es.gossan.it.vidsigner.client.model.VisibleDTO;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 
 @Component("vIDsignerBusiness")
@@ -282,11 +282,11 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
             });
         } catch (es.gossan.it.rest.client.ApiException ae) {
             if (ae.getCode() != 404) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                         StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return listDevice;
@@ -302,10 +302,10 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
 
             return documentsApi.documentsPost(document).getDocGUI();
         } catch (es.gossan.it.rest.client.ApiException ae) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -318,10 +318,10 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
                 signedDocumentsApi.signedDocumentsDelete(docGUI);
             }
         } catch (es.gossan.it.rest.client.ApiException ae) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -336,11 +336,11 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
                 LOGGER.warn(String.format("DocGUI: %s", docGUI));
                 LOGGER.warn(ae.getMessage());
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                         StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return null;
@@ -357,11 +357,11 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
                 LOGGER.warn(String.format("DocGUI: %s", docGUI));
                 LOGGER.warn(ae.getMessage());
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                         StringUtils.isNotBlank(ae.getResponseBody()) ? ae.getResponseBody() : ae.getMessage());
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return null;
@@ -380,7 +380,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
 
             return listItem;
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ERROR_NO_ACTIVO);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ERROR_NO_ACTIVO);
         }
     }
 
@@ -389,7 +389,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         if (activo) {
             sign(streamContrato, codCliente, null, SignatureTypeEnum.BIO, deviceName);
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ERROR_NO_ACTIVO);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ERROR_NO_ACTIVO);
         }
     }
 
@@ -399,7 +399,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         if (activo) {
             sign(streamContrato, codCliente, codAbonado, SignatureTypeEnum.BIO, deviceName);
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ERROR_NO_ACTIVO);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ERROR_NO_ACTIVO);
         }
     }
 
@@ -408,7 +408,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         if (activo) {
             sign(streamContrato, codCliente, null, SignatureTypeEnum.EMAIL_AND_SMS, null);
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ERROR_NO_ACTIVO);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ERROR_NO_ACTIVO);
         }
     }
 
@@ -417,7 +417,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         if (activo) {
             sign(streamContrato, codCliente, codAbonado, SignatureTypeEnum.EMAIL_AND_SMS, null);
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ERROR_NO_ACTIVO);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ERROR_NO_ACTIVO);
         }
     }
 
@@ -562,7 +562,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
                 updateDocument(docGUI);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ERROR_NO_ACTIVO);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ERROR_NO_ACTIVO);
         }
     }
 
@@ -573,7 +573,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         List<GestionDocumentalCCDTO> listGestionDocumental = null;
 
         gestionDocumental.setExternalId(PRE_EXTERNAL_ID + docGUI);
-        gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValor());
+        gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValue());
 
         listGestionDocumental = gestionDocumentalCCBusiness.find(gestionDocumental);
 
@@ -588,7 +588,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
 
             // Establezco el fichero asociado al contrato
             gestionDocumental.setFecFichero(new Date());
-            gestionDocumental.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValor());
+            gestionDocumental.setIndEstado(EstadosDocumentoEnum.ACTIVO.getValue());
 
             if (document != null) {
                 gestionDocumental.setBinFichero(Base64.getDecoder().decode(document.getDocContent()));
@@ -624,7 +624,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
         gestionDocumental.setCodCliente(codCliente);
         gestionDocumental.setCodAbonado(codAbonado);
         gestionDocumental.setFecFichero(new Date());
-        gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValor());
+        gestionDocumental.setIndEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValue());
 
         splitName = fileName.split("\\.");
 
