@@ -377,7 +377,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             } else {
                 boolean esDireccionInstalacion = false;
                 List<DireccionClienteCCDTO> listInstalacion = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(dto.getCliente(),
-                        new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()))));
+                        new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()))));
                 if (listInstalacion != null && !listInstalacion.isEmpty()) {
                     for (DireccionClienteCCDTO dc : listInstalacion) {
                         if (dc.getDireccion().getId().equals(dto.getDireccion().getId())) {
@@ -391,7 +391,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
         } else {
             ClienteCCDTO filtro = new ClienteCCDTO(dto.getCliente().getId());
-            filtro.setTipoDireccion((int) TipoDireccionEnum.INSTALACION.getValor());
+            filtro.setTipoDireccion(TipoDireccionEnum.INSTALACION.getValue().intValue());
             DireccionCCDTO direccionInstalacion = direccionCCBusiness.obtenerDireccionCliente(filtro);
             dto.setDireccion(direccionInstalacion);
         }
@@ -662,7 +662,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 // La dirección será actualizada sólo si no es la misma que la del cliente, si es la misma se mantiene.
                 boolean esDireccionInstalacion = false;
                 List<DireccionClienteCCDTO> listInstalacion = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(dto.getCliente(),
-                        new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()))));
+                        new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()))));
                 if (listInstalacion != null && !listInstalacion.isEmpty()) {
                     for (DireccionClienteCCDTO dc : listInstalacion) {
                         if (dc.getDireccion().getId().equals(dto.getDireccion().getId())) {

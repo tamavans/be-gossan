@@ -171,7 +171,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             } else {
                 DireccionClienteCCDTO dirCli = new DireccionClienteCCDTO();
                 dirCli.setDireccion(new DireccionCCDTO());
-                dirCli.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()));
+                dirCli.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()));
                 dirCli.setCliente(i.getIncidencia().getCliente());
                 List<DireccionClienteCCDTO> listDir = direccionClienteCCBusiness.find(dirCli);
                 if (listDir != null && !listDir.isEmpty()) {

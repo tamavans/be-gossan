@@ -105,7 +105,7 @@ public enum LuceneParserCustomer {
     private void addAddress(ClienteCCDTO customer, Document document) {
         if (customer.getDirecciones() != null && !customer.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO dircli : customer.getDirecciones()) {
-                if (dircli.getDireccion().getTipoDireccion().getId() == TipoDireccionEnum.INSTALACION.getValor()) {
+                if (dircli.getDireccion().getTipoDireccion().getId() == TipoDireccionEnum.INSTALACION.getValue()) {
                     document.add(new TextField(GosLuCliente.CALLE.getValue(),
                             !StringUtils.isBlank(dircli.getDireccion().getTxtFormatoCalle()) ? dircli.getDireccion().getTxtFormatoCalle() : "",
                             Field.Store.YES));

@@ -24,7 +24,6 @@ import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.be.test.utils.ClienteTestHelper;
 import es.gossan.be.test.utils.DireccionesTestHelper;
 import es.gossan.be.test.utils.UserTestHelper;
@@ -51,6 +50,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ValidarClienteCCBusinessTest {
@@ -685,7 +685,7 @@ public class ValidarClienteCCBusinessTest {
         dto.setId(1l);
         dto.setCodPassToken(System.currentTimeMillis());
         lenient().when(contextApp.getUser()).thenReturn(UserTestHelper.build.user());
-        doThrow(new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Failed UserIntranet")).when(userIntranetBusiness)
+        doThrow(new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Failed UserIntranet")).when(userIntranetBusiness)
                 .checkForUpdate(any(UserIntranetDTO.class), any(UserIntranetDTO.class));
 
         // when

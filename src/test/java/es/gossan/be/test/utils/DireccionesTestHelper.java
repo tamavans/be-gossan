@@ -24,7 +24,7 @@ public enum DireccionesTestHelper {
         DireccionCCDTO direccion = new DireccionCCDTO();
         direccion.setCodPostal("11111");
 
-        direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValor()));
+        direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValue()));
 
         direccion.setLocalidad(new LocalidadGEDTO(ID_LOC));
         direccion.getLocalidad().setName(UUID.randomUUID().toString().substring(0, 30));

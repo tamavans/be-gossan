@@ -341,9 +341,9 @@ public class ConfigureClienteCCBusinessTest {
         final ClienteCCDTO dto = new ClienteCCDTO();
         dto.setId(CUSTOMER_ID);
         final DireccionCCDTO dirFacturacion = new DireccionCCDTO(56l);
-        dirFacturacion.setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValor()));
+        dirFacturacion.setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValue()));
         final DireccionCCDTO dirInstalacion = new DireccionCCDTO(34l);
-        dirInstalacion.setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()));
+        dirInstalacion.setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()));
 
         dto.setDirecciones(java.util.Arrays.asList(new DireccionClienteCCDTO(dto, dirFacturacion), new DireccionClienteCCDTO(dto, dirInstalacion)));
 

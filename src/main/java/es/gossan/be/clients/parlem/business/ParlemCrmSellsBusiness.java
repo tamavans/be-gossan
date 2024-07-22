@@ -25,10 +25,6 @@ import es.gossan.be.clients.parlem.dto.crm.Contract;
 import es.gossan.be.clients.parlem.dto.crm.ContractProduct;
 import es.gossan.be.clients.parlem.dto.crm.ContractRate;
 import es.gossan.be.clients.parlem.dto.crm.Customer;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.CatImpositivaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
@@ -59,6 +55,10 @@ import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.utils.Constantes.Atributos;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("parlemCrmSellsBusiness")
 @RequestScope
@@ -378,7 +378,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
 
         if (address != null) {
             direccion.setTxtCalle(address.getStreet());
-            direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValor()));
+            direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValue()));
             direccion.setTipoCalle(new TipoCalleCCDTO(TIPO_CALLE_ID));
             direccion.setLocalidad(createLocalidad(address));
             direccion.setCodPostal(address.getPostalCode());

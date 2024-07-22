@@ -1,6 +1,7 @@
 package es.gossan.be.app.cc.clientes.business;
 
 import java.util.Date;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,12 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.TipoHerenciaClienteEnum;
@@ -26,6 +22,11 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component
 @RequestScope
@@ -50,13 +51,13 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
                 try {
                     dto.setId(clienteCCDAO.nextId());
                 } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             } else {
                 try {
                     dto.setId(clienteCCDAO.secuenceId());
                 } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             }
         }
@@ -71,7 +72,7 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
             dto.setIndFacturable(1);
         }
 
-        if (dto.getCodTipcliente() == null || dto.getCodTipcliente() != TipoHerenciaClienteEnum.CON_HIJOS.getValue()) {
+        if (dto.getCodTipcliente() == null || !Objects.equals(dto.getCodTipcliente(), TipoHerenciaClienteEnum.CON_HIJOS.getValue())) {
             dto.setCodTipcliente(TipoHerenciaClienteEnum.SIN_HIJOS.getValue());
         }
 
@@ -117,7 +118,7 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
         }
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
-                if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
+                if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValue()) {
                     dto.setDireccion(item.getDireccion());
                 }
             }

@@ -412,7 +412,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         if (dto.getDireccion() == null) {
             Optional<DireccionClienteCCDTO> direccionFacturacionCliente = dto.getDirecciones().stream().filter(direccionCliente -> direccionCliente
-                    .getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()).findFirst();
+                    .getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValue()).findFirst();
 
             if (direccionFacturacionCliente.isPresent()) {
                 dto.setDireccion(direccionFacturacionCliente.get().getDireccion());
@@ -520,7 +520,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                                     new Exception("Faltan datos de la dirección para poder eliminar el registro."));
                         } else {
-                            if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
+                            if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValue()) {
                                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DIR_ERASABLE));
                             } else {
                                 direccionClienteCCBusiness.delete(item);
@@ -1241,11 +1241,11 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         dto.setIndFacturable(1);
 
         dto.setDirecciones(new ArrayList<>());
-        dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValor(), null));
+        dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValue(), null));
         dto.getDirecciones().add(new DireccionClienteCCDTO(dto, dto.getDireccion()));
         dto.setDireccion(UtilsEnum.instance.clone(dto.getDireccion()));
         dto.getDireccion().setId(null);
-        dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor(), null));
+        dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue(), null));
         dto.getDirecciones().add(new DireccionClienteCCDTO(dto, dto.getDireccion()));
         dto.setCodSec(null);
         /*

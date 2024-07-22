@@ -25,15 +25,9 @@ import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.it.tvup.ITVPlusBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -56,6 +50,12 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaNadal21Business")
 @RequestScope
@@ -110,7 +110,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
             abonado.setFecInstalacion(now);
             abonado.setFechaOperacion(now);
             List<DireccionClienteCCDTO> direcciones = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(cliente,
-                    new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()))));
+                    new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()))));
             abonado.setDireccion(direcciones.get(0).getDireccion());
             abonado.setCiclo(cliente.getCiclo());
             abonado.setHistorico(false);
@@ -128,7 +128,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
 
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_TV_PREMIUM);
             if (p == null || StringUtils.isBlank(p.getValor())) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), FinalParamGSEnum.EMAGINA_TV_PREMIUM.name() + " null");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, FinalParamGSEnum.EMAGINA_TV_PREMIUM.name() + " null");
             }
 
             UserTVPlusDTO userTvPlus = createUserTVPlus(cliente, abonado, p.getValor());
@@ -211,28 +211,27 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                 || abonado.getPaquete().getId() == null//
                 || !abonado.getPaquete().getId().equals(Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21)) {
 
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "El abonado " + abonado.getId() + " no tiene el paquete " + Constantes.Packages.Emagina.EMAGINA_PROMO_TV_NADAL_21);
         }
 
         abonado.setAtributos(abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(abonado)));
 
         if (!abonado.getAttributeMap().containsKey(Constantes.Atributos.TV_PLUS_ID)) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "El abonado " + abonado.getId() + " no tiene el atributo " + Constantes.Atributos.TV_PLUS_ID);
         }
 
         Date now = UtilsEnum.instance.limpiarFecha(new Date());
 
         if (abonado.getFecBaja() != null && !now.before(abonado.getFecBaja())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El abonado " + abonado.getId() + " está en baja");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El abonado " + abonado.getId() + " está en baja");
         }
 
         abonado.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(abonado)));
 
         if (abonado.getServicios() == null || abonado.getServicios().isEmpty()) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "El abonado " + abonado.getId() + " no tiene servicios opcionales");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El abonado " + abonado.getId() + " no tiene servicios opcionales");
         }
 
         AbonadoServicioCCDTO abonadoServicioEmaginaTvFree = null;
@@ -247,7 +246,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
         }
 
         if (abonadoServicioEmaginaTvPremiumPromo == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "El abonado " + abonado.getId() + " no tiene el servicio " + Constantes.Services.Emagina.EMAGINA_TV_PREMIUM_PROMO);
         }
 
@@ -268,8 +267,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
 
         ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EMAGINA_TV_FREE);
         if (p == null || StringUtils.isBlank(p.getValor())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "El parámetro " + FinalParamGSEnum.EMAGINA_TV_FREE.name() + " es nulo");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El parámetro " + FinalParamGSEnum.EMAGINA_TV_FREE.name() + " es nulo");
         }
 
         UserTVPlusDTO userTvPlus = createUserTVPlus(cliente, abonado, p.getValor());

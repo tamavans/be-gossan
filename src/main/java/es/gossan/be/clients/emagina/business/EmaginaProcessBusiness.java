@@ -185,7 +185,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
             abonado.setFecInstalacion(new Date());
             abonado.setFechaOperacion(new Date());
             List<DireccionClienteCCDTO> direcciones = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(basic,
-                    new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor()))));
+                    new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()))));
             abonado.setDireccion(direcciones.get(0).getDireccion());
             abonado.setCiclo(basic.getCiclo());
             abonado.setHistorico(false);
@@ -213,7 +213,6 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
             UserTVPlusDTO dto = new UserTVPlusDTO();
 
-            dto = new UserTVPlusDTO();
             dto.setName(basic.getName());
             dto.setDni(basic.getTxtIndfiscal());
             dto.setCity(abonado.getDireccion().getLocalidad().getName());

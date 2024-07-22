@@ -22,12 +22,6 @@ import es.gossan.be.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO;
 import es.gossan.be.clients.parlem.dto.PimClient;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -50,15 +44,18 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.utils.Constantes;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("parlemPIMBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ParlemPimBusiness implements IParlemPIMBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 8338726470785593573L;
 
     private static Logger logger = Logger.getLogger(ParlemPimBusiness.class);
@@ -91,7 +88,7 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_CAMBIOS_PIM_COD_PAQUETE);
 
         if (param == null || StringUtils.isBlank(param.getValor())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "Parámetro " + FinalParamGSEnum.PARLEM_CAMBIOS_PIM_COD_PAQUETE.name() + " no configurado");
         }
 
@@ -100,7 +97,7 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_CAMBIOS_PIM_COD_MOTIVO_OPERACION_BAJA);
 
         if (param == null || StringUtils.isBlank(param.getValor())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "Parámetro " + FinalParamGSEnum.PARLEM_CAMBIOS_PIM_COD_MOTIVO_OPERACION_BAJA.name() + " no configurado");
         }
 
@@ -342,11 +339,11 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
      */
     private DireccionCCDTO direccionCliente(ClienteCCDTO cliente, TipoDireccionEnum tipoDireccion) {
         DireccionCCDTO direccion = new DireccionCCDTO();
-        direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValor()));
+        direccion.setTipoDireccion(new TipoDireccionCCDTO(tipoDireccion.getValue()));
 
         if (cliente.getDirecciones() != null) {
             for (DireccionClienteCCDTO direccionClienteLoop : cliente.getDirecciones()) {
-                if (direccionClienteLoop.getDireccion().getTipoCalle().getId().equals(tipoDireccion.getValor())) {
+                if (direccionClienteLoop.getDireccion().getTipoCalle().getId().equals(tipoDireccion.getValue())) {
                     direccion = direccionClienteLoop.getDireccion();
                     break;
                 }

@@ -18,14 +18,7 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
@@ -43,6 +36,13 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.common.utils.validate.ValidateCIFNIF;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component
 @RequestScope
@@ -88,7 +88,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
                 try {
                     count = clienteCCDAO.existe(new ClienteCCDTO(dto.getId()));
                 } catch (Exception ex) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
                 }
                 if (count != null && count.intValue() > 0) {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_COD_YA_EXISTE));
@@ -256,10 +256,10 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
             for (DireccionClienteCCDTO dir : dto.getDirecciones()) {
                 checkRerquiredAddressField(dir);
 
-                if (!encontradoFacturacion && TipoDireccionEnum.FACTURACION.getValor() == dir.getDireccion().getTipoDireccion().getId().longValue()) {
+                if (!encontradoFacturacion && TipoDireccionEnum.FACTURACION.getValue() == dir.getDireccion().getTipoDireccion().getId().longValue()) {
                     encontradoFacturacion = true;
                 }
-                if (!encontradoInstalacion && TipoDireccionEnum.INSTALACION.getValor() == dir.getDireccion().getTipoDireccion().getId().longValue()) {
+                if (!encontradoInstalacion && TipoDireccionEnum.INSTALACION.getValue() == dir.getDireccion().getTipoDireccion().getId().longValue()) {
                     encontradoInstalacion = true;
                 }
 
