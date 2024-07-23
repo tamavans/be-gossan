@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
@@ -22,19 +23,11 @@ import es.gossan.be.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.excel.IExcelFacade;
 import es.gossan.be.excel.ParserResultadosQueryToLibroExcelDTOEnum;
 import es.gossan.be.excel.dto.LibroExcelDTO;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
 import es.gossan.common.dto.app.ge.query.ParserQueryEnum;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
@@ -53,14 +46,20 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.excel.exception.ExcelException;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("queryGEBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMapper> implements IQueryGEBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = 4903082348830910277L;
 
     private static final int MAX_LENGTH_NAME = 200;
@@ -176,10 +175,10 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         // Sólo permitimos SELECT
         ClaseQueryEnum clase = ParserQueryEnum.instance.getClaseQuery(dto.getTxtQuery());
         if (clase != null) {
-            dto.setCodClase(clase.getValor());
+            dto.setCodClase(clase.getValue());
         }
 
-        if (dto.getCodClase() == null || dto.getCodClase() != ClaseQueryEnum.SELECT.getValor()) {
+        if (dto.getCodClase() == null || !Objects.equals(dto.getCodClase(), ClaseQueryEnum.SELECT.getValue())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_QUERY_VALIDAR_NO_SELECT));
         }
 
@@ -199,7 +198,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
                 try {
                     dto.setCodOrden(getDao().obtenerOrdenMaximo(dto));
                 } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             }
 
@@ -228,7 +227,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         try {
             return getDao().permisosQuerys();
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -272,7 +271,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
             LibroExcelDTO librosExcel = ParserResultadosQueryToLibroExcelDTOEnum.INSTANCE.toLibroExcelDTO(results);
             return excelFacade.exportarExcel(librosExcel);
         } catch (ExcelException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

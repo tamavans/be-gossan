@@ -75,7 +75,7 @@ public class QueryExecute {
             queryInfo = new QueryInfoDTO();
             queryInfo.setDatos(null);
 
-            if (query.getCodClase() != null && query.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValor()) {
+            if (query.getCodClase() != null && query.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValue()) {
                 if (!StringUtils.isBlank(query.getTxtField())) {
                     values = new ArrayList<>();
 
@@ -135,13 +135,13 @@ public class QueryExecute {
 
                     rowCount = namedParameterJdbcTemplate.update(query.getTxtQuery(), mapSqlParamSource);
 
-                    if (query.getCodClase().intValue() == ClaseQueryEnum.INSERT.getValor()) {
+                    if (query.getCodClase().intValue() == ClaseQueryEnum.INSERT.getValue()) {
                         queryInfo.setMsg(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_INSERT, String.valueOf(rowCount)));
                     } else {
-                        if (query.getCodClase().intValue() == ClaseQueryEnum.UPDATE.getValor()) {
+                        if (query.getCodClase().intValue() == ClaseQueryEnum.UPDATE.getValue()) {
                             queryInfo.setMsg(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_UPDATE, String.valueOf(rowCount)));
                         } else {
-                            if (query.getCodClase().intValue() == ClaseQueryEnum.DELETE.getValor()) {
+                            if (query.getCodClase().intValue() == ClaseQueryEnum.DELETE.getValue()) {
                                 queryInfo.setMsg(
                                         utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_DELETE, String.valueOf(rowCount)));
                             }
@@ -182,7 +182,7 @@ public class QueryExecute {
             queryInfo = new QueryInfoDTO();
             queryInfo.setDatos(null);
 
-            if (query.getCodClase() != null && query.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValor()) {
+            if (query.getCodClase() != null && query.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValue()) {
                 if (!StringUtils.isBlank(query.getTxtField())) {
                     values = new ArrayList<>();
 
@@ -258,13 +258,13 @@ public class QueryExecute {
 
                     rowCount = ps.executeUpdate();
 
-                    if (query.getCodClase().intValue() == ClaseQueryEnum.INSERT.getValor()) {
+                    if (query.getCodClase().intValue() == ClaseQueryEnum.INSERT.getValue()) {
                         queryInfo.setMsg(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_INSERT, String.valueOf(rowCount)));
                     } else {
-                        if (query.getCodClase().intValue() == ClaseQueryEnum.UPDATE.getValor()) {
+                        if (query.getCodClase().intValue() == ClaseQueryEnum.UPDATE.getValue()) {
                             queryInfo.setMsg(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_UPDATE, String.valueOf(rowCount)));
                         } else {
-                            if (query.getCodClase().intValue() == ClaseQueryEnum.DELETE.getValor()) {
+                            if (query.getCodClase().intValue() == ClaseQueryEnum.DELETE.getValue()) {
                                 queryInfo.setMsg(
                                         utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_DELETE, String.valueOf(rowCount)));
                             }
