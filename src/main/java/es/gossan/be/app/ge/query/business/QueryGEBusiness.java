@@ -193,7 +193,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         }
 
         // Seteamos valores por defecto
-        if (dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()) {
+        if (dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValue()) {
             if (dto.getCodOrden() == null) {
                 try {
                     dto.setCodOrden(getDao().obtenerOrdenMaximo(dto));
@@ -217,7 +217,7 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         super.securityFindId(dto);
         if (!gosSecurity.tienePermiso(GosPermisosEnum.PROCEDIMIENTO_VERIFICACION)
                 && (dto == null || dto.getTipo() == null || dto.getTipo().getId() == null || (dto.getTipo() != null && dto.getTipo().getId() != null
-                        && dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValor()))) {
+                        && dto.getTipo().getId().longValue() == TipoQueryEnum.PROCEDIMIENTO_VERIFICACION.getValue()))) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
     }
