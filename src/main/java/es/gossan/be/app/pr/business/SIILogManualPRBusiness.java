@@ -14,6 +14,11 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.exportar.business.AEATSIIBusiness;
 import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
 import es.gossan.be.config.ContextApp;
+import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
+import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.common.dto.app.pr.aeat.SIILogManualPRDTO;
+import es.gossan.common.dto.app.pr.aeat.SIILogStatus;
+import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -22,11 +27,6 @@ import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.app.pr.aeat.SIILogManualPRDTO;
-import es.gossan.common.dto.app.pr.aeat.SIILogStatus;
-import es.gossan.common.dto.core.StreamDTO;
 
 @Component("siiLogManualPRBusiness")
 @RequestScope
@@ -62,7 +62,7 @@ public class SIILogManualPRBusiness extends AdapterBasicBusiness<SIILogManualPRD
             dto.setUser(user.getUsername());
         else
             dto.setUser("-");
-        dto.setStatus(SIILogStatus.PENDING.value());
+        dto.setStatus(SIILogStatus.PENDING.getValue());
 
     }
 
@@ -80,7 +80,7 @@ public class SIILogManualPRBusiness extends AdapterBasicBusiness<SIILogManualPRD
                     FileUtils.readFileToByteArray(new File(pathFile.append(AEATSIIBusiness.GEN_DIR).append(log.getFichero()).toString())),
                     log.getFichero());
         } catch (IOException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

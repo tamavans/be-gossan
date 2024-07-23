@@ -182,7 +182,7 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
 
     private void markAsSended(SIILogManualPRDTO file) throws BusinessException, RuleException, ApiException {
         SIILogManualPRDTO markDto = new SIILogManualPRDTO(file.getId());
-        markDto.setStatus(SIILogStatus.SENDED.value());
+        markDto.setStatus(SIILogStatus.SENDED.getValue());
         siiLogManualPRBusiness.modify(markDto);
     }
 
