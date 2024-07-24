@@ -365,7 +365,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         AccionesProgramadasPRDTO filtro = new AccionesProgramadasPRDTO();
         filtro.setCodProvision(AbonadoCodProvision.FELIX.getValue());
         filtro.setFecEjecucion(UtilsEnum.instance.limpiarFecha(new Date()));
-        filtro.setIndAccion(tipoAccion.getId());
+        filtro.setIndAccion(tipoAccion.getValue());
         if (filtroNoEjecutada)
             filtro.setFiltrarNoEjecutada(filtroNoEjecutada);
         return accionesProgramadasPRBusiness.find(filtro);
@@ -401,7 +401,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
             accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
             accion.setFiltrarNoEjecutada(true);
-            accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
+            accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getValue());
             accion.setFiltrarMayorfecEjecucion(hoy);
             accion.setTxtRequest(new StringBuilder().append("%codCliente\":").append(info.getContrato().getCodCliente()).append("%codAbonado\":")
                     .append(info.getContrato().getCodAbonado()).toString());
@@ -418,7 +418,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                             accion = new AccionesProgramadasPRDTO();
                             accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
-                            accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
+                            accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getValue());
                             accion.setFecEjecucion(hoy);
                             accion.setFecIntro(hoy);
                             accion.setTxtRequest(omap.writeValueAsString(info.getContrato()));
@@ -427,7 +427,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                             accion = new AccionesProgramadasPRDTO();
                             accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
-                            accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getId());
+                            accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getValue());
                             GregorianCalendar gc = new GregorianCalendar();
                             gc.setTime(d);
                             gc.add(Calendar.DAY_OF_YEAR, 1);
@@ -518,7 +518,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                             if (d.after(hoy)) {
                                 accion = new AccionesProgramadasPRDTO();
                                 accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
-                                accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
+                                accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getValue());
                                 accion.setFecIntro(new Date());
                                 accion.setFecEjecucion(d);
                                 accion.setTxtRequest(omap.writeValueAsString(info.getContrato()));
@@ -526,7 +526,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                                 accion = new AccionesProgramadasPRDTO();
                                 accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
-                                accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getId());
+                                accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getValue());
                                 GregorianCalendar gc = new GregorianCalendar();
                                 gc.setTime(d);
                                 gc.add(Calendar.DAY_OF_YEAR, 1);
@@ -568,7 +568,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
         AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
         accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
         accion.setFiltrarNoEjecutada(true);
-        accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
+        accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getValue());
         accion.setFiltrarMayorfecEjecucion(mnyna);
         accion.setTxtRequest(new StringBuilder().append("%codCliente\":").append(info.getContrato().getCodCliente()).append(",%codAbonado\":")
                 .append(info.getContrato().getCodAbonado()).append("%").toString());
@@ -588,7 +588,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                         accion = new AccionesProgramadasPRDTO();
                         accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
                         accion.setFiltrarNoEjecutada(true);
-                        accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getId());
+                        accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_REDUCIDA.getValue());
                         gc.setTime(d);
                         gc.add(Calendar.DAY_OF_YEAR, 1);
                         accion.setFecEjecucion(UtilsEnum.instance.limpiarFecha(gc.getTime()));
@@ -688,7 +688,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                         AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
                         accion.setCodProvision(AbonadoCodProvision.FELIX.getValue());
-                        accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getId());
+                        accion.setIndAccion(TipoAccionProgramada.EMAGINA_PLANTILLA_CONTRATADA.getValue());
                         accion.setFiltrarMayorfecEjecucion(incioMes);
                         accion.setTxtRequest(new StringBuilder().append("%codCliente\":").append(contrato.getContrato().getCodCliente())
                                 .append(",%codAbonado\":").append(contrato.getContrato().getCodAbonado()).append("%").toString());

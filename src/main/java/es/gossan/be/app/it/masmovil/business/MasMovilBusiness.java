@@ -60,7 +60,7 @@ public class MasMovilBusiness implements IMasMovilBusiness, Serializable {
     public void recuperarAltaNuevas() throws BusinessException, RuleException, ApiException {
         AccionesProgramadasPRDTO taskFilter = new AccionesProgramadasPRDTO();
         taskFilter.setCodProvision(ProvisionEnum.MASMOVIL.getValue());
-        taskFilter.setIndAccion(TipoAccionProgramada.POST_ALTA.getId());
+        taskFilter.setIndAccion(TipoAccionProgramada.POST_ALTA.getValue());
         taskFilter.setFiltrarNoEjecutada(Boolean.TRUE);
         List<AccionesProgramadasPRDTO> listTask = accionesProgramadasPRBusiness.find(taskFilter);
         taskFilter = null;

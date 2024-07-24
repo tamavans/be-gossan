@@ -1848,7 +1848,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
             accion.setFecEjecucion(dto.getFecBaja());
             accion.setFecIntro(new Date());
-            accion.setIndAccion(TipoAccionProgramada.DESACTIVAR.getId());
+            accion.setIndAccion(TipoAccionProgramada.DESACTIVAR.getValue());
             accion.setIndAjuste(0);
             accion.setCodProvision(dto.getCodProvision());
             accion.setTxtRequest(createJSONObject(dto));
@@ -2038,7 +2038,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
             accion.setFecEjecucion(new Date());
             accion.setFecIntro(new Date());
-            accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getId());
+            accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getValue());
             accion.setIndAjuste(0);
             accion.setCodProvision(dto.getCodProvision());
             accion.setTxtRequest(createJSONObject(dto));
@@ -2165,7 +2165,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
             accion.setFecEjecucion(fecOperacion);
             accion.setFecIntro(new Date());
-            accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getId());
+            accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getValue());
             accion.setIndAjuste(0);
             accion.setCodProvision(origen.getCodProvision());
             accion.setTxtRequest(createJSONObject(origen));

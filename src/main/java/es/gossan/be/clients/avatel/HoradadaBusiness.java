@@ -285,7 +285,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
                                 AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
                                 accion.setCodProvision(AbonadoCodProvision.KRILL.getValue());
                                 accion.setFecEjecucion(UtilsEnum.instance.limpiarFecha(dto.getFecDesde()));
-                                accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getId());
+                                accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getValue());
                                 accion.setIndAjuste(0);
                                 Map<String, Object> jsonMap = new HashMap<>();
                                 jsonMap.put(JSON_KRILL_ID, kcpe.getCpe().getId());

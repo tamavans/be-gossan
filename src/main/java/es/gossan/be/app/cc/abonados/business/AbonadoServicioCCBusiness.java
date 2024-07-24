@@ -534,7 +534,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
         accion.setFecEjecucion(fecEjecucion);
         accion.setFecIntro(new Date());
-        accion.setIndAccion(tp.getId());
+        accion.setIndAccion(tp.getValue());
         if (dto.getAbonado().getCodProvision() == null) {
             accion.setCodProvision(1);
         } else {
