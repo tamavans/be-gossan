@@ -8,17 +8,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoGolixVoipCCMapper;
+import es.gossan.common.dto.app.cc.abonados.AbonadoGolixVoipCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.pr.ProvisionEnum;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.cc.abonados.AbonadoGolixVoipCCDTO;
-import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
-import es.gossan.common.dto.app.pr.ProvisionEnum;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 
 @Component("abonadoGolixVoipCCBusiness")
 @RequestScope
@@ -29,9 +29,6 @@ public class AbonadoGolixVoipCCBusiness extends AdapterBasicBusiness<AbonadoGoli
     @Autowired(required = true)
     protected IUtilsMessages utilsMessages;
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 6667389968555705662L;
 
     @Override
@@ -91,7 +88,7 @@ public class AbonadoGolixVoipCCBusiness extends AdapterBasicBusiness<AbonadoGoli
 
     private void validarAbonado(AbonadoGolixVoipCCDTO dto) throws BusinessException {
         if (dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha informado el abonado o el id del abonado es nulo");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se ha informado el abonado o el id del abonado es nulo");
         }
     }
 
@@ -99,7 +96,7 @@ public class AbonadoGolixVoipCCBusiness extends AdapterBasicBusiness<AbonadoGoli
     public void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
             if (dto.getAbonadoGolixVoip() == null) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha informado el abonadoGolixVoip");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se ha informado el abonadoGolixVoip");
             }
 
             dto.getAbonadoGolixVoip().setAbonado(new AbonadosCCDTO(dto.getId()));

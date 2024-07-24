@@ -1,5 +1,7 @@
 package es.gossan.be.app.cc.abonados.business;
 
+import java.util.Objects;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -8,17 +10,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadoGolixCCMapper;
+import es.gossan.common.dto.app.cc.abonados.AbonadoGolixCCDTO;
+import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.dto.app.pr.ProvisionEnum;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.cc.abonados.AbonadoGolixCCDTO;
-import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
-import es.gossan.common.dto.app.pr.ProvisionEnum;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 
 @Component("abonadoGolixCCBusiness")
 @RequestScope
@@ -28,9 +30,6 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     @Autowired(required = true)
     protected IUtilsMessages utilsMessages;
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 6667389968555705662L;
 
     @Override
@@ -41,7 +40,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
 
     @Override
     public void init() {
-
+        // No hacemos nada
     }
 
     @Override
@@ -94,7 +93,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
 
     private void validarAbonado(AbonadoGolixCCDTO dto) throws BusinessException {
         if (dto.getAbonado() == null || dto.getAbonado().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha informado el abonado o el id del abonado es nulo");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se ha informado el abonado o el id del abonado es nulo");
         }
     }
 
@@ -102,7 +101,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
     public void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
             if (dto.getAbonadoGolix() == null) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha informado el abonadoGolix");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se ha informado el abonadoGolix");
             }
 
             dto.getAbonadoGolix().setAbonado(new AbonadosCCDTO(dto.getId()));
@@ -113,7 +112,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
 
     @Override
     public void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException, ApiException {
-        if (dtoOld.getCodProvision() != null && dtoOld.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+        if (dtoOld.getCodProvision() != null && Objects.equals(dtoOld.getCodProvision(), ProvisionEnum.GOLIX.getValue())) {
             abonadosCCBusinessBeforeDelete(dtoOld);
         }
 
@@ -122,7 +121,7 @@ public class AbonadoGolixCCBusiness extends AdapterBasicBusiness<AbonadoGolixCCD
 
     @Override
     public void abonadosCCBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
-        if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+        if (dto.getCodProvision() != null && Objects.equals(dto.getCodProvision(), ProvisionEnum.GOLIX.getValue())) {
             dto.setAbonadoGolix(new AbonadoGolixCCDTO());
             dto.getAbonadoGolix().setAbonado(new AbonadosCCDTO(dto.getId()));
             dto.setAbonadoGolix(findById(dto.getAbonadoGolix()));
