@@ -27,7 +27,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.ge.query.business.IQueryGEBusiness;
 import es.gossan.be.app.ge.query.business.QueryExecute;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
@@ -40,6 +39,7 @@ import es.gossan.common.dto.system.SystemInfoDTO;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.formatters.PeriodosFormatter;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
 
 @Component("infoSystemBusiness")
 @RequestScope
@@ -106,7 +106,7 @@ public class InfoSystemBusiness implements IInfoSystemBusiness {
                             item.setPorcentaje(dfmt.format(porcentaje));
                         } catch (Exception e) {
                             logger.error(e.getMessage(), e);
-                            item.setSatus(DiskStatusEnum.RIESGO_EXTREMO.valor());
+                            item.setSatus(DiskStatusEnum.RIESGO_EXTREMO.getValue());
                         }
                         discos.add(item);
                     }
@@ -133,15 +133,15 @@ public class InfoSystemBusiness implements IInfoSystemBusiness {
 
     private static void setEstatus(DiskDTO item, Double porcentaje) {
         if (porcentaje < 70) {
-            item.setSatus(DiskStatusEnum.SIN_RIESGO.valor());
+            item.setSatus(DiskStatusEnum.SIN_RIESGO.getValue());
         } else {
             if (porcentaje < 80) {
-                item.setSatus(DiskStatusEnum.RIESGO.valor());
+                item.setSatus(DiskStatusEnum.RIESGO.getValue());
             } else {
                 if (porcentaje < 90) {
-                    item.setSatus(DiskStatusEnum.RIESGO_IMPORTANTE.valor());
+                    item.setSatus(DiskStatusEnum.RIESGO_IMPORTANTE.getValue());
                 } else {
-                    item.setSatus(DiskStatusEnum.RIESGO_EXTREMO.valor());
+                    item.setSatus(DiskStatusEnum.RIESGO_EXTREMO.getValue());
                 }
             }
         }
@@ -210,10 +210,9 @@ public class InfoSystemBusiness implements IInfoSystemBusiness {
                 List<PeriodosBIDTO> periodos = periodosBIBusiness.obtenerPeriodoActual(null);
                 if (periodos != null && !periodos.isEmpty()) {
                     for (PeriodosBIDTO p : periodos) {
-                        HashMap<String, Object> map = new HashMap<String, Object>();
+                        HashMap<String, Object> map = new HashMap<>();
                         map.put("COD_PERIODO", p.getId());
                         QueryExecute qth = new QueryExecute(dataSource, list, map, utilsMessages);
-                        map = null;
                         qth.run((info, dto, estado) -> {
                             InfoSystemBusiness.this.proceso(datosLlamadas, info, dto, estado, p);
                         });
@@ -235,7 +234,7 @@ public class InfoSystemBusiness implements IInfoSystemBusiness {
             rsQuery.setDescription(StringUtils.trim(info.getDescription()));
             if (datos.getError() == 0) {
                 if (datos.getDatos() != null) {
-                    List<ColumnModel> columns = new ArrayList<ColumnModel>();
+                    List<ColumnModel> columns = new ArrayList<>();
 
                     for (String key : info.getTxtField().split(",")) {
                         columns.add(new ColumnModel(key.trim(), key.trim()));
