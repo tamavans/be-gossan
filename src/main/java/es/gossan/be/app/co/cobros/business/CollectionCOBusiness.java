@@ -34,7 +34,6 @@ import es.gossan.be.config.ContextApp;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.be.security.GosSecurity;
-import es.gossan.be.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
@@ -81,6 +80,7 @@ import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.util.FSync;
 
 @Component("collectionCOBusiness")
 @RequestScope

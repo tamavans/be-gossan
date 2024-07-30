@@ -51,7 +51,7 @@ import es.gossan.be.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
-import es.gossan.be.system.util.FSync;
+import es.gossan.kernel.system.util.FSync;
 import es.gossan.common.dto.app.bi.facturacion.CatImpositivaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
