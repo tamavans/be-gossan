@@ -98,7 +98,7 @@ public class MigrationAvatelAteneaBusinessTest {
         subscriberEntity.setFecInstalacion(Date.from(LocalDate.of(2021, 1, 1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));
         subscriberEntity.setId(migrationSubscriber.getSubscriberId());
         subscriberEntity.setPaquete(new PaquetesMKDTO(1l));
-        subscriberEntity.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+        subscriberEntity.setLockStatus(AbonadoLockStatus.MIGRATING.getValue());
 
         given(abonadosCCBusiness.findByIdWithServices(argThat(ab -> ab.getId().equals(migrationSubscriber.getSubscriberId()))))
                 .willReturn(subscriberEntity);

@@ -85,7 +85,7 @@ public class AvatelAteneaBusinessImplConfirmTest {
         final AbonadosCCDTO subscriberEntity = new AbonadosCCDTO(23l);
         subscriberEntity.setTxtTerminal(phoneInfo.getMsisdn());
         subscriberEntity.setCliente(new ClienteCCDTO(phoneInfo.getCustomerId()));
-        subscriberEntity.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+        subscriberEntity.setLockStatus(AbonadoLockStatus.MIGRATING.getValue());
 
         // get subscriber
         given(abonadosCCBusiness
