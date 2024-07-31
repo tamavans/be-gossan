@@ -377,6 +377,10 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
 -----------------
 -- Versión 2.2 --
 -----------------
+--
+-- Los números de las direcciones tiene se almacena en un campo tipo texto con el formato 000, se ha detectado alguna base de datos que no cumple el formato, se actualiza todos los números de dirección para cumplir el formato.
+--
+UPDATE CC_DIRECCION SET TXT_NUMERO = LPAD(TRIM(TXT_NUMERO), 3, '0') WHERE NOT TXT_NUMERO IS NULL AND REGEXP_LIKE(TRIM(TXT_NUMERO), '^[0-9]+$') AND LENGTH(TRIM(TXT_NUMERO)) < 3;
 
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)

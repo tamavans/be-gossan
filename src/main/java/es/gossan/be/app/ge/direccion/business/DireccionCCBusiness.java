@@ -11,26 +11,26 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.direccion.mapper.DireccionCCMapper;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.ge.direccion.CodigoPostalGEDTO;
+import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes.BusinessExceptionCause;
+import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.ge.direccion.CodigoPostalGEDTO;
-import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @Component("direccionCCBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, DireccionCCMapper> implements IDireccionCCBusiness {
     private static final String END_TOKEN_CALLE = ",";
-    /**
-     * 
-     */
     private static final long serialVersionUID = -8834736851704718989L;
 
     @Autowired
@@ -47,6 +47,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     // Si el código postal no exixte lo damos de alta para tenerlo disponible en un futuro
@@ -71,6 +72,10 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
 
         validarOtros(dto);
 
+        formatCodPostal(dto);
+
+        formatTxtNumero(dto);
+
         formatearDir(dto);
     }
 
@@ -82,12 +87,13 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
 
         validarOtros(dto);
 
+        formatCodPostal(dto);
+
+        formatTxtNumero(dto);
+
         formatearDir(dto);
     }
 
-    /**
-     * @param dto
-     */
     private void formatearDir(DireccionCCDTO dto) {
         // Dirección: CENCERREROS, 002 2º D
         String result = "";
@@ -97,7 +103,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
             result += dto.getTxtCalle().trim() + END_TOKEN_CALLE;
         }
 
-        if (!StringUtils.isBlank(dto.getTxtNumero()) && !StringUtils.equalsIgnoreCase(dto.getTxtNumero(), "0")) {
+        if (!StringUtils.isBlank(dto.getTxtNumero())) {
             DecimalFormat df = new DecimalFormat("000");
             auxToken = utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_NUM);
 
@@ -150,13 +156,13 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     @Override
     public DireccionCCDTO obtenerDireccionCliente(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null || cliente.getTipoDireccion() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
             return getDao().obtenerDireccionCliente(cliente);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(cliente), ex));
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(cliente), ex));
         }
     }
 
@@ -192,11 +198,14 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
     }
 
     private void validarOtros(DireccionCCDTO dto) throws RuleException, BusinessException, ApiException {
-        dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
-        for (int i = dto.getCodPostal().length(); i < 5; i++) {
-            dto.setCodPostal("0" + dto.getCodPostal());
+        // Verificamos que el valor de txtNumero es válido.
+        if (StringUtils.isNotBlank(dto.getTxtNumero()) //
+                && !StringUtils.isNumeric(dto.getTxtNumero()) //
+                && !StringUtils.trim(dto.getTxtNumero()).equals(DireccionCCDTO.SNUM)) {
+            throw new ApiException(ClassIdEnum.CLASS_0028, GenericErrorEnum.ERROR_0012, "txtNumero", dto.getTxtNumero());
         }
 
+        // Verificamos que la localidad existe.
         try {
             dto.setLocalidad(localidadGEBusiness.findById(dto.getLocalidad()));
         } catch (RuleException e) {
@@ -204,6 +213,54 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_TOWN_VAL_NOT_EXISTS));
             } else {
                 throw e;
+            }
+        }
+    }
+
+    /**
+     * Formatea el codPostal en un objeto DireccionCCDTO para que tenga exactamente 5 dígitos. <br>
+     * <br>
+     * Si el código postal no está en blanco, se eliminan los espacios en blanco al principio y al final, y se completa con ceros a la izquierda hasta
+     * que tenga 5 dígitos.
+     *
+     * @param dto
+     *            El objeto DireccionCCDTO que contiene el codPostal a formatear.
+     */
+    private void formatCodPostal(DireccionCCDTO dto) {
+        if (StringUtils.isNotBlank(dto.getCodPostal())) {
+            dto.setCodPostal(StringUtils.trim(dto.getCodPostal()));
+            for (int i = dto.getCodPostal().length(); i < 5; i++) {
+                dto.setCodPostal("0" + dto.getCodPostal());
+            }
+        }
+    }
+
+    /**
+     * Formatea el txtNumero en un objeto DireccionCCDTO para que tenga exactamente 3 dígitos. <br>
+     * <br>
+     * Si la cadena no está en blanco y es un número, se convierte a entero y se completa con ceros a la izquierda hasta que tenga 3 dígitos.<br>
+     * Si el número es 0, se establece a null.<br>
+     * Si la cadena no es un número, se eliminan los espacios en blanco al principio y al final.
+     *
+     * @param dto
+     *            El objeto DireccionCCDTO que contiene el txtNumero a formatear.
+     */
+    private void formatTxtNumero(DireccionCCDTO dto) {
+        if (StringUtils.isNotBlank(dto.getTxtNumero())) {
+            // Verifica si la longitud de la cadena es menor que 3
+            if (StringUtils.isNumeric(dto.getTxtNumero())) {
+                int numero = (int) Float.parseFloat(dto.getTxtNumero().replace(",", "."));
+
+                if (numero == 0) {
+                    dto.setTxtNumero(null);
+                } else {
+                    // Si es menor que 3, completa con ceros a la izquierda hasta que tenga 3 dígitos
+                    if (dto.getTxtNumero().length() < 3) {
+                        dto.setTxtNumero(String.format("%03d", numero));
+                    }
+                }
+            } else {
+                dto.setTxtNumero(StringUtils.trim(dto.getTxtNumero()));
             }
         }
     }
