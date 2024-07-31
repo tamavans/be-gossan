@@ -23,7 +23,7 @@ import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.be.test.utils.ClienteTestHelper;
 import es.gossan.be.test.utils.DireccionesTestHelper;
 import es.gossan.be.test.utils.UserTestHelper;

@@ -37,7 +37,7 @@ import es.gossan.be.app.sp.data.business.ITrabajosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;

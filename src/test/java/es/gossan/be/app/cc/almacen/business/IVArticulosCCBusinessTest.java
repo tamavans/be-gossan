@@ -14,7 +14,7 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.ErrorManagement;
 import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
 

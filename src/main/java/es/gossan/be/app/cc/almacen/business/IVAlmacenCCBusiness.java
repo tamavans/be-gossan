@@ -20,7 +20,7 @@ import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.GenericErrorEnum;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;

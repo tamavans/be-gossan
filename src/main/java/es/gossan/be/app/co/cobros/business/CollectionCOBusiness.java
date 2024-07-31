@@ -33,7 +33,7 @@ import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;

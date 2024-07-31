@@ -16,7 +16,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;

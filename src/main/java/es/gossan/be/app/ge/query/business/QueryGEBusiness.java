@@ -27,7 +27,7 @@ import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.excel.IExcelFacade;
 import es.gossan.be.excel.ParserResultadosQueryToLibroExcelDTOEnum;
 import es.gossan.be.excel.dto.LibroExcelDTO;
-import es.gossan.be.security.GosSecurity;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
 import es.gossan.common.dto.app.ge.query.ParserQueryEnum;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
