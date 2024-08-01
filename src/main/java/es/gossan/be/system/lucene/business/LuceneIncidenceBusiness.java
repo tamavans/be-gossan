@@ -40,14 +40,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.core.Context;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.security.GosSecurity;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
@@ -57,6 +49,14 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.config.IContextApp;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 
 @Component("luceneIncidenceBusiness")
@@ -73,7 +73,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
     @Autowired
     protected IUtilsMessages utilsMessages;
     @Autowired
-    private GosSecurity gosSecurity;
+    private IContextApp contextApp;
 
     private static final int DELAY = 5000;
 
@@ -114,7 +114,7 @@ public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
             activeSearch = param != null && !StringUtils.isBlank(param.getValor());
 
-            applicationMapPreKey = LuceneIncidenceBusiness.class.getName() + "." + gosSecurity.getContextApp().getProfile() + ".";
+            applicationMapPreKey = LuceneIncidenceBusiness.class.getName() + "." + contextApp.getProfile() + ".";
 
             synchronized (LuceneIncidenceBusiness.class) {
                 if (Context.app.getAttribute(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {

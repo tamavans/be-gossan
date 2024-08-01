@@ -22,16 +22,12 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaEnvioBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.SystemConfig;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
@@ -46,6 +42,11 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.config.IContextApp;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.GosSecurity;
 
 @RestController
 @Scope("prototype")
@@ -56,6 +57,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
 
     @Autowired
     private GosSecurity gosSecurity;
+    @Autowired
+    private IContextApp contextApp;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired
@@ -551,7 +554,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/enviarFactura")
     public void enviarFactura(@RequestBody FacturaBIDTO dto, @RequestParam(value = "mailNotificacion", required = false) String mailNotificacion) {
         try {
-            facturaEnvioBIBusiness.enviarFactura(dto, mailNotificacion, gosSecurity.getContextApp().getUser());
+            facturaEnvioBIBusiness.enviarFactura(dto, mailNotificacion, contextApp.getUser());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
@@ -565,7 +568,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/envioMasivoFactura")
     public void envioMasivoFactura(@RequestBody FacturaEnvioDTO dto) {
         try {
-            facturaEnvioBIBusiness.envioFacturaDesdeFichero(dto, gosSecurity.getContextApp().getUser());
+            facturaEnvioBIBusiness.envioFacturaDesdeFichero(dto, contextApp.getUser());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
