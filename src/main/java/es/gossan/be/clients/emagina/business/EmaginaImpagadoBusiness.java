@@ -3,6 +3,7 @@ package es.gossan.be.clients.emagina.business;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -22,15 +23,11 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.it.sage.ISageBusiness;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.communication.sms.business.ISMSFacade;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -51,6 +48,10 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.sage.GSException;
 import es.gossan.sage.dto.ImpagoDTO;
 
@@ -90,7 +91,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     public void gestionarImpagados() throws ApiException {
 
         List<Long> formasPago = null;
-        List<String> errores = new ArrayList<String>();
+        List<String> errores = new ArrayList<>();
 
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_MAIL_NOTIF_ERROR);
@@ -106,7 +107,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                     }
                 }
             }
-            param = null;
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             notificacionError = null;
@@ -304,7 +304,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             throws BusinessException, RuleException, ApiException {
         // i.getIncidencia().getCliente()
         i.getIncidencia().setCliente(clienteCCBusiness.findById(i.getIncidencia().getCliente()));
-        List<String> mails = new ArrayList<String>();
+        List<String> mails = new ArrayList<>();
         if (!StringUtils.isBlank(i.getIncidencia().getCliente().getTxtEmail())) {
             for (String em : StringUtils.split(StringUtils.replace(i.getIncidencia().getCliente().getTxtEmail(), ",", ";"), ";")) {
                 em = StringUtils.trim(em);
@@ -319,7 +319,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         SimpleDateFormat fmesanio = new SimpleDateFormat(GosFormatter.Date.MYEAR_FORMAT);
         GregorianCalendar gc = new GregorianCalendar();
         gc.setTime(new Date());
-        gc.add(GregorianCalendar.DAY_OF_YEAR, 15);
+        gc.add(Calendar.DAY_OF_YEAR, 15);
 
         if (!mails.isEmpty()) {
             NotificacionesSPDTO notif = new NotificacionesSPDTO();
@@ -330,7 +330,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
             MailDTO mdto = new MailDTO();
 
-            Map<String, String> map = new HashMap<String, String>();
+            Map<String, String> map = new HashMap<>();
 
             if (notif != null && !StringUtils.isBlank(notif.getAsunto())) {
                 mdto.setSubject(notif.getAsunto());
@@ -444,7 +444,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 logger.info("#### [SAGE]: obteniendo facturas ");
                 List<ImpagoDTO> list = sageBusiness.obtenerImpagos();
-                logger.info("#### [SAGE]: facturas recibidas " + String.valueOf((list != null ? list.size() : 0)));
+                logger.info("#### [SAGE]: facturas recibidas " + (list != null ? list.size() : 0));
 
                 if (list != null && !list.isEmpty()) {
                     IncidenciasPasosSPDTO ipasos = new IncidenciasPasosSPDTO();
@@ -452,7 +452,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                     List<FacturaBIDTO> lf = null;
                     IncidenciasPasosSPDTO filtro = new IncidenciasPasosSPDTO();
                     GregorianCalendar gc = new GregorianCalendar();
-                    gc.add(GregorianCalendar.MONTH, -12);
+                    gc.add(Calendar.MONTH, -12);
                     filtro.setFecIntroduccion(gc.getTime());
                     filtro.setIncidencia(new IncidenciasSPDTO());
                     filtro.getIncidencia().setCliente(new ClienteCCDTO());
@@ -464,7 +464,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                             ipasos.setIncidencia(new IncidenciasSPDTO(0l));
                             ipasos.getIncidencia().setCliente(new ClienteCCDTO(0l));
 
-                            logger.info("#### [SAGE]: buscando factura - " + String.valueOf(i.getNumFactura()));
+                            logger.info("#### [SAGE]: buscando factura - " + i.getNumFactura());
                             lf = facturaBIBusiness.find(new FacturaBIDTO().setNumFacturaObject(i.getNumFactura()));
                             if (lf != null && !lf.isEmpty()) {
                                 factura = lf.get(0);
@@ -480,7 +480,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                     ipasos.setTxtDescripcion("");
                                     ipasos.setEstado(new EstadosSPDTO(EstadosSPEnum.INICIAL.getValue()));
                                     ipasos.setTrabajo(new TrabajosSPDTO(Constantes.TrabajosImpagos.AVISO_IMPAGO));
-                                    ipasos.setPrioridad(new PrioridadesSPDTO(Constantes.Prioridaes.ALTA));
+                                    ipasos.setPrioridad(new PrioridadesSPDTO(Constantes.Prioridades.ALTA));
                                     filtro.getIncidencia().getCliente().setId(factura.getCodCliente());
                                     total = incidenciasPasosSPBusiness.incidenciasAbiertasImpagados(filtro);
                                     if (total != null && total > 0) {
@@ -488,7 +488,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                     } else {
                                         ipasos.setTipo(new TiposSPDTO(Constantes.TiposImpagos.IMPAGO));
                                     }
-                                    total = null;
 
                                     ipasos.setAsignaciones(tecnicos);
                                     ipasos.setTxtAccion("Impagados");
@@ -498,13 +497,13 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                     try {
                                         // actualización Sage.
                                         facturaBIBusiness.pasoACobros(factura);
-                                        logger.info("#### [SAGE - IMPAGO]:  Paso a Cobros " + String.valueOf(factura.getId()));
+                                        logger.info("#### [SAGE - IMPAGO]:  Paso a Cobros " + factura.getId());
 
                                         // notificada a SAGE.
                                         i.setNumIncidencia(String.valueOf(ipasos.getIncidencia().getId()));
                                         i.setEstado("2");
                                         sageBusiness.actualizarImpagos(i);
-                                        logger.info("#### [SAGE - IMPAGO]:  Notificada a Sage " + String.valueOf(factura.getId()));
+                                        logger.info("#### [SAGE - IMPAGO]:  Notificada a Sage " + factura.getId());
 
                                     } catch (BusinessException e) {
                                         incidenciasPasosSPBusiness.delete(ipasos);
@@ -534,7 +533,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                         logger.info("#### [SAGE - PAGO]: Incidencia cerrada ");
                                     } else {
                                         logger.info("#### [SAGE]: Incidencia relacionada con factura no encontrada. ");
-                                        notificarCorreoError(null, i, "N/A", "Incidencia no encontrada: " + String.valueOf(factura.getId()));
+                                        notificarCorreoError(null, i, "N/A", "Incidencia no encontrada: " + factura.getId());
                                     }
 
                                     try {
@@ -556,7 +555,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                             ipasos.setTxtAccion("Impagados");
                                             incidenciasPasosSPBusiness.modify(ipasos);
                                         }
-                                        // incidenciasPasosSPBusiness.delete(ipasos);
                                         // Enviar Mail de error igual tecnico de granollers.
                                         String error = e.getMessage();
                                         if (e.getCause() instanceof GSException) {
@@ -571,7 +569,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                 }
                             } else {
                                 logger.info("#### [SAGE]: No encontrada ");
-                                notificarCorreoError(ipasos, i, "N/A", "Factura no encontrada: " + String.valueOf(i.getNumFactura()));
+                                notificarCorreoError(ipasos, i, "N/A", "Factura no encontrada: " + i.getNumFactura());
                             }
 
                         } catch (Exception e) {
@@ -586,7 +584,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                             }
 
-                            notificarCorreoError(ipasos, i, "N/A", "Error al procesar la factura : " + String.valueOf(i.getNumFactura()));
+                            notificarCorreoError(ipasos, i, "N/A", "Error al procesar la factura : " + i.getNumFactura());
                         }
                     }
                 }
@@ -609,7 +607,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     private void notificarCorreoError(List<String> errores) {
         if (notificacionError != null && errores != null && !errores.isEmpty()) {
             try {
-                Map<String, String> map = new HashMap<String, String>();
+                Map<String, String> map = new HashMap<>();
 
                 MailDTO mdto = new MailDTO();
                 mdto.setSubject("Error [PROCESO IMPAGADOS] - Procesado de incidencias");
@@ -640,7 +638,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     private void notificarCorreoError(IncidenciasPasosSPDTO inc, ImpagoDTO imp, String respuestaSage, String error) {
         if (notificacionError != null) {
             try {
-                Map<String, String> map = new HashMap<String, String>();
+                Map<String, String> map = new HashMap<>();
 
                 MailDTO mdto = new MailDTO();
                 mdto.setSubject("Error [PROCESO IMPAGADOS]");
