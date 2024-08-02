@@ -36,4 +36,17 @@
 		<property name="cacheGSParamService"
 		          ref="cacheGSParamService" />
 	</bean>
+	
+	<bean id="sshBusiness" 
+    	  class="es.gossan.kernel.system.ssh.SSHBusiness" 
+    	  init-method="init" 
+    	  scope="prototype">
+    	  
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness" />
+        <property name="logCCBusiness" 
+        		  ref="logCCBusiness" />
+        <property name="utilsMessages" 
+        		  ref="utilsMessages" />
+    </bean>
 </beans>

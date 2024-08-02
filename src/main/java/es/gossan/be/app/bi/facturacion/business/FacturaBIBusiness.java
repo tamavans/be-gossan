@@ -48,7 +48,6 @@ import es.gossan.be.core.utils.RangoFechas;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.kernel.security.GosSecurity;
-import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.EstadoIvaFactura;
@@ -98,6 +97,7 @@ import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
+import es.gossan.kernel.system.ssh.ISSHBusiness;
 
 @Component("facturaBIBusiness")
 @RequestScope

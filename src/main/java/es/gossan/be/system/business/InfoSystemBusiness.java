@@ -27,7 +27,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.be.app.ge.query.business.IQueryGEBusiness;
 import es.gossan.be.app.ge.query.business.QueryExecute;
-import es.gossan.be.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
 import es.gossan.common.dto.app.ge.query.QueryInfoDTO;
@@ -40,6 +39,7 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.formatters.PeriodosFormatter;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.system.ssh.ISSHBusiness;
 
 @Component("infoSystemBusiness")
 @RequestScope

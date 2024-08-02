@@ -16,7 +16,7 @@ import es.gossan.be.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
-import es.gossan.be.system.ssh.ISSHBusiness;
+import es.gossan.kernel.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;

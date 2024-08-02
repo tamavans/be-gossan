@@ -19,7 +19,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.system.ssh.ISSHBusiness;
+import es.gossan.kernel.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.ge.direccion.CodigoPostalGEDTO;
 import es.gossan.common.dto.app.ge.direccion.LocalidadGEDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
