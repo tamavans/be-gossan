@@ -2,6 +2,7 @@ package es.gossan.be.app.bi.controllers;
 
 import java.util.List;
 
+import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +48,7 @@ import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.GosSecurity;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
@@ -575,5 +577,12 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();
         }
+    }
+
+    @ApiIgnore
+    @Override
+    @GetMapping(path = "/")
+    public List<FacturaBIDTO> obtenerTodos() {
+        throw new NotImplementedException("Método obtenerTodos no implementado");
     }
 }
