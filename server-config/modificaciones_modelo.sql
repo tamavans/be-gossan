@@ -410,6 +410,10 @@ INSERT INTO VERSIONES (VERSION, FEC_DESDE)
 -----------------
 -- Versión 3.1 --
 -----------------
+--
+-- Se establece la misma precisión y escala del importe que en el resto de la aplicación.
+--
+ALTER TABLE CC_PENALIZACIONES MODIFY(NUM_IMPORTE NUMBER(14,4));
 
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
