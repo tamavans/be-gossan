@@ -49,4 +49,13 @@
         <property name="utilsMessages" 
         		  ref="utilsMessages" />
     </bean>
+    
+    <bean id="empresaBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.EmpresaBIBusiness"
+		  scope="request" 
+		  init-method="init"> 
+		  
+        <property name="dao" 
+        		  ref="empresaBIDAO" />
+    </bean>
 </beans>
