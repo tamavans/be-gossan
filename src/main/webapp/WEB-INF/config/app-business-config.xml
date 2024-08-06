@@ -67,4 +67,13 @@
         <property name="dao" 
         		  ref="numSerieBIDAO" />
     </bean>
+    
+    <bean id="numSerieFormatoBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.NumSerieFormatoBIBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="numSerieFormatoBIDAO" />
+    </bean>
 </beans>
