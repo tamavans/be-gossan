@@ -251,6 +251,33 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerBINumSerieFormato
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO + "/**"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO + "/"))
+                        .hasAuthority(GosPermisosEnum.FACTURACION_NUM_SERIE.name())
+
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO + "/"))
+                        .hasAuthority(GosPermisosEnum.FACTURACION_NUM_SERIE.name())
+
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, BEURI.API + BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO + "/*"))
+                        .hasAuthority(GosPermisosEnum.FACTURACION_NUM_SERIE.name())
+
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.PATCH, BEURI.API + BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO + "/*"))
+                        .hasAuthority(GosPermisosEnum.FACTURACION_NUM_SERIE.name())
+
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO + "/search"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
+                )
+
                 // ControllerBIFactura
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + BEURI.BI.CONTROLLER_BI_FACTURA + "/**"))
