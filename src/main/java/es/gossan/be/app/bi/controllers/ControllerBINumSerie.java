@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.bi.facturacion.business.INumSerieBIBusiness;
-import es.gossan.be.app.bi.facturacion.mapper.NumSerieBIMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieBIMapper;
 
 @RestController
 @Scope("prototype")

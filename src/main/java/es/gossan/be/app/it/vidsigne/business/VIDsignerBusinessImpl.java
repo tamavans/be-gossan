@@ -24,7 +24,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
-import es.gossan.be.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.it.vidsigner.connector.VIDsignerConnector;
@@ -52,6 +51,7 @@ import es.gossan.it.vidsigner.client.model.SignerDTO;
 import es.gossan.it.vidsigner.client.model.TypeOfIdEnum;
 import es.gossan.it.vidsigner.client.model.VisibleDTO;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
