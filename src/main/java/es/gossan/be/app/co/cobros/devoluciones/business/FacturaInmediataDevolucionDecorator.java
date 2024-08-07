@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,13 +11,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.be.app.co.cobros.business.IDatosGeneralesCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness.Filters;
-import es.gossan.kernel.system.ssh.ISSHBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -33,6 +26,12 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness.Filters;
+import es.gossan.kernel.system.ssh.ISSHBusiness;
+import jakarta.annotation.PostConstruct;
 
 @Component("facturaInmediataDevolucionDecorator")
 @Scope("prototype")
@@ -117,7 +116,7 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
                     concepto.setNumUnidades(1d);
                     concepto.setImpConcepto(importeDevolucion);
                     c.add(concepto);
-                    Long numf = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
+                    Long numf = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA).getResult().getId();
                     if (numf != null) {
                         fd.setId(numf);
                         fd.setConceptos(c);

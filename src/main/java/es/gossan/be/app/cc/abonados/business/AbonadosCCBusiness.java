@@ -55,7 +55,6 @@ import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
@@ -130,6 +129,7 @@ import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.kernel.system.util.FSync;
@@ -1808,7 +1808,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     c.add(concepto);
                     Long numf = null;
                     try {
-                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, ILogCCBusiness.OPERACION.CREAR_FACTURA);
+                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, ILogCCBusiness.OPERACION.CREAR_FACTURA).getResult().getId();
                     } catch (Exception e) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_BAJA_CANCELADA), e);
                     }

@@ -363,7 +363,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
         concepto.setNumUnidades(1d);
         concepto.setImpConcepto(dto.getImporte() / 1.21);
         c.add(concepto);
-        idFactura = facturaBIBusiness.crearFactura(bcliente, fd, c, ILogCCBusiness.OPERACION.CREAR_FACTURA);
+        idFactura = facturaBIBusiness.crearFactura(bcliente, fd, c, ILogCCBusiness.OPERACION.CREAR_FACTURA).getResult().getId();
         if (idFactura != null) {
             try {
                 UtilsEnum.instance.sleep(500);

@@ -348,7 +348,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/crear-abono")
     public Long crearAbono(@RequestBody FacturaBIDTO dto) {
         try {
-            return getBusiness().crearAbono(dto);
+            return getBusiness().crearAbono(dto).getResult().getId();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
@@ -374,8 +374,8 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
 
             if (factura.getCliente() == null)
                 factura.setCliente(clientesBIBusiness.findById(new ClientesBIDTO(factura.getFactura().getCodCliente())));
-            Long idFactura = getBusiness().crearFactura(factura.getCliente(), factura.getFactura(), factura.getFactura().getConceptos(), op);
-            return new FacturaBIDTO(idFactura);
+
+            return getBusiness().crearFactura(factura.getCliente(), factura.getFactura(), factura.getFactura().getConceptos(), op).getResult();
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {

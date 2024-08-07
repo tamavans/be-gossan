@@ -4,16 +4,17 @@ import java.util.Date;
 import java.util.List;
 
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.core.IBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.core.IBasicBusiness;
+import es.gossan.kernel.core.OperationResult;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 /**
  * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
@@ -26,17 +27,12 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void actualizarPorDatosActuales(FacturaBIDTO dto) throws BusinessException;
 
-    void modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
+    OperationResult<FacturaBIDTO> modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
-     * modifica los datos de la factura pero no conceptos.
-     * 
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
+     * Modifica los datos de la factura pero no conceptos.
      */
-    void modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
+    OperationResult<FacturaBIDTO> modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException;
 
     Long obtenerTipoDocumento(FacturaBIDTO dto) throws BusinessException;
 
@@ -84,14 +80,13 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void arrancarProceso() throws RuleException;
 
-    // recupera el cliente, crear la factura y llama crearFActuras
-    Long crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, ILogCCBusiness.OPERACION operacion)
+    OperationResult<FacturaBIDTO> crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, ILogCCBusiness.OPERACION operacion)
             throws BusinessException, RuleException, ApiException;
 
-    Long crearFactura(ClientesBIDTO dto, FacturaBIDTO factura, List<FacturaConceptoBIDTO> fconceptos, ILogCCBusiness.OPERACION operacion)
-            throws BusinessException, RuleException, ApiException;
+    OperationResult<FacturaBIDTO> crearFactura(ClientesBIDTO dto, FacturaBIDTO factura, List<FacturaConceptoBIDTO> fconceptos,
+            ILogCCBusiness.OPERACION operacion) throws BusinessException, RuleException, ApiException;
 
-    long crearAbono(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException;
+    OperationResult<FacturaBIDTO> crearAbono(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException;
 
     Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException;
 
