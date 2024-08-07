@@ -70,10 +70,21 @@
     
     <bean id="numSerieFormatoBIBusiness" 
     	  class="es.gossan.kernel.app.bi.facturacion.business.NumSerieFormatoBIBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
           
         <property name="dao" 
         		  ref="numSerieFormatoBIDAO" />
+    </bean>
+    
+    <bean id="periodosBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.PeriodosBIBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao"                
+        		  ref="periodosBIDAO" />
+        <property name="paramGSBusiness"    
+                  ref="paramGSBusiness" />
     </bean>
 </beans>

@@ -38,6 +38,7 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.formatters.PeriodosFormatter;
+import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
