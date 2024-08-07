@@ -107,4 +107,13 @@
             <property name="sshBusiness"     
             	      ref="sshBusiness" />
     </bean>
+    
+    <bean id="zonaImpositivaBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.ZonaImpositivaBIBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="zonaImpositivaBIDAO" />
+    </bean>
 </beans>
