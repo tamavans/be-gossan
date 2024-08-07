@@ -3644,6 +3644,20 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerLuceneIncidenceBusinessIndex
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.SYSTEM.CONTROLLER_LUCENE_INCIDENCE_INDEX + "/**"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
+                )
+
+                // ControllerLuceneIncidenceBusinessSearch
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.SYSTEM.CONTROLLER_LUCENE_INCIDENCE_SEARCH + "/**"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
+                )
+
                 // Custom JWT based security filter
                 .addFilterBefore(authenticationTokenFilterBean(), UsernamePasswordAuthenticationFilter.class)
 
