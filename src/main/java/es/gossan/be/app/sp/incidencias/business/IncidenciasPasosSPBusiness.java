@@ -81,6 +81,7 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasAsignacionesSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

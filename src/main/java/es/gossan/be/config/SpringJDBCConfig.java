@@ -191,7 +191,6 @@ import es.gossan.be.app.sp.data.mapper.RelTipoResultadoSPMapper;
 import es.gossan.be.app.sp.data.mapper.RelTipoTrabajoSPMapper;
 import es.gossan.be.app.sp.data.mapper.TiposSPMapper;
 import es.gossan.be.app.sp.data.mapper.TrabajosSPMapper;
-import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAsignacionesSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasFirmasSPMapper;
@@ -219,6 +218,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieFormatoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.PeriodosBIMapper;
 import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
+import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAsignacionesSPMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 
 @Configuration
