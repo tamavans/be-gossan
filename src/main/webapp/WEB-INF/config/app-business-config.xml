@@ -116,4 +116,13 @@
             <property name="dao" 
             		  ref="zonaImpositivaBIDAO" />
     </bean>
+    
+    <bean id="zonaImpositivaProvinciaBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.ZonaImpositivaProvinciaBIBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="zonaImpositivaProvinciaBIDAO" />
+    </bean>
 </beans>
