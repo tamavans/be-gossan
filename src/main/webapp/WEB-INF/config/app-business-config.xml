@@ -96,4 +96,15 @@
         <property name="dao" 
         		  ref="incidenciasAsignacionesSPDAO" />
     </bean>
+    
+    <bean id="paisGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.PaisGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"             
+            		  ref="paisGEDAO" />
+            <property name="sshBusiness"     
+            	      ref="sshBusiness" />
+    </bean>
 </beans>
