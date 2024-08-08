@@ -18,6 +18,8 @@ import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes.BusinessExceptionCause;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.ge.direccion.business.ICodigoPostalGEBusiness;
+import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

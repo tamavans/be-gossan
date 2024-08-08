@@ -16,7 +16,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.ge.direccion.business.ILocalidadGEBusiness;
+import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO;
 import es.gossan.be.clients.parlem.dto.PimClient;

@@ -140,4 +140,26 @@
             <property name="sshBusiness"                            
             		  ref="sshBusiness" />
     </bean>
+    
+    <bean id="codigoPostalGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.CodigoPostalGEBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="codigoPostalGEDAO" />
+    </bean>
+    
+    <bean id="localidadGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.LocalidadGEBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao"            
+            		  ref="localidadGEDAO" />
+            <property name="sshBusiness"    
+            		  ref="sshBusiness" />
+            <property name="codigoPostalGEBusiness"    
+            		  ref="codigoPostalGEBusiness" />
+    </bean>
 </beans>
