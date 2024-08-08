@@ -162,4 +162,13 @@
             <property name="codigoPostalGEBusiness"    
             		  ref="codigoPostalGEBusiness" />
     </bean>
+    
+    <bean id="bancosGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.BancosGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="bancosGEDAO" />
+    </bean>
 </beans>

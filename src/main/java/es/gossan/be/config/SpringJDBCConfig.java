@@ -89,7 +89,7 @@ import es.gossan.be.app.co.cobros.mapper.MotivosDevCOMapper;
 import es.gossan.be.app.co.cobros.mapper.PayLogCOMapper;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.app.co.cobros.mapper.RemesaCOMapper;
-import es.gossan.be.app.ge.data.mapper.BancosGEMapper;
+import es.gossan.kernel.app.ge.data.mapper.BancosGEMapper;
 import es.gossan.be.app.ge.data.mapper.MotivosOperGEMapper;
 import es.gossan.be.app.ge.data.mapper.OperacionesLogGEMapper;
 import es.gossan.be.app.ge.data.mapper.ProductoGEMapper;

@@ -33,7 +33,7 @@ import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
 import es.gossan.be.app.co.cobros.business.IRemesaCOBusiness;
-import es.gossan.be.app.ge.data.business.IBancosGEBusiness;
+import es.gossan.kernel.app.ge.data.business.IBancosGEBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
