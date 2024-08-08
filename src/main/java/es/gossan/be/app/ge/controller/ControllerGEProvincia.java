@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ge.direccion.business.IProvinciaGEBusiness;
-import es.gossan.be.app.ge.direccion.mapper.ProvinciaGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.direccion.ProvinciaGEDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
+import es.gossan.kernel.app.ge.direccion.mapper.ProvinciaGEMapper;
 
 @RestController
 @Scope("prototype")

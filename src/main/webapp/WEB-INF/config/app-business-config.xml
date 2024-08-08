@@ -125,4 +125,19 @@
             <property name="dao" 
             		  ref="zonaImpositivaProvinciaBIDAO" />
     </bean>
+    
+    <bean id="provinciaGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.ProvinciaGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"                                    
+            		  ref="provinciaGEDAO" />
+            <property name="zonaImpositivaProvinciaBIBusiness"      
+            		  ref="zonaImpositivaProvinciaBIBusiness" />
+            <property name="zonaImpositivaBIBusiness"               
+            		  ref="zonaImpositivaBIBusiness" />
+            <property name="sshBusiness"                            
+            		  ref="sshBusiness" />
+    </bean>
 </beans>
