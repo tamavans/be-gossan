@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
-import es.gossan.be.app.cc.atributos.mapper.CATClienteMapper;
+import es.gossan.kernel.app.cc.atributos.business.ICATClienteBusiness;
+import es.gossan.kernel.app.cc.atributos.mapper.CATClienteMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.CATClienteDTO;

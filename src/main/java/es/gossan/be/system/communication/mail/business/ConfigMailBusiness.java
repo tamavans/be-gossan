@@ -8,9 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
+import es.gossan.kernel.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.CATClienteDTO;

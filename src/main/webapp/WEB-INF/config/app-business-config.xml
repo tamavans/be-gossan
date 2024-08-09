@@ -200,4 +200,13 @@
             <property name="dao" 
             		  ref="atributosCCDAO" />
     </bean>
+    
+    <bean id="catClienteBusiness" 
+    	  class="es.gossan.kernel.app.cc.atributos.business.CATClienteBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="catClienteDAO" />
+    </bean>
 </beans>

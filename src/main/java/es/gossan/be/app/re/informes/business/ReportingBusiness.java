@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.be.app.cc.atributos.business.IGRPImpresionBusiness;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
@@ -33,6 +32,7 @@ import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

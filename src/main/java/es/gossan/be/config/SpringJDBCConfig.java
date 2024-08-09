@@ -56,7 +56,7 @@ import es.gossan.be.app.cc.almacen.mapper.IVProveedorCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVStocksAtributosCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVStocksCCMapper;
 import es.gossan.kernel.app.cc.atributos.mapper.AtributosMapper;
-import es.gossan.be.app.cc.atributos.mapper.CATClienteMapper;
+import es.gossan.kernel.app.cc.atributos.mapper.CATClienteMapper;
 import es.gossan.be.app.cc.atributos.mapper.GRPImpresionMapper;
 import es.gossan.be.app.cc.clientes.mapper.ClienteAtributoCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.ClienteBloqueoCCMapper;
