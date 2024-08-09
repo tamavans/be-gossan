@@ -28,7 +28,7 @@ import es.gossan.be.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.be.app.cc.atributos.business.IGRPImpresionBusiness;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.be.app.ge.data.business.ITecnologiaGEBusiness;
+import es.gossan.kernel.app.ge.data.business.ITecnologiaGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.be.config.ContextApp;

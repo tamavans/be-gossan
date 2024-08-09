@@ -171,4 +171,24 @@
             <property name="dao" 
             		  ref="bancosGEDAO" />
     </bean>
+    
+    <bean id="tecnologiaAtributoGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.TecnologiaAtributoGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tecnologiaAtributoGEDAO" />
+    </bean>
+    
+    <bean id="tecnologiaGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.TecnologiaGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tecnologiaGEDAO" />
+            <property name="tecnologiaAtributoGEBusiness" 
+            		  ref="tecnologiaAtributoGEBusiness" />
+    </bean>
 </beans>
