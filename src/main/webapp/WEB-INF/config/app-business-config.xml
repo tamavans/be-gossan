@@ -191,4 +191,13 @@
             <property name="tecnologiaAtributoGEBusiness" 
             		  ref="tecnologiaAtributoGEBusiness" />
     </bean>
+    
+    <bean id="atributosCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.atributos.business.AtributosBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="atributosCCDAO" />
+    </bean>
 </beans>

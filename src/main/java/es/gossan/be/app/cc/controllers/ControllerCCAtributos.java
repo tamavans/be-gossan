@@ -6,8 +6,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.atributos.business.IAtributosBusiness;
-import es.gossan.be.app.cc.atributos.mapper.AtributosMapper;
+import es.gossan.kernel.app.cc.atributos.business.IAtributosBusiness;
+import es.gossan.kernel.app.cc.atributos.mapper.AtributosMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
 import es.gossan.common.utils.BEURI;
