@@ -82,6 +82,13 @@ public class SpringWebSecureConfig {
                 //
                 // )
 
+                // Swagger-ui
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + "/swagger-ui.html")).permitAll()
+
+                )
+
                 // Api-docs
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
 
