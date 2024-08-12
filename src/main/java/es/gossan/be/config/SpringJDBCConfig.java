@@ -177,7 +177,6 @@ import es.gossan.be.app.re.informes.mapper.LogReportingMapper;
 import es.gossan.be.app.re.informes.mapper.TipoInformeREMapper;
 import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
 import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
-import es.gossan.be.app.sp.data.mapper.EstadosSPMapper;
 import es.gossan.be.app.sp.data.mapper.MensajesSPMapper;
 import es.gossan.be.app.sp.data.mapper.NotificacionesSPMapper;
 import es.gossan.be.app.sp.data.mapper.PrioridadesSPMapper;
@@ -218,6 +217,7 @@ import es.gossan.kernel.app.ge.direccion.mapper.LocalidadGEMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.PaisGEMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.ProvinciaGEMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
+import es.gossan.kernel.app.sp.data.mapper.EstadosSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAsignacionesSPMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 

@@ -218,4 +218,13 @@
             <property name="dao" 
             		  ref="grpImpresionDAO" />
     </bean>
+    
+    <bean id="estadosSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.data.business.EstadosSPBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="estadosSPDAO" />
+    </bean>
 </beans>
