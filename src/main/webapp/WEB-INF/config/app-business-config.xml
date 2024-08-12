@@ -209,4 +209,13 @@
             <property name="dao" 
             		  ref="catClienteDAO" />
     </bean>
+        
+    <bean id="grpImpresionBusiness" 
+    	  class="es.gossan.kernel.app.cc.atributos.business.GRPImpresionBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="grpImpresionDAO" />
+    </bean>
 </beans>
