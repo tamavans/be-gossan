@@ -31,16 +31,12 @@ import es.gossan.be.app.sp.data.business.IAsignacionesSPBusiness;
 import es.gossan.be.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.be.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.be.app.sp.data.business.IPrioridadesSPBusiness;
-import es.gossan.be.app.sp.data.business.ITiposSPBusiness;
 import es.gossan.be.app.sp.data.business.ITrabajosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
 import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
@@ -81,14 +77,18 @@ import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.sp.data.business.IEstadosSPBusiness;
+import es.gossan.kernel.app.sp.data.business.ITiposSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasAsignacionesSPBusiness;
+import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("incidenciasPasosSPBusiness")
 @RequestScope
@@ -213,7 +213,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 try {
                     original = getDao().getById(new IncidenciasPasosSPDTO(dto.getIncidencia().getId()));
                 } catch (SQLException | GossanMapperException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
                 if ((original.getFecCita() == null || UtilsEnum.instance.compararFechas(original.getFecCita(), dto.getFecCita()) != 0)
                         && UtilsEnum.instance.compararFechas(dto.getFecCita(), new Date()) < 0) {
@@ -692,8 +692,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     protected void beforeModify(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
         }
 
         if (dto.getCodSeq() == null || !dto.getCodSeq().equals(this.obtenerCodSecMax(dto))) {
@@ -707,7 +706,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     protected IncidenciasPasosSPDTO doModify(IncidenciasPasosSPDTO dto) throws BusinessInternalException {
         IncidenciasPasosSPDTO ipasos = doFindById(dto);
         if (ipasos == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         if (ipasos.getEstado() != null && ipasos.getEstado().getId() != null && !ipasos.getEstado().getId().equals(EstadosSPEnum.FINAL.getValue())
                 && dto.getEstado() != null && dto.getEstado().getId() != null && dto.getEstado().getId().equals(EstadosSPEnum.FINAL.getValue())
@@ -873,10 +872,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
                 incidenciasAsignacionesSPBusiness.actualizarIncidenciasAsignaciones(new IncidenciasAsignacionesSPDTO(dto, null));
             } catch (GossanMapperException | SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -896,10 +895,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 // inserta lso registros para la incidencia avanzada. cod_sec, cod_incidencia
                 incidenciasAsignacionesSPBusiness.actualizarIncidenciasAsignaciones(asig);
             } catch (GossanMapperException | SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -913,10 +912,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             try {
                 return getDao().obtenerIncidenciasPorTrabajo(dto);
             } catch (GossanMapperException | SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -929,10 +928,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             try {
                 return getDao().obtenerHistorico(dto);
             } catch (GossanMapperException | SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -945,17 +944,17 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             try {
                 return getDao().calendarioIncidencias(dto);
             } catch (GossanMapperException | SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
     @Override
     protected void beforeFindById(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
@@ -967,12 +966,12 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public List<IncidenciasPasosSPDTO> obtenerIncidenciasDevolucionesComunicacion(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getTipo() == null || dto.getTipo().getId() == null || dto.getEstado() == null || dto.getEstado().getId() == null
                 || dto.getTrabajo() == null || dto.getTrabajo().getId() == null || dto.getCodAsignacion() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerIncidenciasDevolucionesComunicacion(dto);
         } catch (Exception be) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), be);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, be);
         }
     }
 
@@ -980,7 +979,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public List<IncidenciasPasosSPDTO> find4Home(IncidenciasPasosSPDTO dto) throws BusinessException {
         List<IncidenciasPasosSPDTO> list = null;
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
@@ -1013,7 +1012,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
                 }
             } catch (Exception e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
         return list;
@@ -1022,12 +1021,12 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     public Long obtenerCodSecMax(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerCodSecMax(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1036,7 +1035,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         super.beforeDelete(dto);
 
         if (dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "incidencia.id"));
         }
 
@@ -1045,7 +1044,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_ELIMINAR_EN_USO));
             }
         } catch (SQLException | GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -1214,7 +1213,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
     }
@@ -1223,13 +1222,13 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public Long incidenciasAbiertasImpagados(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getFecIntroduccion() == null || dto.getIncidencia() == null || dto.getIncidencia().getCliente() == null
                 || dto.getIncidencia().getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
         }
 
         try {
             return getDao().incidenciasAbiertasImpagados(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 

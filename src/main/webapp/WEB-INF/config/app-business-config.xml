@@ -227,4 +227,13 @@
             <property name="dao" 
             		  ref="estadosSPDAO" />
     </bean>
+    
+    <bean id="tiposSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.data.business.TiposSPBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tiposSPDAO" />
+    </bean>
 </beans>

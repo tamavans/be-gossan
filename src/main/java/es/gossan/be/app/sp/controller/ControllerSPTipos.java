@@ -6,22 +6,22 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.sp.data.business.TiposSPBusiness;
-import es.gossan.be.app.sp.data.mapper.TiposSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.sp.data.business.ITiposSPBusiness;
+import es.gossan.kernel.app.sp.data.mapper.TiposSPMapper;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.SP.CONTROLLER_SP_TIPOS)
-public class ControllerSPTipos extends BasicController<TiposSPDTO, TiposSPMapper, TiposSPBusiness> {
+public class ControllerSPTipos extends BasicController<TiposSPDTO, TiposSPMapper, ITiposSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPTipos.class);
 
     @Override
     @Autowired
-    public void setBusiness(TiposSPBusiness tiposSPBusiness) {
+    public void setBusiness(ITiposSPBusiness tiposSPBusiness) {
         super.setBusiness(tiposSPBusiness);
     }
 
