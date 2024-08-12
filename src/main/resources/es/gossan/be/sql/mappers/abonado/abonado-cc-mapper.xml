@@ -1162,14 +1162,17 @@
 
             <!-- filtro atributo -->
             <if test="codAtributo != null">
-                AND EXISTS (
-                                SELECT catrib.COD_ABONADO 
-                                FROM CC_ABONADO_ATRIBUTO catrib 
-                                WHERE catrib.COD_ABONADO = ab.COD_ABONADO
-                                    AND catrib.COD_ATRIBUTO = #{codAtributo}
-                                    <if test="txtAtributo != null">
-                                        AND UPPER(catrib.txt_valor) like UPPER(#{txtAtributo})
-                                    </if>
+                AND EXISTS (SELECT catrib.COD_ABONADO 
+                              FROM CC_ABONADO_ATRIBUTO catrib 
+                             WHERE catrib.COD_ABONADO = ab.COD_ABONADO
+                               AND catrib.COD_ATRIBUTO = #{codAtributo}
+                               <if test="txtAtributo != null">
+                                   AND catrib.COD_SEC = (SELECT MAX (catrib_.COD_SEC)
+                                                           FROM CC_ABONADO_ATRIBUTO catrib_
+                                                          WHERE catrib_.COD_ABONADO = catrib.COD_ABONADO
+                                                            AND catrib_.COD_ATRIBUTO = catrib.COD_ATRIBUTO)
+                                   AND UPPER(catrib.txt_valor) like UPPER(#{txtAtributo})
+                               </if>
                            )
             </if>
             <!-- fin filtro atributo -->
