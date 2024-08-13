@@ -69,14 +69,6 @@ public class SpringAppConfig {
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_ONLYCABLE);
                 break;
-            case WIKIKER:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_WIKIKER);
-                break;
-            case MASSMEDIA:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_WIKIKER);
-                break;
             case CADITELECOM:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_CADITELECOM);
@@ -138,11 +130,6 @@ public class SpringAppConfig {
                 validador = (ValidarEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_ABONADO_ONLYCABLE);
                 break;
-            case WIKIKER:
-                validador = (ValidarEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_ABONADO_WIKIKER);
-                break;
-
             default:
                 validador = (ValidarEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_ABONADO_GENERICO);
