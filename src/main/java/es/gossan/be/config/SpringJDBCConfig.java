@@ -191,7 +191,6 @@ import es.gossan.be.app.sp.incidencias.mapper.PDARertornoSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlanIncAsignacionesSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
-import es.gossan.be.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.SubIncidenciaSPMapper;
 import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
@@ -219,6 +218,7 @@ import es.gossan.kernel.app.sp.data.mapper.EstadosSPMapper;
 import es.gossan.kernel.app.sp.data.mapper.RelTipoResultadoSPMapper;
 import es.gossan.kernel.app.sp.data.mapper.RelTipoTrabajoSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAsignacionesSPMapper;
+import es.gossan.kernel.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 
 @Configuration

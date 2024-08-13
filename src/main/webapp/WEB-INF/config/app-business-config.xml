@@ -265,4 +265,15 @@
             <property name="dao" 
             		  ref="relTipoResultadoSPDAO" />
     </bean>
+    
+    <bean id="resultadoFinalSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.incidencias.business.ResultadoFinalSPBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao"                            
+        		  ref="resultadoFinalSPDAO" />
+        <property name="relTipoResultadoSPBusiness"     
+        		  ref="relTipoResultadoSPBusiness" />
+    </bean>
 </beans>
