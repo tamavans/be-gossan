@@ -363,44 +363,6 @@ public class SMSFacade implements ISMSFacade {
             }
                 break;
 
-            case ALMANSA: {
-                String user = null;
-                String pass = null;
-                String urlEnvio = null;
-                String urlConsulta = null;
-                String remitente = null;
-
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALMANSA_SMS_USER);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    user = param.getValor();
-                }
-
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALMANSA_SMS_PASSWD);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    pass = param.getValor();
-                }
-
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALMANSA_SMS_URL_ENVIO);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    urlEnvio = param.getValor();
-                }
-
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALMANSA_SMS_URL_CONSULTA);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    urlConsulta = param.getValor();
-                }
-
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALMANSA_SMS_REMITENTE);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    remitente = param.getValor();
-                } else {
-                    remitente = "";
-                }
-
-                proveedor = new AlmansaSMS(user, pass, urlEnvio, urlConsulta, remitente);
-            }
-                break;
-
             case AIRENETWORKS: {
                 String user = null;
                 String pass = null;

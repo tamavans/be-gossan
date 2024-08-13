@@ -1588,7 +1588,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 abonado.setFecInstalacion(null);
             }
 
-            // se crea la observación antes del cambio para que el trigger de Almansa disponga de este valor cuando se ejecute. no mover!
             abonadoObsCCBusiness.create(abonado.getAbonadoObs());
 
             abonado.setCodPassTokenSave(System.currentTimeMillis());

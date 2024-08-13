@@ -61,10 +61,6 @@ public class SpringAppConfig {
     public ValidarEntidades<ClienteCCDTO> contextoValidacionCliente() {
         ValidarEntidades<ClienteCCDTO> validador = null;
         switch (ClientList.build(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID))) {
-            case ALMANSA:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_ALMANSA);
-                break;
             case POLARIS:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_POLARIS);
@@ -138,10 +134,6 @@ public class SpringAppConfig {
     public ValidarEntidades<AbonadosCCDTO> contextoValidacionAbonado() {
         ValidarEntidades<AbonadosCCDTO> validador = null;
         switch (ClientList.build(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID))) {
-            case ALMANSA:
-                validador = (ValidarEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_ABONADO_ALMANSA);
-                break;
             case ONLYCABLE:
                 validador = (ValidarEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_ABONADO_ONLYCABLE);
