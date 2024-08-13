@@ -256,4 +256,13 @@
             <property name="relTipoTrabajoSPBusiness"   
             		  ref="relTipoTrabajoSPBusiness" />
     </bean>
+    
+    <bean id="relTipoResultadoSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.data.business.RelTipoResultadoSPBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="relTipoResultadoSPDAO" />
+    </bean>
 </beans>
