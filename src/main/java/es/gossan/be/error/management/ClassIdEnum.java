@@ -25,8 +25,8 @@ import es.gossan.be.app.mk.business.PaquetesMKBusiness;
 import es.gossan.be.app.mk.business.ServiciosMKBusiness;
 import es.gossan.be.app.sp.data.business.AsignacionesSPBusiness;
 import es.gossan.be.app.sp.data.business.AsignacionesUsuariosSPBusiness;
-import es.gossan.be.app.sp.data.business.TrabajosSPBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
+import es.gossan.kernel.app.sp.data.business.TrabajosSPBusiness;
 import es.gossan.kernel.error.management.IClassIdEnum;
 import es.gossan.kernel.system.param.business.ParamGSBusiness;
 

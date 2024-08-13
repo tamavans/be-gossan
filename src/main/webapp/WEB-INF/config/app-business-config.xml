@@ -245,4 +245,15 @@
             <property name="dao" 
             		  ref="relTipoTrabajoSPDAO" />
     </bean>
+        
+    <bean id="trabajosSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.data.business.TrabajosSPBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"                        
+            		  ref="trabajosSPDAO" />
+            <property name="relTipoTrabajoSPBusiness"   
+            		  ref="relTipoTrabajoSPBusiness" />
+    </bean>
 </beans>

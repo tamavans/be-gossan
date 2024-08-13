@@ -182,7 +182,7 @@ import es.gossan.be.app.sp.data.mapper.NotificacionesSPMapper;
 import es.gossan.be.app.sp.data.mapper.PrioridadesSPMapper;
 import es.gossan.be.app.sp.data.mapper.RelTipoResultadoSPMapper;
 import es.gossan.kernel.app.sp.data.mapper.TiposSPMapper;
-import es.gossan.be.app.sp.data.mapper.TrabajosSPMapper;
+import es.gossan.kernel.app.sp.data.mapper.TrabajosSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasAtributosSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasFirmasSPMapper;
