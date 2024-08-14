@@ -65,10 +65,6 @@ public class SpringAppConfig {
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_ONLYCABLE);
                 break;
-            case CADITELECOM:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_CADITELECOM);
-                break;
             case SOLANA:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_SOLANA);
