@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
-import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
@@ -25,6 +23,8 @@ import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
+import es.gossan.kernel.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import springfox.documentation.annotations.ApiIgnore;

@@ -303,4 +303,13 @@
             <property name="dao" 
             		  ref="asignacionesSPDAO" />
     </bean>
+    
+    <bean id="asignacionesUsuariosSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.data.business.AsignacionesUsuariosSPBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="asignacionesUsuariosSPDAO" />
+    </bean>
 </beans>

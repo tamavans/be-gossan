@@ -27,7 +27,6 @@ import es.gossan.be.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.be.app.re.informes.business.IInformesREBusiness;
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
-import es.gossan.be.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
@@ -73,6 +72,7 @@ import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesSPBusiness;
+import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.kernel.app.sp.data.business.IEstadosSPBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.app.sp.data.business.IPrioridadesSPBusiness;
@@ -141,8 +141,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Autowired
     private IGoogleCalendarFacade googleCalendarFacade;
     @Autowired
-    private IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
-    @Autowired
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
@@ -156,6 +154,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     @Autowired
     private ILogCCBusiness logCCBusiness;
+
+    private IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
 
     @Override
     @Autowired(required = true)
@@ -1303,4 +1303,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
     }
 
+    public void setAsignacionesUsuariosSPBusiness(IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness) {
+        this.asignacionesUsuariosSPBusiness = asignacionesUsuariosSPBusiness;
+    }
 }

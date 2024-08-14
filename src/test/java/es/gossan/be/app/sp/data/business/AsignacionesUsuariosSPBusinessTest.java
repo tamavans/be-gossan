@@ -12,11 +12,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.sp.data.business.AsignacionesUsuariosSPBusiness.ClassErrorEnum;
-import es.gossan.be.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
+import es.gossan.kernel.app.sp.data.business.AsignacionesUsuariosSPBusiness;
+import es.gossan.kernel.app.sp.data.business.AsignacionesUsuariosSPBusiness.ClassErrorEnum;
+import es.gossan.kernel.app.sp.data.mapper.AsignacionesUsuariosSPMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.error.management.ErrorManagement;
