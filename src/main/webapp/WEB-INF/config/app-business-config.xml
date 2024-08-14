@@ -285,4 +285,13 @@
             <property name="dao" 
             		  ref="prioridadesSPDAO" />
     </bean>
+    
+    <bean id="notificacionesSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.data.business.NotificacionesSPBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="notificacionesSPDAO" />
+    </bean>
 </beans>

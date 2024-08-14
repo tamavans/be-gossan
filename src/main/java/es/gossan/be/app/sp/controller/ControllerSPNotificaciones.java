@@ -7,24 +7,24 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.sp.data.business.NotificacionesSPBusiness;
-import es.gossan.be.app.sp.data.mapper.NotificacionesSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
+import es.gossan.kernel.app.sp.data.mapper.NotificacionesSPMapper;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.SP.CONTROLLER_SP_NOTIFICACIONES)
-public class ControllerSPNotificaciones extends BasicController<NotificacionesSPDTO, NotificacionesSPMapper, NotificacionesSPBusiness> {
+public class ControllerSPNotificaciones extends BasicController<NotificacionesSPDTO, NotificacionesSPMapper, INotificacionesSPBusiness> {
 
     private static Logger logger = Logger.getLogger(ControllerSPNotificaciones.class);
 
     @Override
     @Autowired
-    public void setBusiness(NotificacionesSPBusiness notificacionesSPBusiness) {
-        super.setBusiness(notificacionesSPBusiness);
+    public void setBusiness(INotificacionesSPBusiness INotificacionesSPBusiness) {
+        super.setBusiness(INotificacionesSPBusiness);
     }
 
     @Override
