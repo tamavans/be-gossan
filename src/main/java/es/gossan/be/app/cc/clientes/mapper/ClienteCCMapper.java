@@ -3,10 +3,10 @@ package es.gossan.be.app.cc.clientes.mapper;
 import java.sql.SQLException;
 import java.util.List;
 
-import es.gossan.kernel.core.BaseMapperInterface;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.kernel.core.BaseMapperInterface;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 
 /**
  * Contiene las operaciones básicas de la capa de persistencia para el dominio CcCliente.
@@ -200,9 +200,6 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
     Long comprobarDominio(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     List<String> tieneAbonadosAteneaSinInstalar(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
-
-    @Deprecated
-    Long validarPLOTPolaris(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     Long perteneceAUnaJerarquia(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 

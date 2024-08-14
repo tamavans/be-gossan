@@ -61,10 +61,6 @@ public class SpringAppConfig {
     public ValidarEntidades<ClienteCCDTO> contextoValidacionCliente() {
         ValidarEntidades<ClienteCCDTO> validador = null;
         switch (ClientList.build(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID))) {
-            case POLARIS:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_POLARIS);
-                break;
             case ONLYCABLE:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_ONLYCABLE);

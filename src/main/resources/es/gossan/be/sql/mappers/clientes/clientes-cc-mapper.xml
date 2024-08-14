@@ -1150,24 +1150,6 @@
         and cod_sec= #{codSec}
     </select>
 
-    <select id="validarPLOTPolaris" parameterType="ClienteCCDTO" resultType="Long">
-        SELECT COUNT (1)
-        FROM CC_CLIENTES A
-        WHERE FEC_HASTA IS NULL
-        AND COD_GRPIMPRESION = #{grpImpresion.id}
-             <![CDATA[
-             AND COD_CLIENTE <> #{id}
-             ]]>
-        AND A.COD_SEC = (SELECT MAX (COD_SEC)
-        FROM CC_CLIENTES
-        WHERE COD_CLIENTE = A.COD_CLIENTE)
-        AND (
-        A.TXT_INDFISCAL = #{txtIndfiscal}
-        AND A.COD_GRPIMPRESION = #{grpImpresion.id}
-        AND A.NUM_DIASVENC = #{numDiasvenc}
-        AND A.NUM_DIASVENC IS NOT NULL)
-    </select>
-
     <select id="comprobarDominio" parameterType="ClienteCCDTO" resultType="Long">
         SELECT cod_empresa
         FROM CC_CLIENTES C
