@@ -61,17 +61,9 @@ public class SpringAppConfig {
     public ValidarEntidades<ClienteCCDTO> contextoValidacionCliente() {
         ValidarEntidades<ClienteCCDTO> validador = null;
         switch (ClientList.build(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID))) {
-            case POLARIS:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_POLARIS);
-                break;
             case ONLYCABLE:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_ONLYCABLE);
-                break;
-            case CADITELECOM:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_CADITELECOM);
                 break;
             case SOLANA:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
@@ -85,10 +77,6 @@ public class SpringAppConfig {
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_PILAS);
                 break;
-            case TELERUTE:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_TELERUTE);
-                break;
             case FIBERPLUS:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_FIBERPLUS);
@@ -97,15 +85,6 @@ public class SpringAppConfig {
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_GRANOLLERS);
                 break;
-            case MAGTEL:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_MAGTEL);
-                break;
-            case CANALPOZUELO:
-                validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
-                        .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_CANALPOZUELO);
-                break;
-
             default:
                 validador = (ValidarEntidades<ClienteCCDTO>) ContextLoader.getCurrentWebApplicationContext()
                         .getBean(Constantes.ContextObjectName.VALIDACION_CLIENTE_GENERICO);
