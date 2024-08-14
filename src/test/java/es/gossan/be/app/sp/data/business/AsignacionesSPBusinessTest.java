@@ -12,8 +12,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.sp.data.business.AsignacionesSPBusiness.ClassErrorEnum;
-import es.gossan.be.app.sp.data.mapper.AsignacionesSPMapper;
+import es.gossan.kernel.app.sp.data.business.AsignacionesSPBusiness;
+import es.gossan.kernel.app.sp.data.business.AsignacionesSPBusiness.ClassErrorEnum;
+import es.gossan.kernel.app.sp.data.mapper.AsignacionesSPMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.be.error.management.ClassIdEnum;

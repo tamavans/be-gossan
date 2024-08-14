@@ -96,7 +96,7 @@ public class AsignacionesUsuariosSPBusiness extends AdapterBasicBusiness<Asignac
 
         try {
             if (getDao().exists(dto) > 0) {
-                throw new ApiException(ClassIdEnum.CLASS_0021, ClassErrorEnum.ERROR_1001);
+                throw new ApiException(ClassIdEnum.CLASS_0025, ClassErrorEnum.ERROR_1001);
             }
 
         } catch (GossanMapperException | SQLException e) {
