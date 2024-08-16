@@ -34,6 +34,7 @@ import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.kernel.app.cc.atributos.business.ICATClienteBusiness;
 import es.gossan.kernel.app.cc.atributos.business.IGRPImpresionBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
+import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

@@ -330,4 +330,24 @@
             <property name="dao" 
             		  ref="tipoInformeREDAO" />
     </bean>
+    
+    <bean id="bkInformesREBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.BKInformesREBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="bkInformesREDAO" />
+    </bean>
+    
+    <bean id="informesREBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.InformesREBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="informesREDAO" />
+            <property name="bkInformesREBusiness" 
+            		  ref="bkInformesREBusiness" />
+    </bean>
 </beans>
