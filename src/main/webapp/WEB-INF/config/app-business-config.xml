@@ -350,4 +350,13 @@
             <property name="bkInformesREBusiness" 
             		  ref="bkInformesREBusiness" />
     </bean>
+    
+    <bean id="impuestoBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.ImpuestoBIBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="impuestoBIDAO" />
+    </bean>
 </beans>
