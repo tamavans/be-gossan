@@ -321,4 +321,13 @@
             <property name="dao" 
             		  ref="mensajesSPDAO" />
     </bean>
+    
+    <bean id="tipoInformeREBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.TipoInformeREBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tipoInformeREDAO" />
+    </bean>
 </beans>
