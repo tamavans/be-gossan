@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
-import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
@@ -52,6 +51,7 @@ import es.gossan.common.utils.Constantes.Atributos.Telefonia;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

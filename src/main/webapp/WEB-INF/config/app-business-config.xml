@@ -359,4 +359,27 @@
             <property name="dao" 
             		  ref="impuestoBIDAO" />
     </bean>
+    
+    <bean id="grpServicioConceptoBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.GRPServicioConceptoBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" ref="grpServicioConceptoDAO" />
+    </bean>
+    
+    <bean id="conceptosBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.ConceptosBIBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"                            
+            		  ref="conceptosBIDAO" />
+            <property name="grpServicioConceptoBusiness"    
+            		  ref="grpServicioConceptoBusiness" />
+            <property name="paramGSBusiness"                
+            		  ref="paramGSBusiness" />
+            <property name="sshBusiness"                    
+            		  ref="sshBusiness" />
+    </bean>
 </beans>

@@ -7,9 +7,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
-import es.gossan.be.app.mk.business.IGRPServicioConceptoBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
+import es.gossan.kernel.app.mk.business.IGRPServicioConceptoBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.ErrorManagement;
