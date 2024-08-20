@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVCTOCCMapper;
-import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
+import es.gossan.kernel.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

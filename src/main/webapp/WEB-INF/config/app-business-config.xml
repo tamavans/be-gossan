@@ -411,4 +411,17 @@
             <property name="dao" 
             		  ref="callejeroCCDAO" />
     </bean>
+    
+    <bean id="direccionCCBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.DireccionCCBusiness"
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="direccionCCDAO" />
+            <property name="codigoPostalGEBusiness" 
+            		  ref="codigoPostalGEBusiness" />
+            <property name="localidadGEBusiness" 
+            		  ref="localidadGEBusiness" />
+    </bean>
 </beans>

@@ -8,13 +8,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ge.direccion.business.IDireccionCCBusiness;
-import es.gossan.be.app.ge.direccion.mapper.DireccionCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ge.direccion.business.IDireccionCCBusiness;
+import es.gossan.kernel.app.ge.direccion.mapper.DireccionCCMapper;
 
 @RestController
 @Scope("prototype")
