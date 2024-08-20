@@ -382,4 +382,15 @@
             <property name="sshBusiness"                    
             		  ref="sshBusiness" />
     </bean>
+    
+    <bean id="ivAlmacenCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVAlmacenCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            	  	  ref="ivAlmacenCCDAO" />
+            <property name="gosSecurity" 
+            		  ref="gosSecurity"/>
+    </bean>
 </beans>

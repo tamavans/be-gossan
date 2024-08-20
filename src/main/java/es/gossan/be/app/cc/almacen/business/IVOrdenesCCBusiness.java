@@ -30,6 +30,7 @@ import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.app.cc.almacen.business.IIVAlmacenCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

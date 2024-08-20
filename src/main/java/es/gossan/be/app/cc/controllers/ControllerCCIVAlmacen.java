@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.almacen.business.IIVAlmacenCCBusiness;
-import es.gossan.be.app.cc.almacen.mapper.IVAlmacenCCMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.kernel.app.cc.almacen.business.IIVAlmacenCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVAlmacenCCMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
