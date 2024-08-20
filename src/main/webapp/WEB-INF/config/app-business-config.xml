@@ -402,4 +402,13 @@
             <property name="dao" 
             		  ref="callCallesCCDAO" />
     </bean>
+    
+    <bean id="callejeroCCBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.CallejeroCCBusiness"  
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="callejeroCCDAO" />
+    </bean>
 </beans>
