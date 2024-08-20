@@ -393,4 +393,13 @@
             <property name="gosSecurity" 
             		  ref="gosSecurity"/>
     </bean>
+    
+    <bean id="callCallesCCBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.CallCallesCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="callCallesCCDAO" />
+    </bean>
 </beans>
