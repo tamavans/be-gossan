@@ -444,4 +444,17 @@
             <property name="direccionCCBusiness" 
             		  ref="direccionCCBusiness" />
     </bean>
+    
+    <bean id="ivProveedorCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVProveedorCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="ivProveedorCCDAO" />
+            <property name="direccionCCBusiness" 
+            		  ref="direccionCCBusiness" />
+            <property name="gosSecurity" 
+            		  ref="gosSecurity"/>
+    </bean>
 </beans>

@@ -7,10 +7,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.cc.almacen.mapper.IVProveedorCCMapper;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.cc.almacen.IVProveedorCCDTO;
+import es.gossan.kernel.app.cc.almacen.business.IVProveedorCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVProveedorCCMapper;
 import es.gossan.kernel.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.error.management.ErrorManagement;
