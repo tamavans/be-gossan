@@ -434,4 +434,14 @@
             		  ref="tipoDireccionCCDAO" />
     </bean>
     
+    <bean id="direccionClienteCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.DireccionClienteCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="direccionClienteCCDAO" />
+            <property name="direccionCCBusiness" 
+            		  ref="direccionCCBusiness" />
+    </bean>
 </beans>
