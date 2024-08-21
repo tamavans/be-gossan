@@ -424,4 +424,14 @@
             <property name="localidadGEBusiness" 
             		  ref="localidadGEBusiness" />
     </bean>
+    
+        <bean id="tipoDireccionCCBusiness" 
+    	  class="es.gossan.kernel.app.ge.direccion.business.TipoDireccionCCBusiness"
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tipoDireccionCCDAO" />
+    </bean>
+    
 </beans>
