@@ -118,6 +118,7 @@ import es.gossan.it.atenea.service.line.DismissLineService;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoGolixCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoGolixVoipCCBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoObsCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;

@@ -475,4 +475,13 @@
             <property name="dao"    
             	 	  ref="abonadoGolixVoipCCDAO" />
     </bean>
+    
+    <bean id="abonadoObsCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoObsCCBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="abonadoObsCCDAO" />
+    </bean>
 </beans>
