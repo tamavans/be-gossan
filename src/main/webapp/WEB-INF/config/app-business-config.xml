@@ -510,4 +510,13 @@
           
             <property name="dao" ref="formaPagoCODAO" />
     </bean>
+    
+    <bean id="catImpositivaBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.CatImpositivaBIBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="catImpositivaBIDAO" />
+    </bean>
 </beans>
