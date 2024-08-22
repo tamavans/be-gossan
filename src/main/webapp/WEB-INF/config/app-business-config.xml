@@ -469,7 +469,7 @@
     
     <bean id="abonadoGolixVoipCCBusiness" 
     	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoGolixVoipCCBusiness" 
-    	  scope="prototype" 
+    	  scope="request" 
     	  init-method="init">
     	  
             <property name="dao"    
@@ -478,10 +478,19 @@
     
     <bean id="abonadoObsCCBusiness" 
     	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoObsCCBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
             		  ref="abonadoObsCCDAO" />
+    </bean>
+    
+    <bean id="abonadosDescTarifCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadosDescTarifCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="abonadosDescTarifCCDAO" />
     </bean>
 </beans>

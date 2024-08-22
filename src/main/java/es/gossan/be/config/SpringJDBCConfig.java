@@ -35,7 +35,7 @@ import es.gossan.be.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoConsumoMinimoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
-import es.gossan.be.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
+import es.gossan.kernel.app.cc.abonados.mapper.AbonadosDescTarifCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
