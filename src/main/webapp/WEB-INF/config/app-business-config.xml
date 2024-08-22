@@ -493,4 +493,13 @@
             <property name="dao" 
             		  ref="abonadosDescTarifCCDAO" />
     </bean>
+    
+    <bean id="tipoIdentificadorCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.TipoIdentificadorCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tipoIdentificadorCCDAO" />
+    </bean>
 </beans>
