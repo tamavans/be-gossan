@@ -14,7 +14,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.cl.business.IBlackListCLBusiness;
-import es.gossan.be.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
@@ -36,6 +35,7 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.common.utils.validate.ValidateCIFNIF;
+import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

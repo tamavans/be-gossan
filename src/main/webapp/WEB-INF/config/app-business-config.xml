@@ -502,4 +502,12 @@
             <property name="dao" 
             		  ref="tipoIdentificadorCCDAO" />
     </bean>
+    
+    <bean id="formaPagoCOBusiness" 
+    	  class="es.gossan.kernel.app.co.cobros.business.FormaPagoCOBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" ref="formaPagoCODAO" />
+    </bean>
 </beans>
