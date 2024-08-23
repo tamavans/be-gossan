@@ -519,4 +519,11 @@
             <property name="dao" 
             		  ref="catImpositivaBIDAO" />
     </bean>
+    
+    <bean id="ciclosBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.CiclosBIBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+            <property name="dao" ref="ciclosBIDAO" />
+    </bean>
 </beans>
