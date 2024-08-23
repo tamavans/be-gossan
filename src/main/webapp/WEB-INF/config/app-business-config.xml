@@ -535,4 +535,15 @@
             <property name="dao" 
             	      ref="tipoImpresionGEDAO" />
     </bean>
+    
+    <bean id="clienteAtributoCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.ClienteAtributoCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"				
+            		  ref="clienteAtributoCCDAO" />
+            <property name="paramGSBusiness"	
+            		  ref="paramGSBusiness" />
+    </bean>
 </beans>

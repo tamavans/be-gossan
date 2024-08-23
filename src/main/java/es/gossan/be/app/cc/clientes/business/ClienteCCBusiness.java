@@ -73,6 +73,7 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
+import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;

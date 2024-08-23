@@ -27,7 +27,6 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.be.app.cc.log.business.ILogNotificacionCCBusiness;
 import es.gossan.be.system.communication.mail.MailDataBuilder;
 import es.gossan.be.system.communication.mail.business.IEnvioFacturasMailBusiness;
@@ -53,6 +52,7 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.helpers.http.GosConnectionException;
 import es.gossan.helpers.http.HTTPUtils;
+import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
