@@ -90,7 +90,7 @@ import es.gossan.be.app.ge.data.mapper.OperacionesLogGEMapper;
 import es.gossan.be.app.ge.data.mapper.ProductoGEMapper;
 import es.gossan.kernel.app.ge.data.mapper.TecnologiaAtributoGEMapper;
 import es.gossan.kernel.app.ge.data.mapper.TecnologiaGEMapper;
-import es.gossan.be.app.ge.data.mapper.TipoImpresionGEMapper;
+import es.gossan.kernel.app.ge.data.mapper.TipoImpresionGEMapper;
 import es.gossan.be.app.ge.query.mapper.ActionsGEMapper;
 import es.gossan.be.app.ge.query.mapper.QueryActionsGEMapper;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;

@@ -513,7 +513,7 @@
     
     <bean id="catImpositivaBIBusiness" 
     	  class="es.gossan.kernel.app.bi.facturacion.business.CatImpositivaBIBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
@@ -522,8 +522,17 @@
     
     <bean id="ciclosBIBusiness" 
     	  class="es.gossan.kernel.app.bi.facturacion.business.CiclosBIBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
             <property name="dao" ref="ciclosBIDAO" />
+    </bean>
+    
+    <bean id="tipoImpresionGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.TipoImpresionGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            	      ref="tipoImpresionGEDAO" />
     </bean>
 </beans>
