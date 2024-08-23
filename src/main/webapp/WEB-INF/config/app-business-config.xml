@@ -546,4 +546,13 @@
             <property name="paramGSBusiness"	
             		  ref="paramGSBusiness" />
     </bean>
+    
+    <bean id="tipPlanTarifRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.TipPlanTarifRABusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="tipPlanTarifRADAO" />
+    </bean>
 </beans>
