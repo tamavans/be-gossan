@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ra.tarificacion.mapper.DescuLlamadaMKRAMapper;
+import es.gossan.kernel.app.ra.tarificacion.business.IBolsasMKRABusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.tarificacion.business.IBolsasMKRABusiness;
-import es.gossan.be.app.ra.tarificacion.mapper.BolsasMKRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ra.tarificacion.BolsasMKRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.tarificacion.business.IBolsasMKRABusiness;
+import es.gossan.kernel.app.ra.tarificacion.mapper.BolsasMKRAMapper;
 
 @RestController
 @Scope("prototype")

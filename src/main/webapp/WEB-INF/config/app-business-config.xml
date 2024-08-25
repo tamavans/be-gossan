@@ -555,4 +555,13 @@
             <property name="dao" 
             		  ref="tipPlanTarifRADAO" />
     </bean>
+    
+    <bean id="bolsasMKRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.BolsasMKRABusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            	  	  ref="bolsasMKRADAO" />
+    </bean>
 </beans>
