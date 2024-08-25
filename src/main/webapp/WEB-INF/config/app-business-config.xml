@@ -575,4 +575,15 @@
             <property name="bolsasMKRABusiness" 
             		  ref="bolsasMKRABusiness" />
     </bean>
+    
+    <bean id="patDescuLlamMKRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.PatDescuLlamMKRABusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="patDescuLlamMKRADAO" />
+            <property name="descuLlamadaMKRABusiness" 
+            		  ref="descuLlamadaMKRABusiness" />
+    </bean>
 </beans>
