@@ -9,12 +9,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.tarificacion.business.IDescuLlamadaMKRABusiness;
-import es.gossan.be.app.ra.tarificacion.mapper.DescuLlamadaMKRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.tarificacion.DescuLlamadaMKRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.tarificacion.business.IDescuLlamadaMKRABusiness;
+import es.gossan.kernel.app.ra.tarificacion.mapper.DescuLlamadaMKRAMapper;
 
 @RestController
 @Scope("prototype")
