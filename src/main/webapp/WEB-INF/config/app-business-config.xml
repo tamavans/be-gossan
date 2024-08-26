@@ -617,4 +617,13 @@
             <property name="dao" 
             		  ref="vigenciaImportesRADAO" />
     </bean>
+    
+    <bean id="productoGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.ProductoGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="productoGEDAO" />
+    </bean>
 </beans>
