@@ -586,4 +586,13 @@
             <property name="descuLlamadaMKRABusiness" 
             		  ref="descuLlamadaMKRABusiness" />
     </bean>
+    
+    <bean id="redondeoRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.RedondeoRABusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="redondeoRADAO" />
+    </bean>
 </beans>
