@@ -626,4 +626,13 @@
             <property name="dao" 
             		  ref="productoGEDAO" />
     </bean>
+    
+    <bean id="motivosOperGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.MotivosOperGEBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="motivosOperGEDAO" />
+    </bean>
 </beans>
