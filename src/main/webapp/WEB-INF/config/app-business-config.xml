@@ -608,4 +608,13 @@
             <property name="logCCBusiness" 
             		  ref="logCCBusiness" />
     </bean>
+    
+    <bean id="vigenciaImportesRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.VigenciaImportesRABusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="vigenciaImportesRADAO" />
+    </bean>
 </beans>
