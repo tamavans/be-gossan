@@ -595,4 +595,17 @@
         <property name="dao" 
         		  ref="redondeoRADAO" />
     </bean>
+    
+    <bean id="asigImportesRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.AsigImportesRABusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="asigImportesRADAO" />
+            <property name="redondeoRABusiness" 
+            		  ref="redondeoRABusiness" />
+            <property name="logCCBusiness" 
+            		  ref="logCCBusiness" />
+    </bean>
 </beans>
