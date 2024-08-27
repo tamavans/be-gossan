@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
@@ -28,6 +27,7 @@ import es.gossan.it.atenea.model.line.create.CreateAdditionalLine;
 import es.gossan.it.atenea.model.line.create.CreateLine;
 import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
 import es.gossan.it.atenea.service.line.CreateLineService;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;

@@ -116,6 +116,7 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.DismissLineService;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoGolixCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoGolixVoipCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoObsCCBusiness;

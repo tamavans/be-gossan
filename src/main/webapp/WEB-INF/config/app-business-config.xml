@@ -635,4 +635,12 @@
             <property name="dao" 
             		  ref="motivosOperGEDAO" />
     </bean>
+    
+    <bean id="abonadoAtributoCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoAtributoCCBusiness" 
+          scope="request" 
+          init-method="init">
+            <property name="dao" 
+            		  ref="abonadoAtributoCCDAO" />
+    </bean>
 </beans>

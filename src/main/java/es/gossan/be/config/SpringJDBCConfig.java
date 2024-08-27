@@ -29,7 +29,6 @@ import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionAbonad
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionConceptoBIMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
-import es.gossan.be.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoConsumoMinimoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
@@ -46,6 +45,7 @@ import es.gossan.be.app.cc.almacen.mapper.IVOrdenListaCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVStocksAtributosCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVStocksCCMapper;
+import es.gossan.kernel.app.cc.abonados.mapper.AbonadoAtributoCCMapper;
 import es.gossan.kernel.app.cc.abonados.mapper.AbonadoGolixCCMapper;
 import es.gossan.kernel.app.cc.abonados.mapper.AbonadoGolixVoipCCMapper;
 import es.gossan.kernel.app.cc.abonados.mapper.AbonadoObsCCMapper;
