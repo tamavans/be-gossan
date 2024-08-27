@@ -1923,6 +1923,14 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerMKPaqueteRelacion
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.MK.CONTROLLER_MK_PAQUETE_RELACION + "/search"))
+                        .hasAnyAuthority(GosPermisosEnum.CONSULTA_PAQUETE.name())
+
+                )
+
                 // ControllerPRServicioGolix
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX + "/**"))

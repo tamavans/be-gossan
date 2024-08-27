@@ -643,4 +643,13 @@
             <property name="dao" 
             		  ref="abonadoAtributoCCDAO" />
     </bean>
+    
+    <bean id="paqueteRelacionMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteRelacionMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paqueteRelacionMKDAO" />
+    </bean>
 </beans>
