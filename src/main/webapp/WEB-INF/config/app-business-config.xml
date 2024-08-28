@@ -670,4 +670,13 @@
             <property name="dao" 
             		  ref="servicioGolixPRDAO" />
     </bean>
+    
+    <bean id="servicioPTVMovilPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ServicioPTVMovilPRBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="servicioPTVMovilPRDAO" />
+    </bean>
 </beans>
