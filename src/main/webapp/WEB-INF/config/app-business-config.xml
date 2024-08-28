@@ -652,4 +652,13 @@
             <property name="dao" 
             		  ref="paqueteRelacionMKDAO" />
     </bean>
+    
+    <bean id="paqueteIncidenciaMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteIncidenciaMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paqueteIncidenciaMKDAO" />
+    </bean>
 </beans>

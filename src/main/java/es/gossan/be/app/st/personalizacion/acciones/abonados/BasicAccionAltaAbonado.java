@@ -8,7 +8,6 @@ import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.gossan.be.app.mk.business.IPaqueteIncidenciaMKBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.app.st.personalizacion.acciones.AccionGenericaAbonado;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -23,6 +22,7 @@ import es.gossan.common.dto.app.sp.incidencias.PrioridadesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.ResultadoFinalSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
+import es.gossan.kernel.app.mk.business.IPaqueteIncidenciaMKBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
