@@ -12,7 +12,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.pr.mapper.ServicioMasMovilPRMapper;
+import es.gossan.kernel.app.pr.business.ServicioMasMovilPRBusiness;
+import es.gossan.kernel.app.pr.mapper.ServicioMasMovilPRMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;

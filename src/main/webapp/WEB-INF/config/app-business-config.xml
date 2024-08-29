@@ -697,4 +697,13 @@
             <property name="dao" 
             		  ref="servicioPTVFtthPRDAO" />
     </bean>
+    
+    <bean id="servicioMasMovilPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ServicioMasMovilPRBusiness" 
+          scope="request" 
+          init-method="init">
+          
+             <property name="dao" 
+             		   ref="servicioMasMovilPRDAO" />
+    </bean>
 </beans>
