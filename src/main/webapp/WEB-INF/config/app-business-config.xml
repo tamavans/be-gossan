@@ -715,4 +715,22 @@
              <property name="dao" 
              		   ref="servicioMasmovilExternalClientPRDAO" />
     </bean>
+    
+    <bean id="paqueteDominioMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteDominioMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paqueteDominioMKDAO" />
+    </bean>
+    
+    <bean id="regCuadranteDescuentoMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.RegCuadranteDescuentoMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="regCuadranteDescuentoMKDAO" />
+    </bean>
 </beans>

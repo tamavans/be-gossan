@@ -1866,6 +1866,29 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerMKPaqueteDominio
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + BEURI.MK.CONTROLLER_MK_PAQUETEDOMINIO + "/**"))
+                        .hasAuthority(GosPermisosEnum.CONSULTA_PAQUETE.name())
+
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.MK.CONTROLLER_MK_PAQUETEDOMINIO + "/"))
+                        .hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
+
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.MK.CONTROLLER_MK_PAQUETEDOMINIO + "/"))
+                        .hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
+
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, BEURI.API + BEURI.MK.CONTROLLER_MK_PAQUETEDOMINIO + "/*/*"))
+                        .hasAuthority(GosPermisosEnum.MODIFICAR_PAQUETE.name())
+
+                        // PATCH no implementado
+
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.MK.CONTROLLER_MK_PAQUETEDOMINIO + "/search"))
+                        .hasAnyAuthority(GosPermisosEnum.CONSULTA_PAQUETE.name())
+
+                )
+
                 // ControllerMKPaqueteGRPImpresion
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
                         .requestMatchers(
