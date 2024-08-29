@@ -3203,6 +3203,13 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerPRServicioPTVFtth
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.PR.CONTROLLER_PR_SERVICIO_PTV_FTTH + "/**"))
+                        .hasAuthority(GosPermisosEnum.PROVISION.name())
+
+                )
+
                 // ControllerGEPais
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + BEURI.GE.CONTROLLER_GE_PAIS + "/**"))

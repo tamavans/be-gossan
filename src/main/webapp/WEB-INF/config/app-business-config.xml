@@ -682,10 +682,19 @@
     
     <bean id="servicioPTVFijoPRBusiness" 
     	  class="es.gossan.kernel.app.pr.business.ServicioPTVFijoPRBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
             		  ref="servicioPTVFijoPRDAO" />
+    </bean>
+    
+    <bean id="servicioPTVFtthPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ServicioPTVFtthPRBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="servicioPTVFtthPRDAO" />
     </bean>
 </beans>
