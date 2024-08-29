@@ -12,10 +12,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.pr.mapper.ServicioMasmovilExternalClientPRMapper;
 import es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPRDTO;
 import es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPackageTypeEnum;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.app.pr.business.ServicioMasmovilExternalClientPRBusiness;
+import es.gossan.kernel.app.pr.mapper.ServicioMasmovilExternalClientPRMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;

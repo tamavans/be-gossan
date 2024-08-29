@@ -706,4 +706,13 @@
              <property name="dao" 
              		   ref="servicioMasMovilPRDAO" />
     </bean>
+    
+    <bean id="servicioMasmovilExternalClientPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ServicioMasmovilExternalClientPRBusiness" 
+          scope="request" 
+          init-method="init">
+          
+             <property name="dao" 
+             		   ref="servicioMasmovilExternalClientPRDAO" />
+    </bean>
 </beans>
