@@ -786,4 +786,13 @@
         <property name="dao" 
         		  ref="ctasPagosCODAO" />
     </bean>
+    
+    <bean id="motivosDevCOBusiness" 
+     	   class="es.gossan.kernel.app.co.cobros.business.MotivosDevCOBusiness" 
+           scope="request" 
+           init-method="init"> 
+           
+        <property name="dao" 
+        		  ref="motivosDevCODAO" />
+    </bean>
 </beans>

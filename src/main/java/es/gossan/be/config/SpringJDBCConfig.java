@@ -79,7 +79,6 @@ import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.be.app.co.cobros.mapper.ConceptosCOMapper;
 import es.gossan.be.app.co.cobros.mapper.DatosGeneralesCOMapper;
 import es.gossan.be.app.co.cobros.mapper.IntroCarteraCOMapper;
-import es.gossan.be.app.co.cobros.mapper.MotivosDevCOMapper;
 import es.gossan.be.app.co.cobros.mapper.PayLogCOMapper;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.app.co.cobros.mapper.RemesaCOMapper;
@@ -178,6 +177,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.ZonaImpositivaProvinciaBIMappe
 import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
 import es.gossan.kernel.app.co.cobros.mapper.CtasPagosCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.FormaPagoCOMapper;
+import es.gossan.kernel.app.co.cobros.mapper.MotivosDevCOMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.CallCallesCCMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.CallejeroCCMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.CodigoPostalGEMapper;
