@@ -777,4 +777,13 @@
             <property name="agrupacionesMKBusiness" 
             		  ref="agrupacionesMKBusiness" />
     </bean>
+    
+    <bean id="ctasPagosCOBusiness" 
+     	   class="es.gossan.kernel.app.co.cobros.business.CtasPagosCOBusiness" 
+           scope="request" 
+           init-method="init"> 
+           
+        <property name="dao" 
+        		  ref="ctasPagosCODAO" />
+    </bean>
 </beans>
