@@ -744,4 +744,15 @@
             <property name="regCuadranteDescuentoMKBusiness" 
             		  ref="regCuadranteDescuentoMKBusiness" />
     </bean>
+    
+    <bean id="agrupacionesDescuentosMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.AgrupacionesDescuentosMKBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="agrupacionesDescuentosMKDAO" />
+            <property name="cuadrantesDescuentoMKBusiness" 
+            		  ref="cuadrantesDescuentoMKBusiness" />
+    </bean>
 </beans>
