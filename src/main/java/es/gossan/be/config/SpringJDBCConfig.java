@@ -100,7 +100,7 @@ import es.gossan.be.app.it.seafile.mapper.ServicioSeafileMapper;
 import es.gossan.be.app.mk.mapper.AgrupacionesDescuentosMKMapper;
 import es.gossan.be.app.mk.mapper.AgrupacionesMKMapper;
 import es.gossan.be.app.mk.mapper.ComercialMKMapper;
-import es.gossan.be.app.mk.mapper.CuadrantesDescuentoMKMapper;
+import es.gossan.kernel.app.mk.mapper.CuadrantesDescuentoMKMapper;
 import es.gossan.be.app.mk.mapper.GRPServicioBIMapper;
 import es.gossan.be.app.mk.mapper.PaqueteAgrupacionesMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteCategoriaClienteMKMapper;

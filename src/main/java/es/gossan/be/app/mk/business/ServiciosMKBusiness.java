@@ -15,6 +15,7 @@ import es.gossan.be.app.bi.facturacion.business.IDatosGeneralesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.app.mk.business.ICuadrantesDescuentoMKBusiness;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.error.management.ClassIdEnum;

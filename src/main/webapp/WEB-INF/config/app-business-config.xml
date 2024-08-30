@@ -733,4 +733,15 @@
             <property name="dao" 
             		  ref="regCuadranteDescuentoMKDAO" />
     </bean>
+    
+    <bean id="cuadrantesDescuentoMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.CuadrantesDescuentoMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="cuadrantesDescuentoMKDAO" />
+            <property name="regCuadranteDescuentoMKBusiness" 
+            		  ref="regCuadranteDescuentoMKBusiness" />
+    </bean>
 </beans>
