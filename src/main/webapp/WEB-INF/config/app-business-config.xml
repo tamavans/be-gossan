@@ -747,12 +747,34 @@
     
     <bean id="agrupacionesDescuentosMKBusiness" 
     	  class="es.gossan.kernel.app.mk.business.AgrupacionesDescuentosMKBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
             		  ref="agrupacionesDescuentosMKDAO" />
             <property name="cuadrantesDescuentoMKBusiness" 
             		  ref="cuadrantesDescuentoMKBusiness" />
+    </bean>
+    
+    <bean id="agrupacionesMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.AgrupacionesMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="agrupacionesMKDAO" />
+            <property name="agrupacionesDescuentosMKBusiness" 
+            		  ref="agrupacionesDescuentosMKBusiness" />
+    </bean>
+    
+    <bean id="paqueteAgrupacionesMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteAgrupacionesMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paqueteAgrupacionesMKDAO" />
+            <property name="agrupacionesMKBusiness" 
+            		  ref="agrupacionesMKBusiness" />
     </bean>
 </beans>
