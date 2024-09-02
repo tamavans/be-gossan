@@ -1,6 +1,7 @@
 package es.gossan.be.app.cc.abonados.business;
 
 import java.sql.SQLException;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -9,8 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
+import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
+import es.gossan.common.dto.app.cc.log.LogCCDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -18,19 +22,12 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
-import es.gossan.common.dto.app.cc.log.LogCCDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.UtilsEnum;
 
 @Component("penalizacionCCBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCDTO, PenalizacionCCMapper> implements IPenalizacionCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 5106964357313798486L;
 
     @Autowired
@@ -38,6 +35,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -52,7 +50,9 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
         validarDTO(dto);
     }
 
-    private void validarDTO(PenalizacionCCDTO dto) throws RuleException {
+    private void validarDTO(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+        validarDuplicado(dto);
+
         if (dto.getNumImporte() == null || dto.getNumImporte().longValue() <= 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_VALID_IMPORTE));
         }
@@ -80,9 +80,9 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
         LogCCDTO logDTO = new LogCCDTO();
         logDTO.setCodAbonado(null);
         logDTO.setCodCliente(null);
-        logDTO.setDescription(" [id: " + String.valueOf(created.getId()) + "] ");
+        logDTO.setDescription(" [id: " + created.getId() + "] ");
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name() + "_PENALIZACION");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name() + "_PENALIZACION");
         logCCBusiness.create(logDTO);
     }
 
@@ -95,7 +95,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
         logDTO.setCodCliente(null);
         logDTO.setDescription(" [" + UtilsEnum.instance.toStringObject(dto) + "] ");
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name() + "_PENALIZACION");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name() + "_PENALIZACION");
         logCCBusiness.create(logDTO);
     }
 
@@ -106,7 +106,7 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
         try {
             total = getDao().exists(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
         if (total != null && total > 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_VALID_CONCEPTO));
@@ -121,8 +121,35 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
         logDTO.setCodCliente(null);
         logDTO.setDescription(" [" + UtilsEnum.instance.toStringObject(dto) + "] ");
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name() + "_PENALIZACION");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.ELIMINAR.name() + "_PENALIZACION");
         logCCBusiness.create(logDTO);
+    }
+
+    private void validarDuplicado(PenalizacionCCDTO dto) throws RuleException, BusinessException {
+        try {
+            dto.setName(dto.getName().trim());
+            PenalizacionCCDTO filterPenalizacion = new PenalizacionCCDTO();
+            filterPenalizacion.setName(dto.getName());
+            List<PenalizacionCCDTO> list = getDao().find(filterPenalizacion);
+
+            if (!list.isEmpty()) {
+                if (dto.getId() == null) {
+                    // Si se está creando lanzamo el error registro duplicado.
+                    throw new RuleException(
+                            utilsMessages.getMessage(FinalKeyPropertiesEnum.SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_REGISTRO_DUPLICADO));
+                } else {
+                    // Si es una modificación, tenemos que verificar que el registro que se está modificado no es el mismo antes de lanzar el error.
+                    for (PenalizacionCCDTO penalizacionLoop : list) {
+                        if (!penalizacionLoop.getId().equals(dto.getId())) {
+                            throw new RuleException(utilsMessages
+                                    .getMessage(FinalKeyPropertiesEnum.SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_REGISTRO_DUPLICADO));
+                        }
+                    }
+                }
+            }
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
     }
 
     @Override
@@ -134,19 +161,11 @@ public class PenalizacionCCBusiness extends AdapterBasicBusiness<PenalizacionCCD
                 return true;
             }
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
         return false;
-    }
-
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
-        this.logCCBusiness = logCCBusiness;
     }
 
 }
