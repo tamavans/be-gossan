@@ -804,4 +804,13 @@
 		<property name="dao"
 		          ref="introCarteraCODAO" />
 	</bean>
+
+	<bean id="canceladoCOBusiness"
+	      class="es.gossan.kernel.app.co.cobros.business.CanceladoCOBusiness"
+	      scope="request"
+	      init-method="init">
+	 
+		<property name="dao"
+		          ref="canceladoCODAO" />
+	</bean>
 </beans>

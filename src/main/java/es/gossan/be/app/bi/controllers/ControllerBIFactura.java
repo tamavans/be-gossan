@@ -583,6 +583,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @Override
     @GetMapping(path = "/")
     public List<FacturaBIDTO> obtenerTodos() {
-        throw new NotImplementedException("Método obtenerTodos no implementado");
+        throw new NotImplementedException();
     }
 }
