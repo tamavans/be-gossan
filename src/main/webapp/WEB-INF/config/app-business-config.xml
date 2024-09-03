@@ -813,4 +813,13 @@
 		<property name="dao"
 		          ref="canceladoCODAO" />
 	</bean>
+
+	<bean id="datosGeneralesCOBusiness"
+	      class="es.gossan.kernel.app.co.cobros.business.DatosGeneralesCOBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="datosGeneralesCODAO" />
+	</bean>
 </beans>
