@@ -20,7 +20,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.it.sage.ISageBusiness;
 import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
@@ -47,6 +46,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

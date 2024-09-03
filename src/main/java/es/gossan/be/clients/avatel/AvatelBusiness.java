@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
-import es.gossan.be.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;

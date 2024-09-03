@@ -795,4 +795,13 @@
         <property name="dao" 
         		  ref="motivosDevCODAO" />
     </bean>
+
+	<bean id="introCarteraCOBusiness"
+	      class="es.gossan.kernel.app.co.cobros.business.IntroCarteraCOBusiness"
+	      scope="request"
+	      init-method="init"> 
+
+		<property name="dao"
+		          ref="introCarteraCODAO" />
+	</bean>
 </beans>
