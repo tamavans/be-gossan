@@ -3,9 +3,9 @@ package es.gossan.be.app.co.cobros.devoluciones.business;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.config.AbstractFactoryBean;
 
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevolucionesBancarias> {
 
@@ -34,6 +34,7 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
             decoTmp.setComponenteDevolucion(devolucion);
             decorador = decoTmp;
         }
+
         // inicidencia
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ESTADO);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -41,6 +42,7 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
             decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
             decorador = decoTmp;
         }
+
         // cargos extra
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_IMPORTE);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -48,17 +50,11 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
             decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
             decorador = decoTmp;
         }
+
         // factura inmediata
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             decoTmp = this.getBeanFactory().getBean(FacturaInmediataDevolucionDecorator.class);
-            decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
-            decorador = decoTmp;
-        }
-        // paymefy
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_GOSBILLING);
-        if (param != null && !StringUtils.isBlank(param.getValor())) {
-            decoTmp = this.getBeanFactory().getBean(PaymefyDevolucionDecorator.class);
             decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
             decorador = decoTmp;
         }

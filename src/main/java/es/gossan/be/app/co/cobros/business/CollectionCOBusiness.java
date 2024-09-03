@@ -3,7 +3,6 @@ package es.gossan.be.app.co.cobros.business;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
@@ -28,14 +27,11 @@ import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
 import es.gossan.be.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.be.app.co.cajas.business.IOperacionesCajaCOBusiness;
 import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
-import es.gossan.be.app.it.paymefy.business.IPaymefyBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteBloqueoCCDTO;
@@ -56,9 +52,6 @@ import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.OperacionConceptosCajaEnum;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.app.it.ErrorDTO;
-import es.gossan.common.dto.app.it.paymefy.InvoiceUpdateRequestDTO;
-import es.gossan.common.dto.app.it.paymefy.PaymefyConstantes;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
@@ -79,6 +72,7 @@ import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.kernel.system.util.FSync;
@@ -121,8 +115,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     private IUtilsMessages utilsMessages;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    private IPaymefyBusiness paymefyBusiness;
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
     @Autowired
@@ -1152,119 +1144,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return resultado;
     }
 
-    /**
-     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
-     */
-    @Deprecated
-    private void paymefy(CollectionsCODTO dto, CarteraCODTO cartera) throws BusinessException, RuleException, ApiException {
-        InvoiceUpdateRequestDTO invoiceUpdateRequest;
-
-        ErrorDTO err;
-        ParamGSDTO param;
-        Double deuda;
-        Long customerId;
-
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_GOSBILLING);
-        if (param == null || StringUtils.isBlank(param.getValor())) {
-            return;
-        }
-
-        if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_BANCARIO.getValue() || dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getValue()) {
-            return;
-        }
-
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
-            return;
-        }
-
-        // Verificamos si la serie de facturación está en la lista negra, si es así finalizamos el proceso
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
-        if (param != null) {
-            String[] valorMultiple = param.getValorMultiple();
-
-            if (valorMultiple != null) {
-                List<Long> seriesFacturacionListaNegra = new ArrayList<>();
-
-                for (String valor : valorMultiple) {
-                    seriesFacturacionListaNegra.add(Long.parseLong(valor.trim()));
-                }
-
-                if (cartera.getId() != null) {
-                    NumSerieBIDTO serie = null;
-
-                    // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
-                    if (cartera.getFactura() != null && cartera.getFactura().getNumSerieBIDTO() != null) {
-                        serie = cartera.getFactura().getNumSerieBIDTO();
-                    } else {
-                        ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
-                        serie = cliente.getNumSerie();
-                    }
-
-                    if (!seriesFacturacionListaNegra.isEmpty() && serie != null && seriesFacturacionListaNegra.contains(serie.getId())) {
-                        return;
-                    }
-                }
-            }
-        }
-
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
-        if (param != null && !StringUtils.isBlank(param.getValor())) {
-
-            customerId = Long.parseLong(param.getValor());
-
-            invoiceUpdateRequest = new InvoiceUpdateRequestDTO();
-            invoiceUpdateRequest.setCustomerId(customerId);
-            invoiceUpdateRequest.setInvoiceId(cartera.getId());
-
-            deuda = (double) Math.round((cartera.getImpSaldo() - dto.getImporte()) * GosFormatter.Numerics.Redondeo.DOS_DECIMALES)
-                    / GosFormatter.Numerics.Redondeo.DOS_DECIMALES;
-
-            if (deuda > 0) { // Actualizo la deuda
-                invoiceUpdateRequest.setAmount(deuda);
-            } else { // Doy la duda por pagada
-
-                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()) {
-                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.STOP_CLAIM.name());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getValue()) {
-                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.CREDIT_CARD.name());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getValue()) {
-                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.BANK_TRANSFER.name());
-                } else {
-                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.OTHER.name());
-                }
-
-                invoiceUpdateRequest.setComments(dto.getTxtObservaciones());
-            }
-
-            err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
-
-            if (err.getError().booleanValue()) {
-                // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
-                // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
-                if (cartera.getFactura() != null && cartera.getFactura().getId() != null) {
-                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY);
-                    if (param != null && !StringUtils.isBlank(param.getValor()) && cartera.getFactura().getId() > Long.parseLong(param.getValor())) {
-
-                        invoiceUpdateRequest.setInvoiceId(cartera.getFactura().getId());
-
-                        err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
-
-                        if (err.getError().booleanValue()) {
-                            throw new RuleException(err.sumary());
-                        }
-                    } else {
-                        throw new RuleException(err.sumary());
-                    }
-                } else {
-                    throw new RuleException(err.sumary());
-                }
-            }
-        }
-    }
-
     @Override
     public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException {
 
@@ -1316,8 +1195,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     }
 
                     logger.info("Validaciones [OK]");
-
-                    this.paymefy(dtoSync, cartera);
 
                     CarteraCODTO carteraOriginal = UtilsEnum.instance.clone(cartera);
 
@@ -1665,16 +1542,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 messagePagoManual.setIntroCarteraCreado(introCarteraCreado);
 
                 messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO)));
-
-                if (gosSecurity.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
-                    messagePagoManual = new MessagePagoManualDTO();
-                    messagePagoManual.setCodEjecucion(0);
-                    messagePagoManual.setCartera(carteraOriginal);
-                    messagePagoManual.setIntroCarteraCreado(introCarteraCreado);
-
-                    messageMQBusiness.create(
-                            new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO_MANUAL_PAYMEFY)));
-                }
             }
         } catch (JsonProcessingException ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
