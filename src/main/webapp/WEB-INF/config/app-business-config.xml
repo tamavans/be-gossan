@@ -831,4 +831,13 @@
 		<property name="dao"
 		          ref="remesaCODAO" />
 	</bean>
+
+	<bean id="facturaConceptoBIBusiness"
+	      class="es.gossan.kernel.app.bi.facturacion.business.FacturaConceptoBIBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="facturaConceptoBIDAO" />
+	</bean>
 </beans>
