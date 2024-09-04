@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.config.ContextApp;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

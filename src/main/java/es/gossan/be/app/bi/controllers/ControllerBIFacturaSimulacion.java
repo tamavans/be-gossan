@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIBusiness;
-import es.gossan.be.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
 import es.gossan.be.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
