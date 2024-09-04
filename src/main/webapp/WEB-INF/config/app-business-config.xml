@@ -822,4 +822,13 @@
 		<property name="dao"
 		          ref="datosGeneralesCODAO" />
 	</bean>
+
+	<bean id="remesaCOBusiness"
+	      class="es.gossan.kernel.app.co.cobros.business.RemesaCOBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="remesaCODAO" />
+	</bean>
 </beans>
