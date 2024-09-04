@@ -866,4 +866,19 @@
 		<property name="dao"
 		          ref="facturaSimulacionAbonadoBIDAO" />
 	</bean>
+
+	<bean id="facturaSimulacionBIBusiness"
+	      class="es.gossan.kernel.app.bi.facturacion.simulacion.business.FacturaSimulacionBIBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="facturaSimulacionBIDAO" />
+		<property name="facturaSimulacionAbonadoBIBusiness"
+		          ref="facturaSimulacionAbonadoBIBusiness" />
+		<property name="facturaSimulacionConceptoBIBusiness"
+		          ref="facturaSimulacionConceptoBIBusiness" />
+		<property name="sshBusiness"
+		          ref="sshBusiness" />
+	</bean>
 </beans>
