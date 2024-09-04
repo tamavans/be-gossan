@@ -840,4 +840,12 @@
 		<property name="dao"
 		          ref="facturaConceptoBIDAO" />
 	</bean>
+
+	<bean id="facturaAbonadoBIBusiness"
+	      class="es.gossan.kernel.app.bi.facturacion.business.FacturaAbonadoBIBusiness"
+	      scope="request"
+	      init-method="init">
+	 
+		<property name="dao" ref="facturaAbonadoBIDAO" />
+	</bean>
 </beans>
