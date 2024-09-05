@@ -924,4 +924,13 @@
 		<property name="paramGSBusiness"
 		          ref="paramGSBusiness" />
 	</bean>
+
+	<bean id="incidenciasAtributosMastSPBusiness"
+	      class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasAtributosMastSPBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="incidenciasAtributosMastSPDAO" />
+	</bean>
 </beans>
