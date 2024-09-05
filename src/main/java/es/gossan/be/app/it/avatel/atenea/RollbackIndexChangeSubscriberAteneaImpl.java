@@ -7,9 +7,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.be.app.pr.IProvisionStatus;
-import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.pr.ProvisionEnum;
+import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 
 @Component("rollbackIndexChangeSubscriberAtenea")
 @Scope("prototype")

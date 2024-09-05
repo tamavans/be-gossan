@@ -29,7 +29,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
+import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;

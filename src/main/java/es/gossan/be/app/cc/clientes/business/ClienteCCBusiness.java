@@ -33,7 +33,6 @@ import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.SystemConfig;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
-import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CatImpositivaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
@@ -91,6 +90,7 @@ import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.kernel.system.util.FSync;
 

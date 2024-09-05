@@ -150,7 +150,6 @@ import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
 import es.gossan.be.mq.mapper.ListenerMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.be.mq.mapper.QueueMQMapper;
-import es.gossan.be.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.app.bi.facturacion.mapper.CatImpositivaBIMapper;
@@ -219,6 +218,7 @@ import es.gossan.kernel.app.sp.data.mapper.RelTipoResultadoSPMapper;
 import es.gossan.kernel.app.sp.data.mapper.RelTipoTrabajoSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAsignacionesSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
+import es.gossan.kernel.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 
 @Configuration

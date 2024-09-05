@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.system.lucene.business.IGosLuceneBusiness;
 import es.gossan.common.dto.lucene.GosLuceneDataDTO;
 import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 import es.gossan.common.utils.BEURI;

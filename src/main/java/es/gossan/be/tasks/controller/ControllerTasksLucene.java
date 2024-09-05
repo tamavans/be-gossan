@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.system.lucene.business.GosLuceneBusiness;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 
 @RestController
 @Scope("prototype")
@@ -20,7 +20,7 @@ public class ControllerTasksLucene {
     private static Logger logger = Logger.getLogger(ControllerTasksLucene.class);
 
     @Autowired
-    private GosLuceneBusiness gosLuceneBusiness;
+    private IGosLuceneBusiness gosLuceneBusiness;
     @Autowired
     private ContextApp contextApp;
 
