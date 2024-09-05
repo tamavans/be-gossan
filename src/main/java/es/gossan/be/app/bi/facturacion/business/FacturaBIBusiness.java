@@ -79,6 +79,7 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaAbonadoBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaConceptoBIBusiness;

@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -24,6 +23,7 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.co.cobros.business.IDatosGeneralesCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;

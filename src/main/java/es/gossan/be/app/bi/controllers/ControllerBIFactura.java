@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaEnvioBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
@@ -43,6 +42,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;

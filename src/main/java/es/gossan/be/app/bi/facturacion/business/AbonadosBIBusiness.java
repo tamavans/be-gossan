@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.mapper.AbonadosBIMapper;
+import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosDescTarifCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;

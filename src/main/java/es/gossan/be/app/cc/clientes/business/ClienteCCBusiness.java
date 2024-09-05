@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IndicadorActuacion;
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
@@ -73,6 +72,7 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
+import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;

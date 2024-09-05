@@ -881,4 +881,15 @@
 		<property name="sshBusiness"
 		          ref="sshBusiness" />
 	</bean>
+
+	<bean id="clientesBIBusiness"
+	      class="es.gossan.kernel.app.bi.facturacion.business.ClientesBIBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="clientesBIDAO" />
+		<property name="periodosBIBusiness"
+		          ref="periodosBIBusiness" />
+	</bean>
 </beans>
