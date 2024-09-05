@@ -901,4 +901,15 @@
 		<property name="dao"
 		          ref="conceptosCODAO" />
 	</bean>
+
+	<bean id="processBusiness" 
+	      class="es.gossan.kernel.app.bi.process.business.ProcessBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+	</bean>
 </beans>
