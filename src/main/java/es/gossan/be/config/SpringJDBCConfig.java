@@ -69,7 +69,6 @@ import es.gossan.be.app.co.cajas.mapper.CajasUsuariosCOMapper;
 import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
 import es.gossan.be.app.co.cajas.mapper.OperacionesCajaCOMapper;
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.be.app.co.cobros.mapper.ConceptosCOMapper;
 import es.gossan.be.app.co.cobros.mapper.PayLogCOMapper;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.kernel.app.ge.data.mapper.BancosGEMapper;
@@ -172,6 +171,7 @@ import es.gossan.kernel.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBI
 import es.gossan.kernel.app.bi.facturacion.simulacion.mapper.FacturaSimulacionConceptoBIMapper;
 import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
 import es.gossan.kernel.app.co.cobros.mapper.CanceladoCOMapper;
+import es.gossan.kernel.app.co.cobros.mapper.ConceptosCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.CtasPagosCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.DatosGeneralesCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.FormaPagoCOMapper;

@@ -892,4 +892,13 @@
 		<property name="periodosBIBusiness"
 		          ref="periodosBIBusiness" />
 	</bean>
+
+	<bean id="conceptosCOBusiness"
+	      class="es.gossan.kernel.app.co.cobros.business.ConceptosCOBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="conceptosCODAO" />
+	</bean>
 </beans>
