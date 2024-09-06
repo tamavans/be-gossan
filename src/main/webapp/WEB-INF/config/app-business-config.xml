@@ -951,4 +951,13 @@
 		<property name="dao"
 		          ref="acumuladoRADAO" />
 	</bean>
+
+	<bean id="bolsasMinutosRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.BolsasMinutosRABusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="bolsasMinutosRADAO" />
+	</bean>
 </beans>
