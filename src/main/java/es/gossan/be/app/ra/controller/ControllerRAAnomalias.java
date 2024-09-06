@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.llamadas.business.IAnomaliaRABusiness;
+import es.gossan.kernel.app.ra.tarificacion.business.IAnomaliaRABusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.AnomaliaRADTO;

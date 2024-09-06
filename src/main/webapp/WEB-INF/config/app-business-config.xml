@@ -982,4 +982,19 @@
 		<property name="dao"
 		          ref="carrierRADAO" />
 	</bean>
+
+	<bean id="anomaliaRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.AnomaliaRABusiness"
+	      scope="request"
+	      init-method="init">
+	 
+		<property name="dao"
+		          ref="anomaliaRADAO" />
+		<property name="bolsasMinutosRABusiness"
+		          ref="bolsasMinutosRABusiness" />
+		<property name="acumuladoRABusiness"
+		          ref="acumuladoRABusiness" />
+		<property name="llamadaRABusiness"
+		          ref="llamadaRABusiness" />
+	</bean>
 </beans>
