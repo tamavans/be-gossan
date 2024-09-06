@@ -960,4 +960,17 @@
 		<property name="dao"
 		          ref="bolsasMinutosRADAO" />
 	</bean>
+
+	<bean id="llamadaRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.LlamadaRABusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="llamadaRADAO" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="periodosBIBusiness"
+		          ref="periodosBIBusiness" />
+	</bean>
 </beans>
