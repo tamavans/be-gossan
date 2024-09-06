@@ -973,4 +973,13 @@
 		<property name="periodosBIBusiness"
 		          ref="periodosBIBusiness" />
 	</bean>
+
+	<bean id="carrierRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.CarrierRABusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="carrierRADAO" />
+	</bean>
 </beans>

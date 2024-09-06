@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.ra.llamadas.business.ICarrierRABusiness;
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
+import es.gossan.kernel.app.ra.llamadas.business.ICarrierRABusiness;
 import es.gossan.kernel.app.ra.tarificacion.business.IAsigImportesRABusiness;
 import es.gossan.kernel.app.ra.tarificacion.business.IVigenciaImportesRABusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
