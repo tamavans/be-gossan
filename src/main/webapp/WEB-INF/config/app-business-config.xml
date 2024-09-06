@@ -1024,4 +1024,17 @@
 		<property name="dao"
 		          ref="desFranHorAsocRADAO" />
 	</bean>
+
+	<bean id="cdrClaseRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.CDRClaseRABusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="cdrClaseRADAO" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="dataSource"
+		          ref="dataSource" />
+	</bean>
 </beans>

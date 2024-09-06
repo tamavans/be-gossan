@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.llamadas.business.ICDRClaseRABusiness;
-import es.gossan.be.app.ra.llamadas.mapper.CDRClaseRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.llamadas.CDRClaseCargarRADTO;
 import es.gossan.common.dto.app.ra.llamadas.CDRClaseRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.llamadas.business.ICDRClaseRABusiness;
+import es.gossan.kernel.app.ra.llamadas.mapper.CDRClaseRAMapper;
 
 @RestController
 @Scope("prototype")
