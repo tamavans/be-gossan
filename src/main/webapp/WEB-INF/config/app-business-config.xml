@@ -942,4 +942,13 @@
 		<property name="dao"
 		          ref="incidenciasSPDAO" />
 	</bean>
+
+	<bean id="acumuladoRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.AcumuladoRABusiness"
+	      scope="request"
+	      init-method="init">
+	 
+		<property name="dao"
+		          ref="acumuladoRADAO" />
+	</bean>
 </beans>
