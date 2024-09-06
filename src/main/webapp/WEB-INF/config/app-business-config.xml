@@ -997,4 +997,13 @@
 		<property name="llamadaRABusiness"
 		          ref="llamadaRABusiness" />
 	</bean>
+
+	<bean id="llamadaCableMovilRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.LlamadaCableMovilRABusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="llamadaCableMovilRADAO" />
+	</bean>
 </beans>
