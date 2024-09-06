@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.llamadas.business.IDesFranHorAsocRABusiness;
-import es.gossan.be.app.ra.llamadas.mapper.DesFranHorAsocRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ra.llamadas.DesFranHorAsocRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.llamadas.business.IDesFranHorAsocRABusiness;
+import es.gossan.kernel.app.ra.llamadas.mapper.DesFranHorAsocRAMapper;
 
 @RestController
 @Scope("prototype")
