@@ -1006,4 +1006,13 @@
 		<property name="dao"
 		          ref="llamadaCableMovilRADAO" />
 	</bean>
+
+	<bean id="tipLlamadaRABusiness"
+	      class="es.gossan.kernel.app.ra.llamadas.business.TipLlamadaRABusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="tipLlamadaRADAO" />
+	</bean>
 </beans>

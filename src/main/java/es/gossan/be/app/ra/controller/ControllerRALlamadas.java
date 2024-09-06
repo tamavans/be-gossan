@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ra.alarmas.legacy.LlamadasLegRABusiness;
-import es.gossan.be.app.ra.llamadas.business.ITipLlamadaRABusiness;
 import es.gossan.kernel.app.ra.llamadas.business.ILlamadaRABusiness;
+import es.gossan.kernel.app.ra.llamadas.business.ITipLlamadaRABusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
