@@ -19,7 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
-import es.gossan.be.app.sp.incidencias.business.IIncidenciasSPBusiness;
+import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

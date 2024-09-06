@@ -933,4 +933,13 @@
 		<property name="dao"
 		          ref="incidenciasAtributosMastSPDAO" />
 	</bean>
+
+	<bean id="incidenciasSPBusiness"
+	      class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasSPBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="incidenciasSPDAO" />
+	</bean>
 </beans>

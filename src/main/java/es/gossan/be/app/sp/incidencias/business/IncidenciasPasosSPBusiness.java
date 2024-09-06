@@ -79,6 +79,7 @@ import es.gossan.kernel.app.sp.data.business.IPrioridadesSPBusiness;
 import es.gossan.kernel.app.sp.data.business.ITiposSPBusiness;
 import es.gossan.kernel.app.sp.data.business.ITrabajosSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasAsignacionesSPBusiness;
+import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasSPBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
