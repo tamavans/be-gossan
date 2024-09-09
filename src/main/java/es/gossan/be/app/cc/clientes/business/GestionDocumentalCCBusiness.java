@@ -39,6 +39,8 @@ import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalFactory;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalStrategy;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;

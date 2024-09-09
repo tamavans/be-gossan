@@ -1037,4 +1037,14 @@
 		<property name="dataSource"
 		          ref="dataSource" />
 	</bean>
+
+	<bean id="gestionDocumentalFactory"
+	      class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalFactoryImpl"
+	      scope="prototype">
+	
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+	</bean>
 </beans>
