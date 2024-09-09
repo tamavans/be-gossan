@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cajas.business.IConceptosCajaCOBusiness;
-import es.gossan.be.app.co.cajas.mapper.ConceptosCajaCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.co.cajas.business.IConceptosCajaCOBusiness;
+import es.gossan.kernel.app.co.cajas.mapper.ConceptosCajaCOMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
