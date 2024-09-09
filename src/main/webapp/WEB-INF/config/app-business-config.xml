@@ -1104,4 +1104,13 @@
 		<property name="cajasUsuariosCOBusiness"
 		          ref="cajasUsuariosCOBusiness" />
 	</bean>
+
+	<bean id="monedasCOBusiness"
+	      class="es.gossan.kernel.app.co.cajas.business.MonedasCOBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="monedasCODAO" />
+	</bean>
 </beans>

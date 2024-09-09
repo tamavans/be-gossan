@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.BadRequestException;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.ArqueosCODTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.co.cajas.business.IArqueosCOBusiness;
@@ -76,15 +75,5 @@ public class ControllerCOArqueos extends BasicController<ArqueosCODTO, ArqueosCO
     @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         throw new BadRequestException();
-    }
-
-    @GetMapping(path = "/obtenerMonedasArqueo")
-    public List<ArqueosCODTO> obtenerMonedasArqueo() {
-        try {
-            return getBusiness().obtenerMonedasArqueo();
-        } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
     }
 }

@@ -1538,17 +1538,13 @@ public class SpringWebSecureConfig {
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.CO.CONTROLLER_CO_ARQUEOS + "/"))
                         .hasAuthority(GosPermisosEnum.GESTION_CAJAS.name())
 
-                        // PUT no implementado
+                // PUT no implementado
 
-                        // DELETE no implementado
+                // DELETE no implementado
 
-                        // PATCH no implementado
+                // PATCH no implementado
 
-                        // search no implemento
-
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET,
-                                BEURI.API + BEURI.CO.CONTROLLER_CO_ARQUEOS + "/obtenerMonedasArqueo"))
-                        .hasAnyAuthority(GosPermisosEnum.CAJA.name(), GosPermisosEnum.GESTION_CAJAS.name())
+                // search no implemento
 
                 )
 
