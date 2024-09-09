@@ -1047,4 +1047,13 @@
 		<property name="contextApp"
 		          ref="contextApp" />
 	</bean>
+
+	<bean id="cajasUsuariosCOBusiness"
+	      class="es.gossan.kernel.app.co.cajas.business.CajasUsuariosCOBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="cajasUsuariosCODAO" />
+	</bean>
 </beans>
