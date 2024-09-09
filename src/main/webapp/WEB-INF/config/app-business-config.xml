@@ -1065,4 +1065,13 @@
 		<property name="dao"
 		          ref="conceptosCajaCODAO" />
 	</bean>
+
+	<bean id="arqueosCOBusiness"
+	      class="es.gossan.kernel.app.co.cajas.business.ArqueosCOBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="arqueosCODAO" />
+	</bean>
 </beans>

@@ -12,6 +12,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.co.cajas.mapper.CabecerasCajaCOMapper;
 import es.gossan.be.config.ContextApp;
+import es.gossan.kernel.app.co.cajas.business.IArqueosCOBusiness;
 import es.gossan.kernel.app.co.cajas.business.ICajasUsuariosCOBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;

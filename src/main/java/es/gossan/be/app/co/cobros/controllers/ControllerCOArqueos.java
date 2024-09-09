@@ -14,13 +14,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cajas.business.IArqueosCOBusiness;
-import es.gossan.be.app.co.cajas.mapper.ArqueosCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.ArqueosCODTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.co.cajas.business.IArqueosCOBusiness;
+import es.gossan.kernel.app.co.cajas.mapper.ArqueosCOMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
