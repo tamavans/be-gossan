@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cajas.business.ICabecerasCajaCOBusiness;
-import es.gossan.be.app.co.cajas.mapper.CabecerasCajaCOMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.kernel.app.co.cajas.business.ICabecerasCajaCOBusiness;
+import es.gossan.kernel.app.co.cajas.mapper.CabecerasCajaCOMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;

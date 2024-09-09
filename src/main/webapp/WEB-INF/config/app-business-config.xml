@@ -1074,4 +1074,19 @@
 		<property name="dao"
 		          ref="arqueosCODAO" />
 	</bean>
+
+	<bean id="cabecerasCajaCOBusiness"
+	      class="es.gossan.kernel.app.co.cajas.business.CabecerasCajaCOBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="cabecerasCajaCODAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="arqueosCOBusiness"
+		          ref="arqueosCOBusiness" />
+		<property name="cajasUsuariosCOBusiness"
+		          ref="cajasUsuariosCOBusiness"/>
+	</bean>
 </beans>
