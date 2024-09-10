@@ -878,7 +878,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                         }
                     }
 
-                    totalImpuesto = totalImpuesto * (impuestoLoop.getPrcImpuesto() / 100 + 1);
+                    totalImpuesto = ((double) Math.round(totalImpuesto * 100) / 100) * (impuestoLoop.getPrcImpuesto() / 100 + 1);
                     importeAbonado += totalImpuesto;
                 }
             }
