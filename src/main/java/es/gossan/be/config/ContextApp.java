@@ -107,4 +107,9 @@ public class ContextApp implements IContextApp {
 
         return webApplicationContext.getBean(name, requiredType);
     }
+
+    @Override
+    public void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 }

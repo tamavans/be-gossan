@@ -38,19 +38,24 @@ public class AuthenticationFixedTokenFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
-        // request.getHeader(Constantes.Header.TOKEN_ID_INTRANET);
         String authToken = getAuthToken(request.getRequestURI());
         String ip = request.getRemoteAddr();
 
-        logger.debug("Check Fixed Token: " + String.valueOf(request.getRequestURL()));
+        logger.debug("Check Fixed Token: " + request.getRequestURL());
 
         if (!StringUtils.isBlank(authToken) && fixedTokenConfig != null && !fixedTokenConfig.isEmpty()) {
+
             for (FixedTokenConfig tokenItem : fixedTokenConfig) {
+
                 if (tokenItem.getToken().equals(authToken) && checkIp(ip, tokenItem)) {
-                    UserDetails user = gossanUserDetailsManager.loadUserByUsername(tokenItem.getUsername());
-                    if (user != null) {
-                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null,
-                                user.getAuthorities());
+
+                    UserDetails userDetails = gossanUserDetailsManager.loadUserByUsername(tokenItem.getUsername());
+
+                    if (userDetails != null && userDetails.isEnabled()) {
+
+                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null,
+                                userDetails.getAuthorities());
+
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                         SecurityContextHolder.getContext().setAuthentication(authentication);

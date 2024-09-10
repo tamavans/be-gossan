@@ -34,23 +34,26 @@ public class AuthenticationTokenFilter extends OncePerRequestFilter {
         String authToken = request.getHeader(HttpHeaders.AUTHORIZATION);
 
         logger.debug("Check URL: " + request.getRequestURL());
+
         String username = jwtTokenUtil.getUsernameFromToken(authToken);
 
         logger.debug("Check User: " + username);
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // It is not compelling necessary to load the use details from the database. You could also store the information
-            // in the token and read it from it. It's up to you ;)
             UserDetails userDetails = this.gossanUserDetailsManager.loadUserByUsername(username);
 
-            // For simple validation it is completely sufficient to just check the token integrity. You don't have to call
-            // the database compellingly. Again it's up to you ;)
-            if (jwtTokenUtil.validateToken(authToken, userDetails)) {
+            if (userDetails != null //
+                    && userDetails.isEnabled() //
+                    && jwtTokenUtil.validateToken(authToken, userDetails)) {
+
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null,
                         userDetails.getAuthorities());
+
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
                 logger.debug("Authenticated user " + username + ", setting security context");
+
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }
