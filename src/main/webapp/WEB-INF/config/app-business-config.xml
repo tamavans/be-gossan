@@ -1113,4 +1113,23 @@
 		<property name="dao"
 		          ref="monedasCODAO" />
 	</bean>
+
+	<bean id="operacionesCajaCOBusiness"
+	      class="es.gossan.kernel.app.co.cajas.business.OperacionesCajaCOBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="operacionesCajaCODAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="conceptosCajaCOBusiness"
+		          ref="conceptosCajaCOBusiness" />
+		<property name="introCarteraCOBusiness"
+		          ref="introCarteraCOBusiness" />
+		<property name="cabecerasCajaCOBusiness"
+		          ref="cabecerasCajaCOBusiness" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+	</bean>
 </beans>
