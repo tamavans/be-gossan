@@ -1150,4 +1150,13 @@
 		<property name="dao"
 		          ref="datosGeneralesBIDAO" />
 	</bean>
+
+	<bean id="tipValorMKRABusiness"
+	      class="es.gossan.kernel.app.ra.tarificacion.business.TipValorMKRABusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="tipValorMKRADAO" />
+	</bean>
 </beans>
