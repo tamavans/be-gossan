@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.mk.business.IGRPServicioBIBusiness;
-import es.gossan.be.app.mk.mapper.GRPServicioBIMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.mk.comercial.GRPServicioBIDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.mk.business.IGRPServicioBIBusiness;
+import es.gossan.kernel.app.mk.mapper.GRPServicioBIMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController

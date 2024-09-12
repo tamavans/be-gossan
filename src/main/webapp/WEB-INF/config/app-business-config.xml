@@ -1132,4 +1132,13 @@
 		<property name="paramGSBusiness"
 		          ref="paramGSBusiness" />
 	</bean>
+
+	<bean id="grpServicioBIBusiness"
+	      class="es.gossan.kernel.app.mk.business.GRPServicioBIBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="grpServicioBIDAO" />
+	</bean>
 </beans>
