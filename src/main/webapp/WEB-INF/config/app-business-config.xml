@@ -1159,4 +1159,15 @@
 		<property name="dao"
 		          ref="tipValorMKRADAO" />
 	</bean>
+
+	<bean id="incidenciasAtributosSPBusiness"
+	      class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasAtributosSPBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="incidenciasAtributosSPDAO" />
+		<property name="incidenciasAtributosMastSPBusiness"
+		          ref="incidenciasAtributosMastSPBusiness" />
+	</bean>
 </beans>
