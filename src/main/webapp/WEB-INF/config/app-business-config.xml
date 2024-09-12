@@ -1170,4 +1170,13 @@
 		<property name="incidenciasAtributosMastSPBusiness"
 		          ref="incidenciasAtributosMastSPBusiness" />
 	</bean>
+
+	<bean id="incidenciasFirmasSPBusiness"
+	      class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasFirmasSPBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="incidenciasFirmasSPDAO" />
+	</bean>
 </beans>
