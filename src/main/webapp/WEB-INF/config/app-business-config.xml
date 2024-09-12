@@ -1141,4 +1141,13 @@
 		<property name="dao"
 		          ref="grpServicioBIDAO" />
 	</bean>
+
+	<bean id="datosGeneralesBIBusiness"
+	      class="es.gossan.kernel.app.bi.facturacion.business.DatosGeneralesBIBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="datosGeneralesBIDAO" />
+	</bean>
 </beans>
