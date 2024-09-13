@@ -1188,4 +1188,13 @@
 		<property name="dao"
 		          ref="pdaRertornoSPDAO" />
 	</bean>
+
+	<bean id="actionsGEBusiness"
+	      class="es.gossan.kernel.app.ge.query.business.ActionsGEBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="actionsGEDAO" />
+	</bean>
 </beans>
