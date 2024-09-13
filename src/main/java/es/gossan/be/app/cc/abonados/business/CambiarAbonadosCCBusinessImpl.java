@@ -14,6 +14,7 @@ import es.gossan.be.app.bi.facturacion.business.IAbonadosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoConsumoMinimoCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.ra.llamadas.business.IAcumuladoRABusiness;

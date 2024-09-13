@@ -1246,4 +1246,13 @@
 		<property name="dao"
 		          ref="tipoQueryGEDAO" />
 	</bean>
+
+	<bean id="abonadoConsumoMinimoCCBusiness"
+	      class="es.gossan.kernel.app.cc.abonados.business.AbonadoConsumoMinimoCCBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="abonadoConsumoMinimoCCDAO" />
+	</bean>
 </beans>
