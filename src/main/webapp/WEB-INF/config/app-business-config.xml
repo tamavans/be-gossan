@@ -1197,4 +1197,13 @@
 		<property name="dao"
 		          ref="actionsGEDAO" />
 	</bean>
+
+	<bean id="queryActionsGEBusiness"
+	      class="es.gossan.kernel.app.ge.query.business.QueryActionsGEBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="queryActionsGEDAO" />
+	</bean>
 </beans>
