@@ -1051,7 +1051,7 @@
 	<bean id="cajasUsuariosCOBusiness"
 	      class="es.gossan.kernel.app.co.cajas.business.CajasUsuariosCOBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="cajasUsuariosCODAO" />
@@ -1060,7 +1060,7 @@
 	<bean id="conceptosCajaCOBusiness"
 	      class="es.gossan.kernel.app.co.cajas.business.ConceptosCajaCOBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="conceptosCajaCODAO" />
@@ -1069,7 +1069,7 @@
 	<bean id="arqueosCOBusiness"
 	      class="es.gossan.kernel.app.co.cajas.business.ArqueosCOBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="arqueosCODAO" />
@@ -1108,7 +1108,7 @@
 	<bean id="monedasCOBusiness"
 	      class="es.gossan.kernel.app.co.cajas.business.MonedasCOBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="monedasCODAO" />
@@ -1136,7 +1136,7 @@
 	<bean id="grpServicioBIBusiness"
 	      class="es.gossan.kernel.app.mk.business.GRPServicioBIBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="grpServicioBIDAO" />
@@ -1145,7 +1145,7 @@
 	<bean id="datosGeneralesBIBusiness"
 	      class="es.gossan.kernel.app.bi.facturacion.business.DatosGeneralesBIBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="datosGeneralesBIDAO" />
@@ -1154,7 +1154,7 @@
 	<bean id="tipValorMKRABusiness"
 	      class="es.gossan.kernel.app.ra.tarificacion.business.TipValorMKRABusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="tipValorMKRADAO" />
@@ -1163,7 +1163,7 @@
 	<bean id="incidenciasAtributosSPBusiness"
 	      class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasAtributosSPBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="incidenciasAtributosSPDAO" />
@@ -1174,7 +1174,7 @@
 	<bean id="incidenciasFirmasSPBusiness"
 	      class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasFirmasSPBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="incidenciasFirmasSPDAO" />
@@ -1183,7 +1183,7 @@
 	<bean id="pdaRertornoSPBusiness"
 	      class="es.gossan.kernel.app.sp.incidencias.business.PDARertornoSPBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="pdaRertornoSPDAO" />
@@ -1192,7 +1192,7 @@
 	<bean id="actionsGEBusiness"
 	      class="es.gossan.kernel.app.ge.query.business.ActionsGEBusiness"
 	      scope="request"
-	      init-method="init"> 
+	      init-method="init">
 	
 		<property name="dao"
 		          ref="actionsGEDAO" />
@@ -1205,5 +1205,14 @@
 	
 		<property name="dao"
 		          ref="queryActionsGEDAO" />
+	</bean>
+
+	<bean id="queryProcessGEBusiness"
+	      class="es.gossan.kernel.app.ge.query.business.QueryProcessGEBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="queryProcessGEDAO" />
 	</bean>
 </beans>
