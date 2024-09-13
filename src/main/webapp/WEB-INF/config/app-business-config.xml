@@ -1237,4 +1237,13 @@
 		<property name="dao"
 		          ref="provisionRADAO" />
 	</bean>
+
+	<bean id="tipoQueryGEBusiness"
+	      class="es.gossan.kernel.app.ge.query.business.TipoQueryGEBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="tipoQueryGEDAO" />
+	</bean>
 </beans>
