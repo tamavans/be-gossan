@@ -1215,4 +1215,17 @@
 		<property name="dao"
 		          ref="queryProcessGEDAO" />
 	</bean>
+
+	<bean id="alarmasRABusiness"
+	      class="es.gossan.kernel.app.ra.alarmas.business.AlarmasRABusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="alarmasRADAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="periodosBIBusiness"
+		          ref="periodosBIBusiness" />
+	</bean>
 </beans>

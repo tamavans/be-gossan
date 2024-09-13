@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.alarmas.business.IAlarmasRABusiness;
-import es.gossan.be.app.ra.alarmas.mapper.AlarmasRAMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.alarmas.business.IAlarmasRABusiness;
+import es.gossan.kernel.app.ra.alarmas.mapper.AlarmasRAMapper;
 
 @RestController
 @Scope("prototype")
