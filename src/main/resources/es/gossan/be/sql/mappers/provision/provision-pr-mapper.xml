@@ -32,14 +32,6 @@
         )
     </insert>
     
-<!--     <update id="update" parameterType="ProvisionPRDTO"> -->
-<!--         UPDATE PR_PROVISION -->
-<!--         <set> -->
-<!--              TXT_ESTADO_PROVISION = #{name},  -->
-<!--         </set> -->
-<!--         WHERE COD_PROVISION = #{id} -->
-<!--     </update> -->
-
     <delete id="delete" parameterType="ProvisionPRDTO">
         DELETE FROM PR_PROVISION 
         WHERE COD_PROVISION = #{id}

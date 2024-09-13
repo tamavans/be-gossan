@@ -1228,4 +1228,13 @@
 		<property name="periodosBIBusiness"
 		          ref="periodosBIBusiness" />
 	</bean>
+
+	<bean id="provisionRABusiness"
+	      class="es.gossan.kernel.app.ra.alarmas.business.ProvisionRABusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="provisionRADAO" />
+	</bean>
 </beans>
