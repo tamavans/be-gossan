@@ -92,7 +92,6 @@ import es.gossan.be.app.ra.tarificacion.mapper.PTarifDTarifServiciosRAMapper;
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
 import es.gossan.be.app.re.informes.mapper.LogReportingMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
-import es.gossan.be.app.sp.incidencias.mapper.PDARertornoSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlanIncAsignacionesSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
@@ -218,6 +217,7 @@ import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapp
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAtributosSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasFirmasSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasSPMapper;
+import es.gossan.kernel.app.sp.incidencias.mapper.PDARertornoSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.kernel.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;

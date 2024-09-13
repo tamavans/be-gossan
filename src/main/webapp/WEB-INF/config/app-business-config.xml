@@ -1179,4 +1179,13 @@
 		<property name="dao"
 		          ref="incidenciasFirmasSPDAO" />
 	</bean>
+
+	<bean id="pdaRertornoSPBusiness"
+	      class="es.gossan.kernel.app.sp.incidencias.business.PDARertornoSPBusiness"
+	      scope="request"
+	      init-method="init"> 
+	
+		<property name="dao"
+		          ref="pdaRertornoSPDAO" />
+	</bean>
 </beans>
