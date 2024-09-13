@@ -21,7 +21,6 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
@@ -60,6 +59,7 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.ValidateCCCIBAN;
+import es.gossan.kernel.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.co.cajas.business.ICabecerasCajaCOBusiness;
 import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;

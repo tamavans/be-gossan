@@ -1255,4 +1255,17 @@
 		<property name="dao"
 		          ref="abonadoConsumoMinimoCCDAO" />
 	</bean>
+
+	<bean id="clienteBloqueoCCBusiness"
+	      class="es.gossan.kernel.app.cc.clientes.business.ClienteBloqueoCCBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="clienteBloqueoCCDAO" />
+		<property name="logCCBusiness"
+		          ref="logCCBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+	</bean>
 </beans>
