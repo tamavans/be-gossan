@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.sp.pda.business.IGeoPositionPDASPBusiness;
-import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
@@ -24,6 +22,8 @@ import es.gossan.common.dto.app.sp.pda.GeoPositionPDASPDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
+import es.gossan.kernel.app.sp.pda.business.IGeoPositionPDASPBusiness;
+import es.gossan.kernel.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;

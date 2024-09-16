@@ -88,7 +88,6 @@ import es.gossan.be.app.sp.incidencias.mapper.PlanIncAsignacionesSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.SubIncidenciaSPMapper;
-import es.gossan.be.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemCatalogPRMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
@@ -219,6 +218,7 @@ import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasFirmasSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.PDARertornoSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
+import es.gossan.kernel.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.kernel.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 

@@ -1268,4 +1268,11 @@
 		<property name="contextApp"
 		          ref="contextApp" />
 	</bean>
+	
+    <bean id="geoPositionPDASPBusiness" 
+    	  class="es.gossan.kernel.app.sp.pda.business.GeoPositionPDASPBusiness" 
+          scope="prototype"> 
+        <property name="dao" 
+        		  ref="geoPositionPDASPDAO"/>
+    </bean>
 </beans>
