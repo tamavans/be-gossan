@@ -21,7 +21,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.rowset.SqlRowSet;
 
-import es.gossan.be.app.re.informes.business.ILogReportingBusiness;
+import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;

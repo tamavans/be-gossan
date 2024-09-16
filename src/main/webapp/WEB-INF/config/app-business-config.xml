@@ -1275,4 +1275,11 @@
         <property name="dao" 
         		  ref="geoPositionPDASPDAO"/>
     </bean>
+    
+    <bean id="logReportingBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.LogReportingBusiness" 
+          scope="prototype"> 
+        <property name="dao" 
+        		  ref="logReportingDAO" />
+    </bean>
 </beans>

@@ -35,6 +35,7 @@ import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
+import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

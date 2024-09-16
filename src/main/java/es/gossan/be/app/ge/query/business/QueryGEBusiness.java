@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
-import es.gossan.be.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.config.ContextApp;
@@ -46,6 +45,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.excel.exception.ExcelException;
+import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

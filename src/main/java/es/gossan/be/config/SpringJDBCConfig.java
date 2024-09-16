@@ -82,7 +82,7 @@ import es.gossan.be.app.ra.tarificacion.mapper.ClasTariOperRAMapper;
 import es.gossan.be.app.ra.tarificacion.mapper.FracSegundoRAMapper;
 import es.gossan.be.app.ra.tarificacion.mapper.PTarifDTarifServiciosRAMapper;
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
-import es.gossan.be.app.re.informes.mapper.LogReportingMapper;
+import es.gossan.kernel.app.re.informes.mapper.LogReportingMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlanIncAsignacionesSPMapper;
 import es.gossan.be.app.sp.incidencias.mapper.PlantillaIncidenciaSPMapper;
