@@ -1329,4 +1329,13 @@
         <property name="dao" 
         		  ref="ivCATArticulosCCDAO" />
     </bean>
+    
+    <bean id="felixTemplatePRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.FelixTemplatePRBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="felixTemplatePRDAO" />
+    </bean>
 </beans>
