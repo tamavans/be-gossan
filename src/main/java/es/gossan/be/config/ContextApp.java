@@ -3,7 +3,9 @@ package es.gossan.be.config;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.HttpHeaders;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -12,6 +14,7 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import es.gossan.be.core.SystemConfig;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
@@ -25,6 +28,9 @@ import io.jsonwebtoken.security.Keys;
 @Component("contextApp")
 public class ContextApp implements IContextApp {
 
+    @Autowired
+    private SystemConfig systemConfig;
+
     @Override
     public ConnectionProfileEnum getProfile() {
         GosUserDTO gosUser = getUser();
@@ -36,11 +42,16 @@ public class ContextApp implements IContextApp {
 
     @Override
     public boolean isValidConnectionProfile() {
-        ConnectionProfileEnum profile = getProfile();
-        String beanName = Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id());
-        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+        ConnectionProfileEnum connectionProfile = getProfile();
 
-        return webApplicationContext != null && webApplicationContext.containsBean(beanName);
+        if (isActiveConnectionProfile(connectionProfile)) {
+            String beanName = Constantes.ContextObjectName.TRANSACTION + String.valueOf(connectionProfile.id());
+            WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+
+            return webApplicationContext != null && webApplicationContext.containsBean(beanName);
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -49,7 +60,7 @@ public class ContextApp implements IContextApp {
         ServletRequestAttributes servlet = null;
         servlet = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes());
 
-        if (servlet != null && servlet.getRequest() != null) {
+        if (servlet != null) {
             String token = servlet.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
             if (token != null && !token.trim().isEmpty()) {
                 map = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
@@ -111,5 +122,18 @@ public class ContextApp implements IContextApp {
     @Override
     public void clearSecurityContext() {
         SecurityContextHolder.clearContext();
+    }
+
+    @Override
+    public boolean isActiveConnectionProfile(ConnectionProfileEnum connectionProfile) {
+        String value = systemConfig.value(Constantes.SystemConfig.NUM_PERFILES_CONEXION);
+
+        if (StringUtils.isBlank(value) || !StringUtils.isNumeric(value)) {
+            value = "0";
+        }
+
+        int perfilesConexionHabilitado = Integer.parseInt(value);
+
+        return connectionProfile.id() <= perfilesConexionHabilitado;
     }
 }
