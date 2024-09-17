@@ -1272,6 +1272,7 @@
     <bean id="geoPositionPDASPBusiness" 
     	  class="es.gossan.kernel.app.sp.pda.business.GeoPositionPDASPBusiness" 
           scope="request"> 
+          
         <property name="dao" 
         		  ref="geoPositionPDASPDAO"/>
     </bean>
@@ -1286,6 +1287,7 @@
     <bean id="operacionesLogGEBusiness" 
     	  class="es.gossan.kernel.app.ge.data.business.OperacionesLogGEBusiness" 
              scope="request" init-method="init">
+             
         <property name="dao"                
         		  ref="operacionesLogGEDAO" />
         <property name="paramGSBusiness"    
@@ -1299,5 +1301,14 @@
           
         <property name="dao" 
         		  ref="clasTariOperRADAO" />
+    </bean>
+    
+    <bean id="fracSegundoRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.FracSegundoRABusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="fracSegundoRADAO" />
     </bean>
 </beans>
