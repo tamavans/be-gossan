@@ -1311,4 +1311,13 @@
         <property name="dao" 
         		  ref="fracSegundoRADAO" />
     </bean>
+    
+    <bean id="franConsumoRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.FranConsumoRABusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="franConsumoRADAO" />
+    </bean>
 </beans>
