@@ -1271,15 +1271,24 @@
 	
     <bean id="geoPositionPDASPBusiness" 
     	  class="es.gossan.kernel.app.sp.pda.business.GeoPositionPDASPBusiness" 
-          scope="prototype"> 
+          scope="request"> 
         <property name="dao" 
         		  ref="geoPositionPDASPDAO"/>
     </bean>
     
     <bean id="logReportingBusiness" 
     	  class="es.gossan.kernel.app.re.informes.business.LogReportingBusiness" 
-          scope="prototype"> 
+          scope="request"> 
         <property name="dao" 
         		  ref="logReportingDAO" />
+    </bean>
+    
+    <bean id="operacionesLogGEBusiness" 
+    	  class="es.gossan.kernel.app.ge.data.business.OperacionesLogGEBusiness" 
+             scope="request" init-method="init">
+        <property name="dao"                
+        		  ref="operacionesLogGEDAO" />
+        <property name="paramGSBusiness"    
+        		  ref="paramGSBusiness" />
     </bean>
 </beans>

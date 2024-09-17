@@ -14,7 +14,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.IAbonadosServicioBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
-import es.gossan.be.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.app.pr.business.IAccionesProgramadasPRBusiness;
@@ -35,6 +34,7 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
+import es.gossan.kernel.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
