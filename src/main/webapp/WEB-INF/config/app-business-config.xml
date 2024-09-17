@@ -1291,4 +1291,13 @@
         <property name="paramGSBusiness"    
         		  ref="paramGSBusiness" />
     </bean>
+    
+    <bean id="clasTariOperRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.ClasTariOperRABusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="clasTariOperRADAO" />
+    </bean>
 </beans>
