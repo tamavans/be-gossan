@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.almacen.business.IIVCATArticulosCCBusiness;
-import es.gossan.be.app.cc.almacen.mapper.IVCATArticulosCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.almacen.IVCATArticulosCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IIVCATArticulosCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVCATArticulosCCMapper;
 
 @RestController
 @Scope("prototype")

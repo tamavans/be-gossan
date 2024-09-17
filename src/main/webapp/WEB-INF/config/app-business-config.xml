@@ -1320,4 +1320,13 @@
         <property name="dao" 
         		  ref="franConsumoRADAO" />
     </bean>
+    
+    <bean id="ivCATArticulosCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVCATArticulosCCBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="ivCATArticulosCCDAO" />
+    </bean>
 </beans>
