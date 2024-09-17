@@ -1340,7 +1340,7 @@
     </bean>
     
     <bean id="provisionPRBusiness" 
-    	  class="es.gossan.kernel.app.pr.business.ProvisionPRBusines" 
+    	  class="es.gossan.kernel.app.pr.business.ProvisionPRBusiness" 
           scope="request" 
           init-method="init"> 
           
