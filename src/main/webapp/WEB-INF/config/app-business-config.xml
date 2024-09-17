@@ -1338,4 +1338,13 @@
         <property name="dao" 
         		  ref="felixTemplatePRDAO" />
     </bean>
+    
+    <bean id="provisionPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ProvisionPRBusines" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="provisionPRDAO" />
+    </bean>
 </beans>
