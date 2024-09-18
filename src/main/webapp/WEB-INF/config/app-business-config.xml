@@ -1350,10 +1350,19 @@
     
     <bean id="mikrokitConnPRBusiness" 
     	  class="es.gossan.kernel.app.pr.business.MikrokitConnPRBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
           
         <property name="dao" 
         		  ref="mikrokitConnPRDAO" />
+    </bean>
+    
+    <bean id="ejecucionesPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.EjecucionesPRBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="ejecucionesPRDAO" />
     </bean>
 </beans>
