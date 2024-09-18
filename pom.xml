@@ -234,6 +234,12 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
+		<!-- librería para código de barra para jasperreport -->
+		<dependency>
+			<groupId>net.sourceforge.barbecue</groupId>
+			<artifactId>barbecue</artifactId>
+			<version>1.5-beta1</version>
+		</dependency>
 		<!-- librería para estylos en las fuentes -->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
