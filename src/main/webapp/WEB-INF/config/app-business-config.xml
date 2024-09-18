@@ -1393,4 +1393,13 @@
         <property name="accionAsignacionesCLBusiness" 
         		  ref="accionAsignacionesCLBusiness" />
     </bean>
+    
+    <bean id="asistenteAsignacionesCLBusiness" 
+    	  class="es.gossan.kernel.app.cl.business.AsistenteAsignacionesCLBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="asistenteAsignacionesCLDAO" />
+    </bean>
 </beans>

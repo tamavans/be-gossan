@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cl.business.IAsistenteAsignacionesCLBusiness;
-import es.gossan.be.app.cl.mapper.AsistenteAsignacionesCLMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.kernel.app.cl.business.IAsistenteAsignacionesCLBusiness;
+import es.gossan.kernel.app.cl.mapper.AsistenteAsignacionesCLMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
