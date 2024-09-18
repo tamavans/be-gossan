@@ -1347,4 +1347,13 @@
         <property name="dao" 
         		  ref="provisionPRDAO" />
     </bean>
+    
+    <bean id="mikrokitConnPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.MikrokitConnPRBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="mikrokitConnPRDAO" />
+    </bean>
 </beans>
