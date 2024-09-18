@@ -1359,10 +1359,19 @@
     
     <bean id="ejecucionesPRBusiness" 
     	  class="es.gossan.kernel.app.pr.business.EjecucionesPRBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
           
         <property name="dao" 
         		  ref="ejecucionesPRDAO" />
+    </bean>
+
+    <bean id="iptvPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.IPTVPRBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="iptvPRDAO" />
     </bean>
 </beans>
