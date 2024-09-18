@@ -1382,4 +1382,15 @@
           
         <property name="dao" ref="accionAsignacionesCLDAO" />
     </bean>
+    
+    <bean id="accionCLBusiness" 
+    	  class="es.gossan.kernel.app.cl.business.AccionCLBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="accionCLDAO" />
+        <property name="accionAsignacionesCLBusiness" 
+        		  ref="accionAsignacionesCLBusiness" />
+    </bean>
 </beans>
