@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.cl.business.IAccionAsignacionesCLBusiness;
-import es.gossan.be.app.cl.mapper.AccionAsignacionesCLMapper;
 import es.gossan.be.core.BasicController;
+import es.gossan.kernel.app.cl.business.IAccionAsignacionesCLBusiness;
+import es.gossan.kernel.app.cl.mapper.AccionAsignacionesCLMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
