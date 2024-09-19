@@ -1444,4 +1444,15 @@
         <property name="dao" 
         		  ref="planIncAsignacionesSPDAO" />
     </bean>
+    
+    <bean id="plantillaIncidenciaSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.incidencias.business.PlantillaIncidenciaSPBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="plantillaIncidenciaSPDAO" />
+        <property name="planIncAsignacionesSPBusiness" 
+        		  ref="planIncAsignacionesSPBusiness" />
+    </bean>
 </beans>
