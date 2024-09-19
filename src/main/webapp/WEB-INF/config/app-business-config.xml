@@ -1405,12 +1405,25 @@
     
     <bean id="pantallaCLBusiness" 
     	  class="es.gossan.kernel.app.cl.business.PantallaCLBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
           
         <property name="dao" 
         		  ref="pantallaCLDAO" />
         <property name="accionCLBusiness" 
         		  ref="accionCLBusiness" />
+    </bean>
+    
+    <bean id="asistenteCLBusiness" 
+    	  class="es.gossan.kernel.app.cl.business.AsistenteCLBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="asistenteCLDAO" />
+        <property name="pantallaCLBusiness" 
+        		  ref="pantallaCLBusiness" />
+        <property name="asistenteAsignacionesCLBusiness" 
+        		  ref="asistenteAsignacionesCLBusiness" />
     </bean>
 </beans>
