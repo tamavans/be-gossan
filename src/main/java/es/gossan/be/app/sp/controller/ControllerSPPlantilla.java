@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.sp.incidencias.business.IPlantillaSPBusiness;
-import es.gossan.be.app.sp.incidencias.mapper.PlantillaSPMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.PlantillaSPDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.sp.incidencias.business.IPlantillaSPBusiness;
+import es.gossan.kernel.app.sp.incidencias.mapper.PlantillaSPMapper;
 
 @RestController
 @Scope("prototype")

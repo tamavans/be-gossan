@@ -1447,12 +1447,23 @@
     
     <bean id="plantillaIncidenciaSPBusiness" 
     	  class="es.gossan.kernel.app.sp.incidencias.business.PlantillaIncidenciaSPBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
           
         <property name="dao" 
         		  ref="plantillaIncidenciaSPDAO" />
         <property name="planIncAsignacionesSPBusiness" 
         		  ref="planIncAsignacionesSPBusiness" />
+    </bean>
+    
+    <bean id="plantillaSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.incidencias.business.PlantillaSPBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="plantillaSPDAO" />
+        <property name="plantillaIncidenciaSPBusiness" 
+        		  ref="plantillaIncidenciaSPBusiness" />
     </bean>
 </beans>
