@@ -1435,4 +1435,13 @@
         <property name="dao" 
         		  ref="blackListCLDAO" />
     </bean>
+    
+    <bean id="planIncAsignacionesSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.incidencias.business.PlanIncAsignacionesSPBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="planIncAsignacionesSPDAO" />
+    </bean>
 </beans>
