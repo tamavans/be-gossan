@@ -1426,4 +1426,13 @@
         <property name="asistenteAsignacionesCLBusiness" 
         		  ref="asistenteAsignacionesCLBusiness" />
     </bean>
+    
+    <bean id="blackListCLBusiness" 
+    	  class="es.gossan.kernel.app.cl.business.BlackListCLBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="blackListCLDAO" />
+    </bean>
 </beans>

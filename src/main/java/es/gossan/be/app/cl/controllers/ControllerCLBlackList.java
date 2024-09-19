@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cl.business.IBlackListCLBusiness;
-import es.gossan.be.app.cl.mapper.BlackListCLMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cl.business.IBlackListCLBusiness;
+import es.gossan.kernel.app.cl.mapper.BlackListCLMapper;
 
 @RestController
 @Scope("prototype")
