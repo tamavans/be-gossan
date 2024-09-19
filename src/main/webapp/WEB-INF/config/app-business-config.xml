@@ -1402,4 +1402,15 @@
         <property name="dao" 
         		  ref="asistenteAsignacionesCLDAO" />
     </bean>
+    
+    <bean id="pantallaCLBusiness" 
+    	  class="es.gossan.kernel.app.cl.business.PantallaCLBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="pantallaCLDAO" />
+        <property name="accionCLBusiness" 
+        		  ref="accionCLBusiness" />
+    </bean>
 </beans>

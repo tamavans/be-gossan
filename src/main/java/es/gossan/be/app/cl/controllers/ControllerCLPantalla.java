@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cl.business.IPantallaCLBusiness;
-import es.gossan.be.app.cl.mapper.PantallaCLMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.callcenter.PantallaCLDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cl.business.IPantallaCLBusiness;
+import es.gossan.kernel.app.cl.mapper.PantallaCLMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
