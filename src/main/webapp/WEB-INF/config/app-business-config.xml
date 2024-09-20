@@ -1466,4 +1466,13 @@
         <property name="plantillaIncidenciaSPBusiness" 
         		  ref="plantillaIncidenciaSPBusiness" />
     </bean>
+    
+    <bean id="subIncidenciaSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.incidencias.business.SubIncidenciaSPBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="subIncidenciaSPDAO" />
+    </bean>
 </beans>
