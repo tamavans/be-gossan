@@ -14,6 +14,7 @@ import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.kernel.app.mk.business.IPaqueteAgrupacionesMKBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteDominioMKBusiness;
+import es.gossan.kernel.app.mk.business.IPaqueteGRPImpresionMKBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteIncidenciaMKBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.error.management.ClassIdEnum;

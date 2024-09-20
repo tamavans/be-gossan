@@ -1475,4 +1475,13 @@
         <property name="dao" 
         		  ref="subIncidenciaSPDAO" />
     </bean>
+    
+    <bean id="paqueteGRPImpresionMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteGRPImpresionMKBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="paqueteGRPImpresionMKDAO" />
+    </bean>
 </beans>
