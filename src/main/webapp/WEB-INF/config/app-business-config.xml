@@ -1502,4 +1502,13 @@
         <property name="dao" 
         		  ref="accionesProgramadasPRDAO" />
     </bean>
+    
+    <bean id="pTarifDTarifServiciosRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.PTarifDTarifServiciosRABusiness" 
+    	  scope="request" 
+    	  init-method="init"> 
+    	  
+        <property name="dao" 
+        		  ref="pTarifDTarifServiciosRADAO" />
+    </bean>
 </beans>
