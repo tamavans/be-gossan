@@ -1478,10 +1478,19 @@
     
     <bean id="paqueteGRPImpresionMKBusiness" 
     	  class="es.gossan.kernel.app.mk.business.PaqueteGRPImpresionMKBusiness" 
-          scope="request" 
+          scope="request"
           init-method="init"> 
           
         <property name="dao" 
         		  ref="paqueteGRPImpresionMKDAO" />
+    </bean>
+    
+    <bean id="servicioSeafileBusiness" 
+    	  class="es.gossan.kernel.app.it.seafile.business.ServicioSeafileBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="servicioSeafileDAO" />
     </bean>
 </beans>
