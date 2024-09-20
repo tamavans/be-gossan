@@ -1493,4 +1493,13 @@
         <property name="dao" 
         		  ref="servicioSeafileDAO" />
     </bean>
+    
+    <bean id="accionesProgramadasPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.AccionesProgramadasPRBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="accionesProgramadasPRDAO" />
+    </bean>
 </beans>
