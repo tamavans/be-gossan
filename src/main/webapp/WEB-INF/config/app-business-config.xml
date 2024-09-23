@@ -1511,4 +1511,13 @@
         <property name="dao" 
         		  ref="pTarifDTarifServiciosRADAO" />
     </bean>
+    
+    <bean id="comercialMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.ComercialMKBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="comercialMKDAO" />
+    </bean>
 </beans>
