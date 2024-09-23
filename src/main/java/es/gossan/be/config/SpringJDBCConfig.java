@@ -47,7 +47,7 @@ import es.gossan.be.app.mk.mapper.PaqueteCategoriaClienteMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.kernel.app.mk.mapper.PlanComisionesMKMapper;
-import es.gossan.be.app.mk.mapper.RangoComisionesMKMapper;
+import es.gossan.kernel.app.mk.mapper.RangoComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.ServicioProvisionMKMapper;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.be.app.pr.mapper.CalixPRMapper;

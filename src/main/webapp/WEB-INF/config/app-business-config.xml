@@ -1529,4 +1529,11 @@
         <property name="dao" 
         		  ref="planComisionesMKDAO" />
     </bean>
+    
+    <bean id="rangoComisionesMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.RangoComisionesMKBusiness" 
+          scope="request" 
+          init-method="init"> 
+        <property name="dao" ref="rangoComisionesMKDAO" />
+    </bean>
 </beans>
