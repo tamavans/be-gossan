@@ -20,7 +20,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -90,7 +90,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
      */
     private static final long serialVersionUID = 2980645064939488313L;
 
-    private static Logger logger = Logger.getLogger(GenDebitoBusiness.class);
+    private static Logger logger = LoggerFactory.getLogger(GenDebitoBusiness.class);
 
     // public static final HashMap<Character, String> map = new HashMap<Character, String>();
     //

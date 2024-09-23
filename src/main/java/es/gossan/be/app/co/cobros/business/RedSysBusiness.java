@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -59,7 +60,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class RedSysBusiness implements IRedSysBusiness {
 
-    private static final Logger logger = Logger.getLogger(RedSysBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(RedSysBusiness.class);
 
     @Autowired
     private IPayLogCOBusiness payLogCOBusiness;
@@ -693,7 +694,7 @@ public class RedSysBusiness implements IRedSysBusiness {
                             // actualmente no se consolidada ya que está dentro de una transación
                             this.deleteReference(paylog.getCodCliente());
                         } catch (RuleException | BusinessException e) {
-                            logger.error(e);
+                            logger.error(e.getMessage(), e);
                         }
                         this.processAssignReference(paylog.getCodCliente(), data.getMerchantIdentifier(), data.getExpiryDate());
                     }

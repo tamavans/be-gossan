@@ -1,6 +1,6 @@
 package es.gossan.be.app.re.informes.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.re.informes.mapper.TipoInformeREMapper;
 @RequestMapping(BEURI.RE.CONTROLLER_RE_TIPOINFORME)
 public class ControllerRETipoInforme extends BasicController<TipoInformeREDTO, TipoInformeREMapper, ITipoInformeREBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerRETipoInforme.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerRETipoInforme.class);
 
     @Override
     @Autowired

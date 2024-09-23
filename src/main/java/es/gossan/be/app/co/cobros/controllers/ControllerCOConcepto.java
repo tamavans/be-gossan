@@ -1,6 +1,6 @@
 package es.gossan.be.app.co.cobros.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.co.cobros.mapper.ConceptosCOMapper;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_CONCEPTO)
 public class ControllerCOConcepto extends BasicController<ConceptosCODTO, ConceptosCOMapper, IConceptosCOBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerCOConcepto.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerCOConcepto.class);
 
     @Override
     @Autowired

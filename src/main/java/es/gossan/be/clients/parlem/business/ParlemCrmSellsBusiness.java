@@ -6,7 +6,8 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -15,8 +16,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
-import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.be.clients.parlem.dto.crm.Address;
 import es.gossan.be.clients.parlem.dto.crm.Contract;
@@ -53,6 +52,8 @@ import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.utils.Constantes.Atributos;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
+import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IPaisGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -77,7 +78,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
 
     private static final long serialVersionUID = 5018229611190049505L;
 
-    private static Logger logger = Logger.getLogger(ParlemCrmSellsBusiness.class);
+    private static Logger logger = LoggerFactory.getLogger(ParlemCrmSellsBusiness.class);
 
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
@@ -98,7 +99,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
     public void create(Customer customer) throws RuleException, BusinessException, ApiException {
         try {
             logger.info("Inicio petición alta");
-            logger.info(customer);
+            logger.info(customer.toString());
 
             ClienteCCDTO cliente = createCliente(customer);
 
@@ -191,7 +192,7 @@ public class ParlemCrmSellsBusiness implements IParlemCrmSellsBusiness {
 
         parlemCatalog = listParlemCatalog.get(0);
 
-        logger.info(parlemCatalog);
+        logger.info(parlemCatalog.toString());
 
         if (contractRate.getProducts() != null && !contractRate.getProducts().isEmpty()) {
 

@@ -16,7 +16,7 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Method;
 import org.apache.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -67,7 +67,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ContratosREBusiness implements IContratoREBusiness {
 
-    private static final Logger logger = Logger.getLogger(ContratosREBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(ContratosREBusiness.class);
     /**
      * 
      */

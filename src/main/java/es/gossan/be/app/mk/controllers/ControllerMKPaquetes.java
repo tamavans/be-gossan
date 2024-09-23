@@ -2,7 +2,7 @@ package es.gossan.be.app.mk.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +22,7 @@ import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 @RequestMapping(BEURI.MK.CONTROLLER_MK_PAQUETES)
 public class ControllerMKPaquetes extends BasicController<PaquetesMKDTO, PaquetesMKMapper, IPaquetesMKBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerMKPaquetes.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerMKPaquetes.class);
 
     @Autowired
     @Override

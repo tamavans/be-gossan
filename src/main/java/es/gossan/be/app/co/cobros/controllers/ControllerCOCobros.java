@@ -1,6 +1,6 @@
 package es.gossan.be.app.co.cobros.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +22,7 @@ import io.swagger.annotations.ApiOperation;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_COBROS)
 public class ControllerCOCobros {
 
-    private static final Logger logger = Logger.getLogger(ControllerCOCobros.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCOCobros.class);
 
     @Autowired
     CobrosCOBusiness cobrosCOBusiness;

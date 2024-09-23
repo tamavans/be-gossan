@@ -7,7 +7,7 @@ import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -57,7 +57,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.GOSCLI.CONTROLLER_EMAGINA)
 public class ControllerEmagina {
 
-    private static final Logger logger = Logger.getLogger(ControllerEmagina.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerEmagina.class);
 
     @Autowired
     private ISageBusiness sageBusiness;

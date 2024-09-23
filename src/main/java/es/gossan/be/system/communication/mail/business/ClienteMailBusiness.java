@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +42,7 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
      */
     private static final long serialVersionUID = -2949558799430203431L;
 
-    private static final Logger logger = Logger.getLogger(ClienteMailBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(ClienteMailBusiness.class);
 
     // private static final String TEMPLATE_MAIL = "es/gossan/gosbilling/mail/envio_factura_generico.vm";
     public static final String TEMPLATE_MAIL_ENVIO_ALARMA = "envio_alarma_generico.vm";

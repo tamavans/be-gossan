@@ -8,7 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -41,7 +41,7 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
     @Autowired
     private IParamGSBusiness paramGSBusiness;
 
-    private static final Logger logger = Logger.getLogger(BonoSocialBIBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(BonoSocialBIBusiness.class);
 
     @Override
     public BonoSocial getBonoSocial(Long clientId) throws BonoSocialException {

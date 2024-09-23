@@ -3,7 +3,7 @@ package es.gossan.be.app.co.cobros.devoluciones.business;
 import java.io.ByteArrayInputStream;
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.be.app.co.cobros.devoluciones.business.LectorSEPAXML.LectorSEPAXMLBuilder;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -16,7 +16,7 @@ import es.gossan.common.utils.IUtilsMessages;
 
 public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
 
-    private static final Logger logger = Logger.getLogger(LecturaSEPATemplate.class);
+    private static final Logger logger = LoggerFactory.getLogger(LecturaSEPATemplate.class);
 
     private List<WrapperDTO<String, String>> tokensNFactura = null;
     private IUtilsMessages utilsMessages;

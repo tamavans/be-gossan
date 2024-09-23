@@ -1,6 +1,6 @@
 package es.gossan.be.app.ra.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.ra.tarificacion.mapper.BolsasMKRAMapper;
 @RequestMapping(BEURI.RA.CONTROLLER_RA_BOLSASMK)
 public class ControllerRABolsasMK extends BasicController<BolsasMKRADTO, BolsasMKRAMapper, IBolsasMKRABusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerRABolsasMK.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerRABolsasMK.class);
 
     @Override
     @Autowired

@@ -6,7 +6,7 @@ import java.util.TreeSet;
 import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,7 +25,7 @@ import es.gossan.common.dto.app.pr.ProvisionEnum;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
 public class ProvisionStatusImpl implements IProvisionStatus {
 
-    private Logger logger = Logger.getLogger(ProvisionStatusImpl.class);
+    private Logger logger = LoggerFactory.getLogger(ProvisionStatusImpl.class);
 
     @Autowired
     private IParamGSBusiness paramGSBusiness;

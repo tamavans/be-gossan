@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -76,7 +76,7 @@ public class HoradadaBusiness implements IHoradadaBusiness {
     private static final String JSON_FEC_HASTA = "FEC_HASTA";
     private static final String JSON_KRILL_ID = "ID";
 
-    private static final Logger logger = Logger.getLogger(HoradadaBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(HoradadaBusiness.class);
 
     public static final String TOKEN_IPD_FEC_INI = "%FEC_INI%";
     public static final String TOKEN_IPD_FEC_FIN = "%FEC_FIN%";

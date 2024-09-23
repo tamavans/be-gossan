@@ -16,7 +16,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.apache.lucene.analysis.standard.ClassicAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
@@ -64,7 +64,7 @@ import jakarta.annotation.PostConstruct;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class LuceneIncidenceBusiness implements ILuceneIncidenceBusiness {
 
-    private static final Logger logger = Logger.getLogger(LuceneIncidenceBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(LuceneIncidenceBusiness.class);
 
     @Autowired
     private IParamGSBusiness paramGSBusiness;

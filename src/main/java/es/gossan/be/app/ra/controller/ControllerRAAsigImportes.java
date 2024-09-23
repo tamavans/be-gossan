@@ -2,7 +2,7 @@ package es.gossan.be.app.ra.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -31,7 +31,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.RA.CONTROLLER_RA_ASIG_IMPORTES)
 public class ControllerRAAsigImportes extends BasicController<AsigImportesRADTO, AsigImportesRAMapper, IAsigImportesRABusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerRAAsigImportes.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerRAAsigImportes.class);
 
     @Override
     @Autowired

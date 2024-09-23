@@ -1,6 +1,6 @@
 package es.gossan.be.app.it.controller.avatel.atenea;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +20,7 @@ import es.gossan.common.dto.app.it.atenea.ChangeSimAtenea;
 @RequestMapping("/app/it/avatel/atenea/movil/change-sim")
 public class ControllerChangeSimAtenea {
 
-    private Logger logger = Logger.getLogger(ControllerChangeSimAtenea.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerChangeSimAtenea.class);
 
     @Autowired
     private ChangeSimAteneaBusiness changeSimAteneaBusiness;

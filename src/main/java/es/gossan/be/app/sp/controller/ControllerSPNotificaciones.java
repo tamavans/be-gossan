@@ -1,6 +1,6 @@
 package es.gossan.be.app.sp.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +19,7 @@ import es.gossan.kernel.app.sp.data.mapper.NotificacionesSPMapper;
 @RequestMapping(BEURI.SP.CONTROLLER_SP_NOTIFICACIONES)
 public class ControllerSPNotificaciones extends BasicController<NotificacionesSPDTO, NotificacionesSPMapper, INotificacionesSPBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerSPNotificaciones.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerSPNotificaciones.class);
 
     @Override
     @Autowired

@@ -19,7 +19,7 @@ import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -31,7 +31,7 @@ import es.gossan.common.dto.core.WrapperDTO;
 
 public class LectorSEPAXML {
 
-    private static Logger logger = Logger.getLogger(LectorSEPAXML.class);
+    private static Logger logger = LoggerFactory.getLogger(LectorSEPAXML.class);
 
     private Date fechaDevolucion;
     private List<WrapperDTO<String, String>> tokensNFactura;

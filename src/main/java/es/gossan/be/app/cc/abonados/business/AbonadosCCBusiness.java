@@ -20,7 +20,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -148,7 +148,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private static final long LIMIT_SUBSCRIBER = 200l;
 
     private static final long serialVersionUID = -376630386427787719L;
-    private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(AbonadosCCBusiness.class);
 
     private enum ClassErrorEnum implements IClassErrorEnum {
 

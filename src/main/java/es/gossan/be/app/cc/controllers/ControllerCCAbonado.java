@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,7 +47,7 @@ import io.swagger.annotations.ApiOperation;
 @RequestMapping(BEURI.CC.CONTROLLER_CC_ABONADO)
 public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, AbonadosCCMapper, IAbonadosCCBusiness> {
 
-    private Logger logger = Logger.getLogger(ControllerCCAbonado.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerCCAbonado.class);
 
     @Autowired
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;

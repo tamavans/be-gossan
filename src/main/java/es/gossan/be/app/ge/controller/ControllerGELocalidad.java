@@ -2,7 +2,7 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +22,7 @@ import es.gossan.kernel.app.ge.direccion.mapper.LocalidadGEMapper;
 @RequestMapping(BEURI.GE.CONTROLLER_GE_LOCALIDAD)
 public class ControllerGELocalidad extends BasicController<LocalidadGEDTO, LocalidadGEMapper, ILocalidadGEBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerGELocalidad.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerGELocalidad.class);
 
     @Override
     @Autowired

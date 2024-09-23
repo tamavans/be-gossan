@@ -1,6 +1,6 @@
 package es.gossan.be.system.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +22,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.SYSTEM.CONTROLLER_SMS)
 public class ControllerSMS {
 
-    private static final Logger logger = Logger.getLogger(ControllerSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerSMS.class);
 
     @Autowired
     private ISMSFacade smsFacade;

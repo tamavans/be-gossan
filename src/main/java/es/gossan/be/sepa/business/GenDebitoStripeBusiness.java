@@ -18,7 +18,7 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -74,7 +74,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
     private static final String CURRENCY_PARAM = "currency";
     private static final String AMOUNT_PARAM = "amount";
 
-    private static final Logger logger = Logger.getLogger(GenDebitoStripeBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(GenDebitoStripeBusiness.class);
 
     @Autowired
     private ICarteraCOBusiness carteraCOBusiness;

@@ -19,7 +19,8 @@ import javax.imageio.ImageIO;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -46,7 +47,7 @@ import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
 
 public class JasperReportsParser implements IReportingParser {
 
-    private static final Logger logger = Logger.getLogger(JasperReportsParser.class);
+    private static final Logger logger = LoggerFactory.getLogger(JasperReportsParser.class);
     private static final String JASPER_MESSAGE = "es.gosbilling.jasper.";
     private InputStream istream;
     private SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
@@ -98,7 +99,7 @@ public class JasperReportsParser implements IReportingParser {
                         try {
                             item.setLabel(utilsMessages.getMessage(JASPER_MESSAGE + item.getId().toLowerCase()));
                         } catch (Exception ex) {
-                            logger.debug(ex);
+                            logger.debug(ex.getMessage(), ex);
                             item.setLabel(item.getId());
                         }
                     }
@@ -335,7 +336,7 @@ public class JasperReportsParser implements IReportingParser {
                                 parametros.put(item.getName(), ImageIO.read(item.getIs()));
                             } catch (IOException e) {
                                 parametros.put(item.getName(), null);
-                                Logger.getLogger(JasperReportsParser.class).error(e.getMessage());
+                                logger.error(e.getMessage());
                             }
                         } else {
                             parametros.put(item.getName(), null);

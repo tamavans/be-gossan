@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,7 @@ import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
 @Scope("prototype")
 public class TimeOutNotificationImpl implements ITimeOutNotification {
 
-    private static final Logger logger = Logger.getLogger(TimeOutNotificationImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(TimeOutNotificationImpl.class);
     @Autowired
     private IClienteMailBusiness clienteMailBusiness;
     @Autowired

@@ -3,7 +3,7 @@ package es.gossan.be.app.mk.controllers;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +32,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.MK.CONTROLLER_MK_AGRUPACIONES)
 public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO, AgrupacionesMKMapper, IAgrupacionesMKBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerMKAgrupaciones.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerMKAgrupaciones.class);
 
     @Override
     @Autowired

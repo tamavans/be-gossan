@@ -2,7 +2,7 @@ package es.gossan.be.app.co.cobros.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +23,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_RE_FERENCIASREMESAS)
 public class ControllerCOReferenciasRemesas {
 
-    private static Logger logger = Logger.getLogger(ControllerCOReferenciasRemesas.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerCOReferenciasRemesas.class);
 
     @Autowired
     private IReferenciasRemesaCOBusiness referenciasRemesaCOBusiness;

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -60,7 +60,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         implements IGestionDocumentalCCBusiness {
 
     private static final long serialVersionUID = 1991198278135954896L;
-    private static final Logger logger = Logger.getLogger(GestionDocumentalCCBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(GestionDocumentalCCBusiness.class);
 
     @Autowired
     private ILogCCBusiness logCCBusiness;

@@ -13,7 +13,7 @@ import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -30,7 +30,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 
 public class SmsUpSMS implements IProveedorSMS {
 
-    private static final Logger logger = Logger.getLogger(SmsUpSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(SmsUpSMS.class);
 
     private String urlEnvio; // https://api.gateway360.com/api/3.0/sms/send
     private String urlConsulta; // https://api.gateway360.com/api/3.0/account/get-balance

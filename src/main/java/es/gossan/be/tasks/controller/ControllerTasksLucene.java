@@ -1,6 +1,6 @@
 package es.gossan.be.tasks.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 @RequestMapping(BEURI.TASKS.LUCENE)
 public class ControllerTasksLucene {
 
-    private static Logger logger = Logger.getLogger(ControllerTasksLucene.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerTasksLucene.class);
 
     @Autowired
     private IGosLuceneBusiness gosLuceneBusiness;

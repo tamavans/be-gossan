@@ -2,7 +2,7 @@ package es.gossan.be.app.ra.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +23,7 @@ import es.gossan.kernel.app.ra.llamadas.mapper.CDRClaseRAMapper;
 @RequestMapping(BEURI.RA.CONTROLLER_RA_CDRCLASE)
 public class ControllerRACdrClase extends BasicController<CDRClaseRADTO, CDRClaseRAMapper, ICDRClaseRABusiness> {
 
-    private Logger logger = Logger.getLogger(ControllerRACdrClase.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerRACdrClase.class);
 
     @Override
     @Autowired

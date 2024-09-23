@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -16,7 +17,6 @@ import es.gossan.be.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.IPaquetesMKBusiness;
 import es.gossan.be.app.mk.business.IServiciosMKBusiness;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
@@ -39,6 +39,7 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("parlemCatalogSincronizeBusiness")
 @RequestScope
@@ -47,7 +48,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
 
     private static final long serialVersionUID = 1883200201494320923L;
 
-    private static Logger logger = Logger.getLogger(ParlemCatalogSincronizeBusiness.class);
+    private static Logger logger = LoggerFactory.getLogger(ParlemCatalogSincronizeBusiness.class);
 
     private static final long COD_PRODUCTO_GENERAL = 5l;
     private static final long COD_GRP_SERVICIO_21 = 1l;
@@ -103,7 +104,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
                 parlemCatalogPRBusiness.create(parlemCatalog);
             }
         } catch (Exception e) {
-            logger.error(parlemCatalog);
+            logger.error(parlemCatalog.toString());
             logger.error(e.getMessage(), e);
         }
     }

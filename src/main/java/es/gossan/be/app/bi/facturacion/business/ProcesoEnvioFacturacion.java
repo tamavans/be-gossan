@@ -20,7 +20,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.Method;
 import org.apache.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -64,7 +64,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @RequestScope
 public class ProcesoEnvioFacturacion {
 
-    private static final Logger logger = Logger.getLogger(ProcesoEnvioFacturacion.class);
+    private static final Logger logger = LoggerFactory.getLogger(ProcesoEnvioFacturacion.class);
 
     private static final int HTTP_TIME_OUT = 600000;
     private static final String FORMATO_MM_YY = "MM-yy";

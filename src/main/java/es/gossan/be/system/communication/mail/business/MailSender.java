@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.core.io.ByteArrayResource;
@@ -22,7 +22,7 @@ import jakarta.mail.internet.MimeMessage;
 
 public class MailSender implements IMailSender {
 
-    private static final Logger logger = Logger.getLogger(MailSender.class);
+    private static final Logger logger = LoggerFactory.getLogger(MailSender.class);
 
     private transient VelocityEngine velocityEngine;
     private JavaMailSender clienteMailSender;

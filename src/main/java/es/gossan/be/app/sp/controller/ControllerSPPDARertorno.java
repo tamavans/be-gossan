@@ -2,7 +2,7 @@ package es.gossan.be.app.sp.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,7 +21,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.SP.CONTROLLER_SP_PDARERTORNO)
 public class ControllerSPPDARertorno {
 
-    private static final Logger logger = Logger.getLogger(ControllerSPPDARertorno.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerSPPDARertorno.class);
 
     private IPDARertornoSPBusiness pdaRertornoSPBusiness;
 

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
@@ -26,7 +26,7 @@ import es.gossan.common.utils.IUtilsMessages;
 @RequestScope
 public class ProcessDevolucionesBancariasBusiness implements IProcessDevolucionesBancariasBusiness {
 
-    private static final Logger logger = Logger.getLogger(ProcessDevolucionesBancariasBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(ProcessDevolucionesBancariasBusiness.class);
 
     @Autowired
     private IUtilsMessages utilsMessages;

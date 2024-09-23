@@ -1,6 +1,6 @@
 package es.gossan.be.app.sp.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.sp.data.mapper.TrabajosSPMapper;
 @RequestMapping(BEURI.SP.CONTROLLER_SP_TRABAJOS)
 public class ControllerSPTrabajos extends BasicController<TrabajosSPDTO, TrabajosSPMapper, ITrabajosSPBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerSPTrabajos.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerSPTrabajos.class);
 
     @Override
     @Autowired

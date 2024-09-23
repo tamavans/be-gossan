@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -45,7 +45,7 @@ public class MasMovilBusiness implements IMasMovilBusiness, Serializable {
      * serial uid
      */
     private static final long serialVersionUID = 4274472221782976289L;
-    private static final Logger logger = Logger.getLogger(MasMovilBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(MasMovilBusiness.class);
 
     @Autowired
     private IAccionesProgramadasPRBusiness accionesProgramadasPRBusiness;

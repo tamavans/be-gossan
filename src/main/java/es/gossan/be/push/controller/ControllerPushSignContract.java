@@ -2,7 +2,7 @@ package es.gossan.be.push.controller;
 
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.MediaType;
@@ -28,7 +28,7 @@ import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
 @RequestMapping(BEURI.PUSH.SIGN_CONTRACT)
 public class ControllerPushSignContract {
 
-    private static final Logger logger = Logger.getLogger(ControllerPushSignContract.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerPushSignContract.class);
 
     @Autowired
     private LleidaNetBusiness lleidaNetBusiness;

@@ -12,7 +12,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -24,7 +24,7 @@ import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 @Deprecated
 public class LecturaSEPATextoTemplate implements ILecturaDevolucionesTemplate {
 
-    private static final Logger logger = Logger.getLogger(LecturaSEPATextoTemplate.class);
+    private static final Logger logger = LoggerFactory.getLogger(LecturaSEPATextoTemplate.class);
 
     private static final String LINEA_ACREEDOR_RECHAZO = "12";
     private static final String LINEA_DEUDOR_RECHAZO = "13";

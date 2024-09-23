@@ -3,7 +3,7 @@ package es.gossan.be.app.co.cobros.controllers;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -43,7 +43,7 @@ import es.gossan.common.utils.UtilsEnum;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_PASARELA_PAGO)
 public class ControllerCOPasarelaPago {
 
-    private static Logger logger = Logger.getLogger(ControllerCOPasarelaPago.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerCOPasarelaPago.class);
 
     @Autowired
     private IRedSysBusiness redSysBusiness;

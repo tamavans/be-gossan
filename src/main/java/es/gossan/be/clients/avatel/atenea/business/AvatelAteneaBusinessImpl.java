@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -65,7 +65,7 @@ public class AvatelAteneaBusinessImpl implements AvatelAteneaBusiness {
 
     private static final long serialVersionUID = 4719391733548051510L;
 
-    private static final Logger logger = Logger.getLogger(AvatelAteneaBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(AvatelAteneaBusiness.class);
 
     @Autowired
     private AvatelAteneaMigrationBusiness avatelAteneaMigrationBusiness;

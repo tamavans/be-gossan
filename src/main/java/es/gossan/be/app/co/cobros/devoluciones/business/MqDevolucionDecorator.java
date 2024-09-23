@@ -4,7 +4,7 @@ import java.io.IOException;
 
 import jakarta.annotation.PostConstruct;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -28,7 +28,7 @@ import es.gossan.common.dto.mq.messages.MessageDevolucionDTO;
 @Scope("prototype")
 public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
 
-    private static final Logger logger = Logger.getLogger(MqDevolucionDecorator.class);
+    private static final Logger logger = LoggerFactory.getLogger(MqDevolucionDecorator.class);
 
     @Autowired
     private IMessageMQBusiness messageMQBusiness;

@@ -12,7 +12,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -64,7 +65,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
 
     private static final long CODI_RETORN_DESCO_CAMPANYA_TV_NADAL_21 = 27l;
 
-    private static final Logger logger = Logger.getLogger(EmaginaNadal21Business.class);
+    private static final Logger logger = LoggerFactory.getLogger(EmaginaNadal21Business.class);
 
     @Autowired(required = true)
     private IUtilsMessages utilsMessages;
@@ -301,7 +302,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                 clienteMailBusiness.sendMail(mail);
             }
         } catch (MailGosException e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
     }
 
@@ -350,7 +351,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                 logs.append(System.getProperty("line.separator"));
             }
         } catch (Exception e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
 
             controlEmaginaTvNadal21LogAddMessage(logs, e.toString());
         }

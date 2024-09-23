@@ -1,6 +1,6 @@
 package es.gossan.be.app.bi.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieFormatoBIMapper;
 @RequestMapping(BEURI.BI.CONTROLLER_BI_NUM_SERIE_FORMATO)
 public class ControllerBINumSerieFormato extends BasicController<NumSerieFormatoBIDTO, NumSerieFormatoBIMapper, INumSerieFormatoBIBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerBINumSerieFormato.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerBINumSerieFormato.class);
 
     @Override
     @Autowired

@@ -1,6 +1,6 @@
 package es.gossan.be.app.ge.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
 @RequestMapping(BEURI.GE.CONTROLLER_GE_TIPOCALLE)
 public class ControllerGETipoCalle extends BasicController<TipoCalleCCDTO, TipoCalleCCMapper, ITipoCalleCCBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerGETipoCalle.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerGETipoCalle.class);
 
     @Override
     @Autowired

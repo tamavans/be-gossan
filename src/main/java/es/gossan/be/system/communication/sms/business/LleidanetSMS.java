@@ -16,7 +16,7 @@ import javax.xml.xpath.XPathFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
@@ -29,7 +29,7 @@ import es.gossan.helpers.http.RestUtils;
 
 public class LleidanetSMS implements IProveedorSMS {
 
-    private static final Logger logger = Logger.getLogger(LleidanetSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(LleidanetSMS.class);
 
     private String urlEnvio;
     private String user;

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,7 +42,7 @@ public abstract class BasicAccionAltaAbonado extends AccionGenericaAbonado {
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void realizarAccion(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.realizarAccion(dto);
-        Logger logger = Logger.getLogger(BasicAccionAltaAbonado.class);
+        Logger logger = LoggerFactory.getLogger(BasicAccionAltaAbonado.class);
 
         logger.debug("Dentro de Accion Alta abonado: " + ((dto.getPaquete() == null) ? "{}" : String.valueOf(dto.getPaquete().getId())));
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null) {

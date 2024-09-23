@@ -1,6 +1,6 @@
 package es.gossan.be.app.it.controller.avatel.atenea;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +19,7 @@ import es.gossan.be.core.exceptions.http.InternalErrorException;
 @RequestMapping("/app/it/avatel/atenea/movil/retry-create-subscriber")
 public class ControllerRetryCreateSubscriberAtenea {
 
-    private Logger logger = Logger.getLogger(ControllerRetryCreateSubscriberAtenea.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerRetryCreateSubscriberAtenea.class);
 
     @Autowired
     private RetryCreateLineAteneaBusiness retryCreateLineAteneaBusiness;

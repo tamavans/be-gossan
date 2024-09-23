@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -60,7 +60,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
-    private static final Logger logger = Logger.getLogger(EmaginaProcessBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(EmaginaProcessBusiness.class);
 
     private static final String CONF_CONTRATO_CLAUSULA_ACEPTADA = "aceptada";
     private static final String CONF_CONTRATO_ESTADO = "firmada";

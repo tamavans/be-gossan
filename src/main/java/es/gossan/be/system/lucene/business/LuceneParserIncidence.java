@@ -43,7 +43,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.lucene.document.SortedDocValuesField;
@@ -75,7 +75,7 @@ import es.gossan.common.utils.formatters.DireccionFormatter;
 public enum LuceneParserIncidence {
     get;
 
-    private static Logger logger = Logger.getLogger(LuceneParserIncidence.class);
+    private static Logger logger = LoggerFactory.getLogger(LuceneParserIncidence.class);
 
     private static final String TOKEN_FUZZY = "~";
     private static final String TOKEN_NOT = " NOT ";

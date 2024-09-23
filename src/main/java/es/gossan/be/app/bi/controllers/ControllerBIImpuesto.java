@@ -2,7 +2,7 @@ package es.gossan.be.app.bi.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -31,7 +31,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.BI.CONTROLLER_BI_IMPUESTO)
 public class ControllerBIImpuesto extends BasicController<ImpuestoBIDTO, ImpuestoBIMapper, IImpuestoBIBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerBIImpuesto.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerBIImpuesto.class);
 
     @Autowired
     @Override

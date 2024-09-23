@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
 import es.gossan.common.utils.Constantes;
@@ -16,7 +16,7 @@ import es.gossan.common.utils.Constantes;
 public class SystemConfig {
 
     private static final String CONFIG_FILE = "be_app.properties";
-    private static final Logger logger = Logger.getLogger(SystemConfig.class);
+    private static final Logger logger = LoggerFactory.getLogger(SystemConfig.class);
 
     private final Map<String, String> customer = new HashMap<>();
 

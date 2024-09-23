@@ -8,7 +8,7 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -31,7 +31,7 @@ public class GosServicesConn {
         // No hacemos nada
     }
 
-    private static Logger logger = Logger.getLogger(GosServicesConn.class);
+    private static Logger logger = LoggerFactory.getLogger(GosServicesConn.class);
 
     private static final String HEADER_TOKEN_ID = "tokenId";
 

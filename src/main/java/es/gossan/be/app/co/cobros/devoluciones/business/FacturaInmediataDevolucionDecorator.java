@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -37,7 +37,7 @@ import jakarta.annotation.PostConstruct;
 @Scope("prototype")
 public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecorator {
 
-    private static final Logger logger = Logger.getLogger(FacturaInmediataDevolucionDecorator.class);
+    private static final Logger logger = LoggerFactory.getLogger(FacturaInmediataDevolucionDecorator.class);
     private static final String NUM_FACTURA = "#NUM_FACTURA#";
 
     @Autowired

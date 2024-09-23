@@ -11,7 +11,7 @@ import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.Method;
 import org.apache.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -53,7 +53,7 @@ import jakarta.annotation.PostConstruct;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class TVPlusBusiness implements ITVPlusBusiness {
 
-    private static final Logger logger = Logger.getLogger(TVPlusBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(TVPlusBusiness.class);
     private static final Map<String, String> manageToken = new ConcurrentHashMap<>(1);
 
     @Autowired

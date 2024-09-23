@@ -3,7 +3,7 @@ package es.gossan.be.app.co.cobros.devoluciones.business;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,7 @@ import es.gossan.common.utils.IUtilsMessages;
 @Scope("prototype")
 public class Devolucion implements IDevolucionesBancarias {
 
-    private static final Logger logger = Logger.getLogger(Devolucion.class);
+    private static final Logger logger = LoggerFactory.getLogger(Devolucion.class);
 
     @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;

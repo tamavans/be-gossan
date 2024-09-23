@@ -2,7 +2,7 @@ package es.gossan.be.app.bi.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,7 +28,7 @@ import es.gossan.common.utils.BEURI;
 public class ControllerBICargos extends BasicController<CargosBIDTO, CargosBIMapper, ICargosBIBusiness> {
 
     private static final int MAX_CARGOS_IN_REQUEST = 20000;
-    private static Logger logger = Logger.getLogger(ControllerBICargos.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerBICargos.class);
 
     @Autowired
     @Override

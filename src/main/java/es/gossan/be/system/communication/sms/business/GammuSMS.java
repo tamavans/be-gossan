@@ -7,14 +7,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 
 public class GammuSMS implements IProveedorSMS {
 
-    private static final Logger logger = Logger.getLogger(GammuSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(GammuSMS.class);
     private static final String INSERT_SMS = "INSERT INTO outbox (DestinationNumber,  TextDecoded, creatorID) VALUES ( ?, ?, ?)";
 
     private String queryString = "";

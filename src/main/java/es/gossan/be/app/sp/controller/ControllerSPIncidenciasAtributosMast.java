@@ -1,6 +1,6 @@
 package es.gossan.be.app.sp.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +18,7 @@ import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasAtributosMastSPMapp
 public class ControllerSPIncidenciasAtributosMast
         extends BasicController<IncidenciasAtributosMastSPDTO, IncidenciasAtributosMastSPMapper, IIncidenciasAtributosMastSPBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerSPIncidenciasAtributosMast.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerSPIncidenciasAtributosMast.class);
 
     @Override
     protected IncidenciasAtributosMastSPDTO getObjectFor(Long id) {

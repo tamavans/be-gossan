@@ -6,8 +6,8 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +23,7 @@ import io.jsonwebtoken.security.Keys;
 
 public class GossanMQConnector {
 
-    private static final Logger LOGGER = LogManager.getLogger(GossanMQConnector.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(GossanMQConnector.class);
 
     private String url;
 

@@ -15,7 +15,7 @@ import java.util.Map.Entry;
 import javax.sql.DataSource;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -33,7 +33,7 @@ import es.gossan.common.utils.IUtilsMessages;
 
 public class QueryExecute {
 
-    private static final Logger logger = Logger.getLogger(QueryExecute.class);
+    private static final Logger logger = LoggerFactory.getLogger(QueryExecute.class);
 
     private Connection conn;
     private DataSource dataSource;

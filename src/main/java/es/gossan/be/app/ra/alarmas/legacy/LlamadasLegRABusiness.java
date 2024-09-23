@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.zip.GZIPInputStream;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
@@ -41,7 +41,7 @@ import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
 @RequestScope
 public class LlamadasLegRABusiness {
 
-    private static Logger logger = Logger.getLogger(LlamadasLegRABusiness.class);
+    private static Logger logger = LoggerFactory.getLogger(LlamadasLegRABusiness.class);
 
     private static String SQL_CONSULTA_LLAMADAS = " SELECT             l.NUM_LLAMANTE,             l.NUM_LLAMADO,\r\n"
             + "                        l.FEC_INILLAMADA,             l.TIE_INILLAMADA,             l.DUR_LLAMADA,\r\n"

@@ -3,7 +3,7 @@ package es.gossan.be.app.re.informes.controller;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,7 +29,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.RE.CONTROLLER_RE_INFORMES)
 public class ControllerREInformes {
 
-    private static Logger logger = Logger.getLogger(ControllerREInformes.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerREInformes.class);
 
     @Autowired
     private IInformesREBusiness informeREBusiness;

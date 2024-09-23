@@ -2,7 +2,7 @@ package es.gossan.be.app.cc.controllers;
 
 import java.io.Serializable;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,7 +27,7 @@ import es.gossan.common.utils.BEURI;
 public class ControllerCCClienteBloqueo implements Serializable {
 
     private static final long serialVersionUID = -2001577004205151798L;
-    private static final Logger logger = Logger.getLogger(ControllerCCClienteBloqueo.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCCClienteBloqueo.class);
 
     @Autowired
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;

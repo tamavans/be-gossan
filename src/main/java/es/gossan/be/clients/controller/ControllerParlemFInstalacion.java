@@ -1,6 +1,6 @@
 package es.gossan.be.clients.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 @Deprecated
 // @RestController
@@ -8,7 +8,7 @@ import org.apache.log4j.Logger;
 // @RequestMapping("/app/clients/parlem/fec-init")
 public class ControllerParlemFInstalacion {
 
-    private static Logger logger = Logger.getLogger(ControllerParlemFInstalacion.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerParlemFInstalacion.class);
 
     private static final String SQL_BAJAS_NO_FUNCIONARON = "SELECT " + "   ID_SUBSCRIPCION,  " + "   MSISDN,  INSTALL_DATE, INIT_DATE, "
             + "   END_DATE, to_Date(INIT_DATE,'DD-MM-YYYY HH24:MI:SS') as fiabonado" + " FROM DWH_SUBSCRIPTION " + " Where "

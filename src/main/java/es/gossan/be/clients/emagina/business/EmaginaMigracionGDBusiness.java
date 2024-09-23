@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
@@ -32,7 +32,7 @@ import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 @RequestScope
 public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
 
-    private static final Logger logger = Logger.getLogger(EmaginaMigracionGDBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(EmaginaMigracionGDBusiness.class);
 
     @Autowired
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;

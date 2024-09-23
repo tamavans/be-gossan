@@ -6,7 +6,7 @@ import java.net.URLClassLoader;
 import java.sql.Connection;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
@@ -23,7 +23,7 @@ import es.gossan.common.dto.core.StreamDTO;
 @RequestScope
 public class ExternalFunctionsBusiness implements IExternalFunctionsBusiness {
 
-    private static final Logger logger = Logger.getLogger(ExternalFunctionsBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(ExternalFunctionsBusiness.class);
 
     private IParamGSBusiness paramGSBusiness;
     private DataSourceTransactionManager dsManager;

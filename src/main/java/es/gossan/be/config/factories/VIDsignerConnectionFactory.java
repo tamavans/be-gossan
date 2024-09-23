@@ -1,7 +1,7 @@
 package es.gossan.be.config.factories;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Scope;
@@ -22,7 +22,7 @@ public class VIDsignerConnectionFactory {
 
     private static final int MAX_TIME_ALIVE = 1000 * 60 * 30; // 30 minutos
 
-    private static final Logger logger = Logger.getLogger(VIDsignerConnectionFactory.class);
+    private static final Logger logger = LoggerFactory.getLogger(VIDsignerConnectionFactory.class);
 
     @Bean
     @Scope("prototype")

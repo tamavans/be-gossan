@@ -5,7 +5,7 @@ import java.util.Arrays;
 import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -36,7 +36,7 @@ import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
 @Scope("prototype")
 public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
 
-    private static final Logger logger = Logger.getLogger(IncidenciaDevolucionDecorator.class);
+    private static final Logger logger = LoggerFactory.getLogger(IncidenciaDevolucionDecorator.class);
 
     @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;

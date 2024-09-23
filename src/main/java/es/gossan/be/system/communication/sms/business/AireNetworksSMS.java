@@ -18,7 +18,7 @@ import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.NameValuePair;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -32,7 +32,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 
 public class AireNetworksSMS implements IProveedorSMS {
 
-    private static final Logger logger = Logger.getLogger(AireNetworksSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(AireNetworksSMS.class);
 
     private String urlEnvio; // http://panel.sendingsms.es/lib_sending.ws?url=enviaSMS
     private String urlConsulta;

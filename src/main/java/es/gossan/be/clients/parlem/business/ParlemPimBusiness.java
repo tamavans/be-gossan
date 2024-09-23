@@ -5,7 +5,7 @@ import java.util.Calendar;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -58,7 +58,7 @@ public class ParlemPimBusiness implements IParlemPIMBusiness {
 
     private static final long serialVersionUID = 8338726470785593573L;
 
-    private static Logger logger = Logger.getLogger(ParlemPimBusiness.class);
+    private static Logger logger = LoggerFactory.getLogger(ParlemPimBusiness.class);
 
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;

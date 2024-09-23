@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -65,7 +65,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
      * 
      */
     private static final long serialVersionUID = 1115790693625371939L;
-    private static Logger logger = Logger.getLogger(RetryCreateLineAteneaBusinessImpl.class);
+    private static Logger logger = LoggerFactory.getLogger(RetryCreateLineAteneaBusinessImpl.class);
 
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;

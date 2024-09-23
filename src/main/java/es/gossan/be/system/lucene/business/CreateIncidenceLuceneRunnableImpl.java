@@ -3,18 +3,19 @@ package es.gossan.be.system.lucene.business;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.apache.log4j.Logger;
 import org.apache.lucene.analysis.core.SimpleAnalyzer;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 
 public class CreateIncidenceLuceneRunnableImpl implements Runnable {
 
-    private static final Logger logger = Logger.getLogger(CreateIncidenceLuceneRunnableImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(CreateIncidenceLuceneRunnableImpl.class);
 
     private Path pathDirectory;
     private List<IncidenciasPasosSPDTO> listIncidence;
@@ -36,7 +37,7 @@ public class CreateIncidenceLuceneRunnableImpl implements Runnable {
 
             indexWriter.commit();
         } catch (Exception e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
     }
 

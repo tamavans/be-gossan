@@ -2,7 +2,7 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,7 +29,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.CC.CONTROLLER_CC_ABONADOATRIBUTO)
 public class ControllerCCAbonadoAtributo {
 
-    private Logger logger = Logger.getLogger(ControllerCCAbonadoAtributo.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerCCAbonadoAtributo.class);
 
     @Autowired
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;

@@ -23,7 +23,7 @@ import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
@@ -35,7 +35,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 
 public class XtraTelecomSMS implements IProveedorSMS {
 
-    private static final Logger logger = Logger.getLogger(XtraTelecomSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(XtraTelecomSMS.class);
 
     private String urlEnvio; // https://websms.xtratelecom.es/api_php/server.php
     private String urlConsulta; // https://websms.xtratelecom.es/api_php/server.php

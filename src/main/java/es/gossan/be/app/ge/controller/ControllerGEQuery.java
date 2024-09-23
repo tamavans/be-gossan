@@ -4,7 +4,7 @@ import java.util.Base64;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +32,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.GE.CONTROLLER_GE_QUERY)
 public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper, IQueryGEBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerGEQuery.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerGEQuery.class);
 
     @Override
     @Autowired

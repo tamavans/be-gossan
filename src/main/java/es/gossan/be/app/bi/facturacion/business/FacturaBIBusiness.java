@@ -20,7 +20,7 @@ import java.util.TreeMap;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -116,7 +116,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     private static final long serialVersionUID = -3602068811953034520L;
 
-    private static final Logger logger = Logger.getLogger(FacturaBIBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(FacturaBIBusiness.class);
 
     public enum ClassErrorEnum implements IClassErrorEnum {
 

@@ -9,7 +9,7 @@ import java.util.Map.Entry;
 import java.util.Properties;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +58,7 @@ public class MailBusiness implements IMailBusiness, Serializable {
 
     private static final String PARAM_MSG = "msg";
 
-    private static final Logger logger = Logger.getLogger(MailBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(MailBusiness.class);
 
     private static final SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME);
 

@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.alea.felix.rest.FacadeFelix;
 import es.gossan.alea.felix.rest.FelixUtilsEnum;
@@ -29,7 +29,7 @@ import es.gossan.common.utils.UtilsEnum;
 
 public class FinesSemanaEmaginaProcess implements Runnable {
 
-    private static final Logger logger = Logger.getLogger(FinesSemanaEmaginaProcess.class);
+    private static final Logger logger = LoggerFactory.getLogger(FinesSemanaEmaginaProcess.class);
 
     private List<ConfigDevice> list = null;
     private IFacadeAlea facadeAlea;

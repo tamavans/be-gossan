@@ -1,6 +1,6 @@
 package es.gossan.be.app.bi.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +18,7 @@ import es.gossan.common.utils.BEURI;
 public class ControllerBIClienteDescuentoTotal
         extends BasicController<ClienteDescuentoTotalBIDTO, ClienteDescuentoTotalBIMapper, IClienteDescuentoTotalBIBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerBIClienteDescuentoTotal.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerBIClienteDescuentoTotal.class);
 
     @Override
     @Autowired

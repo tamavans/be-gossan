@@ -1,6 +1,6 @@
 package es.gossan.be.app.cl.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,7 +28,7 @@ import springfox.documentation.annotations.ApiIgnore;
 public class ControllerCLAsistenteAsignaciones
         extends BasicController<AsistenteAsignacionesCLDTO, AsistenteAsignacionesCLMapper, IAsistenteAsignacionesCLBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCLAsistenteAsignaciones.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCLAsistenteAsignaciones.class);
 
     @Override
     @Autowired

@@ -3,7 +3,8 @@ package es.gossan.be.app.co.cobros.devoluciones.business;
 import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -30,7 +31,7 @@ import jakarta.annotation.PostConstruct;
 @Scope("prototype")
 public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator {
 
-    private static final Logger logger = Logger.getLogger(CargosExtrasDevolucionDecorator.class);
+    private static final Logger logger = LoggerFactory.getLogger(CargosExtrasDevolucionDecorator.class);
     private static final String NUM_FACTURA = "#NUM_FACTURA#";
 
     @Autowired
@@ -62,7 +63,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             error.setNombre(dto.getNombre());
             error.setCodigo(dto.getRefInterna());
             error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_IMPORTE));
-            logger.error(new StringBuilder("Error al aplicar el cargo Extra: no existe el importe").append(dto.getRefInterna()));
+            logger.error("Error al aplicar el cargo Extra: no existe el importe {}", dto.getRefInterna());
             return error;
         }
 
@@ -71,7 +72,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             error.setNombre(dto.getNombre());
             error.setCodigo(dto.getRefInterna());
             error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_CONCEPTO));
-            logger.error(new StringBuilder("Error al aplicar el cargo Extra: no existe concepto").append(dto.getRefInterna()));
+            logger.error("Error al aplicar el cargo Extra: no existe concepto {}", dto.getRefInterna());
             return error;
         }
 
@@ -102,7 +103,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
                 error.setNombre(dto.getNombre());
                 error.setCodigo(dto.getRefInterna());
                 error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_PERIODO));
-                logger.error(new StringBuilder("Error al aplicar el cargo Extra: no existe periodo").append(dto.getRefInterna()));
+                logger.error("Error al aplicar el cargo Extra: no existe periodo {}", dto.getRefInterna());
                 return error;
             }
 

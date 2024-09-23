@@ -1,6 +1,6 @@
 package es.gossan.be.clients.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -45,7 +45,7 @@ public class ControllerParlem {
     @Autowired
     private IParlemCrmSellsBusiness parlemCrmSellsBusiness;
 
-    private static final Logger logger = Logger.getLogger(ControllerParlem.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerParlem.class);
 
     @PostMapping(path = "/fec-init/")
     public void procesoInstalacion() {

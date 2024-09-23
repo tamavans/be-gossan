@@ -2,7 +2,7 @@ package es.gossan.be.app.bi.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +24,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.BI.CONTROLLER_BI_CONCEPTO)
 public class ControllerBIConcepto extends BasicController<ConceptosBIDTO, ConceptosBIMapper, IConceptosBIBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerBIConcepto.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerBIConcepto.class);
 
     @Override
     @Autowired

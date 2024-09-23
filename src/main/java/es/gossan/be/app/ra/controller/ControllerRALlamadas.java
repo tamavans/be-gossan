@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +31,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.RA.CONTROLLER_RA_LLAMADAS)
 public class ControllerRALlamadas {
 
-    private Logger logger = Logger.getLogger(ControllerRALlamadas.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerRALlamadas.class);
 
     @Autowired
     private ITipLlamadaRABusiness tipLlamadaRABusiness;

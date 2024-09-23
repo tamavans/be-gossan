@@ -19,11 +19,12 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DummySSLSocketFactory extends SSLSocketFactory {
 
-    private static final Logger logger = Logger.getLogger(DummySSLSocketFactory.class);
+    private static final Logger logger = LoggerFactory.getLogger(DummySSLSocketFactory.class);
 
     private static final String CERTS_FILE = "certmail";
     private static final char[] CERTS_FILE_PASS = "0123456".toCharArray();
@@ -91,10 +92,6 @@ public class DummySSLSocketFactory extends SSLSocketFactory {
                 return;
             }
 
-            for (int i = 0; i < chain.length; i++) {
-                X509Certificate cert = chain[i];
-            }
-
             try {
                 File file = new File(CERTS_FILE);
                 logger.info("Loading KeyStore " + file.getAbsolutePath() + "...");
@@ -107,7 +104,7 @@ public class DummySSLSocketFactory extends SSLSocketFactory {
                     X509Certificate cert = chain[i];
                     String alias = "el_host" + "-" + (i + 1);
                     ks.setCertificateEntry(alias, cert);
-                    logger.debug(cert);
+                    logger.debug("X509Certificate", cert);
                     logger.info("Added certificate to keystore '" + CERTS_FILE + "' using alias '" + alias + "'");
                 }
 

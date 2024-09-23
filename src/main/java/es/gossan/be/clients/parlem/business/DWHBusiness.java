@@ -6,7 +6,7 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,7 @@ public class DWHBusiness implements Serializable {
      */
     private static final long serialVersionUID = 7527636310901529651L;
 
-    private static final Logger logger = Logger.getLogger(DWHBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(DWHBusiness.class);
 
     private static final String SQL_DWH_BAJAS_NO_FUNCIONARON = "SELECT   ID_SUBSCRIPCION,    MSISDN,  INSTALL_DATE, INIT_DATE,   END_DATE, to_Date(INIT_DATE,'DD-MM-YYYY HH24:MI:SS') as fiabonado"
 

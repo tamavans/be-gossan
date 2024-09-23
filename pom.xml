@@ -127,7 +127,7 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
-			<version>2.0.12</version>
+			<version>2.0.16</version>
 		</dependency>
 		<!-- SLF4J: No SLF4J providers were found. -->
 		<!-- SLF4J: Defaulting to no-operation (NOP) logger implementation -->
@@ -135,7 +135,7 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-reload4j</artifactId>
-			<version>2.0.12</version>
+			<version>2.0.16</version>
 		</dependency>
 		<!--
 			En el resto de proyecto se está usando la versión 4.0.1, aquí no podemos aumentar la versión hasta que no aumentemos la versión de Jasper
@@ -250,13 +250,13 @@
 		<dependency>
 			<groupId>es.gossan.sage</groupId>
 			<artifactId>GosSage</artifactId>
-			<version>2.0.0</version>
+			<version>2.1.0</version>
 		</dependency>
 		<!-- alea Felix -->
 		<dependency>
 			<groupId>es.gossan</groupId>
 			<artifactId>gosAlea</artifactId>
-			<version>2.0.0</version>
+			<version>2.1.0</version>
 		</dependency>
 		<!-- aeat -->
 		<dependency>
@@ -422,7 +422,7 @@
 		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
 		<!-- LOG -->
 		<goss.app.logger.url>/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>
-		<goss.app.logger.root.level>info, file</goss.app.logger.root.level>
+		<goss.app.logger.level>info, file</goss.app.logger.level>
 		<goss.app.logger.especifico>
 			log4j.logger.springfox=ERROR
 		</goss.app.logger.especifico>
@@ -430,8 +430,6 @@
 	<profiles>
 		<profile>
 			<id>server</id>
-			<properties>
-			</properties>
 		</profile>
 		<profile>
 			<id>server-debug</id>
@@ -450,7 +448,8 @@
 			<id>localhost</id>
 			<properties>
 				<!-- LOGGER -->
-				<goss.app.logger.root.level>debug, stdout</goss.app.logger.root.level>
+				<goss.app.logger.url>C:/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>
+				<goss.app.logger.level>debug, stdout, file</goss.app.logger.level>
 				<goss.app.logger.especifico>log4j.logger.org.mybatis.spring=TRACE
 					org.apache.ibatis=TRACE
 					log4j.logger.org.mybatis=TRACE
@@ -464,24 +463,6 @@
 				</goss.app.logger.especifico>
 				<!-- MAIL -->
 				<velocity.file.resource.loader.path>C:/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
-			</properties>
-		</profile>
-		<profile>
-			<id>alfredo</id>
-			<properties>
-				<!-- LOGGER -->
-				<goss.app.logger.url/>
-				<goss.app.logger.root.level>debug, stdout</goss.app.logger.root.level>
-				<goss.app.logger.especifico>log4j.logger.org.mybatis.spring=TRACE
-					org.apache.ibatis=TRACE
-					log4j.logger.org.mybatis=TRACE
-					log4j.logger.java.sql.ResultSet=TRACE
-					log4j.logger.org.apache.http=DEBUG
-					log4j.logger.org.apache.http.wire=ERROR
-					log4j.logger.org.springframework.web.servlet.mvc=DEBUG
-				</goss.app.logger.especifico>
-				<!-- MAIL -->
-				<velocity.file.resource.loader.path>C:/resources/impresion/MAIL</velocity.file.resource.loader.path>
 			</properties>
 		</profile>
 	</profiles>

@@ -5,7 +5,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -40,7 +40,7 @@ import jakarta.annotation.PostConstruct;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
 public class RESTKrillBusiness implements IRESTKrillBusiness {
 
-    private static final Logger logger = Logger.getLogger(RESTKrillBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(RESTKrillBusiness.class);
 
     private static final String HEADER_TOKEN_ID = "tokenId";
 

@@ -9,7 +9,7 @@ import java.util.List;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.helpers.http.HTTPUtils;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -19,7 +19,7 @@ public class EsendexSMS implements IProveedorSMS {
 
     private static final String TXT_CODIFICACION = "ISO-8859-1";
 
-    private static final Logger logger = Logger.getLogger(EsendexSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(EsendexSMS.class);
 
     private String urlEnvio;
     private String account;

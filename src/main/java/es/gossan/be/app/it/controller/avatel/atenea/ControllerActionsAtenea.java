@@ -1,6 +1,6 @@
 package es.gossan.be.app.it.controller.avatel.atenea;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,7 +21,7 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 @RequestMapping("/app/it/avatel/atenea/movil/action")
 public class ControllerActionsAtenea {
 
-    private Logger logger = Logger.getLogger(ControllerActionsAtenea.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerActionsAtenea.class);
 
     @Autowired
     private ActionAteneaSubscriberBusiness actionAteneaSubscriberBusiness;

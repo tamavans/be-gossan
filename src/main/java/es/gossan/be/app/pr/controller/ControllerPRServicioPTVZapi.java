@@ -2,7 +2,7 @@ package es.gossan.be.app.pr.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.Scope;
@@ -23,7 +23,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.PR.CONTROLLER_PR_SERVICIO_PTV_ZAPI)
 public class ControllerPRServicioPTVZapi {
 
-    private static final Logger logger = Logger.getLogger(ControllerPRServicioPTVZapi.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerPRServicioPTVZapi.class);
 
     @Autowired
     private IServicioPTVZapiPRBusiness servicioPTVZapiPRBusiness;

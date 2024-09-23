@@ -10,7 +10,7 @@ import java.util.GregorianCalendar;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -48,7 +48,7 @@ import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AvatelBusiness implements IAvatelBusiness {
 
-    private static final Logger logger = Logger.getLogger(AvatelBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(AvatelBusiness.class);
 
     @Autowired
     private IFormaPagoCOBusiness formaPagoCOBusiness;

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -23,7 +23,7 @@ public class TxtlocalSMS implements IProveedorSMS {
     private static final String ETIQUETA_SMS = "sms";
     private static final String STATUS_SUCCESS = "success";
 
-    private static final Logger logger = Logger.getLogger(TxtlocalSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(TxtlocalSMS.class);
 
     private String urlEnvio; // http://api.txtlocal.com/send/
     private String urlConsulta; // http://api.txtlocal.com/balance/

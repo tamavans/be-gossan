@@ -2,7 +2,7 @@ package es.gossan.be.app.cl.controllers;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +22,7 @@ import es.gossan.kernel.app.cl.mapper.BlackListCLMapper;
 @RequestMapping(BEURI.CL.CONTROLLER_CL_BLACKLIST)
 public class ControllerCLBlackList extends BasicController<BlackListCLDTO, BlackListCLMapper, IBlackListCLBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCLBlackList.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCLBlackList.class);
 
     @Override
     @Autowired

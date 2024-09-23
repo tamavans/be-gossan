@@ -3,7 +3,7 @@ package es.gossan.be.app.co.cobros.controllers;
 import java.util.List;
 
 import org.apache.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +29,7 @@ import io.swagger.annotations.ApiResponses;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_INTROCARTERA)
 public class ControllerCOIntroCartera {
 
-    private static Logger logger = Logger.getLogger(ControllerCOIntroCartera.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerCOIntroCartera.class);
 
     @Autowired
     IIntroCarteraCOBusiness introCarteraCOBusiness;

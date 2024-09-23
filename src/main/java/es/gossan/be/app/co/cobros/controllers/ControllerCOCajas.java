@@ -1,6 +1,6 @@
 package es.gossan.be.app.co.cobros.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +26,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_CAJAS)
 public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper, ICajasCOBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCOCajas.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCOCajas.class);
 
     @Autowired
     @Override

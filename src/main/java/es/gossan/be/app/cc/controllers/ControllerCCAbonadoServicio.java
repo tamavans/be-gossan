@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,7 +32,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.CC.CONTROLLER_CC_ABONADOSERVICIO)
 public class ControllerCCAbonadoServicio {
 
-    private static final Logger logger = Logger.getLogger(ControllerCCAbonadoServicio.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCCAbonadoServicio.class);
 
     @Autowired
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;

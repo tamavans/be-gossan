@@ -1,6 +1,6 @@
 package es.gossan.be.app.co.cobros.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +19,7 @@ import es.gossan.common.dto.app.co.cobros.GenDebitoDTO;
 @RequestMapping("/app/co/remesas")
 public class ControllerCORemesas {
 
-    private static Logger logger = Logger.getLogger(ControllerCORemesas.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerCORemesas.class);
 
     @Autowired
     private IGenDebitoBusiness genDebitoBusiness;

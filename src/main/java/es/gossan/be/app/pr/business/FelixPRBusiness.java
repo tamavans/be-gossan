@@ -25,7 +25,7 @@ public class FelixPRBusiness extends AdapterBasicBusiness<FelixPRDTO, FelixPRMap
      * 
      */
     private static final long serialVersionUID = 7614313532415455276L;
-    // private static final Logger logger = Logger.getLogger(FelixPRBusiness.class);
+    // private static final Logger logger = LoggerFactory.getLogger(FelixPRBusiness.class);
 
     @Override
     @Autowired(required = true)

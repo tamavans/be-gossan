@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -49,7 +49,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
 
-    private static Logger logger = Logger.getLogger(ValidarClienteCCBusinessImpl.class);
+    private static Logger logger = LoggerFactory.getLogger(ValidarClienteCCBusinessImpl.class);
 
     @Autowired
     protected IUtilsMessages utilsMessages;

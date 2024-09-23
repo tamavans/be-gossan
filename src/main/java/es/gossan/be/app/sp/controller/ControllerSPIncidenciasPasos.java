@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -77,7 +77,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @RequestMapping(BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS)
 public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPasosSPDTO, IncidenciasPasosSPMapper, IIncidenciasPasosSPBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerSPIncidenciasPasos.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerSPIncidenciasPasos.class);
 
     @Autowired
     private ContextApp contextApp;

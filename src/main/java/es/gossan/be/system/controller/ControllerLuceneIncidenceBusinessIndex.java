@@ -1,7 +1,7 @@
 package es.gossan.be.system.controller;
 
 import org.apache.hc.core5.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,7 +30,7 @@ import io.swagger.annotations.ApiResponses;
 @RequestMapping(BEURI.SYSTEM.CONTROLLER_LUCENE_INCIDENCE_INDEX)
 public class ControllerLuceneIncidenceBusinessIndex {
 
-    private static Logger logger = Logger.getLogger(ControllerLuceneIncidenceBusinessIndex.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerLuceneIncidenceBusinessIndex.class);
 
     @Autowired
     private ILuceneIncidenceBusiness luceneIncidenceBusiness;

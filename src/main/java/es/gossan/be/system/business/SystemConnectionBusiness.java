@@ -8,7 +8,7 @@ import java.sql.Statement;
 import javax.sql.DataSource;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,7 @@ import es.gossan.common.dto.system.PoolStateDTO;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class SystemConnectionBusiness implements ISystemConnectionBusiness {
 
-    private static final Logger logger = Logger.getLogger(SystemConnectionBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(SystemConnectionBusiness.class);
 
     @Autowired
     private IParamGSBusiness paramGSBusiness;

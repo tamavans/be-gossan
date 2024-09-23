@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.be.app.co.cobros.devoluciones.business.LectorSEPAXML.LectorSEPAXMLBuilder;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -20,7 +20,7 @@ import es.gossan.common.utils.IUtilsMessages;
 
 public class LecturaSEPAX9DTemplate implements ILecturaDevolucionesTemplate {
 
-    private static final Logger logger = Logger.getLogger(LecturaSEPAX9DTemplate.class);
+    private static final Logger logger = LoggerFactory.getLogger(LecturaSEPAX9DTemplate.class);
 
     private static final byte[] token = "<?xml".getBytes();
 

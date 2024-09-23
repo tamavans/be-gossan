@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -20,7 +20,7 @@ public class BulkSMS implements IProveedorSMS {
 
     private static final String ENCODING = "ISO-8859-1";
 
-    private static final Logger logger = Logger.getLogger(BulkSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(BulkSMS.class);
 
     private String bulkURLEnvio;
     private String bulkURLConsulta;

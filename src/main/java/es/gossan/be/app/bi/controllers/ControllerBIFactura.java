@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.MediaType;
@@ -55,7 +55,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.BI.CONTROLLER_BI_FACTURA)
 public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBIMapper, IFacturaBIBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerBIFactura.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerBIFactura.class);
 
     @Autowired
     private GosSecurity gosSecurity;

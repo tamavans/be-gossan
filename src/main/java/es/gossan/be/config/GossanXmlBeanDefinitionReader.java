@@ -1,7 +1,7 @@
 package es.gossan.be.config;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.BeanDefinitionStoreException;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.xml.XmlBeanDefinitionReader;
@@ -21,7 +21,7 @@ public class GossanXmlBeanDefinitionReader extends XmlBeanDefinitionReader {
         if (!StringUtils.isBlank(pathEnviroment)) {
             path = pathEnviroment;
         }
-        Logger.getLogger(GossanXmlBeanDefinitionReader.class).info("path: " + String.valueOf(path));
+        LoggerFactory.getLogger(GossanXmlBeanDefinitionReader.class).info("path: " + String.valueOf(path));
     }
 
     @Override

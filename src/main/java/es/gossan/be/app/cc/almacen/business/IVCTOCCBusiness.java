@@ -3,7 +3,7 @@ package es.gossan.be.app.cc.almacen.business;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -43,7 +43,7 @@ public class IVCTOCCBusiness extends AdapterBasicBusiness<IVCTOCCDTO, IVCTOCCMap
     private static final String TIPO_INSTALACION_ID = "tipoInstalacion.id";
     private static final String TXT_FIBRA = "txtFibra";
 
-    private static final Logger logger = Logger.getLogger(IVCTOCCBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(IVCTOCCBusiness.class);
 
     @Autowired
     private IDireccionCCBusiness direccionCCBusiness;

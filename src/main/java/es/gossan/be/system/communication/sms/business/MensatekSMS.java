@@ -11,7 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 
 import es.gossan.helpers.http.HTTPUtils;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -19,7 +19,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 
 public class MensatekSMS implements IProveedorSMS {
 
-    private static final Logger logger = Logger.getLogger(MensatekSMS.class);
+    private static final Logger logger = LoggerFactory.getLogger(MensatekSMS.class);
 
     private String urlEnvio;
     private String urlConsulta;

@@ -4,7 +4,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.mchange.v2.c3p0.AbstractConnectionCustomizer;
 
@@ -15,7 +16,7 @@ import com.mchange.v2.c3p0.AbstractConnectionCustomizer;
  * 
  */
 public class PoolConfig extends AbstractConnectionCustomizer {
-    private static Logger msLogger = Logger.getLogger(PoolConfig.class);
+    private static Logger msLogger = LoggerFactory.getLogger(PoolConfig.class);
 
     public void onAcquire(Connection c, String pdsIdt) {
         Statement statement = null;

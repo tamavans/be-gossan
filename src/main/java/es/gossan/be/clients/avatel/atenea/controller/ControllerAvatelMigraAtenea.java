@@ -1,6 +1,6 @@
 package es.gossan.be.clients.avatel.atenea.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +27,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.GOSCLI.CONTROLLER_AVATEL_ATENEA)
 public class ControllerAvatelMigraAtenea {
 
-    private static final Logger logger = Logger.getLogger(ControllerAvatelMigraAtenea.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerAvatelMigraAtenea.class);
 
     @Autowired
     private AvatelAteneaMigrationBusiness avatelAteneaMigrationBusiness;

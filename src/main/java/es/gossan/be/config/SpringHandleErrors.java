@@ -1,7 +1,7 @@
 package es.gossan.be.config;
 
 import org.apache.hc.core5.http.ContentType;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,7 +22,7 @@ import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 @ControllerAdvice
 public class SpringHandleErrors extends ResponseEntityExceptionHandler {
 
-    private static final Logger logger = Logger.getLogger(SpringHandleErrors.class);
+    private static final Logger logger = LoggerFactory.getLogger(SpringHandleErrors.class);
 
     private class UnprocessableEntityReturn {
         private String message;

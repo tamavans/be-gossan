@@ -1,6 +1,6 @@
 package es.gossan.be.app.ge.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,7 +25,7 @@ import es.gossan.common.dto.app.ge.direccion.LocalidadGEDTO;
 @RequestMapping("/app/ge/direccion/codigoPostal")
 public class ControllerGECodigoPostal extends BasicController<CodigoPostalGEDTO, CodigoPostalGEMapper, ICodigoPostalGEBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerGECodigoPostal.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerGECodigoPostal.class);
 
     @Override
     @Autowired

@@ -2,7 +2,7 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +22,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.GE.CONTROLLER_GE_QUERYPROCESS)
 public class ControllerGEQueryProcess {
 
-    private static Logger logger = Logger.getLogger(ControllerGEQueryProcess.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerGEQueryProcess.class);
 
     @Autowired
     IQueryProcessGEBusiness queryProcessGEBusiness;

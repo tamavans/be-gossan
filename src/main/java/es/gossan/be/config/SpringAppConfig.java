@@ -1,5 +1,7 @@
 package es.gossan.be.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,11 +25,19 @@ import es.gossan.common.utils.conn.ClientList;
 @Configuration
 @ImportResource("/WEB-INF/config/app-basic-config.xml")
 public class SpringAppConfig {
+
+    private static final Logger logger = LoggerFactory.getLogger(SpringAppConfig.class);
+
     public SpringAppConfig() {
         System.out.println("------------------ SpringAppConfig ------------------");
-        System.out.println("------------------");
-        System.out.println("------------------");
-        System.out.println("------------------");
+        for (int i = 0; i < 3; i++)
+            System.out.println("------------------");
+
+        logger.error("Test logger level ERROR");
+        logger.warn("Test logger level WARN");
+        logger.info("Test logger level INFO");
+        logger.debug("Test logger level DEBUG");
+        logger.trace("Test logger level TRACE");
     }
 
     @Autowired

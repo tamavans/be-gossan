@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.http.HttpStatus;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,7 +34,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.CO.CONTROLLER_CO_CANCELADO)
 public class ControllerCOCancelado extends BasicController<CanceladoCODTO, CanceladoCOMapper, ICanceladoCOBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCOCancelado.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCOCancelado.class);
 
     @Autowired
     private ICanceladoCOBusiness canceladoCOBusiness;

@@ -10,7 +10,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -47,7 +48,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AEATGenerarSII implements IAEATGenerarSII {
 
-    private static final Logger logger = Logger.getLogger(AEATGenerarSII.class);
+    private static final Logger logger = LoggerFactory.getLogger(AEATGenerarSII.class);
 
     private DecimalFormat siiNumberFormat;
     private SimpleDateFormat sdfYear;
@@ -104,7 +105,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
 
                 actualizarFactura(facturaGossan, idFicheroSii);
             } catch (Exception ex) {
-                logger.error(facturaGossan.getId());
+                logger.error(facturaGossan.getId().toString());
                 logger.error(ex.getMessage());
                 throw ex;
             }

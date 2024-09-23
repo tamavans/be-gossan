@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,7 +24,7 @@ import es.gossan.common.utils.conn.ConnectionProfileEnum;
 @Configuration
 public class GossanMQConnectionFactory {
 
-    private static final Logger logger = Logger.getLogger(GossanMQConnectionFactory.class);
+    private static final Logger logger = LoggerFactory.getLogger(GossanMQConnectionFactory.class);
 
     private static final Map<ConnectionProfileEnum, GossanMQConnector> cache;
     @Autowired

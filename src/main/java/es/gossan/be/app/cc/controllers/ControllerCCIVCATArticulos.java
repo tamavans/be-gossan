@@ -1,6 +1,6 @@
 package es.gossan.be.app.cc.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.cc.almacen.mapper.IVCATArticulosCCMapper;
 @RequestMapping(BEURI.CC.CONTROLLER_CC_IVCATARTICULOS)
 public class ControllerCCIVCATArticulos extends BasicController<IVCATArticulosCCDTO, IVCATArticulosCCMapper, IIVCATArticulosCCBusiness> {
 
-    private static final Logger logger = Logger.getLogger(ControllerCCIVCATArticulos.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerCCIVCATArticulos.class);
 
     @Autowired
     @Override

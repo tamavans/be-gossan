@@ -2,7 +2,7 @@ package es.gossan.be.system.lucene.business;
 
 import java.nio.file.Path;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.apache.lucene.analysis.core.SimpleAnalyzer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.index.IndexWriter;
@@ -17,7 +17,7 @@ import es.gossan.common.dto.lucene.IncidenciaFieldsLuceneDocument;
 
 public class UpdateIncidenceLuceneRunnableImpl implements Runnable {
 
-    private static final Logger logger = Logger.getLogger(UpdateIncidenceLuceneRunnableImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(UpdateIncidenceLuceneRunnableImpl.class);
 
     private Path pathDirectory;
     private IncidenciasPasosSPDTO incidence;

@@ -18,7 +18,7 @@ import java.util.GregorianCalendar;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -68,7 +68,7 @@ import jakarta.xml.bind.JAXB;
 public class AEATSIIBusiness implements IAEATSIIBusiness {
 
     private static final int ERROR_FACTURA_DUPLICADA = 3000;
-    private static final Logger logger = Logger.getLogger(AEATSIIBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(AEATSIIBusiness.class);
     private static final int MAX_REGISTROS = 10_000;
 
     public static final String GEN_DIR = "/generados/";

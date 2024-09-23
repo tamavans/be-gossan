@@ -1,6 +1,6 @@
 package es.gossan.be.app.sp.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.sp.data.mapper.EstadosSPMapper;
 @RequestMapping(BEURI.SP.CONTROLLER_SP_ESTADOS)
 public class ControllerSPEstados extends BasicController<EstadosSPDTO, EstadosSPMapper, IEstadosSPBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerSPEstados.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerSPEstados.class);
 
     @Override
     @Autowired

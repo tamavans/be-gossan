@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -50,7 +50,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
      */
     private static final long serialVersionUID = -9087531114544966915L;
 
-    private static final Logger logger = Logger.getLogger(ChangeSubscriberAteneaBusinessImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(ChangeSubscriberAteneaBusinessImpl.class);
 
     @Autowired
     private CreateAteneaFactory createAteneaFactory;

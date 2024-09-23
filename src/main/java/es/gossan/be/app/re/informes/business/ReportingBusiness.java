@@ -16,7 +16,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -76,7 +76,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
     public static final String PARAMETRO_DOMINIO = "DOMINIOS";
     private static final long serialVersionUID = -5318110948360688212L;
-    private static final Logger logger = Logger.getLogger(ReportingBusiness.class);
+    private static final Logger logger = LoggerFactory.getLogger(ReportingBusiness.class);
 
     @Autowired
     private ContextApp contextApp;

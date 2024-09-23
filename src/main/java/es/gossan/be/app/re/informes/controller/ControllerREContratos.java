@@ -1,6 +1,6 @@
 package es.gossan.be.app.re.informes.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +22,7 @@ import es.gossan.common.utils.BEURI;
 @RequestMapping(BEURI.RE.CONTROLLER_RE_CONTRATOS)
 public class ControllerREContratos {
 
-    private static final Logger logger = Logger.getLogger(ControllerREContratos.class);
+    private static final Logger logger = LoggerFactory.getLogger(ControllerREContratos.class);
     @Autowired
     private IContratoREBusiness contratoREBusiness;
 

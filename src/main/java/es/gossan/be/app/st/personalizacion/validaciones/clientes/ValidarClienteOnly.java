@@ -3,7 +3,7 @@ package es.gossan.be.app.st.personalizacion.validaciones.clientes;
 import java.util.ArrayList;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,10 +11,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.ra.process.controller.EnvioAlarmasRADE;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
@@ -25,6 +21,10 @@ import es.gossan.common.dto.app.ra.alarmas.TiposAlarmasEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("validarClienteOnly")
 @RequestScope
@@ -94,7 +94,7 @@ public class ValidarClienteOnly extends ValidarClienteImpl implements ValidarEnt
                         Integer count = super.getDao().existe(cliente);
                         generarAlarma = count == null || count.intValue() == 0;
                     } catch (Exception ex) {
-                        Logger.getLogger(ValidarClienteOnly.class).error(ex.getMessage(), ex);
+                        LoggerFactory.getLogger(ValidarClienteOnly.class).error(ex.getMessage(), ex);
                     }
 
                     if (generarAlarma) {

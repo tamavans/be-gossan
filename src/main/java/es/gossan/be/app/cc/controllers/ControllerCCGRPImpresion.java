@@ -1,6 +1,6 @@
 package es.gossan.be.app.cc.controllers;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import es.gossan.kernel.app.cc.atributos.mapper.GRPImpresionMapper;
 @RequestMapping(BEURI.CC.CONTROLLER_CC_GRPIMPRESION)
 public class ControllerCCGRPImpresion extends BasicController<GRPImpresionDTO, GRPImpresionMapper, IGRPImpresionBusiness> {
 
-    private static Logger logger = Logger.getLogger(ControllerCCGRPImpresion.class);
+    private static Logger logger = LoggerFactory.getLogger(ControllerCCGRPImpresion.class);
 
     @Override
     @Autowired

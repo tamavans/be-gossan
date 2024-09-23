@@ -4,16 +4,14 @@ import java.io.Serializable;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.security.DomainDTO;
@@ -21,6 +19,9 @@ import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.AteneaServiceFactoryImpl;
 import es.gossan.it.atenea.ITimeOutNotification;
 import es.gossan.it.atenea.model.security.AutenticationData;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("createAteneaFactory")
 @RequestScope
@@ -31,7 +32,7 @@ public class CreateAteneaFactory implements Serializable {
      * 
      */
     private static final long serialVersionUID = 6267284501701753740L;
-    private static final Logger LOGGER = Logger.getLogger(CreateAteneaFactory.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(CreateAteneaFactory.class);
 
     @Autowired
     private IParamGSBusiness paramGSBusiness;

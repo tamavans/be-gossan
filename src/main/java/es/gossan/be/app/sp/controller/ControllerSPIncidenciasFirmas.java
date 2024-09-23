@@ -2,7 +2,7 @@ package es.gossan.be.app.sp.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +25,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RequestMapping(BEURI.SP.CONTROLLER_SP_INCIDENCIASFIRMAS)
 public class ControllerSPIncidenciasFirmas {
 
-    private Logger logger = Logger.getLogger(ControllerSPIncidenciasFirmas.class);
+    private Logger logger = LoggerFactory.getLogger(ControllerSPIncidenciasFirmas.class);
 
     @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
