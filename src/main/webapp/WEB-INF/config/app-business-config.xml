@@ -1520,4 +1520,13 @@
         <property name="dao" 
         		  ref="comercialMKDAO" />
     </bean>
+    
+    <bean id="planComisionesMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PlanComisionesMKBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="planComisionesMKDAO" />
+    </bean>
 </beans>

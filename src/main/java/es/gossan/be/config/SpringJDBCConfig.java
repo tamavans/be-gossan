@@ -46,7 +46,7 @@ import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.app.mk.mapper.PaqueteCategoriaClienteMKMapper;
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
-import es.gossan.be.app.mk.mapper.PlanComisionesMKMapper;
+import es.gossan.kernel.app.mk.mapper.PlanComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.RangoComisionesMKMapper;
 import es.gossan.be.app.mk.mapper.ServicioProvisionMKMapper;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
