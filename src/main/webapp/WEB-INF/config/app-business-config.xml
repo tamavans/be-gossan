@@ -1536,4 +1536,13 @@
           init-method="init"> 
         <property name="dao" ref="rangoComisionesMKDAO" />
     </bean>
+   
+    <bean id="paqueteCategoriaClienteMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteCategoriaClienteMKBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="paqueteCategoriaClienteMKDAO" />
+    </bean>
 </beans>
