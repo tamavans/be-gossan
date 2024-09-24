@@ -1563,4 +1563,13 @@
         <property name="dao" 
         		  ref="sistemasProvisionPRDAO" />
     </bean>
+    
+    <bean id="libro340PRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.Libro340PRBusiness" 
+          scope="prototype" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="libro340PRDAO" />
+    </bean>
 </beans>
