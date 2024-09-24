@@ -24,8 +24,6 @@ import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.it.tvup.ITVPlusBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -56,6 +54,8 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaNadal21Business")
@@ -87,7 +87,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
     @Autowired
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRES_NEW)
@@ -299,7 +299,8 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                 mail.setTemplate(template);
                 mail.setParamsTemplate(params);
 
-                clienteMailBusiness.sendMail(mail);
+                mailBusiness.config();
+                mailBusiness.sendMail(mail);
             }
         } catch (MailGosException e) {
             logger.error(e.getMessage(), e);

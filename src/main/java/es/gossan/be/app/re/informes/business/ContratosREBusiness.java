@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +17,8 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Method;
 import org.apache.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,11 +31,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ContratosREMailDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
@@ -60,6 +57,9 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("contratosREBusiness")
@@ -108,21 +108,19 @@ public class ContratosREBusiness implements IContratoREBusiness {
     }
 
     @Autowired
-    private ContextApp contextApp;
+    private transient ContextApp contextApp;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired
-    private IReportingBusiness reportingBusiness;
+    private transient IReportingBusiness reportingBusiness;
     @Autowired
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private transient IMailBusiness mailBusiness;
     @Autowired
-    protected IUtilsMessages utilsMessages;
-    @Autowired
-    private IConfigMailBusiness configMailBusiness;
+    private transient IUtilsMessages utilsMessages;
 
     @Override
     public StreamDTO imprimeContrato(ContratoREDTO dto) throws RuleException, BusinessException, ApiException {
@@ -271,7 +269,7 @@ public class ContratosREBusiness implements IContratoREBusiness {
         }
     }
 
-    private void send(ContratosREMailDTO mailRequest) throws RuleException, BusinessException, ApiException {
+    private void send(ContratosREMailDTO mailRequest) throws RuleException, BusinessException {
 
         if (StringUtils.isBlank(mailRequest.getSubject()) || StringUtils.isBlank(mailRequest.getBody()) || StringUtils.isBlank(mailRequest.getMail())
                 || mailRequest.getStream() == null) {
@@ -286,15 +284,9 @@ public class ContratosREBusiness implements IContratoREBusiness {
         if (p != null && !StringUtils.isBlank(p.getValor())) {
             mdto.setTemplate(p.getValor());
         } else {
-            mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_GESTOR_DOCUMENTAL);
+            mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_GESTOR_DOCUMENTAL);
         }
         mdto.setSubject(mailRequest.getSubject());
-
-        ConfigMailDTO configMail = configMailBusiness.ofCliente(clienteCCBusiness.findById(new ClienteCCDTO(mailRequest.getCodCliente())));
-
-        if (configMail != null) {
-            clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
-        }
 
         String[] listMail = UtilsEnum.instance.tokenizer(mailRequest.getMail());
         if (listMail != null && listMail.length > 0) {
@@ -309,8 +301,13 @@ public class ContratosREBusiness implements IContratoREBusiness {
         AttachementDTO adjunto = new AttachementDTO();
         adjunto.setName(mailRequest.getStream().getName());
         adjunto.setData(mailRequest.getStream().getStream());
+
+        mdto.setParamsTemplate(param);
+        mdto.setAttachements(Collections.singletonList(adjunto));
+
         try {
-            clienteMailBusiness.sendMail(mdto, param, adjunto);
+            mailBusiness.config(mailRequest.getCodCliente());
+            mailBusiness.sendMail(mdto);
         } catch (MailGosException mge) {
             logger.error(mge.getMessage(), mge);
         }

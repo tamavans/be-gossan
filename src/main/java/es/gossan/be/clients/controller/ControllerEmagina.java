@@ -7,7 +7,8 @@ import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,17 +27,10 @@ import es.gossan.be.clients.emagina.business.IEmaginaNadal21Business;
 import es.gossan.be.clients.emagina.business.IEmaginaProcessBusiness;
 import es.gossan.be.clients.emagina.dto.ConfirmacionContratoDTO;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.ConflictRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.it.sage.ISageBusiness;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
@@ -49,6 +43,13 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -72,7 +73,7 @@ public class ControllerEmagina {
     @Autowired
     private IFacturaBIBusiness facturaBIBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
     @Autowired
     private IUtilsMessages utilsMessages;
     @Autowired
@@ -196,7 +197,7 @@ public class ControllerEmagina {
                 mdto.setMails(
                         Arrays.asList(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_PAGO_FACTURA))));
                 mdto.setSubject("Error Pago Factura: " + factura);
-                mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_EMPTY);
+                mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY);
 
                 Map<String, Object> params = new HashMap<>();
                 StringBuilder message = new StringBuilder("Factura: <br /> ").append(factura).append(" ");
@@ -207,7 +208,10 @@ public class ControllerEmagina {
                 }
                 params.put("body", message.toString());
 
-                clienteMailBusiness.sendMail(mdto, params);
+                mdto.setParamsTemplate(params);
+
+                mailBusiness.config();
+                mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
             }

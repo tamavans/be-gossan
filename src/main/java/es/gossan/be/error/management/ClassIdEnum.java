@@ -9,10 +9,13 @@ import es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.ClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
+import es.gossan.be.core.mail.business.FacturaMailBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.kernel.app.co.cobros.business.CanceladoCOBusiness;
 import es.gossan.kernel.app.sp.data.business.TrabajosSPBusiness;
 import es.gossan.kernel.error.management.IClassIdEnum;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailSender;
 import es.gossan.kernel.system.param.business.ParamGSBusiness;
 
 public enum ClassIdEnum implements IClassIdEnum {
@@ -133,8 +136,20 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link DireccionCCBusiness}
     // */
     // CLASS_0028("0028", DireccionCCBusiness.class.getName()),
+    /**
+     * Class: {@link MailSender}
+     */
+    CLASS_0029("0029", MailSender.class.getName()),
+    /**
+     * Class: {@link MailBusiness}
+     */
+    CLASS_0030("0030", MailBusiness.class.getName()),
+    /**
+     * Class: {@link FacturaMailBusiness}
+     */
+    CLASS_0031("0031", FacturaMailBusiness.class.getName()),
 
-    // Importante!! Actualizar esta misma clase en el resto de proyectos (Gosbilling, be-gossan y kernal).
+    // Importante!! Actualizar esta misma clase en el resto de proyectos (Gosbilling, be-gossan y kernel).
 
     ;
 

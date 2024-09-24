@@ -15,10 +15,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -35,13 +34,6 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.app.co.cobros.business.IRemesaCOBusiness;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.be.system.communication.mail.business.IMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
@@ -50,8 +42,17 @@ import es.gossan.common.dto.app.co.cobros.GenDebitoDTO;
 import es.gossan.common.dto.app.co.cobros.RemesaCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.mail.AttachementDTO;
+import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.app.co.cobros.business.IRemesaCOBusiness;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
+import jakarta.annotation.PostConstruct;
 
 @Component("genDebitoStripeBusiness")
 @RequestScope
@@ -64,7 +65,6 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
     private static final String FULL_STOP = ".";
     private static final String COMMA = ",";
     private static final String SEMICOLON = ";";
-    private static final String GOSSAN = "GOSSAN";
     private static final String STRIPE = "STRIPE";
     private static final String SUCCEEDED_STATUS = "succeeded";
     private static final String EUR_CUR = "eur";
@@ -349,9 +349,17 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
             mapMail.put("resumen",
                     utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.success") + "<br/> Fichero: " + fileName);
             mapMail.put("proceso", "GOSBILLING COBROS STRIPE");
+
+            MailDTO mail = new MailDTO();
+
+            mail.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_CLIENTE);
+            mail.setSubject("Proceso Stripe Finalizado");
+            mail.setMails(mails);
+            mail.setParamsTemplate(mapMail);
+
             try {
-                mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Stripe Finalizado", mails, mapMail,
-                        (AttachementDTO[]) null);
+                mailBusiness.config();
+                mailBusiness.sendMail(mail);
             } catch (MailGosException e) {
                 logger.error(e.getMessage(), e);
             }

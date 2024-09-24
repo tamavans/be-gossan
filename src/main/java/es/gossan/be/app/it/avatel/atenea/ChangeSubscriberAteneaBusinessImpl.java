@@ -9,7 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -19,13 +20,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
@@ -39,6 +33,14 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.ChangeCustomerLineService;
 import es.gossan.it.atenea.service.line.ServicesLineService;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("changeSubscriberAteneaBusiness")
 @RequestScope
@@ -65,7 +67,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     @Autowired
     private transient IUtilsMessages utilsMessages;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
 
@@ -202,7 +204,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                     MailDTO mailConfig = new MailDTO();
                     mailConfig.setSubject(mailSubject.getValor());
                     mailConfig.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(mailFrom.getValor())));
-                    mailConfig.setTemplate("notificacion_generico.vm");
+                    mailConfig.setTemplate(MailBusiness.TEMPLATE_DISK_NOTIFICACION_GENERICO);
 
                     Map<String, Object> data = new HashMap<>();
                     Map<String, String> values = new HashMap<>();
@@ -217,8 +219,11 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                     values.put("Cliente destino: ", String.valueOf(destinoCustomer.getId()));
                     values.put("MSISDN Afectados: ", txtTerminals.substring(2));
 
+                    mailConfig.setParamsTemplate(values);
+
                     try {
-                        clienteMailBusiness.sendMail(mailConfig, values);
+                        mailBusiness.config();
+                        mailBusiness.sendMailAsync(mailConfig);
                     } catch (MailGosException e) {
                         logger.error(e.getMessage(), e);
                     }

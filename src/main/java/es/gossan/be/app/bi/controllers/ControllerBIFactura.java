@@ -4,7 +4,8 @@ import java.util.List;
 
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.MediaType;
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.bi.facturacion.business.IFacturaEnvioBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
@@ -28,6 +28,7 @@ import es.gossan.be.core.SystemConfig;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.mail.business.IFacturaMailBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
@@ -44,7 +45,6 @@ import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.GosSecurity;
@@ -60,8 +60,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @Autowired
     private GosSecurity gosSecurity;
     @Autowired
-    private IContextApp contextApp;
-    @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired
     private IClientesBIBusiness clientesBIBusiness;
@@ -70,7 +68,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @Autowired
     private IParlemPagosBusiness parlemPagosBusiness;
     @Autowired
-    private IFacturaEnvioBIBusiness facturaEnvioBIBusiness;
+    private IFacturaMailBusiness facturaMailBusiness;
     @Autowired
     private SystemConfig systemConfig;
 
@@ -556,7 +554,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/enviarFactura")
     public void enviarFactura(@RequestBody FacturaBIDTO dto, @RequestParam(value = "mailNotificacion", required = false) String mailNotificacion) {
         try {
-            facturaEnvioBIBusiness.enviarFactura(dto, mailNotificacion, contextApp.getUser());
+            facturaMailBusiness.sendMail(OrigenPeticionEnum.ENVIO_FACTURA, dto, mailNotificacion);
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {
@@ -568,11 +566,15 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/envioMasivoFactura")
-    public void envioMasivoFactura(@RequestBody FacturaEnvioDTO dto) {
+    public void envioMasivoFactura(@RequestBody FacturaEnvioDTO facturaEnvio) {
         try {
-            facturaEnvioBIBusiness.envioFacturaDesdeFichero(dto, contextApp.getUser());
+            facturaMailBusiness.sendMail(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO, facturaEnvio.getConfigFile(), facturaEnvio.getPeriodo(),
+                    facturaEnvio.getTipoImpresion(), facturaEnvio.getFormaPago(), facturaEnvio.getNombreFactura(),
+                    facturaEnvio.getMailNotification());
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
+        } catch (ApiException ae) {
+            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             throw new InternalErrorException();

@@ -15,7 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -27,13 +28,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IMailBusiness;
-import es.gossan.be.system.communication.mail.business.MailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.communication.sms.business.ISMSFacade;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
@@ -78,6 +73,10 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("comunicacionesBusiness")
 @RequestScope
@@ -106,8 +105,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     private IUtilsMessages utilsMessages;
     @Autowired
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
-    @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
     @Autowired
     private IMailBusiness mailBusiness;
     @Autowired
@@ -256,7 +253,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         if (clienteAtributoList == null || clienteAtributoList.isEmpty()) {
             return null;
         } else {
-            return obtenerTxtSMSGsParam(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_SMS + "_" + clienteAtributoList.get(0).getName());
+            return obtenerTxtSMSGsParam(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_SMS + "_" + clienteAtributoList.get(0).getValue());
         }
     }
 
@@ -421,7 +418,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 }
             } catch (Exception ex) {
                 telefono = null;
-                logger.error("El cliente " + cliente.getId() + " tiene como número de teléfono 1 una cadena no válida.");
+                logger.error("El cliente {} tiene como número de teléfono 1 una cadena no válida.", cliente.getId());
             }
         }
 
@@ -443,7 +440,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 }
             } catch (Exception ex) {
                 telefono = null;
-                logger.error("El cliente " + cliente.getId() + " tiene como número de teléfono 2 una cadena no válida.");
+                logger.error("El cliente {} tiene como número de teléfono 2 una cadena no válida.", cliente.getId());
             }
         }
 
@@ -488,7 +485,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                 }
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error en los datos internos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Error en los datos internos");
         }
         return contador;
     }
@@ -510,7 +507,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
 
         if (dto.getDatos() != null && !dto.getDatos().isEmpty()) {
             MailDTO mdto = null;
-            String template = ClienteMailBusiness.TEMPLATE_MAIL_BUSCADOR;
+            String template = MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_BUSCADOR;
 
             try {
                 ParamGSDTO pdto;
@@ -550,27 +547,31 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                         }
                         param.put("body", bodyParsed);
 
+                        mdto.setParamsTemplate(param);
+
                         if (dto.getAdjuntos() != null && !dto.getAdjuntos().isEmpty()) {
-                            AttachementDTO[] atdto = new AttachementDTO[dto.getAdjuntos().size()];
-                            int i = 0;
+                            List<AttachementDTO> atdto = new ArrayList<>();
+
                             for (AdjuntoDTO e : dto.getAdjuntos()) {
-                                atdto[i++] = new AttachementDTO(e.getName(), e.getData());
+                                atdto.add(new AttachementDTO(e.getName(), e.getData()));
                             }
-                            clienteMailBusiness.sendMail(mdto, param, atdto);
-                        } else {
-                            clienteMailBusiness.sendMail(mdto, param);
+
+                            mdto.setAttachements(atdto);
                         }
+
+                        mailBusiness.config();
+                        mailBusiness.sendMail(mdto);
 
                         sbuild.append(String.valueOf(mailCliente)).append(", ");
                     }
-                } catch (MailGosException e) {
+                } catch (MailGosException | BusinessException e) {
                     logger.error(e.getMessage(), e);
                 }
             }
         }
 
         if (sbuild != null)
-            logger.info(LOG_ENVIO + sbuild.toString());
+            logger.info(LOG_ENVIO + "{}", sbuild);
 
         mailNotificacion(dto.getMailNotificacion(),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_MAIL_CONSULTA_ASUNTO),
@@ -612,21 +613,29 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                                         String[] mails = StringUtils
                                                 .split(StringUtils.replace(StringUtils.substring(alarma.getTxtDirmail(), 7), ",", ";"), ";");
                                         if (mails != null && mails.length > 0) {
-                                            Map<String, String> param = new HashMap<>();
-                                            param.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
-                                            param.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL,
+                                            Map<String, String> paramsTemplate = new HashMap<>();
+                                            paramsTemplate.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
+                                            paramsTemplate.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL,
                                                     StringUtils.isBlank(alarma.getTxtSubject()) ? StringUtils.EMPTY : alarma.getTxtSubject());
-                                            param.put(Constantes.Mail.Body.Alarmas.BODY_MAIL,
+                                            paramsTemplate.put(Constantes.Mail.Body.Alarmas.BODY_MAIL,
                                                     StringUtils.isBlank(alarma.getTxtTexto()) ? StringUtils.EMPTY : alarma.getTxtTexto());
+
                                             mdto = new MailDTO();
+
                                             mdto.setSubject(alarma.getTxtSubject());
                                             mdto.setMails(Arrays.asList(mails));
-                                            /**
-                                             * Esta función no devuelve un error en el caso de haber un error a la hora de hacer el envío, ya que el
-                                             * código de envío se ejecuta en un hilo y perdemos todo el control, lo que supone que podemos dar por
-                                             * enviada una alarma si estar enviada
-                                             */
-                                            clienteMailBusiness.enviarAlarmas(mdto, param);
+
+                                            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_ALARMA);
+                                            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                                                mdto.setTemplate(param.getValor());
+                                            } else {
+                                                mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO);
+                                            }
+
+                                            mdto.setParamsTemplate(paramsTemplate);
+
+                                            mailBusiness.config();
+                                            mailBusiness.sendMailAsync(mdto);
                                             contador++;
                                         }
                                     } else {
@@ -775,7 +784,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
 
         if (sbuild != null)
-            logger.info(LOG_ENVIO + sbuild.toString());
+            logger.info(LOG_ENVIO + "{}", sbuild);
 
         mailNotificacion(dto.getMailNotificacion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_CONSULTA_ASUNTO),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_CONSULTA_NOMBRE_PROCESO),
@@ -799,7 +808,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             logger.error(e.getMessage(), e);
         }
 
-        String template = ClienteMailBusiness.TEMPLATE_MAIL_BUSCADOR;
+        String template = MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_BUSCADOR;
 
         try {
             ParamGSDTO pdto;
@@ -848,20 +857,24 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                             }
                         }
 
+                        mdto.setParamsTemplate(param);
+
                         if (dto.getAdjuntos() != null && !dto.getAdjuntos().isEmpty()) {
-                            AttachementDTO[] atdto = new AttachementDTO[dto.getAdjuntos().size()];
-                            int i = 0;
+                            List<AttachementDTO> atdto = new ArrayList<>();
+
                             for (AdjuntoDTO e : dto.getAdjuntos()) {
-                                atdto[i++] = new AttachementDTO(e.getName(), e.getData());
+                                atdto.add(new AttachementDTO(e.getName(), e.getData()));
                             }
-                            clienteMailBusiness.sendMail(mdto, param, atdto);
-                        } else {
-                            clienteMailBusiness.sendMail(mdto, param);
+
+                            mdto.setAttachements(atdto);
                         }
+
+                        mailBusiness.config();
+                        mailBusiness.sendMail(mdto);
 
                         sbuild.append(String.valueOf(item.getId())).append(", ");
                     }
-                } catch (MailGosException e) {
+                } catch (MailGosException | BusinessException e) {
                     logger.error(e.getMessage(), e);
                 }
             }
@@ -906,27 +919,31 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                             }
                         }
 
+                        mdto.setParamsTemplate(param);
+
                         if (dto.getAdjuntos() != null && !dto.getAdjuntos().isEmpty()) {
-                            AttachementDTO[] atdto = new AttachementDTO[dto.getAdjuntos().size()];
-                            int i = 0;
+                            List<AttachementDTO> atdto = new ArrayList<>();
+
                             for (AdjuntoDTO e : dto.getAdjuntos()) {
-                                atdto[i++] = new AttachementDTO(e.getName(), e.getData());
+                                atdto.add(new AttachementDTO(e.getName(), e.getData()));
                             }
-                            clienteMailBusiness.sendMail(mdto, param, atdto);
-                        } else {
-                            clienteMailBusiness.sendMail(mdto, param);
+
+                            mdto.setAttachements(atdto);
                         }
+
+                        mailBusiness.config();
+                        mailBusiness.sendMail(mdto);
 
                         sbuild.append(String.valueOf(item.getCliente().getId())).append(", ");
                     }
-                } catch (MailGosException e) {
+                } catch (MailGosException | BusinessException e) {
                     logger.error(e.getMessage(), e);
                 }
             }
         }
 
         if (sbuild != null)
-            logger.info(LOG_ENVIO + sbuild.toString());
+            logger.info(LOG_ENVIO + "{}", sbuild);
 
         mailNotificacion(dto.getMailNotificacion(),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_MAIL_BUSCADOR_ASUNTO),
@@ -940,9 +957,18 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             Map<String, String> valores = new HashMap<>();
             valores.put("nombre_proceso", nombreProceso);
             valores.put("detalle_proceso", detalleProceso);
+
+            MailDTO mail = new MailDTO();
+
+            mail.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_PROCESO_FINALIZADO);
+            mail.setSubject(asunto);
+            mail.setMails(Arrays.asList(mailNotificacion));
+            mail.setParamsTemplate(valores);
+
             try {
-                mailBusiness.sendMail(MailBusiness.TEMPLATE_PROCESO_FINALIZADO, asunto, Arrays.asList(mailNotificacion), valores);
-            } catch (MailGosException e) {
+                mailBusiness.config();
+                mailBusiness.sendMail(mail);
+            } catch (MailGosException | BusinessException e) {
                 logger.error(e.getMessage(), e);
             }
         }
@@ -1103,7 +1129,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         }
 
         if (sbuild != null)
-            logger.info(LOG_ENVIO + sbuild.toString());
+            logger.info(LOG_ENVIO + "{}", sbuild);
 
         mailNotificacion(dto.getMailNotificacion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_ASUNTO),
                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_NOMBRE_PROCESO),
@@ -1166,7 +1192,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             if (param != null && !StringUtils.isEmpty(param.getValor())) {
                 asunto = param.getValor();
             } else {
-                logger.info("Falta el parámetro " + FinalParamGSEnum.NOTIFICACION_PAGO_ASUNTO.name());
+                logger.info("Falta el parámetro {}", FinalParamGSEnum.NOTIFICACION_PAGO_ASUNTO.name());
                 return;
             }
 
@@ -1174,7 +1200,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             if (param != null && !StringUtils.isEmpty(param.getValor())) {
                 urlClienteGossan = param.getValor();
             } else {
-                logger.info("Falta el parámetro " + FinalParamGSEnum.NOTIFICACION_PAGO_URL_CLIENTE_GOSSAN.name());
+                logger.info("Falta el parámetro {}", FinalParamGSEnum.NOTIFICACION_PAGO_URL_CLIENTE_GOSSAN.name());
                 return;
             }
 
@@ -1208,7 +1234,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
 
             if (notificar) {
                 mail.setSubject(asunto);
-                mail.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_NOTIFICACION_PAGO);
+                mail.setTemplate(MailBusiness.TEMPLATE_DISK_CLIENT_NOTIFICACION_PAGO);
                 mail.setMails(new ArrayList<>());
 
                 for (String m : UtilsEnum.instance.tokenizer(mails)) {
@@ -1229,7 +1255,10 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     params.put("telefono2", StringUtils.isBlank(cliente.getTxtNumtelf2()) ? "" : cliente.getTxtNumtelf2());
                     params.put("urlCliente", new StringBuilder(urlClienteGossan).append(cliente.getId()).toString());
 
-                    clienteMailBusiness.sendMail(mail, params);
+                    mail.setParamsTemplate(params);
+
+                    mailBusiness.config();
+                    mailBusiness.sendMail(mail);
                 }
             }
         } catch (Exception e) {

@@ -9,7 +9,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import es.gossan.alea.felix.rest.FacadeFelix;
 import es.gossan.alea.felix.rest.FelixUtilsEnum;
@@ -21,11 +22,11 @@ import es.gossan.alea.felix.rest.dto.ProductPackageTemplateDTO;
 import es.gossan.alea.felix.rest.exception.RESTAleaException;
 import es.gossan.alea.felix.rest.request.RequestCustomer;
 import es.gossan.alea.felix.rest.request.RequestPackage;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IMailSender;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.business.IMailSender;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 
 public class FinesSemanaEmaginaProcess implements Runnable {
 
@@ -120,15 +121,17 @@ public class FinesSemanaEmaginaProcess implements Runnable {
 
             mdto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(mailTo)));
             mdto.setSubject("Errores Provisión Fines de Semana");
-            mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_EMPTY);
+            mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY);
 
             Map<String, Object> params = new HashMap<>();
             StringBuilder sbuild = new StringBuilder();
             errores.stream().forEach(item -> sbuild.append(item).append("<br />"));
             params.put("body", sbuild.toString());
 
+            mdto.setParamsTemplate(params);
+
             try {
-                mailSender.sendMail(mdto, params);
+                mailSender.sendMail(mdto);
             } catch (MailGosException e) {
                 logger.error(e.getMessage(), e);
             }

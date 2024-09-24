@@ -20,7 +20,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -31,15 +32,7 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
-import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.kernel.app.co.cobros.business.IRemesaCOBusiness;
-import es.gossan.kernel.app.ge.data.business.IBancosGEBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.sepa.dto.ChargeBearerType1Code;
 import es.gossan.be.sepa.dto.DirectDebitTransactionInformation9;
 import es.gossan.be.sepa.dto.Document;
@@ -49,8 +42,6 @@ import es.gossan.be.sepa.dto.ObjectFactory;
 import es.gossan.be.sepa.dto.PaymentInstructionInformation4;
 import es.gossan.be.sepa.dto.PaymentMethod2Code;
 import es.gossan.be.sepa.dto.SequenceType1Code;
-import es.gossan.be.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
@@ -62,11 +53,22 @@ import es.gossan.common.dto.app.co.cobros.RemesaCODTO;
 import es.gossan.common.dto.app.ge.BancosGEDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.dto.mail.AttachementDTO;
+import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.IRemesaCOBusiness;
+import es.gossan.kernel.app.ge.data.business.IBancosGEBusiness;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
@@ -729,8 +731,16 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 mapMail.put("resumen", sbuild.toString());
 
                                 mapMail.put("proceso", "GOSBILLING COBROS SEPA XML");
-                                mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso SEPA Finalizado", mails, mapMail,
-                                        (AttachementDTO[]) null);
+
+                                MailDTO mail = new MailDTO();
+
+                                mail.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_CLIENTE);
+                                mail.setSubject("Proceso SEPA Finalizado");
+                                mail.setMails(mails);
+                                mail.setParamsTemplate(mapMail);
+
+                                mailBusiness.config();
+                                mailBusiness.sendMail(mail);
                             } catch (Exception ex) {
                                 logger.error(ex.getMessage(), ex);
                             }

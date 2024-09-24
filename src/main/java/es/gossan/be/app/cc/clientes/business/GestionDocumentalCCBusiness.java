@@ -4,13 +4,15 @@ import java.io.File;
 import java.net.FileNameMap;
 import java.net.URLConnection;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,12 +23,6 @@ import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.ConfigMailDTO;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IConfigMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
@@ -49,6 +45,9 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.activation.MimetypesFileTypeMap;
 import jakarta.annotation.PostConstruct;
@@ -65,7 +64,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     @Autowired
     private ILogCCBusiness logCCBusiness;
     @Autowired
-    private transient IClienteMailBusiness clienteMailBusiness;
+    private transient IMailBusiness mailBusiness;
 
     @Autowired
     private transient IGestionDocumentalFactory gestionDocumentalFactory;
@@ -73,10 +72,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     private transient IGestionDocumentalStrategy strategy = null;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    private transient IConfigMailBusiness configMailBusiness;
-    @Autowired
-    private IClienteCCBusiness clienteCCBusiness;
 
     @Autowired
     private transient ContextApp contextApp;
@@ -200,11 +195,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         }
     }
 
-    /**
-     * @param dto
-     * @throws RuleException
-     * @throws BusinessException
-     */
     private void validar(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
         if (dto.getCodCliente() == null && dto.getCodCliente().longValue() <= 0) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Falta el código de cliente.");
@@ -258,18 +248,9 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                 if (p != null && !StringUtils.isBlank(p.getValor())) {
                     mdto.setTemplate(p.getValor());
                 } else {
-                    mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_GESTOR_DOCUMENTAL);
+                    mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_GESTOR_DOCUMENTAL);
                 }
                 mdto.setSubject(mailRequest.getSubject());
-
-                if (mailRequest.getCodCliente() != null) {
-                    ConfigMailDTO configMail = configMailBusiness
-                            .ofCliente(clienteCCBusiness.findById(new ClienteCCDTO(mailRequest.getCodCliente())));
-
-                    if (configMail != null) {
-                        clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
-                    }
-                }
 
                 String[] listMail = StringUtils.split(StringUtils.replace(mailRequest.getMail(), ",", ";"), ";");
                 if (listMail != null && listMail.length > 0) {
@@ -287,8 +268,11 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                     adjunto.setName(stream.getName());
                 }
                 adjunto.setData(stream.getStream());
+                mdto.setParamsTemplate(param);
+                mdto.setAttachements(Collections.singletonList(adjunto));
                 try {
-                    clienteMailBusiness.sendMail(mdto, param, adjunto);
+                    mailBusiness.config(mailRequest.getCodCliente());
+                    mailBusiness.sendMail(mdto);
                 } catch (MailGosException e) {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }

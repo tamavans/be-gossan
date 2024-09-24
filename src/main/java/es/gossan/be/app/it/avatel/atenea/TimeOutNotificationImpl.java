@@ -6,15 +6,12 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.mail.MailDTO;
@@ -24,6 +21,11 @@ import es.gossan.it.atenea.ITimeOutNotification;
 import es.gossan.it.atenea.model.line.create.CreateAdditionalLine;
 import es.gossan.it.atenea.model.line.create.CreateLine;
 import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("timeOutNotificationImpl")
 @Scope("prototype")
@@ -31,7 +33,7 @@ public class TimeOutNotificationImpl implements ITimeOutNotification {
 
     private static final Logger logger = LoggerFactory.getLogger(TimeOutNotificationImpl.class);
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
 
@@ -53,7 +55,7 @@ public class TimeOutNotificationImpl implements ITimeOutNotification {
         MailDTO mailConfig = new MailDTO();
         mailConfig.setSubject(paramSubject.getValor());
         mailConfig.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(paramMail.getValor())));
-        mailConfig.setTemplate("notificacion_generico.vm");
+        mailConfig.setTemplate(MailBusiness.TEMPLATE_DISK_NOTIFICACION_GENERICO);
 
         Map<String, Object> data = new HashMap<>();
         Map<String, String> values = new HashMap<>();
@@ -76,20 +78,23 @@ public class TimeOutNotificationImpl implements ITimeOutNotification {
         values.put("MSISDN Afectado: ", line.getSubscribers().getMsisdn());
         values.put("offerId de la tarifa ATENEA que ha contratado: ", Long.toString(line.getSubscribers().getOfferId()));
 
+        mailConfig.setParamsTemplate(data);
+
         try {
-            clienteMailBusiness.sendMail(mailConfig, data);
-        } catch (MailGosException e) {
+            mailBusiness.config();
+            mailBusiness.sendMailAsync(mailConfig);
+        } catch (MailGosException | BusinessException e) {
             logger.error(e.getMessage(), e);
         }
 
     }
 
-    public IClienteMailBusiness getClienteMailBusiness() {
-        return clienteMailBusiness;
+    public IMailBusiness getMailBusiness() {
+        return mailBusiness;
     }
 
-    public void setClienteMailBusiness(IClienteMailBusiness clienteMailBusiness) {
-        this.clienteMailBusiness = clienteMailBusiness;
+    public void setMailBusiness(IMailBusiness mailBusiness) {
+        this.mailBusiness = mailBusiness;
     }
 
     public IParamGSBusiness getParamGSBusiness() {

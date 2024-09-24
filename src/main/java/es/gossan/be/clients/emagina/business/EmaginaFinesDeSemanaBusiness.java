@@ -16,7 +16,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,9 +35,6 @@ import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.mk.business.IServicioProvisionMKBusiness;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
@@ -69,6 +67,9 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaFinesDeSemanaBusiness")
@@ -85,7 +86,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
     @Autowired
     private IParamGSBusiness paramGSBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
     @Autowired
     private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
     @Autowired
@@ -143,8 +144,9 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                     paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_TOKEN),
                     !StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_SHARE)),
                     paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_PERFIL));
-            process.mailSender(clienteMailBusiness.externalMail())
-                    .mailTo(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_FINSEMANA));
+
+            mailBusiness.config();
+            process.mailSender(mailBusiness.externalMail()).mailTo(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_FINSEMANA));
 
             ObjectMapper omap = new ObjectMapper();
             omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -293,7 +295,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             new Thread(process).start();
 
-        } catch (BusinessException | RuleException ex) {
+        } catch (BusinessException | RuleException | MailGosException ex) {
             logger.error(ex.getMessage(), ex);
             errores.add("Error al inciar el proceso: " + ex.getMessage());
         }
@@ -303,14 +305,18 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             mdto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_FINSEMANA))));
             mdto.setSubject("Errores Fines de Semana");
-            mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_EMPTY);
+            mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY);
 
             Map<String, Object> params = new HashMap<>();
             StringBuilder sbuild = new StringBuilder();
             errores.stream().forEach(item -> sbuild.append(item).append("<br />"));
             params.put("body", sbuild.toString());
+
+            mdto.setParamsTemplate(params);
+
             try {
-                clienteMailBusiness.sendMail(mdto, params);
+                mailBusiness.config();
+                mailBusiness.sendMail(mdto);
             } catch (MailGosException mge) {
                 logger.error(mge.getMessage(), mge);
             }

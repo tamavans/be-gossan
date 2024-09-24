@@ -46,7 +46,6 @@
 			<artifactId>spring-context</artifactId>
 			<version>6.1.2</version>
 		</dependency>
-		<!-- integración con velocity y javamail -->
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-context-support</artifactId>
@@ -411,13 +410,13 @@
 		<!-- version -->
 		<gos.svn.revision>no_especificado</gos.svn.revision>
 		<!-- MAIL -->
-		<goss.app.context.mail.host>gossan.es</goss.app.context.mail.host>
-		<goss.app.context.mail.usr>app+gossan.es</goss.app.context.mail.usr>
-		<goss.app.context.mail.pass>gossan2013</goss.app.context.mail.pass>
-		<goss.app.context.mail.protocol>smtp</goss.app.context.mail.protocol>
-		<goss.app.context.mail.port>587</goss.app.context.mail.port>
-		<goss.app.context.mail.from>app@gossan.es</goss.app.context.mail.from>
-		<goss.app.context.mail.alerta.error>ajara@gossan.es,jmsanchez@gossan.es, manuel@gossan.com, francisco@gossan.com</goss.app.context.mail.alerta.error>
+		<goss.app.email.host>email-smtp.eu-west-1.amazonaws.com</goss.app.email.host>
+		<goss.app.email.usr>AKIAU2KIU7HN7NDESRXV</goss.app.email.usr>
+		<goss.app.email.pass>BNUUTTgz8VgEqduYIKuMSKc4/cABr83cC07MWIhf8uJg</goss.app.email.pass>
+		<goss.app.email.protocol>smtp</goss.app.email.protocol>
+		<goss.app.email.port>587</goss.app.email.port>
+		<goss.app.context.mail.from>checksystem@gossan.es</goss.app.context.mail.from>
+		<goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
 		<goss.app.email.extra/>
 		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
 		<!-- LOG -->

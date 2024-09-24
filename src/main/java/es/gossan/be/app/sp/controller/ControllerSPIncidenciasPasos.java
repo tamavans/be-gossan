@@ -6,6 +6,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -13,7 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,8 +37,6 @@ import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
@@ -70,6 +70,8 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @RestController
@@ -100,7 +102,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
     @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
     @Autowired
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
 
@@ -427,19 +429,24 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 attach.setData(data);
             }
 
+            if (attach != null) {
+                mdto.setAttachements(Collections.singletonList(attach));
+            }
+
+            mdto.setParamsTemplate(map);
+
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
+            if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.instance.validarMail(param.getValor())) {
+                mdto.setFrom(param.getValor());
+            }
+
             try {
-                if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.instance.validarMail(param.getValor())) {
-                    clienteMailBusiness.sendMail(mdto, map, "", param.getValor(),
-                            attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
-                } else {
-                    clienteMailBusiness.sendMail(mdto, map, attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
-                }
+                mailBusiness.config();
+                mailBusiness.sendMail(mdto);
             } catch (MailGosException mge) {
                 logger.error(mge.getMessage(), mge);
                 throw new InternalErrorException();
             }
-
         } catch (RuleException re) {
             throw new UnprocessableEntity(re.getMessage());
         } catch (ApiException ae) {

@@ -7,13 +7,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.CobroCODTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
@@ -30,6 +29,8 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 
 @Component("cobrosCOBusiness")
 @RequestScope
@@ -48,7 +49,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
     @Autowired
     private ICollectionCOBusiness collectionCOBusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
 
     @Override
     public void chargesCreditCard(CobroCODTO cobro) throws BusinessException, RuleException, ApiException {
@@ -138,7 +139,7 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
             }
 
             mail = new MailDTO();
-            mail.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_NOTIFICACION_CLIENTE);
+            mail.setTemplate(MailBusiness.TEMPLATE_DISK_NOTIFICACION_CLIENTE);
             mail.setSubject("Proceso cargos en tarjeta finalizado");
 
             listMail = StringUtils.split(StringUtils.replace(emails, ",", ";"), ";");
@@ -165,7 +166,10 @@ public class CobrosCOBusinessImpl implements CobrosCOBusiness {
             param.put("resumen", sbuild.toString());
             param.put("proceso", "GOSBILLING CARGOS EN TARJETA");
 
-            clienteMailBusiness.sendMail(mail, param);
+            mail.setParamsTemplate(param);
+
+            mailBusiness.config();
+            mailBusiness.sendMail(mail);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }

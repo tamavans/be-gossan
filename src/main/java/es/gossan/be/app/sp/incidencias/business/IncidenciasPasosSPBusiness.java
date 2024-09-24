@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -12,7 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,8 +27,6 @@ import es.gossan.be.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -93,6 +93,8 @@ import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("incidenciasPasosSPBusiness")
@@ -122,7 +124,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Autowired
     private IAlarmasRABusiness alarmasRABusiness;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness;
+    private IMailBusiness mailBusiness;
     @Autowired
     private IInformesREBusiness informesREBusiness;
     @Autowired
@@ -466,7 +468,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     mdto.setTemplate(param.getValor());
                 } else {
-                    mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_ENVIO_NOTIFICACION);
+                    mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_NOTIFICACION_GENERICO_INCIDENCIA);
                 }
             }
 
@@ -626,22 +628,22 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                     }
                 }
 
+                mdto.setParamsTemplate(map);
+
+                if (attach.getData() != null) {
+                    mdto.setAttachements(Collections.singletonList(attach));
+                }
+
                 try {
-                    if (attach.getData() != null) {
-                        clienteMailBusiness.sendMail(mdto, map, attach);
-                    } else {
-                        clienteMailBusiness.sendMail(mdto, map);
-                    }
+                    mailBusiness.config();
+                    mailBusiness.sendMail(mdto);
 
                     if (!StringUtils.isBlank(envioServiceTonic)) {
                         mdto.setTemplate(envioServiceTonic);
                         mdto.setBccmails(new ArrayList<>());
                         mdto.setCcmails(Arrays.asList(mailServiceTonic));
-                        if (attach.getData() != null) {
-                            clienteMailBusiness.sendMail(mdto, map, attach);
-                        } else {
-                            clienteMailBusiness.sendMail(mdto, map);
-                        }
+
+                        mailBusiness.sendMail(mdto);
                     }
                 } catch (Exception mge) {
                     logger.error(mge.getMessage(), mge);

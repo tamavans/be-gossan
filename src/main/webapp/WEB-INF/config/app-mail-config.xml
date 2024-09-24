@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+
+	<bean id="javaMailSenderGossan"
+	      class="org.springframework.mail.javamail.JavaMailSenderImpl">
+	
+		<property name="host"
+		          value="${goss.app.email.host}" />
+		<property name="username"
+		          value="${goss.app.email.usr}" />
+		<property name="password"
+		          value="${goss.app.email.pass}" />
+		<property name="port"
+		          value="${goss.app.email.port}" />
+		${goss.app.email.extra}
+	</bean>
+
+	<bean id="velocityEngineResources" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
+		<property name="velocityProperties">
+			<value>
+				input.encoding=UTF-8
+				output.encoding=UTF-8
+				resource.loader=class
+				class.resource.loader.class=org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader
+			</value>
+		</property>
+	</bean>
+
+	<bean id="velocityEngineDisk" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
+		<property name="velocityProperties">
+			<value>
+				input.encoding=UTF-8
+				output.encoding=UTF-8
+				resource.loader=file
+				class.resource.loader.class=org.apache.velocity.runtime.resource.loader.FileResourceLoader
+				file.resource.loader.path=${velocity.file.resource.loader.path}
+			</value>
+		</property>
+	</bean>
+
+	<bean id="configMailBusiness"
+	      class="es.gossan.kernel.system.communication.mail.business.ConfigMailBusiness"
+	      scope="prototype" >
+	
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="catClienteBusiness"
+		          ref="catClienteBusiness" />
+		<property name="numSerieBIBusiness"
+		          ref="numSerieBIBusiness" />
+		<property name="empresaBIBusiness"
+		          ref="empresaBIBusiness" />
+		<property name="clientesBIBusiness"
+		          ref="clientesBIBusiness" />
+	</bean>
+
+	<bean id="mailBusiness"
+	      class="es.gossan.kernel.system.communication.mail.business.MailBusiness"
+	      scope="prototype">
+	
+		<property name="configMailBusiness"
+		          ref="configMailBusiness" />
+		<property name="velocityEngineDisk"
+		          ref="velocityEngineDisk"/>
+		<property name="velocityEngineResources"
+		          ref="velocityEngineResources"/>
+		<property name="javaMailSenderGossan"
+		          ref="javaMailSenderGossan"/>
+	</bean>
+</beans>

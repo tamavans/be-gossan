@@ -24,9 +24,13 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.ServletContext;
 
 @Component("contextApp")
 public class ContextApp implements IContextApp {
+
+    @Autowired
+    private ServletContext servletContext;
 
     @Autowired
     private SystemConfig systemConfig;
@@ -135,5 +139,15 @@ public class ContextApp implements IContextApp {
         int perfilesConexionHabilitado = Integer.parseInt(value);
 
         return connectionProfile.id() <= perfilesConexionHabilitado;
+    }
+
+    @Override
+    public void setAttribute(String key, Object value) {
+        servletContext.setAttribute(key, value);
+    }
+
+    @Override
+    public Object getAttribute(String key) {
+        return servletContext.getAttribute(key);
     }
 }

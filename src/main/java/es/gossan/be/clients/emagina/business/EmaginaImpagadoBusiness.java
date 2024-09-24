@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -13,7 +14,8 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
@@ -22,9 +24,6 @@ import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.it.sage.ISageBusiness;
-import es.gossan.be.system.communication.mail.business.ClienteMailBusiness;
-import es.gossan.be.system.communication.mail.business.IClienteMailBusiness;
-import es.gossan.be.system.communication.mail.exception.MailGosException;
 import es.gossan.be.system.communication.sms.business.ISMSFacade;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -46,11 +45,12 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
-import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.sage.GSException;
 import es.gossan.sage.dto.ImpagoDTO;
@@ -60,6 +60,8 @@ import es.gossan.sage.dto.ImpagoDTO;
 // Se quita las transacciones sage queda fuera de la transacción, pensar un sistema de transacción por operación que deshaga el cambio en SAGE.
 // @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
+
+    private static final String TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO = "envio_error_proceso_impagado.vm";
 
     private static final Logger logger = LoggerFactory.getLogger(EmaginaImpagadoBusiness.class);
 
@@ -76,14 +78,11 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
     @Autowired
     private ISMSFacade smsFacade = null;
     @Autowired
-    private IClienteMailBusiness clienteMailBusiness = null;
+    private IMailBusiness mailBusiness = null;
     @Autowired
     private INotificacionesSPBusiness notificacionesSPBusiness = null;
     @Autowired
     private ISageBusiness sageBusiness;
-
-    @Autowired
-    private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private String notificacionError = null;
 
@@ -374,16 +373,22 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             } else {
                 attach = null;
             }
+
+            if (attach != null) {
+                mdto.setAttachements(Collections.singletonList(attach));
+            }
+
+            mdto.setParamsTemplate(map);
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
+            if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.instance.validarMail(param.getValor())) {
+                mdto.setFrom(param.getValor());
+            }
+
             try {
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
-                if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.instance.validarMail(param.getValor())) {
-                    clienteMailBusiness.sendMail(mdto, map, "", param.getValor(),
-                            attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
-                    loggerMails(mdto);
-                } else {
-                    clienteMailBusiness.sendMail(mdto, map, attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
-                    loggerMails(mdto);
-                }
+                mailBusiness.config();
+                mailBusiness.sendMail(mdto);
+                loggerMails(mdto);
             } catch (MailGosException mge) {
                 logger.error(mge.getMessage(), mge);
             }
@@ -611,7 +616,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 MailDTO mdto = new MailDTO();
                 mdto.setSubject("Error [PROCESO IMPAGADOS] - Procesado de incidencias");
-                mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_ERROR_PROCESO_IMPAGADO);
+                mdto.setTemplate(TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO);
 
                 mdto.setMails(Arrays.asList(notificacionError));
 
@@ -628,7 +633,10 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 }
                 map.put("error", sbuild.toString());
 
-                clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] {});
+                mdto.setParamsTemplate(map);
+
+                mailBusiness.config();
+                mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
             }
@@ -642,7 +650,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 MailDTO mdto = new MailDTO();
                 mdto.setSubject("Error [PROCESO IMPAGADOS]");
-                mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_ERROR_PROCESO_IMPAGADO);
+                mdto.setTemplate(TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO);
 
                 mdto.setMails(Arrays.asList(notificacionError));
 
@@ -659,7 +667,10 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 map.put("respuesta_sage", respuestaSage);
                 map.put("error", error);
 
-                clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] {});
+                mdto.setParamsTemplate(map);
+
+                mailBusiness.config();
+                mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
             }
