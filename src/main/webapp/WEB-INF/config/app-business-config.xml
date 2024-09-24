@@ -1545,4 +1545,13 @@
         <property name="dao" 
         		  ref="paqueteCategoriaClienteMKDAO" />
     </bean>
+    
+    <bean id="calixPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.CalixPRBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="calixPRDAO" />
+    </bean>
 </beans>
