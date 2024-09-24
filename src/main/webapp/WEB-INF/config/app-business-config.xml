@@ -1554,4 +1554,13 @@
         <property name="dao" 
         		  ref="calixPRDAO" />
     </bean>
+    
+    <bean id="sistemasProvisionPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.SistemasProvisionPRBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="sistemasProvisionPRDAO" />
+    </bean>
 </beans>
