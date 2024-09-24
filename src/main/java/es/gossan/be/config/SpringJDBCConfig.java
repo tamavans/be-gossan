@@ -40,7 +40,7 @@ import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.be.app.co.cobros.mapper.PayLogCOMapper;
+import es.gossan.kernel.app.co.cobros.mapper.PayLogCOMapper;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;

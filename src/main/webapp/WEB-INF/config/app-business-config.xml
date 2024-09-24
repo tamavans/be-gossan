@@ -1566,10 +1566,19 @@
     
     <bean id="libro340PRBusiness" 
     	  class="es.gossan.kernel.app.pr.business.Libro340PRBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init"> 
           
         <property name="dao" 
         		  ref="libro340PRDAO" />
+    </bean>
+    
+    <bean id="payLogCOBusiness" 
+    	  class="es.gossan.kernel.app.co.cobros.business.PayLogCOBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="payLogCODAO" />
     </bean>
 </beans>
