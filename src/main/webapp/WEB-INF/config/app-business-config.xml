@@ -1593,4 +1593,13 @@
         <property name="logCCBusiness" 
         		  ref="logCCBusiness" />
     </bean>
+    
+    <bean id="ivCTOAbonadoCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVCTOAbonadoCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="ivCTOAbonadoCCDAO" />
+    </bean>
 </beans>
