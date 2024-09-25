@@ -2786,23 +2786,23 @@ public class SpringWebSecureConfig {
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/avanzarIncidencia"))
                         .hasAuthority(GosPermisosEnum.EDITAR_INCIDENCIAS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/calendarioIncidencias"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_INCIDENCIAS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/search/info-extra/*"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_INCIDENCIAS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/search/tech"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_INCIDENCIAS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/loadExtraData"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_INCIDENCIAS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/anvanzarIncidenciaTrabajo"))
                         .hasAuthority(GosPermisosEnum.EDITAR_INCIDENCIAS.name())
 
