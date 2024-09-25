@@ -1581,4 +1581,16 @@
             <property name="dao" 
             		  ref="payLogCODAO" />
     </bean>
+    
+    <bean id="clienteDescuentoTotalBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.ClienteDescuentoTotalBIBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="clienteDescuentoTotalBIDAO" />
+        		  
+        <property name="logCCBusiness" 
+        		  ref="logCCBusiness" />
+    </bean>
 </beans>
