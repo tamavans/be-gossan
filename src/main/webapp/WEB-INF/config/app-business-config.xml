@@ -1644,4 +1644,13 @@
             <property name="dao" ref="penalizacionCCDAO" />
             <property name="logCCBusiness" ref="logCCBusiness" />
     </bean>
+    
+    <bean id="felixPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.FelixPRBusiness" 
+          scope="prototype" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="felixPRDAO" />
+    </bean>
 </beans>

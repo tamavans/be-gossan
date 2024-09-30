@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.pr.business.IFelixPRBusiness;
-import es.gossan.be.app.pr.mapper.FelixPRMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.pr.FelixPRDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.pr.business.IFelixPRBusiness;
+import es.gossan.kernel.app.pr.mapper.FelixPRMapper;
 
 @RestController
 @Scope("prototype")
