@@ -4,7 +4,6 @@ import es.gossan.be.app.bi.facturacion.business.FacturaBIBusiness;
 import es.gossan.be.app.cc.abonados.business.AbonadoArticuloCCBusiness;
 import es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVArticulosCCBusiness;
-import es.gossan.be.app.cc.almacen.business.IVCTOCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness;
@@ -62,10 +61,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link IVProveedorCCBusiness}
     // */
     // CLASS_0009("0009", IVProveedorCCBusiness.class.getName()),
-    /**
-     * Class: {@link IVCTOCCBusiness}
-     */
-    CLASS_0010("0010", IVCTOCCBusiness.class.getName()),
+    // /**
+    // * Class: {@link IVCTOCCBusiness}
+    // */
+    // CLASS_0010("0010", IVCTOCCBusiness.class.getName()),
     /**
      * Class: {@link AbonadosCCBusiness}
      */

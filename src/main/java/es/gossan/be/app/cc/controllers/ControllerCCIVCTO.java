@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.almacen.business.IIVCTOCCBusiness;
-import es.gossan.be.app.cc.almacen.mapper.IVCTOCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IIVCTOCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVCTOCCMapper;
 
 @RestController
 @Scope("prototype")

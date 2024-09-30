@@ -1611,4 +1611,19 @@
             <property name="dao" 
             		  ref="ivCTOModeloCCDAO" />
     </bean>
+    
+    <bean id="ivCTOCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVCTOCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="ivCTOCCDAO" />
+            <property name="direccionCCBusiness"         
+            		  ref="direccionCCBusiness" />
+            <property name="ivCTOAbonadoCCBusiness"     
+            		  ref="ivCTOAbonadoCCBusiness" />
+            <property name="ivCTOModeloCCBusiness"         
+            		  ref="ivCTOModeloCCBusiness" />
+    </bean>
 </beans>

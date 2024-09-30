@@ -9,9 +9,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.be.app.cc.almacen.mapper.IVCTOCCMapper;
 import es.gossan.kernel.app.cc.almacen.business.IIVCTOAbonadoCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVCTOModeloCCBusiness;
+import es.gossan.kernel.app.cc.almacen.business.IVCTOCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVCTOCCMapper;
 import es.gossan.kernel.app.ge.direccion.business.IDireccionCCBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
