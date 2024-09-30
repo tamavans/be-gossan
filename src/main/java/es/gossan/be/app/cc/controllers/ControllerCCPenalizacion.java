@@ -6,11 +6,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.abonados.business.IPenalizacionCCBusiness;
-import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.abonados.business.IPenalizacionCCBusiness;
+import es.gossan.kernel.app.cc.abonados.mapper.PenalizacionCCMapper;
 
 @RestController
 @Scope("prototype")

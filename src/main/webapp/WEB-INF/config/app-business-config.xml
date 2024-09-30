@@ -1635,4 +1635,13 @@
             <property name="dao" 
             		  ref="ivCTOTipoInstalacionCCDAO" />
     </bean>
+    
+    <bean id="penalizacionCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.PenalizacionCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" ref="penalizacionCCDAO" />
+            <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
 </beans>
