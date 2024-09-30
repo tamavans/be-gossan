@@ -26,7 +26,7 @@ import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVArticulosCCMapper;
-import es.gossan.be.app.cc.almacen.mapper.IVCTOTipoInstalacionCCMapper;
+import es.gossan.kernel.app.cc.almacen.mapper.IVCTOTipoInstalacionCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenListaCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.almacen.mapper.IVStocksAtributosCCMapper;
