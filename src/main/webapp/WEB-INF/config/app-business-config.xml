@@ -1602,4 +1602,13 @@
             <property name="dao" 
             		  ref="ivCTOAbonadoCCDAO" />
     </bean>
+    
+    <bean id="ivCTOModeloCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVCTOModeloCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="ivCTOModeloCCDAO" />
+    </bean>
 </beans>
