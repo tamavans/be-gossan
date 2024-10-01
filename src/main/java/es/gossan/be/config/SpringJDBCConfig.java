@@ -41,7 +41,7 @@ import es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper;
 import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.be.app.mk.mapper.ServicioProvisionMKMapper;
 import es.gossan.be.app.mk.mapper.ServiciosMKMapper;
-import es.gossan.be.app.pr.mapper.ConceptosAteneaPRMapper;
+import es.gossan.kernel.app.pr.mapper.ConceptosAteneaPRMapper;
 import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
 import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;

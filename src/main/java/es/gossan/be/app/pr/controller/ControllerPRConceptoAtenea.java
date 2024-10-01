@@ -7,8 +7,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.pr.business.IConceptosAteneaPRBusiness;
-import es.gossan.be.app.pr.mapper.ConceptosAteneaPRMapper;
+import es.gossan.kernel.app.pr.business.IConceptosAteneaPRBusiness;
+import es.gossan.kernel.app.pr.mapper.ConceptosAteneaPRMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.pr.ConceptoAteneaPRDTO;
 import es.gossan.common.utils.BEURI;

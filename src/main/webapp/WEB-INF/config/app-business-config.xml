@@ -1680,4 +1680,13 @@
         <property name="dao"          
         		  ref="serviciosAteneaPRDAO"/>
     </bean>
+    
+    <bean id="conceptosAteneaPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ConceptosAteneaPRBusiness" 
+    	  init-method="init" 
+    	  scope="request">
+    	  
+        <property name="dao"          
+        		  ref="conceptosAteneaPRDAO"/>
+    </bean>
 </beans>
