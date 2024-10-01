@@ -15,11 +15,11 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
-import es.gossan.be.app.cc.almacen.business.IIVArticulosCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IIVOrdenListaCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IIVOrdenesCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.cc.almacen.business.IIVArticulosCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;

@@ -1689,4 +1689,23 @@
         <property name="dao"          
         		  ref="conceptosAteneaPRDAO"/>
     </bean>
+
+    <bean id="ivArticulosCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVArticulosCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="ivArticulosCCDAO" />
+            <property name="datosGeneralesBIBusiness" 
+            		  ref="datosGeneralesBIBusiness" />
+            <property name="conceptosBIBusiness" 
+            		  ref="conceptosBIBusiness" />
+            <property name="paramGSBusiness" 
+            		  ref="paramGSBusiness" />
+            <property name="grpServicioConceptoBusiness" 
+            		  ref="grpServicioConceptoBusiness" />
+            <property name="gosSecurity" 
+            		  ref="gosSecurity"/>
+    </bean>
 </beans>
