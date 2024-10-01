@@ -1671,4 +1671,13 @@
         <property name="dao" 
         		  ref="queueMQDAO" />
     </bean>
+    
+    <bean id="serviciosAteneaPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.ServiciosAteneaPRBusiness" 
+   	  	  init-method="init" 
+   	  	  scope="request">
+   	  	  
+        <property name="dao"          
+        		  ref="serviciosAteneaPRDAO"/>
+    </bean>
 </beans>

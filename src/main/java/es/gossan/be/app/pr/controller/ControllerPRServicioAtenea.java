@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.pr.business.IServiciosAteneaPRBusiness;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.pr.ServiciosAteneaPRDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.pr.business.IServiciosAteneaPRBusiness;
 
 @RestController
 @Scope(value = BeanDefinition.SCOPE_PROTOTYPE)
