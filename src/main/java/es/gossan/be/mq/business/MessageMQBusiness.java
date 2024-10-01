@@ -17,6 +17,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.mq.business.IListenerMQBusiness;
+import es.gossan.kernel.mq.business.IQueueMQBusiness;
 import es.gossan.be.mq.connector.GossanMQConnector;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.common.dto.mq.ListenerMQDTO;

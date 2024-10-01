@@ -54,8 +54,8 @@ import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercia
 import es.gossan.be.clients.parlem.mapper.ParlemCatalogPRMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
 import es.gossan.kernel.mq.mapper.ListenerMQMapper;
+import es.gossan.kernel.mq.mapper.QueueMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
-import es.gossan.be.mq.mapper.QueueMQMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.app.bi.facturacion.mapper.CatImpositivaBIMapper;

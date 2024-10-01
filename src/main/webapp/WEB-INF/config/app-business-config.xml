@@ -1662,4 +1662,13 @@
         <property name="dao" 
         		  ref="listenerMQDAO" />
     </bean>
+    
+    <bean id="queueMQBusiness" 
+    	  class="es.gossan.kernel.mq.business.QueueMQBusiness" 
+    	  scope="request" 
+    	  init-method="init">
+    	  
+        <property name="dao" 
+        		  ref="queueMQDAO" />
+    </bean>
 </beans>
