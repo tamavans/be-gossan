@@ -1653,4 +1653,13 @@
             <property name="dao" 
             		  ref="felixPRDAO" />
     </bean>
+    
+    <bean id="listenerMQBusiness" 
+    	  class="es.gossan.kernel.mq.business.ListenerMQBusiness" 
+    	  scope="request" 
+    	  init-method="init">
+    	  
+        <property name="dao" 
+        		  ref="listenerMQDAO" />
+    </bean>
 </beans>

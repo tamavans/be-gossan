@@ -53,7 +53,7 @@ import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemCatalogPRMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
-import es.gossan.be.mq.mapper.ListenerMQMapper;
+import es.gossan.kernel.mq.mapper.ListenerMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.be.mq.mapper.QueueMQMapper;
 import es.gossan.common.utils.Constantes;
