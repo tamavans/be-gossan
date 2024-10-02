@@ -21,7 +21,8 @@ import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.security.GosSecurity;
+import es.gossan.be.test.utils.ClienteTestHelper;
+import es.gossan.be.test.utils.DireccionesTestHelper;
 import es.gossan.be.test.utils.UserTestHelper;
 import es.gossan.common.dto.app.bi.facturacion.CatImpositivaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
@@ -48,9 +49,8 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
-import es.gossan.kernel.test.utils.ClienteTestHelper;
-import es.gossan.kernel.test.utils.DireccionesTestHelper;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ValidarClienteCCBusinessTest {
