@@ -609,7 +609,7 @@
             <result column="COD_ABONADO"      property="id"                 javaType="long" />
         </association>
         
-        <association property="servicio" columnPrefix="S_" resultMap="es.gossan.be.app.mk.mapper.ServiciosMKMapper.mapServicioMK" />
+        <association property="servicio" columnPrefix="S_" resultMap="es.gossan.kernel.app.mk.mapper.ServiciosMKMapper.mapServicioMK" />
         
         <association property="motivoOper" javaType="MotivosOperGEDTO">
             <id property="id" column="COD_MOTIVO_OPER" />

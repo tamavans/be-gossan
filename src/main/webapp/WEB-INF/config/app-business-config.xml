@@ -1708,4 +1708,23 @@
             <property name="gosSecurity" 
             		  ref="gosSecurity"/>
     </bean>
+    
+    <bean id="serviciosMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.ServiciosMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"                            
+            		  ref="serviciosMKDAO" />
+            <property name="conceptosBIBusiness"            
+					  ref="conceptosBIBusiness" />
+            <property name="datosGeneralesBIBusiness"       
+					  ref="datosGeneralesBIBusiness" />
+            <property name="cuadrantesDescuentoMKBusiness"  
+					  ref="cuadrantesDescuentoMKBusiness" />
+            <property name="paramGSBusiness"                
+					  ref="paramGSBusiness" />
+            <property name="logCCBusiness"                  
+					  ref="logCCBusiness" />
+    </bean>
 </beans>

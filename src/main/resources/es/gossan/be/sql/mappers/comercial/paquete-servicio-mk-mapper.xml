@@ -321,7 +321,7 @@
             <result column="COD_PAQUETE"      property="id" javaType="long" />
         </association>
 
-        <association property="servicio" javaType="ServiciosMKDTO" resultMap="es.gossan.be.app.mk.mapper.ServiciosMKMapper.mapServicioMK" columnPrefix="SV_" />
+        <association property="servicio" javaType="ServiciosMKDTO" resultMap="es.gossan.kernel.app.mk.mapper.ServiciosMKMapper.mapServicioMK" columnPrefix="SV_" />
     </resultMap>
 
 </mapper>
