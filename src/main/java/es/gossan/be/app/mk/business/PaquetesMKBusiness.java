@@ -16,6 +16,7 @@ import es.gossan.kernel.app.mk.business.IPaqueteAgrupacionesMKBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteDominioMKBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteGRPImpresionMKBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteIncidenciaMKBusiness;
+import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;

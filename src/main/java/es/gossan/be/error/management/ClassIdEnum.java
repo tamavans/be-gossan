@@ -9,7 +9,6 @@ import es.gossan.be.app.cc.almacen.business.IVStocksAtributosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.ClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
-import es.gossan.be.app.mk.business.PaqueteServicioMKBusiness;
 import es.gossan.be.app.mk.business.PaquetesMKBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.kernel.app.co.cobros.business.CanceladoCOBusiness;
@@ -115,10 +114,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link ServiciosMKBusiness}
     // */
     // CLASS_0023("0023", ServiciosMKBusiness.class.getName()),
-    /**
-     * Class: {@link PaqueteServicioMKBusiness}
-     */
-    CLASS_0024("0024", PaqueteServicioMKBusiness.class.getName()),
+    // /**
+    // * Class: {@link PaqueteServicioMKBusiness}
+    // */
+    // CLASS_0024("0024", PaqueteServicioMKBusiness.class.getName()),
     // /**
     // * Class: {@link AsignacionesUsuariosSPBusiness}
     // */

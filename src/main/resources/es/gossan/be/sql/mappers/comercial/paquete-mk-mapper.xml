@@ -250,7 +250,7 @@
 			<result column="COD_PENALIZACION"      property="id"        javaType="long" />
         </association>
         
-        <collection property="servicios" ofType="PaqueteServicioMKDTO" resultMap="es.gossan.be.app.mk.mapper.PaqueteServicioMKMapper.mapPaqueteServicioMK" columnPrefix="PS_"/>
+        <collection property="servicios" ofType="PaqueteServicioMKDTO" resultMap="es.gossan.kernel.app.mk.mapper.PaqueteServicioMKMapper.mapPaqueteServicioMK" columnPrefix="PS_"/>
     </resultMap>
     
 </mapper>

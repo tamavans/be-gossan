@@ -1727,4 +1727,15 @@
             <property name="logCCBusiness"                  
 					  ref="logCCBusiness" />
     </bean>
+
+    <bean id="paqueteServicioMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaqueteServicioMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paqueteServicioMKDAO" />
+            <property name="serviciosMKBusiness" 
+            		  ref="serviciosMKBusiness" />
+    </bean>
 </beans>
