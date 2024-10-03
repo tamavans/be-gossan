@@ -2,7 +2,6 @@ package es.gossan.be.system.communication.sms.business;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,10 +11,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.client5.http.routing.RoutingSupport;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpException;
 import org.apache.hc.core5.http.HttpHeaders;
-import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.NameValuePair;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.slf4j.Logger; import org.slf4j.LoggerFactory;
@@ -124,7 +124,7 @@ public class AireNetworksSMS implements IProveedorSMS {
             vParams.add(new BasicNameValuePair("destino", destinatario));
 
             vHttpPost.setEntity(new UrlEncodedFormEntity(vParams, StandardCharsets.UTF_8));
-            vHttpResponse = vHttpClient.executeOpen(HttpHost.create(this.urlEnvio), vHttpPost, null);
+            vHttpResponse = vHttpClient.executeOpen(RoutingSupport.determineHost(vHttpPost), vHttpPost, null);
 
             switch (vHttpResponse.getCode()) {
                 case 200:
@@ -143,7 +143,7 @@ public class AireNetworksSMS implements IProveedorSMS {
                 default:
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, vHttpResponse.toString());
             }
-        } catch (GosConnectionException | IOException | URISyntaxException ex) {
+        } catch (GosConnectionException | IOException | HttpException ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
