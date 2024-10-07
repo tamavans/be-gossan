@@ -20,7 +20,8 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -40,6 +41,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.it.avatel.atenea.CreateAteneaFactory;
 import es.gossan.be.app.pr.IProvisionStatus;
 import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
+import es.gossan.be.app.st.personalizacion.asignar.valores.AsignarValoresEntidades;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.error.management.ClassIdEnum;
@@ -253,6 +255,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Autowired
     private IAbonadosBIBusiness abonadosBIBusiness;
     @Autowired
+    private transient AsignarValoresEntidades<AbonadosCCDTO> asignarValoresEntidadesAbonado;
+    @Autowired
     private transient ValidarEntidades<AbonadosCCDTO> validarEntidadesAbonado;
     @Autowired
     private transient AccionEntidades<AbonadosCCDTO> accionAltaAbonado;
@@ -363,6 +367,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     protected void beforeCreate(AbonadosCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeCreate(dto);
+
+        asignarValoresEntidadesAbonado.asignarValores(dto);
 
         validar(dto, null);
 
@@ -614,6 +620,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     protected void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException, ApiException {
         super.beforeModify(dto, original);
+
+        asignarValoresEntidadesAbonado.asignarValores(dto);
 
         validar(dto, original);
 
@@ -2311,10 +2319,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException, ApiException {
+    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException, ApiException, RuleException {
         boolean existe;
         if (StringUtils.isBlank(dto.getTxtTerminal())) {
-            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, TXT_TERMINAL);
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_TERMINAL));
         }
 
         AbonadosCCDTO filtro = new AbonadosCCDTO(dto.getId());

@@ -13,6 +13,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
 import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
+import es.gossan.be.app.st.personalizacion.asignar.valores.AsignarValoresEntidades;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.core.SystemConfig;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -126,6 +127,25 @@ public class SpringAppConfig {
         }
 
         return validador;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Bean(name = "asignarValoresEntidadesAbonado")
+    @RequestScope
+    public AsignarValoresEntidades<AbonadosCCDTO> ContextoAsignarValoresAbonado() {
+        AsignarValoresEntidades<AbonadosCCDTO> asignadorValores = null;
+        switch (ClientList.build(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID))) {
+            case ONLYCABLE:
+                asignadorValores = (AsignarValoresEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
+                        .getBean(Constantes.ContextObjectName.ASIGNACION_VALORES_ABONADO_ONLYCABLE);
+                break;
+            default:
+                asignadorValores = (AsignarValoresEntidades<AbonadosCCDTO>) ContextLoader.getCurrentWebApplicationContext()
+                        .getBean(Constantes.ContextObjectName.ASIGNACION_VALORES_ABONADO_GENERICO);
+                break;
+        }
+
+        return asignadorValores;
     }
 
     @SuppressWarnings("unchecked")

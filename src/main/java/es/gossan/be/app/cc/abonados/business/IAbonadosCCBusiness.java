@@ -5,14 +5,14 @@ import java.util.List;
 import java.util.Optional;
 
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
-import es.gossan.kernel.core.IBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.abonados.CosteTotalPaqueteContratadoConsultaEnum;
 import es.gossan.common.dto.security.DomainDTO;
+import es.gossan.kernel.core.IBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 /**
  * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
@@ -93,7 +93,7 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
     Double costeTotalPaqueteContratado(AbonadosCCDTO dto, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
             throws BusinessException;
 
-    boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException, ApiException;
+    boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException, ApiException, RuleException;
 
     Long consultaSecEnBIAbonado(AbonadosCCDTO dto) throws BusinessException;
 
