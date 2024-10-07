@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.mk.business.IPaquetesMKBusiness;
 import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.DatosGeneralesBIDTO;
@@ -34,6 +33,7 @@ import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IDatosGeneralesBIBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IPenalizacionCCBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
+import es.gossan.kernel.app.mk.business.IPaquetesMKBusiness;
 import es.gossan.kernel.app.mk.business.IServiciosMKBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

@@ -2033,7 +2033,7 @@
             <result column="COD_CLIENTE" property="id" javaType="long" />
         </association>
         
-        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.be.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
+        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.kernel.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
     </resultMap>
 
     <resultMap type="AbonadosCCDTO" id="basicAbonado">
@@ -2069,7 +2069,7 @@
 
         <association property="direccion" javaType="DireccionCCDTO" resultMap="direccionMap" />
 
-        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.be.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
+        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.kernel.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
 
         <association property="agrupaciones" javaType="AgrupacionesMKDTO">
             <result column="COD_AGRUPACIONDESCUENTO" property="id" javaType="long" />
@@ -2136,7 +2136,7 @@
 
         <association property="direccion" javaType="DireccionCCDTO" resultMap="direccionMap" />
 
-        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.be.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
+        <association property="paquete" columnPrefix="PA_" resultMap="es.gossan.kernel.app.mk.mapper.PaquetesMKMapper.mapPaqueteMK" />
 
         <association property="agrupaciones" javaType="AgrupacionesMKDTO">
             <result column="COD_AGRUPACIONDESCUENTO" property="id" javaType="long" />

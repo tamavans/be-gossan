@@ -14,8 +14,8 @@ import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.be.app.mk.business.IPaquetesMKBusiness;
-import es.gossan.be.app.mk.mapper.PaquetesMKMapper;
+import es.gossan.kernel.app.mk.business.IPaquetesMKBusiness;
+import es.gossan.kernel.app.mk.mapper.PaquetesMKMapper;
 
 @RestController
 @Scope("prototype")

@@ -1738,4 +1738,23 @@
             <property name="serviciosMKBusiness" 
             		  ref="serviciosMKBusiness" />
     </bean>
+    
+    <bean id="paquetesMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaquetesMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paquetesMKDAO" />
+            <property name="paqueteServicioMKBusiness"      
+					  ref="paqueteServicioMKBusiness" />
+            <property name="paqueteAgrupacionesMKBusiness"  
+					  ref="paqueteAgrupacionesMKBusiness" />
+            <property name="paqueteGRPImpresionMKBusiness"  
+					  ref="paqueteGRPImpresionMKBusiness" />
+            <property name="paqueteIncidenciaMKBusiness"    
+					  ref="paqueteIncidenciaMKBusiness" />
+            <property name="paqueteDominioMKBusiness"        
+					  ref="paqueteDominioMKBusiness" />
+    </bean>
 </beans>
