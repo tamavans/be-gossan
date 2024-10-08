@@ -1757,4 +1757,38 @@
             <property name="paqueteDominioMKBusiness"        
 					  ref="paqueteDominioMKBusiness" />
     </bean>
+    
+    <bean id="abonadoServicioCalcularFecha" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoServicioCalcularFecha" 
+          scope="request">
+          
+            <property name="paqueteServicioMKBusiness"          
+             		  ref="paqueteServicioMKBusiness" />
+    </bean>
+    
+    <bean id="abonadosServicioBIBusiness" class="es.gossan.kernel.app.bi.facturacion.business.AbonadosServicioBIBusiness" 
+             scope="prototype" init-method="init">
+             
+            <property name="dao"                            
+					  ref="abonadosServicioBIDAO" />
+            <property name="serviciosMKBusiness"            
+					  ref="serviciosMKBusiness" />
+            <property name="abonadoServicioCalcularFecha"   
+					  ref="abonadoServicioCalcularFecha" />
+            <property name="abonadosBIDAO"                  
+					  ref="abonadosBIDAO" />
+    </bean>
+    
+    <bean id="abonadosBIBusiness" class="es.gossan.kernel.app.bi.facturacion.business.AbonadosBIBusiness" 
+             scope="prototype" init-method="init">
+             
+            <property name="dao" 
+            		  ref="abonadosBIDAO" />
+            <property name="abonadosServicioBIBusiness"     
+					  ref="abonadosServicioBIBusiness" />
+            <property name="clientesBIBusiness"             
+					  ref="clientesBIBusiness" />
+            <property name="abonadosDescTarifCCBusiness"    
+					  ref="abonadosDescTarifCCBusiness" />
+    </bean>
 </beans>

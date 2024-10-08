@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.bi.facturacion.business.IAbonadosServicioBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
@@ -29,6 +28,8 @@ import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
 import es.gossan.common.dto.app.pr.TipoAccionProgramada;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IAbonadosServicioBIBusiness;
+import es.gossan.kernel.app.cc.abonados.business.AbonadoServicioCalcularFecha;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.ge.data.business.IOperacionesLogGEBusiness;

@@ -15,8 +15,6 @@ import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.bi.facturacion.mapper.AbonadosBIMapper;
-import es.gossan.be.app.bi.facturacion.mapper.AbonadosServicioBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.bi.facturacion.mapper.ViewFacturaBIMapper;
@@ -53,6 +51,8 @@ import es.gossan.kernel.mq.mapper.QueueMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.app.bi.facturacion.mapper.AbonadosBIMapper;
+import es.gossan.kernel.app.bi.facturacion.mapper.AbonadosServicioBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.CatImpositivaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.CiclosBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ClienteDescuentoTotalBIMapper;
