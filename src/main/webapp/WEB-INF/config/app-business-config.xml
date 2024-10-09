@@ -1767,7 +1767,7 @@
     </bean>
     
     <bean id="abonadosServicioBIBusiness" class="es.gossan.kernel.app.bi.facturacion.business.AbonadosServicioBIBusiness" 
-             scope="prototype" init-method="init">
+             scope="request" init-method="init">
              
             <property name="dao"                            
 					  ref="abonadosServicioBIDAO" />
@@ -1780,7 +1780,7 @@
     </bean>
     
     <bean id="abonadosBIBusiness" class="es.gossan.kernel.app.bi.facturacion.business.AbonadosBIBusiness" 
-             scope="prototype" init-method="init">
+             scope="request" init-method="init">
              
             <property name="dao" 
             		  ref="abonadosBIDAO" />
@@ -1790,5 +1790,18 @@
 					  ref="clientesBIBusiness" />
             <property name="abonadosDescTarifCCBusiness"    
 					  ref="abonadosDescTarifCCBusiness" />
+    </bean>
+    
+     <bean id="ivStocksAtributosCCBusiness" 
+     	   class="es.gossan.kernel.app.cc.almacen.business.IVStocksAtributosCCBusiness" 
+           scope="request" 
+           init-method="init">
+           
+            <property name="dao" 
+					  ref="ivStocksAtributosCCDAO" />
+            <property name="ivOrdenesCCDAO" 
+					  ref="ivOrdenesCCDAO" />
+            <property name="ivOrdenListaCCDAO" 
+					  ref="ivOrdenListaCCDAO" />
     </bean>
 </beans>

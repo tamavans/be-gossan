@@ -8,7 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness.ClassErrorEnum;
-import es.gossan.be.app.cc.almacen.mapper.IVOrdenListaCCMapper;
+import es.gossan.kernel.app.cc.almacen.mapper.IVOrdenListaCCMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.ErrorManagement;

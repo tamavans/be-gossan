@@ -10,6 +10,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.almacen.mapper.IVStocksCCMapper;
 import es.gossan.kernel.app.cc.almacen.business.IIVArticulosCCBusiness;
+import es.gossan.kernel.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
