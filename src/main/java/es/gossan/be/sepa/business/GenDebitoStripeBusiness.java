@@ -10,6 +10,7 @@ import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -44,7 +45,9 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.co.cobros.business.IRemesaCOBusiness;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.security.dto.GosUserDTO;
@@ -88,7 +91,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
     private IMailBusiness mailBusiness;
     @Autowired
     private IRemesaCOBusiness remesaCOBusiness;
-    @Autowired(required = true)
+    @Autowired
     protected IUtilsMessages utilsMessages;
     @Autowired
     private ContextApp contextApp;
@@ -131,19 +134,19 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
         SimpleDateFormat formatoFechaEnRemesa = new SimpleDateFormat("yyyyMMdd");
         DecimalFormat df = new DecimalFormat("#0.00");
 
-        List<Path> remesasFiles = new ArrayList<Path>();
+        List<Path> remesasFiles = new ArrayList<>();
 
         logger.info("GENDEBITO-GB Iniciado");
-        logger.info("GENDEBITO-GB params {nombre_fichero: '" + String.valueOf(dto.getNombreFichero()) + "'}");
-        logger.info("GENDEBITO-GB params {forma_pago: '" + String.valueOf(dto.getCodFormaPago()) + "'}");
-        logger.info("GENDEBITO-GB params {simulacion: '" + String.valueOf(dto.isSimulacion()) + "'}");
-        logger.info("GENDEBITO-GB params {remesa_express: '" + String.valueOf(dto.isRemesaExpress()) + "'}");
-        logger.info("GENDEBITO-GB params {usuario: '" + String.valueOf(user != null ? user.getUsername() : "") + "'}");
+        logger.info("GENDEBITO-GB params {nombre_fichero: '{}'}", dto.getNombreFichero());
+        logger.info("GENDEBITO-GB params {forma_pago: '{}'}", dto.getCodFormaPago());
+        logger.info("GENDEBITO-GB params {simulacion: '{}'}", dto.isSimulacion());
+        logger.info("GENDEBITO-GB params {remesa_express: '{}'}", dto.isRemesaExpress());
+        logger.info("GENDEBITO-GB params {usuario: '{}'}", user.getUsername());
 
         String fileName = "";
         BufferedWriter writer = null;
-        try {
 
+        try {
             List<CarteraCODTO> listadoCobros = carteraCOBusiness.remesaStripe(
                     new CarteraCODTO().setIndFormapagoObject(dto.getCodFormaPago()).setIndRemesaExtraObject(dto.isRemesaExpress() ? 1 : null));
 
@@ -199,7 +202,6 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                             clist = clients.getData();
                             if (clist != null && !clist.isEmpty()) {
                                 c = clist.get(0);
-                                // recuperamos la forma de pago
 
                                 if (dto.getCodFormaPago() != null) {
                                     if (!dto.isSimulacion()) {
@@ -215,20 +217,17 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                                         paramsCharge.put(CURRENCY_PARAM, EUR_CUR);
                                         paramsCharge.put(CUSTOMER_PARAM, c.getId());
                                         paramsCharge.put(DESCRIPTION_PARAM, descripcion);
-
                                         paramsCharge.put(OFF_SESSION_PARAM, true);
                                         paramsCharge.put(CONFIRM_PARAM, true);
-                                        // paramsCharge.put("setup_future_usage", SetupFutureUsage.OFF_SESSION);
 
                                         paymentIntent = PaymentIntent.create(paramsCharge);
                                         charge = getChargeFromPaymentIntent(paymentIntent);
-                                        charge.setId("P " + String.valueOf(cartera.getId()));
+                                        charge.setId("P " + cartera.getId());
 
                                         if (!SUCCEEDED_STATUS.equalsIgnoreCase(charge.getStatus())) {
                                             codError = Integer.valueOf(charge.getFailureCode());
                                             desError = charge.getFailureMessage();
                                         } else {
-                                            // if (tx.getStatus() == Transaction.Status.CLOSED) {
                                             codError = null;
                                             desError = "";
                                             pago = new CollectionsCODTO();
@@ -249,13 +248,9 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                                             pago.setFecIntro(new Date());
                                             pago.setRealizaPago(3);
                                             pago.setTxtObservaciones(STRIPE + " " + charge.getId());
+                                            pago.setCheckBloqueaoCliente(false);
                                             codIntro = collectionCOBusiness.vfnPagos(pago);
                                             pago = null;
-                                            // } else {
-                                            // codError = 1;
-                                            // desError = "No se puedo realizar el pago";
-                                            // }
-
                                         }
                                     }
                                 } else {
@@ -307,9 +302,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                     writer.write(sbuild.toString());
                     writer.newLine();
                 }
-
             }
-
         } catch (Exception ex) {
             logger.info("GENDEBITO-GB Se han producido errores");
             logger.error(ex.getMessage(), ex);
@@ -318,7 +311,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                 for (Path p : remesasFiles) {
                     try {
                         if (Files.exists(p, LinkOption.NOFOLLOW_LINKS)) {
-                            logger.error("Se borra fichero por errore en remesa: [" + p.toString() + "]");
+                            logger.error("Se borra fichero por errore en remesa: [{}]", p);
                             Files.delete(p);
                         }
                     } catch (IOException e) {
@@ -327,7 +320,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                 }
             }
             remesasFiles = null;
-            throw new BusinessException(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         } finally {
             if (writer != null) {
                 try {
@@ -338,33 +331,29 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
             }
         }
         logger.info("GENDEBITO-GB Finalizado");
-        logger.info("GENDEBITO-GB TIEMPO TOTAL (s): " + String.valueOf((double) (System.currentTimeMillis() - time) / 1000));
+        logger.info("GENDEBITO-GB TIEMPO TOTAL (s): {}", (double) (System.currentTimeMillis() - time) / 1000);
 
         if (!StringUtils.isBlank(dto.getCorreoNotificacion())) {
-            Map<String, String> mapMail = new HashMap<String, String>();
-            List<String> mails = new ArrayList<>();
-            for (String em : StringUtils.split(StringUtils.replace(dto.getCorreoNotificacion(), COMMA, SEMICOLON), SEMICOLON)) {
-                mails.add(em);
-            }
+            Map<String, String> mapMail = new HashMap<>();
+
             mapMail.put("resumen",
                     utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.success") + "<br/> Fichero: " + fileName);
             mapMail.put("proceso", "GOSBILLING COBROS STRIPE");
 
-            MailDTO mail = new MailDTO();
+            MailDTO mailDto = new MailDTO();
 
-            mail.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_CLIENTE);
-            mail.setSubject("Proceso Stripe Finalizado");
-            mail.setMails(mails);
-            mail.setParamsTemplate(mapMail);
+            mailDto.setSubject("Proceso Stripe finalizado");
+            mailDto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(dto.getCorreoNotificacion())));
+            mailDto.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_CLIENTE);
+            mailDto.setParamsTemplate(mapMail);
 
             try {
                 mailBusiness.config();
-                mailBusiness.sendMail(mail);
+                mailBusiness.sendMail(mailDto);
             } catch (MailGosException e) {
                 logger.error(e.getMessage(), e);
             }
         }
-
     }
 
     private boolean chargeIsNotNull(Charge charge) {

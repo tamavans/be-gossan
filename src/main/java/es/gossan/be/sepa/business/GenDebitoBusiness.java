@@ -9,6 +9,8 @@ import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -73,57 +75,14 @@ import jakarta.annotation.PostConstruct;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
 
-/**
- * Consideraciones: Se genera un fichero por cada forma de pago. Si se marca tip_docum8 será obligatorio indicar una formade pago.
- * 
- * En la tabal CO_REMESA llevaremos el apunte de todas las remesas generadas. Junto con el fichero original generamos un fichero.status legible para
- * el cliente.
- * 
- * @author jmsanchezmartagon
- *
- */
 @Component("genDebitoBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
-    /**
-     * serila uid
-     */
     private static final long serialVersionUID = 2980645064939488313L;
 
     private static Logger logger = LoggerFactory.getLogger(GenDebitoBusiness.class);
-
-    // public static final HashMap<Character, String> map = new HashMap<Character, String>();
-    //
-    // static {
-    // map.put('A', "10");
-    // map.put('B', "11");
-    // map.put('C', "12");
-    // map.put('D', "13");
-    // map.put('E', "14");
-    // map.put('F', "15");
-    // map.put('G', "16");
-    // map.put('H', "17");
-    // map.put('I', "18");
-    // map.put('J', "19");
-    // map.put('K', "20");
-    // map.put('L', "21");
-    // map.put('M', "22");
-    // map.put('N', "23");
-    // map.put('O', "24");
-    // map.put('P', "25");
-    // map.put('Q', "26");
-    // map.put('R', "27");
-    // map.put('S', "28");
-    // map.put('T', "29");
-    // map.put('U', "30");
-    // map.put('V', "31");
-    // map.put('W', "32");
-    // map.put('X', "33");
-    // map.put('Y', "34");
-    // map.put('Z', "35");
-    // }
 
     @Autowired
     private IParamGSBusiness paramGSBusiness = null;
@@ -132,9 +91,9 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     @Autowired
     private ICarteraCOBusiness carteraCOBusiness = null;
     @Autowired
-    private ICollectionCOBusiness collectionCOBusiness = null;
+    private transient ICollectionCOBusiness collectionCOBusiness = null;
     @Autowired
-    private IMailBusiness mailBusiness = null;
+    private transient IMailBusiness mailBusiness = null;
     @Autowired
     private IFormaPagoCOBusiness formaPagoCOBusiness = null;
     @Autowired
@@ -143,25 +102,15 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     private IRemesaCOBusiness remesaCOBusiness;
     @Autowired
     private IReferenciasRemesaCOBusiness referenciasRemesaCOBusiness;
-    @Autowired(required = true)
-    protected IUtilsMessages utilsMessages;
     @Autowired
-    private ContextApp contextApp;
-
-    // Parametros de configuración del proceso
+    private transient IUtilsMessages utilsMessages;
+    @Autowired
+    private transient ContextApp contextApp;
 
     private String directorioBase;
-
     private boolean forceRECURR;
-
-    // LEIDOS DE GSPARAM
-    // permite agrupar pagos a clientes.
-    @Deprecated
-    private boolean agruparClientes;
-    // incluir tipDocum = 8
     private boolean tipDocum8;
 
-    // private DecimalFormat formatoCodigoBanco = new DecimalFormat("0000");
     private DecimalFormat formatoCodigoVerificacionIDSEPA = new DecimalFormat("00");
     private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
     private Map<String, String> bancos = null;
@@ -170,10 +119,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     @PostConstruct
     public void init() {
         try {
-            ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_AGRP_CLI);
-            agruparClientes = (p != null && StringUtils.equals("1", p.getValor()));
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_TIPODOCUM_8);
+            ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_TIPODOCUM_8);
             tipDocum8 = (p != null && StringUtils.equals("1", p.getValor()));
 
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
@@ -185,13 +131,9 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_NO_UE_ACCOUNT);
             if (p != null && StringUtils.isNotBlank(p.getValor())) {
-                noUEAccounts = new TreeSet<String>();
-                for (String value : UtilsEnum.instance.tokenizer(p.getValor())) {
-                    noUEAccounts.add(value);
-                }
+                noUEAccounts = new TreeSet<>();
+                noUEAccounts.addAll(Arrays.asList(UtilsEnum.instance.tokenizer(p.getValor())));
             }
-
-            agruparClientes = false;
 
             bancos = new HashMap<>();
             List<BancosGEDTO> blist = bancosGEBusiness.findAll(null);
@@ -207,26 +149,25 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
     @Override
     public void doRemesa(GenDebitoDTO dto) throws BusinessException, RuleException {
-        synchronized (getClass()) {
+        synchronized (GenDebitoBusiness.class) {
 
             GosUserDTO user = contextApp.getUser();
 
             long time = System.currentTimeMillis();
             SimpleDateFormat formatoFechaLarga = new SimpleDateFormat("yyyyMMddHHmmss");
 
-            List<Path> remesasFiles = new ArrayList<Path>();
+            List<Path> remesasFiles = new ArrayList<>();
 
             logger.info("GENDEBITO-GB Iniciado");
-            logger.info("GENDEBITO-GB params {nombre_fichero: '" + String.valueOf(dto.getNombreFichero()) + "'}");
-            logger.info("GENDEBITO-GB params {forma_cobro: '" + String.valueOf(dto.getCodFormaPagoDestino()) + "'}");
-            logger.info("GENDEBITO-GB params {forma_pago: '" + String.valueOf(dto.getCodFormaPago()) + "'}");
-            logger.info("GENDEBITO-GB params {remesa_express: '" + String.valueOf(dto.isRemesaExpress()) + "'}");
-            logger.info("GENDEBITO-GB params {simulacion: '" + String.valueOf(dto.isSimulacion()) + "'}");
-            logger.info("GENDEBITO-GB params {agrupar_pagos: '" + String.valueOf(agruparClientes) + "'}");
-            logger.info("GENDEBITO-GB params {tipoDocum8: '" + String.valueOf(tipDocum8) + "'}");
-            logger.info("GENDEBITO-GB params {fecha_cobro: '" + (dto.getFechaCobro() != null ? formatoFechaLarga.format(dto.getFechaCobro()) : "null")
-                    + "'}");
-            logger.info("GENDEBITO-GB params {usuario: '" + String.valueOf(user != null ? user.getUsername() : "") + "'}");
+            logger.info("GENDEBITO-GB params {nombre_fichero: '{}'}", dto.getNombreFichero());
+            logger.info("GENDEBITO-GB params {forma_cobro: '{}'}", dto.getCodFormaPagoDestino());
+            logger.info("GENDEBITO-GB params {forma_pago: '{}'}", dto.getCodFormaPago());
+            logger.info("GENDEBITO-GB params {remesa_express: '{}'}", dto.isRemesaExpress());
+            logger.info("GENDEBITO-GB params {simulacion: '{}'}", dto.isSimulacion());
+            logger.info("GENDEBITO-GB params {tipoDocum8: '{}'}", tipDocum8);
+            logger.info("GENDEBITO-GB params {fecha_cobro: '{}'}",
+                    (dto.getFechaCobro() != null ? formatoFechaLarga.format(dto.getFechaCobro()) : "null"));
+            logger.info("GENDEBITO-GB params {usuario: '{}'}", user != null ? user.getUsername() : "");
 
             try {
 
@@ -243,7 +184,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                 }
                 filtro.setFiltroN19(Boolean.TRUE);
                 List<FormaPagoCODTO> lfp = formaPagoCOBusiness.find(filtro);
-                filtro = null;
 
                 RemesaCODTO remesa = null;
                 ObjectFactory objectFactory = new ObjectFactory();
@@ -293,7 +233,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                     } else {
 
                         if (Files.exists(path)) {
-                            logger.warn("Ya existe un fichero con el mismo nombre " + path.getFileName());
+                            logger.warn("Ya existe un fichero con el mismo nombre {}", path.getFileName());
                             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_GEN_DEBITO_FILE_EXISTS) + " ("
                                     + path.getFileName() + ")");
                         }
@@ -357,9 +297,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             }
                             other.setSchmeNm(objectFactory.createPersonIdentificationSchemeName1Choice());
                         }
-                        presentadorNombre = null;
-                        presentadorIdFis = null;
-                        presentadorSufijo = null;
 
                         DirectDebitTransactionInformation9 cobro = null;
                         ReferenciasRemesaCODTO mandato = null;
@@ -396,7 +333,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                         }
                                     }
                                 }
-                                listaMandato = null;
                             } else {
                                 mandato = this.referenciasRemesaCOBusiness.findById(new ReferenciasRemesaCODTO(cartera.getCodCliente()));
                             }
@@ -424,7 +360,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                         mandato.setTxtCtaAct(cartera.getTxtNumformatopago());
                                         if (mandato.getFecMandato() == null) {
                                             GregorianCalendar gc = new GregorianCalendar();
-                                            gc.add(GregorianCalendar.DAY_OF_YEAR, -1);
+                                            gc.add(Calendar.DAY_OF_YEAR, -1);
                                             mandato.setFecMandato(gc.getTime());
                                         }
                                         mandato.setCodRemesa(remesa.getId());
@@ -466,7 +402,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 } else {
                                     // va por recurr no hay cambios.
                                     acreedorRECURR.getDrctDbtTxInf().add(cobro);
-                                    // cobro.getDrctDbtTx().getMndtRltdInf().setAmdmntInd(Boolean.FALSE);
                                 }
                             } else {
                                 if (cacheNuevos.containsKey(cartera.getCodCliente())) {
@@ -474,7 +409,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 } else {
                                     mandato = new ReferenciasRemesaCODTO(cartera.getCodCliente());
                                     GregorianCalendar gc = new GregorianCalendar();
-                                    gc.add(GregorianCalendar.DAY_OF_YEAR, -1);
+                                    gc.add(Calendar.DAY_OF_YEAR, -1);
                                     mandato.setFecMandato(gc.getTime());
                                     mandato.setTxtCtaAct(cartera.getTxtNumformatopago());
                                     mandato.setCodRemesa(remesa.getId());
@@ -492,7 +427,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 } else {
                                     acreedorFIRST.getDrctDbtTxInf().add(cobro);
                                 }
-                                // cobro.getDrctDbtTx().getMndtRltdInf().setAmdmntInd(Boolean.FALSE);
                             }
 
                             cobro.getDrctDbtTx().getMndtRltdInf().setDtOfSgntr(mandato.getFecMandato());
@@ -500,6 +434,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             if (!dto.isSimulacion()) {
                                 cobro.setDbtrAgt(objectFactory.createBranchAndFinancialInstitutionIdentification4());
                                 cobro.getDbtrAgt().setFinInstnId(objectFactory.createFinancialInstitutionIdentification7());
+
                                 /*
                                  * Por defecto, dejamos el valor de BIC en NOTPROVIDED. En caso de una forma pago extrangera se sobreescribirá por el
                                  * BIC correspondiente
@@ -523,7 +458,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 }
 
                             }
-                            // cobro.getDbtrAgt().getFinInstnId().setBIC(obtenerBIC(cacheBanco, cobro));
 
                             cobro.setDbtrAcct(objectFactory.createCashAccount16());
                             cobro.getDbtrAcct().setId(objectFactory.createAccountIdentification4Choice());
@@ -583,15 +517,14 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 pago.setFecCargo(dto.getFechaCobro());
                                 pago.setFecIntro(new Date());
                                 pago.setRealizaPago(3);
+                                pago.setCheckBloqueaoCliente(false);
                                 Long codIntro = collectionCOBusiness.vfnPagos(pago);
                                 if (codIntro == null) {
-                                    logger.error(String.format("Error al remesar  Cliente %s Deuda %s ", String.valueOf(cartera.getCodCliente()),
-                                            String.valueOf(cartera.getId())));
+                                    logger.error("Error al remesar  Cliente {} Deuda {} ", cartera.getCodCliente(), cartera.getId());
                                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO)
                                             + String.format(": Cliente %s Deuda %s ", String.valueOf(cartera.getCodCliente()),
                                                     String.valueOf(cartera.getId())));
                                 }
-                                pago = null;
 
                                 cobro.setPmtId(objectFactory.createPaymentIdentification1());
                                 cobro.getPmtId().setEndToEndId(String.valueOf(codIntro));
@@ -601,17 +534,14 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                     }
 
                     if (!acreedorFIRST.getDrctDbtTxInf().isEmpty()) {
-                        acreedorFIRST.setPmtInfId(sepa.getCstmrDrctDbtInitn().getGrpHdr().getMsgId() + "-" + String.valueOf(++identificadorBloque));
+                        acreedorFIRST.setPmtInfId(sepa.getCstmrDrctDbtInitn().getGrpHdr().getMsgId() + "-" + ++identificadorBloque);
                         acreedorFIRST.setPmtMtd(PaymentMethod2Code.DD);
-                        acreedorFIRST.setBtchBookg(Boolean.TRUE); // TODO: recuperar de la forma de pago
+                        acreedorFIRST.setBtchBookg(Boolean.TRUE);
                         acreedorFIRST.setPmtTpInf(objectFactory.createPaymentTypeInformation20());
                         acreedorFIRST.getPmtTpInf().setSvcLvl(objectFactory.createServiceLevel8Choice());
                         acreedorFIRST.getPmtTpInf().getSvcLvl().setCd("SEPA");
                         acreedorFIRST.getPmtTpInf().setLclInstrm(objectFactory.createLocalInstrument2Choice());
                         acreedorFIRST.getPmtTpInf().getLclInstrm().setCd(obtenerInstrumentoPago(formapago));
-
-                        // acreedorFIRST.getPmtTpInf().setCtgyPurp(objectFactory.createCategoryPurpose1Choice());
-                        // acreedorFIRST.getPmtTpInf().getCtgyPurp().setCd("");
 
                         acreedorFIRST.setReqdColltnDt(dto.getFechaCobro());
                         acreedorFIRST.setCdtr(objectFactory.createPartyIdentification32());
@@ -625,11 +555,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             acreedorFIRST.setCdtrAgt(objectFactory.createBranchAndFinancialInstitutionIdentification4());
                             acreedorFIRST.getCdtrAgt().setFinInstnId(objectFactory.createFinancialInstitutionIdentification7());
                             acreedorFIRST.getCdtrAgt().getFinInstnId().setBIC(formapago.getBic());
-                            // acreedorFIRST.getCdtrAgt().getFinInstnId().setOthr(objectFactory.createGenericFinancialIdentification1());
-                            // acreedorFIRST.getCdtrAgt().getFinInstnId().getOthr().setId("NOTPROVIDED");
-                            // TODO: meter bic
-                            // acreedorFIRST.getCdtrAgt().setFinInstnId(objectFactory.createFinancialInstitutionIdentification7());
-                            // acreedorFIRST.getCdtrAgt().getFinInstnId().setBIC(obtenerBIC(cacheBanco, formapago));
                             acreedorFIRST.setChrgBr(ChargeBearerType1Code.SLEV);
                         }
                         acreedorFIRST.setCdtrSchmeId(objectFactory.createPartyIdentification32());
@@ -653,16 +578,15 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                     }
 
                     if (!acreedorRECURR.getDrctDbtTxInf().isEmpty()) {
-                        acreedorRECURR.setPmtInfId(sepa.getCstmrDrctDbtInitn().getGrpHdr().getMsgId() + "-" + String.valueOf(++identificadorBloque));
+                        acreedorRECURR.setPmtInfId(sepa.getCstmrDrctDbtInitn().getGrpHdr().getMsgId() + "-" + ++identificadorBloque);
                         acreedorRECURR.setPmtMtd(PaymentMethod2Code.DD);
-                        acreedorRECURR.setBtchBookg(Boolean.TRUE); // TODO: recuperar de la forma de pago
+                        acreedorRECURR.setBtchBookg(Boolean.TRUE);
                         acreedorRECURR.setPmtTpInf(objectFactory.createPaymentTypeInformation20());
                         acreedorRECURR.getPmtTpInf().setSvcLvl(objectFactory.createServiceLevel8Choice());
                         acreedorRECURR.getPmtTpInf().getSvcLvl().setCd("SEPA");
                         acreedorRECURR.getPmtTpInf().setLclInstrm(objectFactory.createLocalInstrument2Choice());
                         acreedorRECURR.getPmtTpInf().getLclInstrm().setCd(obtenerInstrumentoPago(formapago));
                         acreedorRECURR.setReqdColltnDt(dto.getFechaCobro());
-                        // TODO: meter bic
                         acreedorRECURR.setCdtr(objectFactory.createPartyIdentification32());
                         acreedorRECURR.getCdtr().setNm(replaceNotAllowedCharacters(formapago.getTxtPresentador()));
                         acreedorRECURR.setCdtrAcct(objectFactory.createCashAccount16());
@@ -675,9 +599,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             acreedorRECURR.setCdtrAgt(objectFactory.createBranchAndFinancialInstitutionIdentification4());
                             acreedorRECURR.getCdtrAgt().setFinInstnId(objectFactory.createFinancialInstitutionIdentification7());
                             acreedorRECURR.getCdtrAgt().getFinInstnId().setBIC(formapago.getBic());
-                            // acreedorRECURR.getCdtrAgt().getFinInstnId().setOthr(objectFactory.createGenericFinancialIdentification1());
-                            // acreedorRECURR.getCdtrAgt().getFinInstnId().getOthr().setId("NOTPROVIDED");
-                            // acreedorRECURR.getCdtrAgt().getFinInstnId().setBIC(obtenerBIC(cacheBanco, formapago));
                             acreedorRECURR.setChrgBr(ChargeBearerType1Code.SLEV);
                         }
 
@@ -701,13 +622,11 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         sepa.getCstmrDrctDbtInitn().getPmtInf().add(acreedorRECURR);
                     }
 
-                    // TODO: si supera el número máximo de operaciones se debe duplicar el fichero
                     sepa.getCstmrDrctDbtInitn().getGrpHdr().setNbOfTxs(String.valueOf(numOperacionesTotales));
                     sepa.getCstmrDrctDbtInitn().getGrpHdr().setCtrlSum(sumTotal);
 
                     volcarAFichero(sepa, path);
                     remesasFiles.add(path);
-                    sepa = null;
                 }
 
                 if (!StringUtils.isBlank(dto.getCorreoNotificacion())) {
@@ -716,11 +635,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         @Override
                         public void run() {
                             try {
-                                Map<String, String> mapMail = new HashMap<String, String>();
-                                List<String> mails = new ArrayList<>();
-                                for (String em : StringUtils.split(StringUtils.replace(dto.getCorreoNotificacion(), ",", ";"), ";")) {
-                                    mails.add(em);
-                                }
+                                Map<String, String> paramsTemplate = new HashMap<>();
 
                                 StringBuilder sbuild = new StringBuilder(
                                         utilsMessages.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.success"));
@@ -728,26 +643,25 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 for (Path p : resumenFicheros) {
                                     sbuild.append(p.getFileName()).append("<br />");
                                 }
-                                mapMail.put("resumen", sbuild.toString());
 
-                                mapMail.put("proceso", "GOSBILLING COBROS SEPA XML");
+                                paramsTemplate.put("resumen", sbuild.toString());
+                                paramsTemplate.put("proceso", "GOSBILLING COBROS SEPA XML");
 
-                                MailDTO mail = new MailDTO();
+                                MailDTO mailDto = new MailDTO();
 
-                                mail.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_CLIENTE);
-                                mail.setSubject("Proceso SEPA Finalizado");
-                                mail.setMails(mails);
-                                mail.setParamsTemplate(mapMail);
+                                mailDto.setSubject("Proceso SEPA finalizado");
+                                mailDto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(dto.getCorreoNotificacion())));
+                                mailDto.setTemplate(MailBusiness.TEMPLATE_RESOURCES_NOTIFICACION_CLIENTE);
+                                mailDto.setParamsTemplate(paramsTemplate);
 
                                 mailBusiness.config();
-                                mailBusiness.sendMail(mail);
+                                mailBusiness.sendMail(mailDto);
                             } catch (Exception ex) {
                                 logger.error(ex.getMessage(), ex);
                             }
                         }
                     }).start();
                 }
-                path = null;
             } catch (RuleException rex) {
                 logger.info("GENDEBITO-GB Se han producido errores");
                 throw rex;
@@ -759,7 +673,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                     for (Path p : remesasFiles) {
                         try {
                             if (Files.exists(p, LinkOption.NOFOLLOW_LINKS)) {
-                                logger.error("Se borra fichero por errore en remesa: [" + p.toString() + "]");
+                                logger.error("Se borra fichero por errore en remesa: [{}]", p);
                                 Files.delete(p);
                             }
                         } catch (IOException e) {
@@ -767,12 +681,12 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         }
                     }
                 }
-                remesasFiles = null;
-                throw new BusinessException(ex.getMessage(), ex);
+
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
 
             logger.info("GENDEBITO-GB Finalizado");
-            logger.info("GENDEBITO-GB TIEMPO TOTAL (s): " + String.valueOf((double) (System.currentTimeMillis() - time) / 1000));
+            logger.info("GENDEBITO-GB TIEMPO TOTAL (s): {}", (double) (System.currentTimeMillis() - time) / 1000);
         }
     }
 
@@ -788,11 +702,11 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
     private String calcularIdentificador(String idFiscal, String sufijo) {
         String code = idFiscal.toUpperCase() + "ES00";
-        String sid = "";
+        StringBuilder sid = new StringBuilder();
         for (int i = 0, max = code.length(); i < max; i++) {
-            sid += Character.getNumericValue(code.charAt(i));
+            sid.append(Character.getNumericValue(code.charAt(i)));
         }
-        return "ES" + formatoCodigoVerificacionIDSEPA.format(98 - (Long.parseLong(sid) % 97)) + sufijo + idFiscal;
+        return "ES" + formatoCodigoVerificacionIDSEPA.format(98 - (Long.parseLong(sid.toString()) % 97)) + sufijo + idFiscal;
     }
 
     private String obtenerInstrumentoPago(FormaPagoCODTO formapago) {
@@ -803,25 +717,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
         return "COR1";
     }
 
-    // private String obtenerBIC(Map<Integer, BancosGEDTO> cache, FormaPagoCODTO cobro) throws BusinessException {
-    // if (cache.containsKey(cobro.getCodBancoN19())) {
-    // return cache.get(cobro.getCodBancoN19()).getTxtSWIFT();
-    // }
-    // BancosGEDTO b = new BancosGEDTO().setCodBancoObject(formatoCodigoBanco.format(cobro.getCodBancoN19()));
-    // try {
-    // b = bancosGEBusiness.findById(b);
-    // } catch (RuleException e) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-    // }
-    // if (b == null || StringUtils.isBlank(b.getTxtSWIFT())) {
-    // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-    // "Falta banco o no tiene informado bic. [" + ((b != null) ? b.getCodBanco() : "null") + "]");
-    // }
-    // b.setTxtSWIFT(StringUtils.trim(b.getTxtSWIFT()));
-    // cache.put(cobro.getCodBancoN19(), b);
-    // return b.getTxtSWIFT();
-    // }
-
     private void volcarAFichero(Document sepa, Path path) throws BusinessException {
         try {
             JAXBContext jaxbContext = JAXBContext.newInstance(Document.class);
@@ -831,9 +726,8 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
             jaxbMarshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
 
             jaxbMarshaller.marshal(sepa, path.toFile());
-            // jaxbMarshaller.marshal(sepa, System.out);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
