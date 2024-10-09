@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
+import org.iban4j.CountryCode;
+import org.iban4j.Iban;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -435,28 +437,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 cobro.setDbtrAgt(objectFactory.createBranchAndFinancialInstitutionIdentification4());
                                 cobro.getDbtrAgt().setFinInstnId(objectFactory.createFinancialInstitutionIdentification7());
 
-                                /*
-                                 * Por defecto, dejamos el valor de BIC en NOTPROVIDED. En caso de una forma pago extrangera se sobreescribirá por el
-                                 * BIC correspondiente
-                                 */
-                                cobro.getDbtrAgt().getFinInstnId().setBIC("NOTPROVIDED");
-
-                                if (!StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "ES")) {
-                                    String bic = "";
-                                    for (Entry<String, String> e : bancos.entrySet()) {
-                                        if (StringUtils.startsWith(cartera.getTxtNumformatopago(), StringUtils.substring(e.getKey(), 0, 2))
-                                                && StringUtils.containsIgnoreCase(cartera.getTxtNumformatopago(),
-                                                        StringUtils.substring(e.getKey(), 2))) {
-                                            bic = e.getValue();
-                                            break;
-                                        }
-                                    }
-                                    //
-                                    if (!StringUtils.isBlank(bic)) {
-                                        cobro.getDbtrAgt().getFinInstnId().setBIC(bic);
-                                    }
-                                }
-
+                                configBIC(cobro, cartera);
                             }
 
                             cobro.setDbtrAcct(objectFactory.createCashAccount16());
@@ -752,5 +733,41 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     private String replaceNotAllowedCharacters(String cadena) {
         return cadena == null ? ""
                 : StringUtils.stripAccents(StringUtils.replaceChars(StringUtils.replaceChars(StringUtils.upperCase(cadena), "Ñ", "N"), "Ç", "C"));
+    }
+
+    /**
+     * <p>
+     * Configura el BIC de una cuenta no española. Si no es posible encontrarlo o existe más de uno establece NOTPROVIDED.
+     * </p>
+     * <p>
+     * Los códigos de banco deben estar formados por el código del país y código de la entidad bancaria.
+     * </p>
+     */
+    private void configBIC(DirectDebitTransactionInformation9 cobro, CarteraCODTO cartera) {
+        cobro.getDbtrAgt().getFinInstnId().setBIC("NOTPROVIDED");
+
+        Iban iban = Iban.valueOf(cartera.getTxtNumformatopago());
+
+        if (iban.getCountryCode() != CountryCode.ES) {
+            String bic = null;
+
+            for (Entry<String, String> entry : bancos.entrySet()) {
+
+                if (iban.getCountryCode() == CountryCode.getByCode(StringUtils.substring(entry.getKey(), 0, 2))
+                        && StringUtils.equals(iban.getBankCode(), StringUtils.substring(entry.getKey(), 2))) {
+
+                    if (bic == null) {
+                        bic = entry.getValue();
+                    } else {
+                        bic = null;
+                        break;
+                    }
+                }
+            }
+
+            if (!StringUtils.isBlank(bic)) {
+                cobro.getDbtrAgt().getFinInstnId().setBIC(bic);
+            }
+        }
     }
 }
