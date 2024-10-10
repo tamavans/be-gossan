@@ -422,7 +422,6 @@
 		<goss.app.email.port>587</goss.app.email.port>
 		<goss.app.context.mail.from>checksystem@gossan.es</goss.app.context.mail.from>
 		<goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
-		<goss.app.email.extra/>
 		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
 		<!-- LOG -->
 		<goss.app.logger.url>/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>

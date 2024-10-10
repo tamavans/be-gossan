@@ -16,7 +16,6 @@
 		          value="${goss.app.email.pass}" />
 		<property name="port"
 		          value="${goss.app.email.port}" />
-		${goss.app.email.extra}
 	</bean>
 
 	<bean id="velocityEngineResources" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
