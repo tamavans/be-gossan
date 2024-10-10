@@ -17,6 +17,7 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVAlmacenCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVArticulosCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVProveedorCCBusiness;
+import es.gossan.kernel.app.cc.almacen.business.IIVStocksCCBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
