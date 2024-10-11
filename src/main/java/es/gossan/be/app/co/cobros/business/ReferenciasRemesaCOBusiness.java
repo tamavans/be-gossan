@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.iban4j.IbanUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -15,17 +16,17 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteFacturasCCBusiness;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
+import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
-import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.validate.ValidateCCCIBAN;
 
 @Component("referenciasRemesaCOBusiness")
 @RequestScope
@@ -33,9 +34,6 @@ import es.gossan.common.utils.validate.ValidateCCCIBAN;
 public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<ReferenciasRemesaCODTO, ReferenciasRemesaCOMapper>
         implements IReferenciasRemesaCOBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -190656420929146287L;
 
     @Autowired
@@ -52,6 +50,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -82,58 +81,59 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
     @Override
     protected void beforeFindById(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
 
     @Override
     protected void afterFindById(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
+        // No hacemos nada
     }
 
     @Override
     public void actualizarCuenta(ReferenciasRemesaCODTO dto) throws BusinessException {
         if (dto == null || dto.getCodCliente() == null || StringUtils.isBlank(dto.getTxtCtaAct())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
             getDao().actualizarCuenta(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public int tipoCliente(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
             return getDao().tipoCliente(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public void eliminarMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCodCliente() == null || StringUtils.isBlank(dto.getTxtCtaAct())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
             getDao().eliminarMandato(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public void actualizaMandato(ReferenciasRemesaCODTO dto) throws RuleException, BusinessException, ApiException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El parámetro dto es obligatorio");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El parámetro dto es obligatorio");
         }
 
         if (dto.getCodCliente() == null) {
@@ -155,7 +155,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         try {
             getDao().actualizaMandato(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -167,7 +167,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
     @Override
     public void establecerMandato(ReferenciasRemesaCODTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El parámetro dto es obligatorio");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El parámetro dto es obligatorio");
         }
 
         if (dto.getCodCliente() == null) {
@@ -182,7 +182,7 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "refRemesa"));
         }
 
-        if (!ValidateCCCIBAN.instance.validarIBAN(dto.getTxtCtaAct())) {
+        if (!IbanUtil.isValid(dto.getTxtCtaAct())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALOR_NO_VALIDO, "txtCtaAct"));
         }
 

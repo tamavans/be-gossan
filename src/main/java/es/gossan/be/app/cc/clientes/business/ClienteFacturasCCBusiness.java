@@ -3,6 +3,7 @@ package es.gossan.be.app.cc.clientes.business;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.iban4j.IbanUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -11,6 +12,13 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
+import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
+import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
+import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
@@ -19,22 +27,13 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
-import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
-import es.gossan.common.dto.app.co.cobros.ReferenciasRemesaCODTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.validate.ValidateCCCIBAN;
 
 @Component("clienteFacturasCCBusiness")
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFacturasCCDTO, ClienteFacturasCCMapper>
         implements IClienteFacturasCCBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = 1848660281516557732L;
 
     @Autowired
@@ -75,21 +74,10 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
         FormaPagoCODTO formaPago = formaPagoCOBusiness.findById(new FormaPagoCODTO(dto.getFormapago().getId()));
 
         if (formaPago.getCodN19() != null && formaPago.getCodN19() > 0) {
-            if (!StringUtils.isBlank(dto.getTxtNumformatopago())) {
-                String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
-
-                if (!StringUtils.isBlank(ccc) && ccc.length() == 20 && ValidateCCCIBAN.instance.validarCCCC(ccc)) {
-                    ccc = ValidateCCCIBAN.instance.getIBAN(ccc);
-                }
-
-                if (!ValidateCCCIBAN.instance.validarIBAN(ccc)) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_NVALID));
-                } else {
-                    dto.setTxtNumformatopago(ccc);
-                }
-
-            } else {
+            if (StringUtils.isBlank(dto.getTxtNumformatopago())) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_OBLIGATORIO));
+            } else if (!IbanUtil.isValid(dto.getTxtNumformatopago())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_NVALID));
             }
         }
 
@@ -109,7 +97,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
     @Override
     protected void beforeFindById(ClienteFacturasCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getContador() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
@@ -117,7 +105,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
     @Override
     protected void beforeModify(ClienteFacturasCCDTO dto) throws RuleException, BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el dto de entrada - dao: " + getDao().getClass().getName() + "Desc: dto nulo");
         }
 
@@ -160,7 +148,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
                 referenciasRemesaCOBusiness.eliminarMandato(ref);
             }
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
     }
 
@@ -168,19 +156,19 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
         try {
             return getDao().seUsaEnOtrasFormasDePago(dto) > 0;
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
     @Override
     public List<String> validarDelete(ClienteFacturasCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || dto.getContador() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().validarDelete(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 }

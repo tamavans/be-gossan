@@ -8,9 +8,12 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.iban4j.IbanUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -58,7 +61,6 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
-import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.kernel.app.cc.clientes.business.IClienteBloqueoCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.co.cajas.business.ICabecerasCajaCOBusiness;
@@ -601,19 +603,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.setCodOrigenIntro((long) CodigoProcesoPagoEnum.INGRESO_A_CUENTA.getValue());
 
             if (dto.getCodProcesoSubtipo() == null) {
-                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()) {
+                if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.PAGO_MANUAL.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getValue());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getValue()) {
+                } else if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.PAGO_TARJETA.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TARJETA.getValue());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getValue()) {
+                } else if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_TRANSFERENCIA.getValue());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_CHEQUE.getValue()) {
+                } else if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.PAGO_CHEQUE.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAGO_CHEQUE.getValue());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.STRIPE.getValue()) {
+                } else if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.STRIPE.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.STRIPE.getValue());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYPAL.getValue()) {
+                } else if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.PAYPAL.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getValue());
-                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getValue()) {
+                } else if (Objects.equals(dto.getCodProceso(), CodigoProcesoPagoEnum.PAYME.getValue())) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getValue());
                 } else {
                     throw new ApiException(ClassIdEnum.CLASS_0012, ClassErrorEnum.ERROR_1001);
@@ -1031,8 +1033,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO)));
                     }
 
-                    if (formapago.getCodBancoN19() != null && formapago.getCodN19().intValue() > 0
-                            && (StringUtils.isBlank(dto.getTxtFormaPago()) || !ValidateCCCIBAN.instance.validarIBAN(dto.getTxtFormaPago()))) {
+                    if (formapago.getCodBancoN19() != null && formapago.getCodN19().intValue() > 0 && !IbanUtil.isValid(dto.getTxtFormaPago())) {
                         throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "NCC"));
                     }
 
@@ -1486,7 +1487,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness.findById(new IncidenciasPasosSPDTO(item.getCodIncidencia()));
 
                     if (codigoTrabajosIncidenciaCerrar != null && //
-                            (incidenciasPasos.getEstado().getId() == EstadosSPEnum.FINAL.getValue() //
+                            (Objects.equals(incidenciasPasos.getEstado().getId(), EstadosSPEnum.FINAL.getValue()) //
                                     || !Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaCerrar))
                                             .contains(incidenciasPasos.getTrabajo().getId().toString()))) {
                         break;

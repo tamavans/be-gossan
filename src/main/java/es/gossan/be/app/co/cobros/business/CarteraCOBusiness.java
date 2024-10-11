@@ -6,28 +6,17 @@ import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.iban4j.IbanUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
-import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.AdapterBasicBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.log.LogCCDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
@@ -36,7 +25,18 @@ import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
-import es.gossan.common.utils.validate.ValidateCCCIBAN;
+import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
+import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
+import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @Component("carteraCOBusiness")
 @RequestScope
@@ -471,8 +471,7 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
                     utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO)));
         }
 
-        if (formapago.getCodBancoN19() != null && formapago.getCodN19().intValue() > 0
-                && (StringUtils.isBlank(dto.getTxtNumformatopago()) || !ValidateCCCIBAN.instance.validarIBAN(dto.getTxtNumformatopago()))) {
+        if (formapago.getCodBancoN19() != null && formapago.getCodN19().intValue() > 0 && !IbanUtil.isValid(dto.getTxtNumformatopago())) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "NCC"));
         }
 

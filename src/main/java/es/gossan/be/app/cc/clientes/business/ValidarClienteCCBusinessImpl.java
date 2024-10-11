@@ -5,7 +5,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.iban4j.IbanUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -16,7 +18,6 @@ import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
@@ -32,7 +33,6 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.EmailValidator;
-import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.common.utils.validate.ValidateCIFNIF;
 import es.gossan.kernel.app.cl.business.IBlackListCLBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
@@ -41,6 +41,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
@@ -225,27 +226,16 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
         }
 
         if (forma.getCodN19() != null && forma.getCodN19() > 0) {
-            if (!StringUtils.isBlank(dto.getTxtNumformatopago())) {
-                String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
-
-                if (!StringUtils.isBlank(ccc) && ccc.length() == 20 && ValidateCCCIBAN.instance.validarCCCC(ccc)) {
-                    ccc = ValidateCCCIBAN.instance.getIBAN(ccc);
-                }
-
-                if (!ValidateCCCIBAN.instance.validarIBAN(ccc)) {
-                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_NVALID));
-                } else {
-                    dto.setTxtNumformatopago(ccc);
-                }
-
-            } else {
+            if (StringUtils.isBlank(dto.getTxtNumformatopago())) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_OBLIGATORIO));
+            } else if (!IbanUtil.isValid(dto.getTxtNumformatopago())) {
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_NVALID));
             }
         }
     }
 
     private void checkAddress(ClienteCCDTO dto) throws RuleException {
-        Set<Long> uniqueAddress = new TreeSet<Long>();
+        Set<Long> uniqueAddress = new TreeSet<>();
 
         if (dto.getDirecciones() == null || dto.getDirecciones().isEmpty()) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_DIR_FACT));

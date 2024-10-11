@@ -12,7 +12,8 @@ import java.util.Optional;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -65,7 +66,6 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.formatters.DireccionFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
-import es.gossan.common.utils.validate.ValidateCCCIBAN;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
@@ -726,7 +726,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public Long siguienteCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             ClienteCCDTO clienteTemp = new ClienteCCDTO();
@@ -744,7 +744,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public Long anteriorCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             ClienteCCDTO clienteTemp = new ClienteCCDTO();
@@ -763,7 +763,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<ClienteCCDTO> obtenerHistoricoCliente(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> list = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             list = getDao().obtenerHistoricoCliente(dto);
@@ -778,7 +778,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         List<ClienteCCDTO> padres = null;
         List<ClienteCCDTO> hijos = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
@@ -802,7 +802,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public List<ClienteCCDTO> obtenerHijos(ClienteCCDTO dto) throws BusinessException {
         List<ClienteCCDTO> hijos = null;
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             hijos = getDao().obtenerHijos(dto);
@@ -816,7 +816,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void beforeDelete(ClienteCCDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
         if (dto.getId() == null || dto.getId().intValue() < 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         Long total = 1l;
@@ -911,11 +911,9 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     /**
-     * @param dto
-     *            Propiedades utilizadas:
-     *            <ul>
-     *            <li>id</li>
-     *            </ul>
+     * Rehabilitar abonado pasa previamente por la pantalla en gosbilling para validar los datos. Por eso necesitamos utilizar los datos del DTO y
+     * además para comprobar si el usuario puede ser rehabilitado. Los datos ya estarían validados si hemos pasadom por la pantalla, si estamos usando
+     * la API vienen de base de datos y tambiñen deberñian ser vñalidos
      */
     @Override
     public void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -930,12 +928,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         if (dto.getId() == null)
             throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
-        dto = findById(new ClienteCCDTO(dto.getId()));
+        ClienteCCDTO dtoBD = findById(new ClienteCCDTO(dto.getId()));
 
-        if (dto == null)
+        if (dtoBD == null)
             throw new ApiException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0004, ID);
 
-        if (dto.getFecBaja() == null)
+        if (dtoBD.getFecBaja() == null)
             throw new ApiException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_1001);
 
         try {
@@ -948,15 +946,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             dto.setFecHasta(null);
             dto.setCodSec(dto.getCodSec() + 1); // el insert ya lo calcula, actualizamos el objeto para que esté sinc con la bbdd.
             dto.setCodPassTokenSave(System.currentTimeMillis());
-
-            FormaPagoCODTO fpago = formaPagoCOBusiness.findById(dto.getFormapago());
-            if (!StringUtils.isBlank(dto.getTxtNumformatopago()) && fpago != null && fpago.getCodN19() != null && fpago.getCodN19() > 0) {
-                String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
-
-                if (ValidateCCCIBAN.instance.validarCCCC(ccc)) {
-                    dto.setTxtNumformatopago(ValidateCCCIBAN.instance.getIBAN(ccc));
-                }
-            }
 
             getDao().save(dto);
             clientesBIBusiness.modify(toBIDTO(dto));
@@ -975,7 +964,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public List<ClienteCCDTO> threadFind(ClienteCCDTO dto) throws BusinessException {
         if (dto == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         try {
             return this.doFind(dto);
         } catch (Exception ex) {
@@ -987,7 +976,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public Boolean nombreUnico(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || StringUtils.isBlank(dto.getTxtNombre()) || StringUtils.isBlank(dto.getTxtApellido())
                 || StringUtils.isBlank(dto.getTxtLastApellido())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             Long count = getDao().nombreUnico(dto);
@@ -1107,7 +1096,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public void eliminarReferenciasSEPA(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             getDao().eliminarReferenciasSEPA(dto);
@@ -1120,7 +1109,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public List<ClienteCCDTO> obtenerClientesHijos(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCodClienteP() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerClientesHijos(dto);
@@ -1133,7 +1122,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public void comprobarDominio(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         GosUserDTO user = contextApp.getUser();
@@ -1153,7 +1142,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public boolean perteneceAUnaJerarquia(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             Long count = getDao().perteneceAUnaJerarquia(cliente);
@@ -1166,7 +1155,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public void deshacerJerarquia(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             getDao().deshacerJerarquiaNodo(cliente);
@@ -1268,7 +1257,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public ClienteCCDTO clienteBasicoPorID(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         try {
 
             return getDao().clienteBasicoPorID(dto);
@@ -1281,7 +1270,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     public Boolean clienteConPaqueteSeleccionado(ClienteCCDTO dto) throws BusinessException {
         Long count = null;
         if (dto == null || dto.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         try {
 
             count = getDao().clienteConPaqueteSeleccionado(dto);
@@ -1445,7 +1434,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     public Optional<DomainDTO> obtenerDominio(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             Long domainId = getDao().obtenerDominio(cliente);
