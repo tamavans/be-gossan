@@ -16,7 +16,8 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -24,25 +25,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.app.ge.data.business.ITecnologiaGEBusiness;
-import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
-import es.gossan.kernel.app.cc.atributos.business.ICATClienteBusiness;
-import es.gossan.kernel.app.cc.atributos.business.IGRPImpresionBusiness;
-import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;
-import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
-import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
-import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.be.it.external.IExternalFunctionsBusiness;
-import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.cc.clientes.CATClienteDTO;
 import es.gossan.common.dto.app.cc.clientes.GRPImpresionDTO;
@@ -67,6 +52,22 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.cc.atributos.business.ICATClienteBusiness;
+import es.gossan.kernel.app.cc.atributos.business.IGRPImpresionBusiness;
+import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
+import es.gossan.kernel.app.ge.data.business.ITecnologiaGEBusiness;
+import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
+import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
+import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
+import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.annotation.PostConstruct;
 
 @Component("reportingBusiness")
@@ -461,7 +462,6 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
                 data.setTipo(dto.getTipo());
                 InformesREDTO informe = informesREBusiness.findById(new InformesREDTO(dto.getName(), null));
                 if (informe != null) {
-                    dto.setJasper(StringUtils.contains(informe.getInforme(), "jasperReport"));
                     data.setFieldItem(ReportingParserFacade.instance
                             .getParser(new ByteArrayInputStream(informe.getInforme().getBytes(StandardCharsets.UTF_8)), contextApp.getRequestLocale())
                             .parserData());
