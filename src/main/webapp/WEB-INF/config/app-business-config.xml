@@ -143,7 +143,7 @@
     
     <bean id="codigoPostalGEBusiness" 
     	  class="es.gossan.kernel.app.ge.direccion.business.CodigoPostalGEBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
@@ -152,7 +152,7 @@
     
     <bean id="localidadGEBusiness" 
     	  class="es.gossan.kernel.app.ge.direccion.business.LocalidadGEBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao"            
@@ -306,7 +306,7 @@
     
     <bean id="asignacionesUsuariosSPBusiness" 
     	  class="es.gossan.kernel.app.sp.data.business.AsignacionesUsuariosSPBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
@@ -333,7 +333,7 @@
     
     <bean id="bkInformesREBusiness" 
     	  class="es.gossan.kernel.app.re.informes.business.BKInformesREBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
@@ -1647,7 +1647,7 @@
     
     <bean id="felixPRBusiness" 
     	  class="es.gossan.kernel.app.pr.business.FelixPRBusiness" 
-          scope="prototype" 
+          scope="request" 
           init-method="init">
           
             <property name="dao" 
@@ -1807,7 +1807,7 @@
 
     <bean id="ivStocksCCBusiness" 
 		  class="es.gossan.kernel.app.cc.almacen.business.IVStocksCCBusiness"
-		  scope="prototype" 
+		  scope="request" 
 		  init-method="init">
 		  
             <property name="dao" 
