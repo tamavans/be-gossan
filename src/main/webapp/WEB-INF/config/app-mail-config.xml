@@ -43,7 +43,7 @@
 
 	<bean id="configMailBusiness"
 	      class="es.gossan.kernel.system.communication.mail.business.ConfigMailBusiness"
-	      scope="prototype" >
+	      scope="request" >
 	
 		<property name="paramGSBusiness"
 		          ref="paramGSBusiness" />
@@ -59,7 +59,7 @@
 
 	<bean id="mailBusiness"
 	      class="es.gossan.kernel.system.communication.mail.business.MailBusiness"
-	      scope="prototype">
+	      scope="request">
 	
 		<property name="configMailBusiness"
 		          ref="configMailBusiness" />

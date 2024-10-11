@@ -10,9 +10,9 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 public class AuthenticationTasksFilter extends OncePerRequestFilter {
 
-    private AntPathRequestMatcher antMatcher = new AntPathRequestMatcher(BEURI.API + BEURI.TASKS.BASE + "/**");
+    private AntPathRequestMatcher antMatcher = new AntPathRequestMatcher(BEURI.API + BEURI.TASKS.BASE + "/*/**");
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

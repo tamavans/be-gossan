@@ -25,7 +25,7 @@ public class SpringTasksSecureConfig {
     @Bean
     protected SecurityFilterChain pushUrlSecurityFilterChain(HttpSecurity http) throws Exception {
 
-        return http.securityMatcher(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.TASKS.BASE + "/**"))
+        return http.securityMatcher(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.TASKS.BASE + "/*/**"))
 
                 // CORS
                 .cors(AbstractHttpConfigurer::disable)
@@ -41,7 +41,7 @@ public class SpringTasksSecureConfig {
 
                 // Authorization
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.TASKS.BASE + "/**")).authenticated())
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.TASKS.BASE + "/*/**")).authenticated())
 
                 // Filtro personalizado
                 .addFilterBefore(authenticationTasksFilter(), UsernamePasswordAuthenticationFilter.class)

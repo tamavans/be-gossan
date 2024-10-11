@@ -45,6 +45,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.excel.exception.ExcelException;
+import es.gossan.kernel.app.ge.query.business.QueryExecute;
 import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
