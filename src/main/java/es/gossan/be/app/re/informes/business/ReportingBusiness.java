@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
+import javax.annotation.Nullable;
 import javax.sql.DataSource;
 
 import org.apache.commons.lang3.StringUtils;
@@ -451,7 +452,22 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
         return query;
     }
 
+    /**
+     * Genera un informe basado en el objeto ReportingDTO proporcionado.
+     *
+     * @param dto
+     *            <p>
+     *            Propiedades necesarias:
+     *            <ul>
+     *            <li>name (obligatorio)</li>
+     *            <li>tipo (obligatorio)</li>
+     *            <li>fieldItem</li>
+     *            </ul>
+     *            </p>
+     * @return Un objeto StreamDTO que representa el flujo del informe generado, o null si no se puede generar el informe.
+     */
     @Override
+    @Nullable
     public StreamDTO generarInforme(ReportingDTO dto) throws BusinessException, RuleException, ApiException {
         StreamDTO stream = null;
         ReportingDTO data = null;
@@ -471,7 +487,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
                         for (FieldItemDTO item : data.getFieldItem()) {
 
                             if (item.isSubreport()) {
-                                logger.info("###> CARGANDO SUBINFORME " + item.getValue());
+                                logger.info("###> CARGANDO SUBINFORME {}", item.getValue());
                                 infoFiltro.setFichero(item.getValue());
                                 infovalue = informesREBusiness.findById(infoFiltro);
                                 if (infovalue == null || infovalue.getInforme() == null) {
