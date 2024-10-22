@@ -1817,4 +1817,14 @@
             <property name="ivStocksAtributosCCBusiness" 
 		  			  ref="ivStocksAtributosCCBusiness"/>
     </bean>
+    
+    <bean id="ivOrdenListaCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.almacen.business.IVOrdenListaCCBusiness" 
+          scope="request" 
+          init-method="init">
+            <property name="dao" 
+            		  ref="ivOrdenListaCCDAO" />
+            <property name="ivStocksCCBusiness" 
+            		  ref="ivStocksCCBusiness" />
+    </bean>
 </beans>

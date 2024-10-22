@@ -3,7 +3,6 @@ package es.gossan.be.error.management;
 import es.gossan.be.app.bi.facturacion.business.FacturaBIBusiness;
 import es.gossan.be.app.cc.abonados.business.AbonadoArticuloCCBusiness;
 import es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness;
-import es.gossan.be.app.cc.almacen.business.IVOrdenListaCCBusiness;
 import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
 import es.gossan.be.app.cc.clientes.business.ClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
@@ -35,10 +34,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link IVStocksAtributosCCBusiness}
     // */
     // CLASS_0003("0003", IVStocksAtributosCCBusiness.class.getName()),
-    /**
-     * Class: {@link IVOrdenListaCCBusiness}
-     */
-    CLASS_0004("0004", IVOrdenListaCCBusiness.class.getName()),
+    // /**
+    // * Class: {@link IVOrdenListaCCBusiness}
+    // */
+    // CLASS_0004("0004", IVOrdenListaCCBusiness.class.getName()),
     /**
      * Class: {@link ClienteCCBusiness}
      */
