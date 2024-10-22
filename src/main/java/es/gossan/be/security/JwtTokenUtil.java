@@ -102,8 +102,14 @@ public class JwtTokenUtil implements Serializable {
     public String refreshToken(String token) {
         String refreshedToken;
         try {
-            final Claims claims = getClaimsFromToken(token);
+            Claims oldClaims = getClaimsFromToken(token); // No es posible modificar Claims es inmutable.
+
+            Map<String, Object> claims = new HashMap<>();
+
+            claims.put(Constantes.Securty.Jwt.CLAIM_KEY_USERNAME, oldClaims.get(Constantes.Securty.Jwt.CLAIM_KEY_USERNAME));
+            claims.put(Constantes.Securty.Jwt.CLAIM_KEY_PROFILE, oldClaims.get(Constantes.Securty.Jwt.CLAIM_KEY_PROFILE));
             claims.put(Constantes.Securty.Jwt.CLAIM_KEY_CREATED, new Date());
+
             refreshedToken = doGenerateToken(claims);
         } catch (Exception e) {
             refreshedToken = null;
