@@ -2,149 +2,128 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
 import es.gossan.be.app.cc.abonados.business.IAbonadoArticuloCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.utils.BEURI;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CC.CONTROLLER_CC_ABONADOARTICULO)
-public class ControllerCCAbonadoArticulo {
+public class ControllerCCAbonadoArticulo extends BasicController<AbonadoArticuloCCDTO, AbonadoArticuloCCMapper, IAbonadoArticuloCCBusiness> {
 
     private Logger logger = LoggerFactory.getLogger(ControllerCCAbonadoArticulo.class);
 
+    @Override
     @Autowired
-    private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
-
-    @GetMapping(path = "/")
-    public List<AbonadoArticuloCCDTO> obtenerTodos() {
-
-        List<AbonadoArticuloCCDTO> list = null;
-        try {
-            list = abonadoArticuloCCBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        return list;
+    public void setBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
+        super.setBusiness(abonadoArticuloCCBusiness);
     }
+
+    @Override
+    protected AbonadoArticuloCCDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public AbonadoArticuloCCDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    // create
+
+    // update
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public AbonadoArticuloCCDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Ignores ===
 
     @GetMapping(path = "/{codAbonado}/{codArticulo}/{codSec}")
-    public AbonadoArticuloCCDTO obtenerPorID(@PathVariable Long codAbonado, @PathVariable Long codArticulo, @PathVariable Long codSec) {
+    public AbonadoArticuloCCDTO obtenerPorCodAbonadoCodArticuloCodSec(@PathVariable Long codAbonado, @PathVariable Long codArticulo,
+            @PathVariable Long codSec) {
         try {
-            return abonadoArticuloCCBusiness.findById(new AbonadoArticuloCCDTO(codAbonado, codArticulo, codSec));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
+            return getBusiness().findById(new AbonadoArticuloCCDTO(codAbonado, codArticulo, codSec));
+        } catch (Exception e) {
+            managerException(e);
 
-    @PostMapping(path = "/search")
-    public List<AbonadoArticuloCCDTO> search(@RequestBody AbonadoArticuloCCDTO dto) {
-        try {
-            return abonadoArticuloCCBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @PostMapping(path = "/")
-    public AbonadoArticuloCCDTO create(@RequestBody AbonadoArticuloCCDTO newParam) {
-        try {
-            return abonadoArticuloCCBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @PutMapping(path = "/")
-    public AbonadoArticuloCCDTO update(@RequestBody AbonadoArticuloCCDTO modifyParam) {
-
-        try {
-            return abonadoArticuloCCBusiness.modify(modifyParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            throw new IllegalStateException();
         }
     }
 
     @DeleteMapping(path = "/{codAbonado}/{codArticulo}/{codSec}")
-    public void delete(@PathVariable long codAbonado, @PathVariable long codArticulo, @PathVariable long codSec) {
+    public void deleteCodAbonadoCodArticuloCodSec(@PathVariable long codAbonado, @PathVariable long codArticulo, @PathVariable long codSec) {
         try {
-            abonadoArticuloCCBusiness.delete(new AbonadoArticuloCCDTO(codAbonado, codArticulo, codSec));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().delete(new AbonadoArticuloCCDTO(codAbonado, codArticulo, codSec));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/obtenerMacClientes/{codCliente}")
     public List<AbonadoArticuloCCDTO> obtenerMacClientes(@PathVariable long codCliente) {
-
-        List<AbonadoArticuloCCDTO> list = null;
         try {
             AbonadoArticuloCCDTO dto = new AbonadoArticuloCCDTO();
             dto.setAbonado(new AbonadosCCDTO());
             dto.getAbonado().setCliente(new ClienteCCDTO(codCliente));
-            list = abonadoArticuloCCBusiness.obtenerMacClientes(dto);
+            return getBusiness().obtenerMacClientes(dto);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
-        return list;
     }
 
     @PostMapping(path = "/obtenerArticulosInstalados")
     public List<AbonadoArticuloCCDTO> obtenerArticulosInstalados(@RequestBody AbonadoArticuloCCDTO dto) {
         try {
-            return abonadoArticuloCCBusiness.obtenerArticulosInstalados(dto);
+            return getBusiness().obtenerArticulosInstalados(dto);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

@@ -2,20 +2,19 @@ package es.gossan.be.app.co.cobros.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.BadRequestException;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.co.cajas.ArqueosCODTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.co.cajas.business.IArqueosCOBusiness;
@@ -38,7 +37,7 @@ public class ControllerCOArqueos extends BasicController<ArqueosCODTO, ArqueosCO
 
     @Override
     protected ArqueosCODTO getObjectFor(Long id) {
-        return null;
+        throw new IllegalStateException();
     }
 
     @Override
@@ -46,34 +45,43 @@ public class ControllerCOArqueos extends BasicController<ArqueosCODTO, ArqueosCO
         return logger;
     }
 
-    // TO-DO: NO EXTENDER CONTROLADOR E IMPLEMENTAR SOLO LOS MÉTODOS NECESARIOS EN VEZ DE DEVOLVER ESCEPCIONES
+    // === Ignores ===
+
+    @ApiIgnore
     @Override
-    @GetMapping(path = "/")
     public List<ArqueosCODTO> obtenerTodos() {
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
     @Override
-    @GetMapping(path = "/{id}")
     public ArqueosCODTO obtenerPorID(@PathVariable Long id) {
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
     @Override
-    @PostMapping(path = "/search")
     public List<ArqueosCODTO> search(@RequestBody ArqueosCODTO dto) {
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
     }
 
+    // create
+
+    @ApiIgnore
     @Override
-    @PutMapping(path = "/")
     public ArqueosCODTO update(@RequestBody ArqueosCODTO modifyParam) {
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
     @Override
-    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public ArqueosCODTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
     }
 }

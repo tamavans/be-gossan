@@ -2,99 +2,102 @@ package es.gossan.be.app.mk.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.mk.business.ICuadrantesDescuentoMKBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.mk.business.ICuadrantesDescuentoMKBusiness;
+import es.gossan.kernel.app.mk.mapper.CuadrantesDescuentoMKMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.MK.CONTROLLER_MK_CUADRANTE_DESCUENTO)
-public class ControllerMKCuadranteDescuento {
+public class ControllerMKCuadranteDescuento
+        extends BasicController<CuadrantesDescuentoMKDTO, CuadrantesDescuentoMKMapper, ICuadrantesDescuentoMKBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerMKCuadranteDescuento.class);
 
+    @Override
     @Autowired
-    ICuadrantesDescuentoMKBusiness cuadrantesDescuentoMKBusiness;
-
-    @PostMapping(path = "/search")
-    public List<CuadrantesDescuentoMKDTO> search(@RequestBody CuadrantesDescuentoMKDTO dto) {
-        try {
-            return cuadrantesDescuentoMKBusiness.find(dto);
-        } catch (RuleException re) {
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    public void setBusiness(ICuadrantesDescuentoMKBusiness cuadrantesDescuentoMKBusiness) {
+        super.setBusiness(cuadrantesDescuentoMKBusiness);
     }
 
-    @PostMapping(path = "/")
-    public CuadrantesDescuentoMKDTO create(@RequestBody CuadrantesDescuentoMKDTO newParam) {
-        try {
-            return cuadrantesDescuentoMKBusiness.create(newParam);
-        } catch (RuleException re) {
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected CuadrantesDescuentoMKDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
     }
 
-    @PutMapping(path = "/")
-    public CuadrantesDescuentoMKDTO update(@RequestBody CuadrantesDescuentoMKDTO modifyParam) {
-
-        try {
-            return cuadrantesDescuentoMKBusiness.modify(modifyParam);
-        } catch (RuleException re) {
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected Logger getLogger() {
+        return logger;
     }
+
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<CuadrantesDescuentoMKDTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public CuadrantesDescuentoMKDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    // create
+
+    // update
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public CuadrantesDescuentoMKDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @GetMapping(path = "/obtenerPaqueteCuadrante/{id}")
     public List<String> obtenerPaqueteCuadrante(@PathVariable Long id) {
         try {
+            return getBusiness().obtenerPaqueteCuadrante(new CuadrantesDescuentoMKDTO(id));
+        } catch (Exception e) {
+            managerException(e);
 
-            return this.cuadrantesDescuentoMKBusiness.obtenerPaqueteCuadrante(new CuadrantesDescuentoMKDTO(id));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/obtenerAgrupacionCuadrante/{id}")
     public List<String> obtenerAgrupacionCuadrante(@PathVariable Long id) {
         try {
-            return this.cuadrantesDescuentoMKBusiness.obtenerAgrupacionCuadrante(new CuadrantesDescuentoMKDTO(id));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().obtenerAgrupacionCuadrante(new CuadrantesDescuentoMKDTO(id));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -103,10 +106,11 @@ public class ControllerMKCuadranteDescuento {
         try {
             CuadrantesDescuentoMKDTO filtro = new CuadrantesDescuentoMKDTO(id);
             filtro.setCodAgrupacion(codAgrupacion);
-            return this.cuadrantesDescuentoMKBusiness.obtenerAgrupacionCuadrante(filtro);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().obtenerAgrupacionCuadrante(filtro);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

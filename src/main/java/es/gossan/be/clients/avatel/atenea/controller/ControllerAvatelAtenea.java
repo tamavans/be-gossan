@@ -1,7 +1,8 @@
 package es.gossan.be.clients.avatel.atenea.controller;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,13 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.clients.avatel.atenea.business.AvatelAteneaBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.PhoneTransactionInfo;
-import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.ApiException;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -29,51 +27,43 @@ public class ControllerAvatelAtenea {
     private static final Logger logger = LoggerFactory.getLogger(ControllerAvatelAtenea.class);
 
     @Autowired
-    private ContextApp contextApp;
-    @Autowired
     private AvatelAteneaBusiness avatelAteneaBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     @PostMapping(path = "/subscriber-confirm")
     public void subscriberConfirm(@RequestBody PhoneTransactionInfo phoneTransaction) {
-        if (phoneTransaction.getCustomerId() == null || StringUtils.isBlank(phoneTransaction.getMsisdn())
-                || StringUtils.isBlank(phoneTransaction.getTransactionId()) || phoneTransaction.getOperationDate() == null)
-            throw new UnprocessableEntity("Faltan datos");
-        logger.info(phoneTransactionToString(phoneTransaction));
         try {
+            if (phoneTransaction.getCustomerId() == null || StringUtils.isBlank(phoneTransaction.getMsisdn())
+                    || StringUtils.isBlank(phoneTransaction.getTransactionId()) || phoneTransaction.getOperationDate() == null)
+                throw new ApiException("Faltan datos");
+
+            if (logger.isInfoEnabled())
+                logger.info(phoneTransactionToString(phoneTransaction));
+
             avatelAteneaBusiness.subscriberConfirm(phoneTransaction);
-        } catch (RuleException re) {
-            GosUserDTO user = contextApp.getUser();
-            if (user != null) {
-                logger.warn(String.format("User: %s PF: %s", user.getUsername(), user.getConnectionProfile().name()));
-            }
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
     @PostMapping(path = "/subscriber-dismiss")
     public void subscriberDismiss(@RequestBody PhoneTransactionInfo phoneTransaction) {
-        if (phoneTransaction.getCustomerId() == null || StringUtils.isBlank(phoneTransaction.getMsisdn())
-                || phoneTransaction.getOperationDate() == null)
-            throw new UnprocessableEntity("Faltan datos");
-
-        logger.info(phoneTransactionToString(phoneTransaction));
-
         try {
+            if (phoneTransaction.getCustomerId() == null || StringUtils.isBlank(phoneTransaction.getMsisdn())
+                    || phoneTransaction.getOperationDate() == null)
+                throw new ApiException("Faltan datos");
+
+            if (logger.isInfoEnabled())
+                logger.info(phoneTransactionToString(phoneTransaction));
+
             avatelAteneaBusiness.subscriberDismiss(phoneTransaction);
-        } catch (RuleException re) {
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 

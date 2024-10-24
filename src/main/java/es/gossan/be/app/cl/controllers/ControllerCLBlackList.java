@@ -2,7 +2,8 @@ package es.gossan.be.app.cl.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.BlackListCLDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.cl.business.IBlackListCLBusiness;
@@ -45,8 +45,9 @@ public class ControllerCLBlackList extends BasicController<BlackListCLDTO, Black
         try {
             return getBusiness().findOR(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

@@ -4,7 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,16 +17,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
-import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.core.exceptions.http.NotFoundRequestException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.re.informes.InformesREDTO;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
 
 @RestController
 @Scope("prototype")
@@ -38,47 +37,39 @@ public class ControllerREReporting {
     private IReportingBusiness reportingBusiness;
     @Autowired
     private IInformesREBusiness informesREBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @GetMapping(path = "/obtenerParametros/{informe}/")
     public ReportingDTO obtenerParametros(@PathVariable String informe) {
-        ReportingDTO dto = new ReportingDTO();
-        dto.setName(informe);
-        InformesREDTO infoDTO = null;
         try {
-            infoDTO = informesREBusiness.findById(new InformesREDTO(informe, null));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        if (infoDTO != null) {
+            InformesREDTO infoDTO = informesREBusiness.findById(new InformesREDTO(informe, null));
+
+            if (infoDTO == null)
+                throw new ApiException(String.format("El informe %s no existe", informe));
+
+            ReportingDTO dto = new ReportingDTO();
+            dto.setName(informe);
             dto.setIstream(new ByteArrayInputStream(infoDTO.getInforme().getBytes(StandardCharsets.UTF_8)));
-            try {
-                dto = reportingBusiness.obtenerParametros(dto);
 
-                // El parámetro DOMINIO se devuelve
-                int index = 0;
-                while (index < dto.getFieldItem().size()) {
-                    if (StringUtils.equalsIgnoreCase(ReportingBusiness.PARAMETRO_DOMINIO, dto.getFieldItem().get(index).getName())) {
-                        dto.getFieldItem().remove(index);
-                        index = dto.getFieldItem().size();
-                    } else {
-                        index++;
-                    }
+            dto = reportingBusiness.obtenerParametros(dto);
+
+            // El parámetro DOMINIO se devuelve
+            int index = 0;
+            while (index < dto.getFieldItem().size()) {
+                if (StringUtils.equalsIgnoreCase(ReportingBusiness.PARAMETRO_DOMINIO, dto.getFieldItem().get(index).getName())) {
+                    dto.getFieldItem().remove(index);
+                    index = dto.getFieldItem().size();
+                } else {
+                    index++;
                 }
-
-                return dto;
-            } catch (ApiException ae) {
-                throw new UnprocessableEntity(ae.getMessage(), ae);
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
-                throw new InternalErrorException();
             }
-        } else {
-            throw new NotFoundRequestException();
+
+            return dto;
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -86,28 +77,21 @@ public class ControllerREReporting {
     public StreamDTO generarInforme(@RequestBody ReportingDTO dto) {
         try {
             return reportingBusiness.generarInforme(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+            BasicController.managerException(e, logger, utilsMessages);
 
+            throw new IllegalStateException();
+        }
     }
 
     @GetMapping(path = "/generarRecibo/{numFactInterno}")
     public StreamDTO generarRecibo(@PathVariable Long numFactInterno) {
         try {
             return reportingBusiness.generarRecibo(numFactInterno, "");
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -115,13 +99,10 @@ public class ControllerREReporting {
     public StreamDTO generarRecibo(@PathVariable Long numFactInterno, @PathVariable String numFactura) {
         try {
             return reportingBusiness.generarRecibo(numFactInterno, numFactura);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

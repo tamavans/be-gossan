@@ -2,7 +2,8 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,39 +15,34 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.ge.data.business.IBancosGEBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.BancosGEDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.app.ge.data.business.IBancosGEBusiness;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.GE.CONTROLLER_GE_BANCOS)
-public class ControllerGEBancos {
+public class ControllerGEBancos { // No es posible heredar de BasicController, en los métodos obtenerPorID y delete el tipo de datos del parámetro es
+                                  // un String en lugar de un Long.
 
     private static Logger logger = LoggerFactory.getLogger(ControllerGEBancos.class);
 
     @Autowired
     private IBancosGEBusiness bancosGEBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     @GetMapping(path = "/")
     public List<BancosGEDTO> obtenerTodos() {
-
-        List<BancosGEDTO> list = null;
         try {
-            list = bancosGEBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return bancosGEBusiness.findAll(null);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
-        return list;
     }
 
     @GetMapping(path = "/{id}")
@@ -55,13 +51,10 @@ public class ControllerGEBancos {
             BancosGEDTO bancos = new BancosGEDTO();
             bancos.setCodBanco(id);
             return bancosGEBusiness.findById(bancos);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -69,13 +62,10 @@ public class ControllerGEBancos {
     public List<BancosGEDTO> search(@RequestBody BancosGEDTO dto) {
         try {
             return bancosGEBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -83,13 +73,10 @@ public class ControllerGEBancos {
     public BancosGEDTO create(@RequestBody BancosGEDTO newParam) {
         try {
             return bancosGEBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -97,13 +84,10 @@ public class ControllerGEBancos {
     public BancosGEDTO update(@RequestBody BancosGEDTO modifyParam) {
         try {
             return bancosGEBusiness.modify(modifyParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -113,13 +97,10 @@ public class ControllerGEBancos {
             BancosGEDTO banco = new BancosGEDTO();
             banco.setCodBanco(id);
             bancosGEBusiness.delete(banco);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

@@ -2,7 +2,8 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.cc.almacen.business.IIVCTOCCBusiness;
@@ -44,9 +44,10 @@ public class ControllerCCIVCTO extends BasicController<IVCTOCCDTO, IVCTOCCMapper
     public Integer equiposDisponibles() {
         try {
             return getBusiness().equiposDisponibles();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -54,9 +55,10 @@ public class ControllerCCIVCTO extends BasicController<IVCTOCCDTO, IVCTOCCMapper
     public List<IVCTOCCDTO> findAvailable(@PathVariable String referencia) {
         try {
             return getBusiness().findAvailable(new IVCTOCCDTO().setTxtReferenciaObj(referencia));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

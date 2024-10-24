@@ -4,7 +4,8 @@ import java.util.Base64;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +19,6 @@ import es.gossan.be.app.ge.query.business.IQueryGEBusiness;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
 import es.gossan.common.dto.app.ge.query.ResultadosQuery;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
@@ -54,13 +51,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     public ResultadosQuery executeQuery(@PathVariable Long id) {
         try {
             return getBusiness().executeQuery(id);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -68,13 +62,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     public ResultadosQuery executeQuery(@PathVariable Long id, @PathVariable Long periodo) {
         try {
             return getBusiness().executeQuery(id, periodo);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -82,13 +73,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     public ResultadosQuery executeQuery(@RequestBody List<FieldItemDTO> filtros, @PathVariable Long id) {
         try {
             return getBusiness().executeQuery(filtros, id);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -96,13 +84,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     public byte[] getExcelExecuteQuery(@RequestBody List<FieldItemDTO> filtros, @PathVariable Long id) {
         try {
             return Base64.getEncoder().encode(getBusiness().getExcelExecuteQuery(filtros, id));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -124,13 +109,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
             }
 
             return parametros;
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -138,9 +120,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     public List<String> permisosQuerys() {
         try {
             return getBusiness().permisosQuerys();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

@@ -3,87 +3,95 @@ package es.gossan.be.app.cc.controllers;
 import java.util.List;
 
 import org.apache.hc.core5.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.api.cc.almacen.IVStocksAtributosUpdateCodAbonadoDTO;
 import es.gossan.common.dto.api.cc.almacen.IVStocksAtributosUpdateTxtAtributoDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksAtributosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IIVStocksAtributosCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVStocksAtributosCCMapper;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CC.CONTROLLER_CC_IVSTOCKSATRIBUTOS)
-public class ControllerCCIVStocksAtributos {
+public class ControllerCCIVStocksAtributos extends BasicController<IVStocksAtributosCCDTO, IVStocksAtributosCCMapper, IIVStocksAtributosCCBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerCCIVStocksAtributos.class);
 
+    @Override
     @Autowired
-    private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
-
-    @ApiOperation(value = "Devuelve un listado con todas las entidades")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @GetMapping(path = "/")
-    public List<IVStocksAtributosCCDTO> obtenerTodos() {
-
-        List<IVStocksAtributosCCDTO> list = null;
-        try {
-            list = ivStocksAtributosCCBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        return list;
+    public void setBusiness(IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness) {
+        super.setBusiness(ivStocksAtributosCCBusiness);
     }
 
-    @ApiOperation(value = "Devuelve un listado de entidades según un criterio de búsqueda")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @PostMapping(path = "/search")
-    public List<IVStocksAtributosCCDTO> search(@RequestBody IVStocksAtributosCCDTO dto) {
-        try {
-            return ivStocksAtributosCCBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected IVStocksAtributosCCDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
     }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public IVStocksAtributosCCDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    @ApiIgnore
+    @Override
+    public IVStocksAtributosCCDTO create(IVStocksAtributosCCDTO newParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public IVStocksAtributosCCDTO update(IVStocksAtributosCCDTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public IVStocksAtributosCCDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @ApiOperation(value = "Devuelve una entidad correspondiente a los IDs indicados")
     @ApiResponses(value = { //
@@ -94,37 +102,33 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PatchMapping(path = "/{almacen}/{articulo}/{codSec}")
-    public List<IVStocksAtributosCCDTO> updateCodAbonado(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
-            @RequestBody IVStocksAtributosUpdateCodAbonadoDTO codAbonadoDTO) {
+    public List<IVStocksAtributosCCDTO> updateAlmacenArticuloCodSec(@PathVariable Long articulo, @PathVariable Long almacen,
+            @PathVariable Long codSec, @RequestBody IVStocksAtributosUpdateCodAbonadoDTO codAbonadoDTO) {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(almacen, articulo));
             filtro.setCodSeq(codSec);
-            return ivStocksAtributosCCBusiness.updateCodAbonado(filtro, codAbonadoDTO.getCodAbonado());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().updateCodAbonado(filtro, codAbonadoDTO.getCodAbonado());
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @PatchMapping(path = "/{almacen}/{articulo}/{codSec}/{codAtributo}")
-    public IVStocksAtributosCCDTO updateTxtAtributo(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec,
-            @PathVariable Long codAtributo, @RequestBody IVStocksAtributosUpdateTxtAtributoDTO txtAtributoDTO) {
+    public IVStocksAtributosCCDTO updateAlmacenArticuloCodSecCodAtributo(@PathVariable Long articulo, @PathVariable Long almacen,
+            @PathVariable Long codSec, @PathVariable Long codAtributo, @RequestBody IVStocksAtributosUpdateTxtAtributoDTO txtAtributoDTO) {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(almacen, articulo));
             filtro.setCodSeq(codSec);
             filtro.setCodAtributo(codAtributo);
-            return ivStocksAtributosCCBusiness.updateTxtAtributo(filtro, txtAtributoDTO.getTxtAtributo());
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().updateTxtAtributo(filtro, txtAtributoDTO.getTxtAtributo());
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -137,23 +141,20 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @DeleteMapping(path = "/{almacen}/{articulo}/{codSec}")
-    public void delete(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec) {
+    public void deleteAlmacenArticuloCodSec(@PathVariable Long articulo, @PathVariable Long almacen, @PathVariable Long codSec) {
         try {
             IVStocksAtributosCCDTO dto = new IVStocksAtributosCCDTO();
             dto.setStock(new IVStocksCCDTO(almacen, articulo));
             dto.setCodSeq(codSec);
-            ivStocksAtributosCCBusiness.delete(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().delete(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
-    @ApiOperation(value = "Elimina la entidad correspondiente al ID indicado")
+    @ApiOperation(value = "Actualiza una entidad", notes = "Actualizará la entidad completa, por lo que requiere de todos los campos obligatorios")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
@@ -163,14 +164,12 @@ public class ControllerCCIVStocksAtributos {
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PutMapping(path = "/modifyAll")
     public void modifyAll(@RequestBody List<IVStocksAtributosCCDTO> list) {
-
         try {
-            ivStocksAtributosCCBusiness.modifyAll(list);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().modifyAll(list);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -179,14 +178,11 @@ public class ControllerCCIVStocksAtributos {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
-            return ivStocksAtributosCCBusiness.findByArticulo(filtro);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().findByArticulo(filtro);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -195,12 +191,11 @@ public class ControllerCCIVStocksAtributos {
         try {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
-            return ivStocksAtributosCCBusiness.obtenerTelefonos(filtro);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().obtenerTelefonos(filtro);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -210,12 +205,11 @@ public class ControllerCCIVStocksAtributos {
             IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
             filtro.setStock(new IVStocksCCDTO(null, codArticulo));
             filtro.setCodAbonado(codAbonado);
-            return ivStocksAtributosCCBusiness.obtenerTelefonos(filtro);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().obtenerTelefonos(filtro);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

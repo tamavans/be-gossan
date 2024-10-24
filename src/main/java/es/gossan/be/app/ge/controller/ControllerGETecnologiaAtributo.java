@@ -2,13 +2,11 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,36 +40,41 @@ public class ControllerGETecnologiaAtributo
         return new TecnologiaAtributoGEDTO(id, null); // delete by tecnología
     }
 
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
     @ApiIgnore
     @Override
-    @GetMapping(path = "/")
     public List<TecnologiaAtributoGEDTO> obtenerTodos() {
         throw new ServiceUnavailableException();
     }
 
     @ApiIgnore
     @Override
-    @GetMapping(path = "/{id}")
     public TecnologiaAtributoGEDTO obtenerPorID(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
+    // search
+
+    // create
+
     @ApiIgnore
     @Override
-    @PutMapping(path = "/")
     public TecnologiaAtributoGEDTO update(@RequestBody TecnologiaAtributoGEDTO modifyParam) {
         throw new ServiceUnavailableException();
     }
 
+    // delete
+
     @ApiIgnore
     @Override
-    @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
     public TecnologiaAtributoGEDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
         throw new ServiceUnavailableException();
     }
 
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
 }

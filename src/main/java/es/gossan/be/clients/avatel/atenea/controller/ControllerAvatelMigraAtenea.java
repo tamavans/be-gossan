@@ -1,6 +1,7 @@
 package es.gossan.be.clients.avatel.atenea.controller;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,14 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.clients.avatel.atenea.business.AvatelAteneaMigrationBusiness;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationService;
 import es.gossan.be.clients.avatel.atenea.dto.MigrationSubscriber;
-import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.kernel.security.dto.GosUserDTO;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -32,31 +28,19 @@ public class ControllerAvatelMigraAtenea {
     @Autowired
     private AvatelAteneaMigrationBusiness avatelAteneaMigrationBusiness;
     @Autowired
-    private ContextApp contextApp;
+    protected IUtilsMessages utilsMessages;
 
     @PostMapping(path = "/subscriber-migra")
     public void subscriberMigra(@RequestBody MigrationSubscriber migrationSubscriber) {
-        logger.info(migrationSubscriberToString(migrationSubscriber));
+        if (logger.isInfoEnabled())
+            logger.info(migrationSubscriberToString(migrationSubscriber));
 
         try {
             avatelAteneaMigrationBusiness.packageChange(migrationSubscriber);
-        } catch (RuleException re) {
-            writeUserInLog();
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (BusinessException ex) {
-            writeUserInLog();
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        }
-    }
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
 
-    private void writeUserInLog() {
-        GosUserDTO user = contextApp.getUser();
-        if (user != null) {
-            logger.warn(String.format("User: %s PF: %s", user.getUsername(), user.getConnectionProfile().name()));
+            throw new IllegalStateException();
         }
     }
 

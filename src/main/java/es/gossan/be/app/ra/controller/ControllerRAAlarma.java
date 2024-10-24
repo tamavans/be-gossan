@@ -2,7 +2,8 @@ package es.gossan.be.app.ra.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.utils.BEURI;
@@ -49,9 +49,10 @@ public class ControllerRAAlarma extends BasicController<AlarmasRADTO, AlarmasRAM
             AlarmasRADTO dto = new AlarmasRADTO();
             dto.setCliente(new ClienteCCDTO(codCliente));
             return getBusiness().obtenerAlarmasSMS(dto);
-        } catch (Exception be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -59,9 +60,10 @@ public class ControllerRAAlarma extends BasicController<AlarmasRADTO, AlarmasRAM
     public List<AlarmasRADTO> obtenerAvisosPendientes() {
         try {
             return getBusiness().obtenerAvisosPendientes();
-        } catch (Exception be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -70,8 +72,9 @@ public class ControllerRAAlarma extends BasicController<AlarmasRADTO, AlarmasRAM
         try {
             getBusiness().updateProcesoEnvioAlarmaCliente(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

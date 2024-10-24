@@ -13,16 +13,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.StatusMessageMQ;
 import es.gossan.common.utils.BEURI;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.common.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
@@ -32,7 +30,9 @@ public class ControllerPushParlem {
     private static final Logger logger = LoggerFactory.getLogger(ControllerPushParlem.class);
 
     @Autowired
-    IMessageMQBusiness messageMQBusiness;
+    private IMessageMQBusiness messageMQBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @PostMapping(value = "/bbs-notifications", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public void bbsNotifications(@RequestBody MultiValueMap<String, String> requestBody) {
@@ -48,13 +48,10 @@ public class ControllerPushParlem {
             message.setStatus(StatusMessageMQ.NO_READ);
 
             messageMQBusiness.create(message);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

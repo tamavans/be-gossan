@@ -4,7 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,56 +15,99 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
 import es.gossan.be.app.ra.alarmas.legacy.LlamadasLegRABusiness;
-import es.gossan.kernel.app.ra.llamadas.business.ILlamadaRABusiness;
-import es.gossan.kernel.app.ra.llamadas.business.ITipLlamadaRABusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
 import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.llamadas.business.ILlamadaRABusiness;
+import es.gossan.kernel.app.ra.llamadas.business.ITipLlamadaRABusiness;
+import es.gossan.kernel.app.ra.llamadas.mapper.LlamadaRAMapper;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.RA.CONTROLLER_RA_LLAMADAS)
-public class ControllerRALlamadas {
+public class ControllerRALlamadas extends BasicController<LlamadaRADTO, LlamadaRAMapper, ILlamadaRABusiness> {
 
     private Logger logger = LoggerFactory.getLogger(ControllerRALlamadas.class);
 
+    @Override
+    @Autowired
+    public void setBusiness(ILlamadaRABusiness llamadaRABusiness) {
+        super.setBusiness(llamadaRABusiness);
+    }
+
+    @Override
+    protected LlamadaRADTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
     @Autowired
     private ITipLlamadaRABusiness tipLlamadaRABusiness;
-
     @Autowired
     private LlamadasLegRABusiness llamadasLegRABusiness;
-    @Autowired
-    private ILlamadaRABusiness llamadaRABusiness;
 
-    @PostMapping(path = "/search")
-    public List<LlamadaRADTO> search(@RequestBody LlamadaRADTO dto) {
-        try {
-            return llamadaRABusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<LlamadaRADTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
     }
+
+    @ApiIgnore
+    @Override
+    public LlamadaRADTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    @ApiIgnore
+    @Override
+    public LlamadaRADTO create(LlamadaRADTO newParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public LlamadaRADTO update(LlamadaRADTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public LlamadaRADTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @PostMapping(path = "/search-omv")
     public List<LlamadaRADTO> searchOMV(@RequestBody LlamadaRADTO dto) {
         try {
-            return llamadaRABusiness.findOMV(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
+            return getBusiness().findOMV(dto);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -75,14 +119,11 @@ public class ControllerRALlamadas {
             dto.setCodAbonado(codAbonado);
             dto.setCodCliente(codCliente);
             dto.setCodPeriodo(codPeriodo);
-            return llamadaRABusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
+            return getBusiness().find(dto);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -90,7 +131,6 @@ public class ControllerRALlamadas {
     public List<LlamadaRADTO> legacyClienteAbonado(@PathVariable Long codCliente, @PathVariable Long codAbonado, @PathVariable Long codPeriodo) {
         List<LlamadaRADTO> list = null;
         try {
-
             LlamadaRADTO filtro = new LlamadaRADTO();
             filtro.setCodPeriodo(codPeriodo);
             filtro.setCodCliente(codCliente);
@@ -117,11 +157,10 @@ public class ControllerRALlamadas {
                 }
             }
             return list;
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -132,31 +171,32 @@ public class ControllerRALlamadas {
             filtro.setCodPeriodo(codPeriodo);
             filtro.setCodCliente(codCliente);
             return llamadasLegRABusiness.obtenerLlamadas(filtro);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/num-llamadas-por-carrier-mes-curso")
     public List<LlamadaRADTO> numLlamadasPorCarrierMesCurso() throws BusinessException {
         try {
-            return llamadaRABusiness.numLlamadasPorCarrierMesCurso();
-        } catch (Exception be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
+            return getBusiness().numLlamadasPorCarrierMesCurso();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/num-llamadas-por-carrier-mes-anterior")
     public List<LlamadaRADTO> minNumLlamadasPorCarrierMesAnterior() throws BusinessException {
         try {
-            return llamadaRABusiness.minNumLlamadasPorCarrierMesAnterior();
-        } catch (Exception be) {
-            logger.error(be.getMessage(), be);
-            throw new InternalErrorException();
+            return getBusiness().minNumLlamadasPorCarrierMesAnterior();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

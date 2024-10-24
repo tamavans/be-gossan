@@ -2,125 +2,122 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.cc.almacen.business.IIVCTOAbonadoCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.almacen.IVCTOAbonadoCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVCTOCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IIVCTOAbonadoCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVCTOAbonadoCCMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CC.CONTROLLER_CC_IVCTOABONADO)
-public class ControllerCCIVCTOAbonado {
+public class ControllerCCIVCTOAbonado extends BasicController<IVCTOAbonadoCCDTO, IVCTOAbonadoCCMapper, IIVCTOAbonadoCCBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerCCIVCTOAbonado.class);
 
+    @Override
     @Autowired
-    private IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness;
+    public void setBusiness(IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness) {
+        super.setBusiness(ivCTOAbonadoCCBusiness);
+    }
+
+    @Override
+    protected IVCTOAbonadoCCDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<IVCTOAbonadoCCDTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public IVCTOAbonadoCCDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    // create
+
+    // update
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public IVCTOAbonadoCCDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @GetMapping(path = "/{cto}/{puerto}")
-    public IVCTOAbonadoCCDTO obtenerPorID(@PathVariable Long cto, @PathVariable Integer puerto) {
+    public IVCTOAbonadoCCDTO obtenerPorCtoPuerto(@PathVariable Long cto, @PathVariable Integer puerto) {
         try {
             IVCTOAbonadoCCDTO dto = new IVCTOAbonadoCCDTO();
             dto.setCto(new IVCTOCCDTO(cto));
             dto.setPuerto(puerto);
-            return ivCTOAbonadoCCBusiness.findById(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
+            return getBusiness().findById(dto);
+        } catch (Exception e) {
+            managerException(e);
 
-    @PostMapping(path = "/search")
-    public List<IVCTOAbonadoCCDTO> search(@RequestBody IVCTOAbonadoCCDTO dto) {
-        try {
-            return ivCTOAbonadoCCBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @PostMapping(path = "/")
-    public IVCTOAbonadoCCDTO create(@RequestBody IVCTOAbonadoCCDTO newParam) {
-        try {
-            return ivCTOAbonadoCCBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            throw new IllegalStateException();
         }
     }
 
     @PostMapping(path = "/saveAll")
-    public void create(@RequestBody List<IVCTOAbonadoCCDTO> newParam) {
+    public void createAll(@RequestBody List<IVCTOAbonadoCCDTO> newParam) {
         try {
-            ivCTOAbonadoCCBusiness.saveAll(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
+            getBusiness().saveAll(newParam);
+        } catch (Exception e) {
+            managerException(e);
 
-    @PutMapping(path = "/")
-    public IVCTOAbonadoCCDTO update(@RequestBody IVCTOAbonadoCCDTO modifyParam) {
-
-        try {
-            return ivCTOAbonadoCCBusiness.modify(modifyParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            throw new IllegalStateException();
         }
     }
 
     @DeleteMapping(path = "/{cto}/{puerto}")
-    public void delete(@PathVariable Long cto, @PathVariable Integer puerto) {
+    public void deleteCtoPuerto(@PathVariable Long cto, @PathVariable Integer puerto) {
         try {
             IVCTOAbonadoCCDTO dto = new IVCTOAbonadoCCDTO();
             dto.setCto(new IVCTOCCDTO(cto));
             dto.setPuerto(puerto);
-            ivCTOAbonadoCCBusiness.delete(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().delete(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

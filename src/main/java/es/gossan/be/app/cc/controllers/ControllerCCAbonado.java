@@ -6,7 +6,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,13 +24,7 @@ import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
@@ -40,6 +35,10 @@ import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 import io.swagger.annotations.ApiOperation;
 
 @RestController
@@ -76,13 +75,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public AbonadosCCDTO obtenerPorID(@PathVariable Long id, @PathVariable Long codSec) {
         try {
             return getBusiness().findById(new AbonadosCCDTO(id).addCodSec(codSec));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -90,13 +86,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void desinstalar(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().desinstalar(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -104,13 +97,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void instalar(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().instalar(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -118,13 +108,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void bajaAbonado(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().bajaAbonado(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -160,13 +147,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
                         abonadoArticuloCCBusiness.modify(abonadoArticuloLoop);
                 }
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -174,9 +158,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void actualizarAboandoIPTV(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().actualizarAboandoIPTV(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -207,13 +192,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
                     abonadoArticuloCCBusiness.create(abonadoArticuloLoop);
                 }
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -221,13 +203,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void anularBajaAbonado(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().anularBajaAbonado(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -235,13 +214,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void rehabilitarAbonado(@RequestBody AbonadosCCDTO dto) {
         try {
             getBusiness().rehabilitarAbonado(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -249,43 +225,34 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void cambiarAbonadoCliente(@RequestBody AbonadosCCDTO dto) {
         try {
             cambiaAbonadosCCBusiness.cambiarAbonadoCliente(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @PostMapping(path = "/cambiarAbonadoClienteMultiple")
     public void cambiarAbonadoCliente(@RequestBody List<AbonadosCCDTO> listaCambios) {
-
-        if (listaCambios != null && !listaCambios.isEmpty()) {
-
-            try {
+        try {
+            if (listaCambios != null && !listaCambios.isEmpty()) {
                 cambiaAbonadosCCBusiness.cambiarAbonadoCliente(listaCambios);
-            } catch (RuleException re) {
-                throw new UnprocessableEntity(re.getMessage());
-            } catch (ApiException ae) {
-                throw new UnprocessableEntity(ae.getMessage(), ae);
-            } catch (Exception ex) {
-                logger.error(ex.getMessage(), ex);
-                throw new InternalErrorException();
             }
+        } catch (Exception e) {
+            managerException(e);
 
+            throw new IllegalStateException();
         }
-
     }
 
     @PostMapping(path = "/costeTotalPaqueteContratado")
     public Double costeTotalPaqueteContratado(@RequestBody AbonadosCCDTO dto) {
         try {
             return getBusiness().costeTotalPaqueteContratado(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -293,9 +260,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Double costeTotalPaqueteContratado(@RequestBody AbonadosCCDTO dto, @PathVariable int consulta) {
         try {
             return getBusiness().costeTotalPaqueteContratado(dto, CosteTotalPaqueteContratadoConsultaEnum.fromValue(consulta));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -313,11 +281,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             if (codAbonado != null)
                 dto.setId(codAbonado);
             return getBusiness().existeTxtTerminal(dto);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -325,9 +292,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Long consultaSecEnBIAbonado(@PathVariable long codAbonado) {
         try {
             return getBusiness().consultaSecEnBIAbonado(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -335,9 +303,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Date obtenerFecDesdeInicial(@PathVariable long codAbonado) {
         try {
             return getBusiness().obtenerFecDesdeInicial(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -347,9 +316,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             AbonadosCCDTO dto = new AbonadosCCDTO(codAbonado);
             dto.setFecBaja(new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecbaja));
             return getBusiness().consultaAbonadoVigenteFecBaja(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -359,15 +329,22 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             AbonadosCCDTO dto = new AbonadosCCDTO(codAbonado);
             dto.setFecBaja(new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecbaja));
             return getBusiness().consultaVersionesAbonadoPostFecBaja(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/getMinimalById/{codAbonado}")
     public AbonadosCCDTO getMinimalById(@PathVariable long codAbonado) {
-        return getMinimalById(codAbonado, null);
+        try {
+            return getMinimalById(codAbonado, null);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
     }
 
     @GetMapping(path = "/getMinimalById/{codAbonado}/{codSec}")
@@ -376,9 +353,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             AbonadosCCDTO dto = new AbonadosCCDTO(codAbonado);
             dto.setCodSec(codSec);
             return getBusiness().getMinimalById(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -386,9 +364,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> getMinimalByFatherId(@PathVariable long fatherId) {
         try {
             return getBusiness().getMinimalByFatherId(new AbonadosCCDTO(fatherId));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -396,9 +375,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Long obtenerCodSec(@PathVariable long codAbonado) {
         try {
             return getBusiness().obtenerCodSec(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -411,13 +391,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> findFineGranular(@RequestBody AbonadosCCDTO criteria, @PathVariable boolean showDescTarif) {
         try {
             return getBusiness().findFineGranular(criteria, showDescTarif);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -425,9 +402,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> findBasic(@RequestBody AbonadosCCDTO criteria) {
         try {
             return getBusiness().findBasic(criteria);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -435,15 +413,22 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> obtenerHistoricoAbonado(@PathVariable long codAbonado) {
         try {
             return getBusiness().obtenerHistoricoAbonado(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/obtenerAbonadosCombo/{codCliente}")
     public List<AbonadosCCDTO> obtenerAbonadosCombo(@PathVariable long codCliente) {
-        return obtenerAbonadosCombo(codCliente, null);
+        try {
+            return obtenerAbonadosCombo(codCliente, null);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
     }
 
     @GetMapping(path = "/obtenerAbonadosCombo/{codCliente}/{txtTerminal}")
@@ -451,9 +436,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         try {
             return getBusiness()
                     .obtenerAbonadosCombo(new AbonadosCCDTO().setClienteObject(new ClienteCCDTO(codCliente)).setTxtTerminalObject(txtTerminal));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -461,9 +447,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> obtenerAbonadosPlantarifario(@PathVariable long codCliente) throws BusinessException {
         try {
             return getBusiness().obtenerAbonadosPlantarifario(new AbonadosCCDTO().setClienteObject(new ClienteCCDTO(codCliente)));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -471,9 +458,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<Long> obtenerTodoServiciosOpcionales(@PathVariable long codAbonado) throws BusinessException {
         try {
             return getBusiness().obtenerTodoServiciosOpcionales(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -483,9 +471,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             AbonadosCCDTO dto = new AbonadosCCDTO(codAbonado);
             dto.setPlanTarifario(new PlanTarifRADTO(codPlanTarif));
             return getBusiness().descuentosAbonado(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -507,12 +496,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
             }
 
             return list;
-        } catch (RuleException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -520,9 +507,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> getChilds(@PathVariable long codAbonado) throws BusinessException {
         try {
             return getBusiness().getChilds(new AbonadosCCDTO(codAbonado));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -530,14 +518,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void lockStatus(@RequestBody AbonadosCCDTO dto) throws BusinessException, RuleException {
         try {
             getBusiness().lockStatus(dto);
-        } catch (RuleException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -545,12 +529,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void unLockStatus(@RequestBody AbonadosCCDTO dto) throws BusinessException, RuleException {
         try {
             getBusiness().unLockStatus(dto);
-        } catch (RuleException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -558,12 +540,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadoPaqueteRelacionados> abonadosConPaquetesRelacinados(@RequestBody AbonadosCCDTO dto) throws BusinessException {
         try {
             return getBusiness().abonadosConPaquetesRelacinados(dto);
-        } catch (RuleException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -571,14 +551,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public AbonadosCCDTO findByIdWithServices(@PathVariable Long codAbonado) throws BusinessException, RuleException {
         try {
             return getBusiness().findByIdWithServices(new AbonadosCCDTO(codAbonado));
-        } catch (RuleException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -586,22 +562,23 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public DomainDTO obtenerDominio(@PathVariable Long codAbonado) throws BusinessException {
         try {
             Optional<DomainDTO> domainSubscriber = getBusiness().obtenerDominio(new AbonadosCCDTO(codAbonado));
-            if (domainSubscriber.isPresent())
-                return domainSubscriber.get();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+
+            return domainSubscriber.get();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
-        return null;
     }
 
     @PostMapping(path = "/search-servicios-clientes")
     public List<AbonadosCCDTO> searchServiciosClientes(@RequestBody AbonadosCCDTO criteria) {
         try {
             return getBusiness().findServiciosClientes(criteria);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -609,11 +586,10 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public List<AbonadosCCDTO> findByListId4OMV(@RequestBody List<Long> subscriberIds) {
         try {
             return getBusiness().findByListId4OMV(subscriberIds);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

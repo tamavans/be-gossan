@@ -2,7 +2,8 @@ package es.gossan.be.app.pr.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,155 +15,126 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.pr.business.IServicioGolixPRBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
 import es.gossan.common.dto.app.pr.ServicioGolixPRDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.pr.business.IServicioGolixPRBusiness;
+import es.gossan.kernel.app.pr.mapper.ServicioGolixPRMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.PR.CONTROLLER_PR_SERVICIO_GOLIX)
-public class ControllerPRServicioGolix {
+public class ControllerPRServicioGolix extends BasicController<ServicioGolixPRDTO, ServicioGolixPRMapper, IServicioGolixPRBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerPRServicioGolix.class);
 
+    @Override
     @Autowired
-    private IServicioGolixPRBusiness servicioGolixPRBusiness;
-
-    @GetMapping(path = "/")
-    public List<ServicioGolixPRDTO> obtenerTodos() {
-
-        List<ServicioGolixPRDTO> list = null;
-        try {
-            list = servicioGolixPRBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        return list;
+    public void setBusiness(IServicioGolixPRBusiness servicioGolixPRBusiness) {
+        super.setBusiness(servicioGolixPRBusiness);
     }
 
-    @GetMapping(path = "/{codServicio}")
-    public ServicioGolixPRDTO obtenerPorID(@PathVariable Long codServicio) {
+    @Override
+    protected ServicioGolixPRDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public ServicioGolixPRDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    // create
+
+    // update
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public ServicioGolixPRDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
+
+    @GetMapping(path = "servicio/{codServicio}")
+    public ServicioGolixPRDTO obtenerPorServicio(@PathVariable Long codServicio) {
         try {
             ServicioGolixPRDTO ps = new ServicioGolixPRDTO();
             ps.setServicio(new ServiciosMKDTO(codServicio, null));
-            return servicioGolixPRBusiness.findById(ps);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().findById(ps);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
-    @PostMapping(path = "/search")
-    public List<ServicioGolixPRDTO> search(@RequestBody ServicioGolixPRDTO dto) {
-        try {
-            return servicioGolixPRBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @PostMapping(path = "/")
-    public ServicioGolixPRDTO create(@RequestBody ServicioGolixPRDTO dto) {
-        try {
-            return servicioGolixPRBusiness.create(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @PutMapping(path = "/")
-    public ServicioGolixPRDTO update(@RequestBody ServicioGolixPRDTO dto) {
-        try {
-            return servicioGolixPRBusiness.modify(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
-
-    @DeleteMapping(path = "/{codServicio}")
-    public void delete(@PathVariable Long codPaquete, @PathVariable Long codServicio) {
+    @DeleteMapping(path = "servicio/{codServicio}")
+    public void deletePorServicio(@PathVariable Long codServicio) {
         try {
             ServicioGolixPRDTO psg = new ServicioGolixPRDTO();
             psg.setServicio(new ServiciosMKDTO(codServicio, null));
-            servicioGolixPRBusiness.delete(psg);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().delete(psg);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @PostMapping(path = "/createAll")
     public void createAll(@RequestBody List<ServicioGolixPRDTO> dto) {
         try {
-            servicioGolixPRBusiness.createAll(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().createAll(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @PutMapping(path = "/modifyAll")
     public void modifyAll(@RequestBody List<ServicioGolixPRDTO> dto) {
         try {
-            servicioGolixPRBusiness.modifyAll(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().modifyAll(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @DeleteMapping(path = "/deleteAll")
     public void deleteAll(@RequestBody List<ServicioGolixPRDTO> dto) {
         try {
-            servicioGolixPRBusiness.deleteAll(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().deleteAll(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

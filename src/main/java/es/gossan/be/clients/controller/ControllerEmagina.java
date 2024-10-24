@@ -27,9 +27,8 @@ import es.gossan.be.clients.emagina.business.IEmaginaNadal21Business;
 import es.gossan.be.clients.emagina.business.IEmaginaProcessBusiness;
 import es.gossan.be.clients.emagina.dto.ConfirmacionContratoDTO;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ConflictRequestException;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.it.sage.ISageBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -43,9 +42,7 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.communication.mail.business.MailBusiness;
@@ -120,13 +117,10 @@ public class ControllerEmagina {
                 dto.setIdDocumento(idDocumento);
                 emaginaProcessBusiness.confirmarContrato(dto);
                 response.setCode(HttpStatus.SC_OK);
-            } catch (RuleException re) {
-                throw new UnprocessableEntity(re.getMessage());
-            } catch (ApiException ae) {
-                throw new UnprocessableEntity(ae.getMessage(), ae);
-            } catch (Exception ex) {
-                logger.error(ex.getMessage(), ex);
-                throw new InternalErrorException();
+            } catch (Exception e) {
+                BasicController.managerException(e, logger, utilsMessages);
+
+                throw new IllegalStateException();
             }
         }
 
@@ -137,13 +131,10 @@ public class ControllerEmagina {
     public void instalacionTVUP(@PathVariable Long codCliente) {
         try {
             emaginaProcessBusiness.instalacionTVUP(codCliente);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -167,13 +158,10 @@ public class ControllerEmagina {
             } else {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -187,11 +175,11 @@ public class ControllerEmagina {
                 factura = cartera.getFactura().getNumFactura();
                 sageBusiness.pagarFactura(factura);
             }
-        } catch (BusinessException | RuleException | ApiException e) {
-            logger.error("PARAMS: " + dto.getParams() + " SIGN: " + dto.getSignature());
-            logger.error(e.getMessage(), e);
-
+        } catch (Exception e) {
             try {
+                logger.error("PARAMS: {} SIGN: {}", dto.getParams(), dto.getSignature());
+                logger.error(e.getMessage(), e);
+
                 MailDTO mdto = new MailDTO();
 
                 mdto.setMails(
@@ -213,12 +201,10 @@ public class ControllerEmagina {
                 mailBusiness.config();
                 mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
-                logger.error(ex.getMessage(), ex);
+                BasicController.managerException(ex, logger, utilsMessages);
+
+                throw new IllegalStateException();
             }
-            throw new InternalErrorException();
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
         }
     }
 
@@ -226,13 +212,10 @@ public class ControllerEmagina {
     public void gestionarImpagados() {
         try {
             emaginaImpagadoBusiness.gestionarImpagados();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -240,11 +223,10 @@ public class ControllerEmagina {
     public void gestionarImpagadosNoSage() {
         try {
             emaginaImpagadoBusiness.gestionarImpagadosNoSage();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -252,13 +234,10 @@ public class ControllerEmagina {
     public void actualizarContratacionDiaria() {
         try {
             emaginaFinesDeSemanaBusiness.actualizarContratacionDiaria();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -266,13 +245,10 @@ public class ControllerEmagina {
     public void contratacionServicioDiario(@RequestBody InfoContratacion info) {
         try {
             emaginaFinesDeSemanaBusiness.contratacionServicioDiario(info);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -280,13 +256,10 @@ public class ControllerEmagina {
     public void anularDiasContratados(@RequestBody InfoContratacion info) {
         try {
             emaginaFinesDeSemanaBusiness.anularDiasContratados(info);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -294,13 +267,10 @@ public class ControllerEmagina {
     public List<InfoContratacion> recuperarInformacionPaquete(@PathVariable Long codCliente) {
         try {
             return emaginaFinesDeSemanaBusiness.recuperarInformacionPaquete(new ClienteCCDTO(codCliente));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -308,13 +278,10 @@ public class ControllerEmagina {
     public void contratarEmaginaTvNadal21(@PathVariable Long codCliente) {
         try {
             emaginaNadal21Business.contratarEmaginaTvNadal21(codCliente);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -322,13 +289,10 @@ public class ControllerEmagina {
     public String controlEmaginaTvNadal21(@PathVariable Integer meses, @PathVariable Integer dias) {
         try {
             return emaginaNadal21Business.controlEmaginaTvNadal21(meses, dias);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -336,13 +300,10 @@ public class ControllerEmagina {
     public void controlMigracionGestionDocumental() {
         try {
             emaginaMigracionGDBusiness.controlMigracionGestionDocumental(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -350,13 +311,10 @@ public class ControllerEmagina {
     public void controlMigracionGestionDocumental(@PathVariable Long codCliente) {
         try {
             emaginaMigracionGDBusiness.controlMigracionGestionDocumental(codCliente);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

@@ -1,5 +1,9 @@
 package es.gossan.be.system.controller;
 
+import org.apache.commons.lang3.NotImplementedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -7,13 +11,90 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.test.DataDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.error.management.IClassIdEnum;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.SYSTEM.CONTROLLER_TEST)
 public class ControllerTest {
+
+    private enum TestClassIdEnum implements IClassIdEnum {
+
+        CLASS_0000("0000", ControllerTest.class.getName()),
+
+        ;
+
+        private final String code;
+        private final String name;
+
+        private TestClassIdEnum(String code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + name;
+        }
+    }
+
+    private enum TestClassErrorEnum implements IClassErrorEnum {
+
+        ERROR_9999("9999", "es.gossan.core.test.param"), //
+
+        ERROR_9998("9998", "Mensaje para ApiException."), //
+
+        ERROR_9997("9997", "es.gossan.core.test"), //
+
+        ;
+
+        private final String code;
+        private final String message;
+
+        private TestClassErrorEnum(String code, String message) {
+            this.code = code;
+            this.message = message;
+        }
+
+        @Override
+        public String getMessage() {
+            return message;
+        }
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + message;
+        }
+    }
+
+    private static Logger logger = LoggerFactory.getLogger(ControllerTest.class);
+
+    @Autowired
+    private IUtilsMessages utilsMessages;
+
     @PostMapping(path = "/data")
     public DataDTO dataPost(@RequestBody DataDTO data) {
         return data;
@@ -22,5 +103,94 @@ public class ControllerTest {
     @GetMapping(path = "/data")
     public DataDTO dataGet() {
         return new DataDTO();
+    }
+
+    @GetMapping(path = "/rule-exception-legacy")
+    public void ruleExceptionLegacy() {
+        try {
+            throw new RuleException(utilsMessages.getMessage("es.gossan.core.test.param", "Esta es una excepción para los usuarios (LEGACY)"));
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/rule-exception-1")
+    public void ruleException1() {
+        try {
+            throw new RuleException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9997);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/rule-exception-2")
+    public void ruleException2() {
+        try {
+            throw new RuleException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9999, "Esta es una excepción para los usuarios");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-exception")
+    public void apiException() {
+        try {
+            throw new ApiException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9998, "Esta es una excepción para los desarrolladores");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/business-exception")
+    public void businessException() {
+        try {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Esta es una excepción interna.");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/mail-exception-legacy")
+    public void mailGosExceptionLegacy() {
+        try {
+            throw new MailGosException("Excepción generada por el proceso de envío de correo (LEGACY).");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/mail-exception")
+    public void mailGosException() {
+        try {
+            throw new MailGosException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9999,
+                    "Excepción generada por el proceso de envío de correo");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/other-exception")
+    public void otherException() {
+        try {
+            throw new NotImplementedException("Cualquier otro tipo de excepción.");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
     }
 }

@@ -146,6 +146,10 @@ public enum ClassIdEnum implements IClassIdEnum {
      * Class: {@link FacturaMailBusiness}
      */
     CLASS_0031("0031", FacturaMailBusiness.class.getName()),
+    // /**
+    // * Class: {@link ComercialMKBusiness}
+    // */
+    // CLASS_0032("0032", ComercialMKBusiness.class.getName()),
 
     // Importante!! Actualizar esta misma clase en el resto de proyectos (Gosbilling, be-gossan y kernel).
 

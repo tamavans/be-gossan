@@ -3,7 +3,8 @@ package es.gossan.be.app.mk.controllers;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,17 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.app.mk.business.IAgrupacionesMKBusiness;
-import es.gossan.kernel.app.mk.mapper.AgrupacionesMKMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteAgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.mk.business.IAgrupacionesMKBusiness;
+import es.gossan.kernel.app.mk.mapper.AgrupacionesMKMapper;
 
 @RestController
 @Scope("prototype")
@@ -56,11 +53,10 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
             PaqueteAgrupacionesMKDTO filtro = new PaqueteAgrupacionesMKDTO();
             filtro.setPaquete(new PaquetesMKDTO(codPaquete));
             return getBusiness().obtenerAgrupacionesPaquete(filtro);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -68,11 +64,10 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
     public List<AgrupacionesMKDTO> obtenerOfertas(@RequestBody AgrupacionesMKDTO dto) {
         try {
             return getBusiness().obtenerOfertas(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -80,13 +75,10 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
     public void aplicarModificaciones(@RequestBody AgrupacionesMKDTO dto) {
         try {
             getBusiness().aplicarModificaciones(dto, dto.getEliminar());
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -94,11 +86,10 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
     public Map<Long, List<CuadrantesDescuentoMKDTO>> obtenerOfertasPorServicio(@RequestBody AgrupacionesMKDTO dto) {
         try {
             return getBusiness().obtenerOfertasPorServicio(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

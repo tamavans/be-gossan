@@ -2,7 +2,8 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,11 +11,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.direccion.LocalidadGEDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.kernel.app.ge.direccion.mapper.LocalidadGEMapper;
 
 @RestController
@@ -47,8 +47,9 @@ public class ControllerGELocalidad extends BasicController<LocalidadGEDTO, Local
             loc.setName(name);
             return getBusiness().obtenerCombo(loc);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

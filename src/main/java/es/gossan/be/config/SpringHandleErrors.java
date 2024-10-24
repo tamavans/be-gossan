@@ -1,7 +1,6 @@
 package es.gossan.be.config;
 
 import org.apache.hc.core5.http.ContentType;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -11,18 +10,17 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.common.utils.IUtilsMessages;
 
 @ControllerAdvice
 public class SpringHandleErrors extends ResponseEntityExceptionHandler {
 
-    private static final Logger logger = LoggerFactory.getLogger(SpringHandleErrors.class);
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     private class UnprocessableEntityReturn {
         private String message;
@@ -57,50 +55,39 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
         }
     }
 
-    @Autowired
-    ObjectMapper objectMapper;
-
     @ExceptionHandler(value = { UnprocessableEntity.class })
-    protected ResponseEntity<Object> handleUnprocessableEntity(RuntimeException runtimeException, WebRequest request) {
+    protected ResponseEntity<Object> handleUnprocessableEntity(UnprocessableEntity unprocessableEntity, WebRequest request) {
         try {
-            if (runtimeException.getCause() instanceof ApiException) {
-                ApiException apiException = (ApiException) runtimeException.getCause();
-                UnprocessableEntityReturn unprocessableEntityReturn = new UnprocessableEntityReturn();
-                unprocessableEntityReturn.setType(apiException.getClass().getSimpleName());
-                unprocessableEntityReturn.setMessage(apiException.getMessage());
-
-                if (apiException.getCode() != null)
-                    unprocessableEntityReturn.setCode(apiException.getCode());
-
+            if (unprocessableEntity.getCode() == null) {
                 HttpHeaders httpHeaders = new HttpHeaders();
-                httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+                httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
 
-                return handleExceptionInternal(apiException, unprocessableEntityReturn, httpHeaders, HttpStatus.UNPROCESSABLE_ENTITY, request);
-
-            } else if (runtimeException.getCause() != null) {
-
-                UnprocessableEntityReturn unprocessableEntityReturn = new UnprocessableEntityReturn();
-                unprocessableEntityReturn.setType(runtimeException.getCause().getClass().getSimpleName());
-                unprocessableEntityReturn.setMessage(runtimeException.getMessage());
-
-                HttpHeaders httpHeaders = new HttpHeaders();
-                httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
-
-                return handleExceptionInternal(runtimeException, unprocessableEntityReturn, httpHeaders, HttpStatus.UNPROCESSABLE_ENTITY, request);
-
-            } else {
-                return handleExceptionInternal(runtimeException, runtimeException.getMessage(), new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY,
+                return handleExceptionInternal(unprocessableEntity, unprocessableEntity.getMessage(), httpHeaders, HttpStatus.UNPROCESSABLE_ENTITY,
                         request);
+            } else {
+                UnprocessableEntityReturn unprocessableEntityReturn = new UnprocessableEntityReturn();
+                unprocessableEntityReturn.setType(unprocessableEntity.getType());
+                unprocessableEntityReturn.setMessage(unprocessableEntity.getMessage());
+
+                unprocessableEntityReturn.setCode(unprocessableEntity.getCode());
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+
+                return handleExceptionInternal(unprocessableEntity, unprocessableEntityReturn, httpHeaders, HttpStatus.UNPROCESSABLE_ENTITY, request);
             }
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            return handleExceptionInternal(runtimeException, runtimeException.getMessage(), new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY,
+            return handleExceptionInternal(unprocessableEntity, unprocessableEntity.getMessage(), new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY,
                     request);
         }
     }
 
     @ExceptionHandler(value = { BadRequestException.class, NotFoundRequestException.class, ServiceUnavailableException.class })
     protected ResponseEntity<Object> handleInternalError(RuntimeException ex, WebRequest request) {
-        return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
+
+        return handleExceptionInternal(ex, ex.getMessage(), httpHeaders, HttpStatus.BAD_REQUEST, request);
     }
 }

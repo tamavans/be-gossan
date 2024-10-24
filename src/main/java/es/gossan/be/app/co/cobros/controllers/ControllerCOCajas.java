@@ -1,6 +1,7 @@
 package es.gossan.be.app.co.cobros.controllers;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,14 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;
-import es.gossan.kernel.app.co.cajas.mapper.CajasCOMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.co.cajas.CajasCODTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;
+import es.gossan.kernel.app.co.cajas.mapper.CajasCOMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -49,8 +46,9 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
         try {
             return getBusiness().operacionesEnCurso(new CajasCODTO(id));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -58,13 +56,10 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     public CajasCODTO cajaActiva() {
         try {
             return getBusiness().cajaActiva();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -78,13 +73,10 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
             } else {
                 return getBusiness().estaBloqueada(caja.getId());
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -98,13 +90,10 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
             } else {
                 return getBusiness().bloquearCaja(caja.getId());
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -116,13 +105,10 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
             if (caja != null) {
                 getBusiness().liberarCaja(caja.getId());
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

@@ -1,11 +1,11 @@
 package es.gossan.be.app.cl.controllers;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,15 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.app.cl.business.IAccionAsignacionesCLBusiness;
-import es.gossan.kernel.app.cl.mapper.AccionAsignacionesCLMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.callcenter.AccionAsignacionesCLDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cl.business.IAccionAsignacionesCLBusiness;
+import es.gossan.kernel.app.cl.mapper.AccionAsignacionesCLMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -41,7 +37,7 @@ public class ControllerCLAccionAsignaciones
 
     @Override
     protected AccionAsignacionesCLDTO getObjectFor(Long id) {
-        return null;// no disponible
+        throw new IllegalStateException();
     }
 
     @Override
@@ -49,52 +45,56 @@ public class ControllerCLAccionAsignaciones
         return logger;
     }
 
+    // === Ignores ===
+
+    // obtenerTodos
+
     @ApiIgnore
     @Override
-    @GetMapping(path = "/{id}")
     public AccionAsignacionesCLDTO obtenerPorID(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
+    // search
+
+    // create
+
+    // update
+
     @ApiIgnore
     @Override
-    @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
+    @ApiIgnore
+    @Override
+    public AccionAsignacionesCLDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
+
     @GetMapping(path = "/{codAccion}/{codAsignacion}")
-    public AccionAsignacionesCLDTO obtenerPorIDCompuesto(@PathVariable Long codAccion, @PathVariable Long codAsignacion) {
+    public AccionAsignacionesCLDTO obtenerPorCodAccionCodAsignacion(@PathVariable Long codAccion, @PathVariable Long codAsignacion) {
         try {
             return getBusiness().findById(new AccionAsignacionesCLDTO(codAccion, codAsignacion));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @DeleteMapping(path = "/{codAccion}/{codAsignacion}")
-    public void deleteIDCompuesto(@PathVariable Long codAccion, @PathVariable Long codAsignacion) {
+    public void deleteCodAccionCodAsignacion(@PathVariable Long codAccion, @PathVariable Long codAsignacion) {
         try {
             getBusiness().delete(new AccionAsignacionesCLDTO(codAccion, codAsignacion));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
-    @ApiIgnore
-    @Override
-    @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
-    public AccionAsignacionesCLDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
-        throw new ServiceUnavailableException();
-    }
 }

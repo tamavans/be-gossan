@@ -1,6 +1,7 @@
 package es.gossan.be.app.it.controller.avatel.atenea;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,11 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.it.avatel.atenea.ActionAteneaSubscriberBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.common.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
@@ -25,18 +24,17 @@ public class ControllerActionsAtenea {
 
     @Autowired
     private ActionAteneaSubscriberBusiness actionAteneaSubscriberBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     @PostMapping("/cancel-new-line")
     public void cancelNewLine(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.cancelNewLine(subscriber);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -44,13 +42,10 @@ public class ControllerActionsAtenea {
     public void cancelPortability(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.cancelPortability(subscriber);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -58,13 +53,10 @@ public class ControllerActionsAtenea {
     public void lockNonPayment(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.lockNonPayment(subscriber);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -72,13 +64,10 @@ public class ControllerActionsAtenea {
     public void lockLost(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.lockLost(subscriber);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -86,11 +75,10 @@ public class ControllerActionsAtenea {
     public void unLockStatus(@RequestBody AbonadosCCDTO subscriber) {
         try {
             actionAteneaSubscriberBusiness.unLockStatus(subscriber);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -98,11 +86,10 @@ public class ControllerActionsAtenea {
     public void cancelMigration(@PathVariable Long subscriberId) {
         try {
             actionAteneaSubscriberBusiness.cancelMigration(new AbonadosCCDTO(subscriberId));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

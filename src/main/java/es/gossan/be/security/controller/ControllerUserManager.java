@@ -3,6 +3,8 @@ package es.gossan.be.security.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,17 +19,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.security.dto.GosUserControllerDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.dto.security.GroupDTO;
 import es.gossan.common.dto.security.UserNodeData;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -35,6 +34,8 @@ import springfox.documentation.annotations.ApiIgnore;
 @Scope("prototype")
 @RequestMapping(BEURI.SYSTEM.CONTROLLER_USERMANAGER)
 public class ControllerUserManager {
+
+    private static Logger logger = LoggerFactory.getLogger(ControllerUserManager.class);
 
     @Autowired
     private GossanUserOracleDetailsManagerImpl gossanUserDetailsManager;
@@ -44,15 +45,9 @@ public class ControllerUserManager {
         try {
             gossanUserDetailsManager.createUser(user.toGosUserDTO());
         } catch (DataIntegrityViolationException e) {
-            if (e.getCause() instanceof RuleException re) {
-                throw new UnprocessableEntity(re.getMessage());
-            } else if (e.getCause() instanceof ApiException ae) {
-                throw new UnprocessableEntity(ae.getMessage(), ae);
-            } else {
-                throw new InternalErrorException();
-            }
-        } catch (Exception ex) {
-            throw new InternalErrorException();
+            BasicController.managerException(e.getCause(), logger);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger);
         }
     }
 
@@ -61,13 +56,9 @@ public class ControllerUserManager {
         try {
             gossanUserDetailsManager.updateExtendsUser(user.toGosUserDTO());
         } catch (DataIntegrityViolationException e) {
-            if (e.getCause() instanceof ApiException ae) {
-                throw new UnprocessableEntity(ae.getMessage(), ae);
-            } else {
-                throw new InternalErrorException();
-            }
-        } catch (Exception ex) {
-            throw new InternalErrorException();
+            BasicController.managerException(e.getCause(), logger);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger);
         }
     }
 

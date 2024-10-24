@@ -3,8 +3,10 @@ package es.gossan.be.core;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import org.apache.hc.core5.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,10 +25,12 @@ import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
@@ -37,6 +41,8 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     private BUSINESS business;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     @ApiOperation(value = "Devuelve un listado con todas las entidades")
     @ApiResponses(value = { //
@@ -47,20 +53,13 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @GetMapping(path = "/")
     public List<DTO> obtenerTodos() {
-
-        List<DTO> list = null;
         try {
-            list = business.findAll(null);
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
+            return business.findAll(null);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
-        return list;
     }
 
     @ApiOperation(value = "Devuelve una entidad correspondiente al ID indicado")
@@ -75,14 +74,10 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     public DTO obtenerPorID(@PathVariable Long id) {
         try {
             return business.findById(getObjectFor(id));
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -97,14 +92,10 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     public List<DTO> search(@RequestBody DTO dto) {
         try {
             return business.find(dto);
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -119,14 +110,10 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     public DTO create(@RequestBody DTO newParam) {
         try {
             return business.create(newParam);
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -140,17 +127,12 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PutMapping(path = "/")
     public DTO update(@RequestBody DTO modifyParam) {
-
         try {
             return business.modify(modifyParam);
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -166,14 +148,10 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     public void delete(@PathVariable Long id) {
         try {
             business.delete(getObjectFor(id));
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception be) {
-            getLogger().error(be.getMessage(), be);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -210,21 +188,78 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             dto = mergePatch(jsonMerge, dto, persistentClass);
 
             return business.modify(dto);
-        } catch (RuleException re) {
-            getLogger().warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
-    private DTO mergePatch(JsonMergePatch mergePatch, DTO dto, Class<DTO> persistentClass)
+    protected DTO mergePatch(JsonMergePatch mergePatch, DTO dto, Class<DTO> persistentClass)
             throws JsonProcessingException, IllegalArgumentException, JsonPatchException {
         JsonNode patched = mergePatch.apply(objectMapper.convertValue(dto, JsonNode.class));
 
         return objectMapper.treeToValue(patched, persistentClass);
+    }
+
+    public static void managerException(Throwable th, Logger logger) {
+        managerException(th, logger, null);
+    }
+
+    public static void managerException(Throwable th, Logger logger, @Nullable IUtilsMessages utilsMessages)
+            throws UnprocessableEntity, InternalErrorException {
+        if (th instanceof RuleException re) {
+            if (re.getCode() == null) {
+                logger.warn(re.getMessage(), re);
+
+                throw new UnprocessableEntity(re.getMessage(), re);
+            } else {
+                String message;
+
+                if (utilsMessages == null) {
+                    message = re.getMessage();
+                } else {
+                    message = utilsMessages.getMessage(re.getMessage(), re.getMessageArgs());
+                }
+
+                logger.warn(message, re);
+
+                throw new UnprocessableEntity(message, re.getCode(), re.getClass().getSimpleName(), re);
+            }
+        } else if (th instanceof ApiException ae) {
+            String message = String.format(ae.getMessage(), ae.getMessageArgs());
+
+            logger.warn(message, ae);
+
+            if (ae.getCode() == null) {
+                throw new UnprocessableEntity(message, ae);
+            } else {
+                throw new UnprocessableEntity(message, ae.getCode(), ae.getClass().getSimpleName(), ae);
+            }
+        } else if (th instanceof MailGosException me) {
+            if (me.getCode() == null) {
+                logger.warn(me.getMessage(), me);
+            } else {
+                String message;
+
+                if (utilsMessages == null) {
+                    message = me.getMessage();
+                } else {
+                    message = utilsMessages.getMessage(me.getMessage(), me.getMessageArgs());
+                }
+
+                logger.warn(message, me);
+            }
+
+            throw new InternalErrorException();
+        } else {
+            logger.error(th.getMessage(), th);
+
+            throw new InternalErrorException();
+        }
+    }
+
+    protected void managerException(Throwable th) throws UnprocessableEntity, InternalErrorException {
+        managerException(th, getLogger(), utilsMessages);
     }
 }

@@ -2,7 +2,8 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,77 +13,96 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
+import es.gossan.kernel.app.cc.clientes.mapper.DireccionClienteCCMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CC.CONTROLLER_CC_DIRECCIONCLIENTE)
-public class ControllerCCDireccionCliente {
+public class ControllerCCDireccionCliente extends BasicController<DireccionClienteCCDTO, DireccionClienteCCMapper, IDireccionClienteCCBusiness> {
 
     private Logger logger = LoggerFactory.getLogger(ControllerCCDireccionCliente.class);
 
+    @Override
     @Autowired
-    private IDireccionClienteCCBusiness direccionClienteCCBusiness;
-
-    @PostMapping(path = "/search")
-    public List<DireccionClienteCCDTO> search(@RequestBody DireccionClienteCCDTO dto) {
-        try {
-            return direccionClienteCCBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    public void setBusiness(IDireccionClienteCCBusiness direccionClienteCCBusiness) {
+        super.setBusiness(direccionClienteCCBusiness);
     }
 
-    @PostMapping(path = "/")
-    public DireccionClienteCCDTO create(@RequestBody DireccionClienteCCDTO newParam) {
-        try {
-            return direccionClienteCCBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected DireccionClienteCCDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
     }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<DireccionClienteCCDTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public DireccionClienteCCDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // create
+
+    @ApiIgnore
+    @Override
+    public DireccionClienteCCDTO update(DireccionClienteCCDTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public DireccionClienteCCDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @DeleteMapping(path = "/{codCliente}/{codDireccion}")
-    public void delete(@PathVariable Long codCliente, @PathVariable Long codDireccion) {
+    public void deleteCodClienteCodDireccion(@PathVariable Long codCliente, @PathVariable Long codDireccion) {
         try {
-            direccionClienteCCBusiness.delete(new DireccionClienteCCDTO(new ClienteCCDTO(codCliente), new DireccionCCDTO(codDireccion)));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().delete(new DireccionClienteCCDTO(new ClienteCCDTO(codCliente), new DireccionCCDTO(codDireccion)));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @PostMapping(path = "/existeDireccion")
     public List<Long> existeDireccion(@RequestBody DireccionClienteCCDTO dto) {
         try {
-            return direccionClienteCCBusiness.existeDireccion(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            return getBusiness().existeDireccion(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

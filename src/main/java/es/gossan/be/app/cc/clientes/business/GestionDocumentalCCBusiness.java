@@ -21,8 +21,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
-import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
@@ -229,60 +227,53 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    public void sendFile(GestionDocumentalMailDTO mailRequest) throws RuleException, ApiException {
+    public void sendFile(GestionDocumentalMailDTO mailRequest) throws RuleException, ApiException, BusinessException {
         StreamDTO stream = null;
 
         if (StringUtils.isBlank(mailRequest.getSubject()) || StringUtils.isBlank(mailRequest.getBody()) || StringUtils.isBlank(mailRequest.getMail())
                 || mailRequest.getDoc() == null || mailRequest.getDoc().getId() == null)
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS));
 
-        try {
-            stream = getFile(new GestionDocumentalCCDTO(mailRequest.getDoc().getId()));
-            if (stream != null && stream.getStream() != null) {
+        stream = getFile(new GestionDocumentalCCDTO(mailRequest.getDoc().getId()));
 
-                Map<String, String> param = new HashMap<>();
-                param.put("body", mailRequest.getBody());
+        if (stream == null || stream.getStream() == null)
+            throw new ApiException("Fichero no encontrado.");
 
-                MailDTO mdto = new MailDTO();
-                ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_GESTOR_DOCUMENTAL);
-                if (p != null && !StringUtils.isBlank(p.getValor())) {
-                    mdto.setTemplate(p.getValor());
-                } else {
-                    mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_GESTOR_DOCUMENTAL);
-                }
-                mdto.setSubject(mailRequest.getSubject());
+        Map<String, String> param = new HashMap<>();
+        param.put("body", mailRequest.getBody());
 
-                String[] listMail = StringUtils.split(StringUtils.replace(mailRequest.getMail(), ",", ";"), ";");
-                if (listMail != null && listMail.length > 0) {
-                    mdto.setMails(new ArrayList<>());
-                    for (String sm : listMail) {
-                        if (EmailValidator.instance.validarMail(sm)) {
-                            mdto.getMails().add(sm);
-                        }
-                    }
+        MailDTO mdto = new MailDTO();
+        ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_GESTOR_DOCUMENTAL);
+        if (p != null && !StringUtils.isBlank(p.getValor())) {
+            mdto.setTemplate(p.getValor());
+        } else {
+            mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_GESTOR_DOCUMENTAL);
+        }
+        mdto.setSubject(mailRequest.getSubject());
+
+        String[] listMail = StringUtils.split(StringUtils.replace(mailRequest.getMail(), ",", ";"), ";");
+        if (listMail != null && listMail.length > 0) {
+            mdto.setMails(new ArrayList<>());
+            for (String sm : listMail) {
+                if (EmailValidator.instance.validarMail(sm)) {
+                    mdto.getMails().add(sm);
                 }
-                AttachementDTO adjunto = new AttachementDTO();
-                if (!StringUtils.isBlank(mailRequest.getDoc().getName())) {
-                    adjunto.setName(mailRequest.getDoc().getName());
-                } else {
-                    adjunto.setName(stream.getName());
-                }
-                adjunto.setData(stream.getStream());
-                mdto.setParamsTemplate(param);
-                mdto.setAttachements(Collections.singletonList(adjunto));
-                try {
-                    mailBusiness.config(mailRequest.getCodCliente());
-                    mailBusiness.sendMail(mdto);
-                } catch (MailGosException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-                }
-            } else {
-                throw new NotFoundRequestException();
             }
-
-        } catch (BusinessException re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
+        }
+        AttachementDTO adjunto = new AttachementDTO();
+        if (!StringUtils.isBlank(mailRequest.getDoc().getName())) {
+            adjunto.setName(mailRequest.getDoc().getName());
+        } else {
+            adjunto.setName(stream.getName());
+        }
+        adjunto.setData(stream.getStream());
+        mdto.setParamsTemplate(param);
+        mdto.setAttachements(Collections.singletonList(adjunto));
+        try {
+            mailBusiness.config(mailRequest.getCodCliente());
+            mailBusiness.sendMail(mdto);
+        } catch (MailGosException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

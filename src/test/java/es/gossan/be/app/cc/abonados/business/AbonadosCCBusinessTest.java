@@ -10,14 +10,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.ErrorManagement;
-import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @RunWith(MockitoJUnitRunner.class)
 public class AbonadosCCBusinessTest {
@@ -37,7 +36,7 @@ public class AbonadosCCBusinessTest {
     @Test
     public void rehabilitarAbonadoDtoObligatorio() {
         final AbonadosCCDTO abonado = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001);
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getCode();
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 
@@ -50,7 +49,7 @@ public class AbonadosCCBusinessTest {
     public void rehabilitarAbonadoId() {
         final AbonadosCCDTO abonado = new AbonadosCCDTO();
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002, ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 
@@ -65,7 +64,7 @@ public class AbonadosCCBusinessTest {
 
         abonado.setAbonadoObs(new AbonadoObsCCDTO());
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002, FEC_BAJA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FEC_BAJA);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 
@@ -79,7 +78,7 @@ public class AbonadosCCBusinessTest {
         final AbonadosCCDTO abonado = new AbonadosCCDTO(1l);
         abonado.setFecBaja(new Date());
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002, ABONADO_OBS);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ABONADO_OBS);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 
@@ -95,7 +94,7 @@ public class AbonadosCCBusinessTest {
         abonado.setAbonadoObs(new AbonadoObsCCDTO());
         abonado.setFecBaja(new Date());
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002, ABONADO_OBS_FEC_OPERACION);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ABONADO_OBS_FEC_OPERACION);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 
@@ -112,7 +111,7 @@ public class AbonadosCCBusinessTest {
         abonado.setFecBaja(new Date());
         abonado.getAbonadoObs().setFecOperacion(Calendar.getInstance().getTime());
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002, ABONADO_OBS_MOTIVO);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ABONADO_OBS_MOTIVO);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 
@@ -130,7 +129,7 @@ public class AbonadosCCBusinessTest {
         abonado.getAbonadoObs().setFecOperacion(Calendar.getInstance().getTime());
         abonado.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002, ABONADO_OBS_MOTIVO_ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ABONADO_OBS_MOTIVO_ID);
 
         Throwable error = Assertions.catchThrowable(() -> abonadosCCBusiness.rehabilitarAbonado(abonado));
 

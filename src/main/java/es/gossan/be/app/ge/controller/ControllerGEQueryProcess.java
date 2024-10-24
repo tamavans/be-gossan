@@ -2,46 +2,84 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.ge.query.business.IQueryProcessGEBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ge.query.QueryProcessGEDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ge.query.business.IQueryProcessGEBusiness;
+import es.gossan.kernel.app.ge.query.mapper.QueryProcessGEMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.GE.CONTROLLER_GE_QUERYPROCESS)
-public class ControllerGEQueryProcess {
+public class ControllerGEQueryProcess extends BasicController<QueryProcessGEDTO, QueryProcessGEMapper, IQueryProcessGEBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerGEQueryProcess.class);
 
+    @Override
     @Autowired
-    IQueryProcessGEBusiness queryProcessGEBusiness;
+    public void setBusiness(IQueryProcessGEBusiness queryProcessGEBusiness) {
+        super.setBusiness(queryProcessGEBusiness);
+    }
 
-    @GetMapping(path = "/")
-    public List<QueryProcessGEDTO> obtenerTodos() {
+    @Override
+    protected QueryProcessGEDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
 
-        List<QueryProcessGEDTO> list = null;
-        try {
-            list = queryProcessGEBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        return list;
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public QueryProcessGEDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public List<QueryProcessGEDTO> search(QueryProcessGEDTO dto) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public QueryProcessGEDTO create(QueryProcessGEDTO newParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public QueryProcessGEDTO update(QueryProcessGEDTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public QueryProcessGEDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
     }
 
 }

@@ -1,92 +1,90 @@
 package es.gossan.be.app.pr.controller;
 
-import java.util.List;
-
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.pr.business.IServicioPTVFtthPRBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.pr.ServicioPTVFtthPRDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.pr.business.IServicioPTVFtthPRBusiness;
+import es.gossan.kernel.app.pr.mapper.ServicioPTVFtthPRMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope(value = BeanDefinition.SCOPE_PROTOTYPE)
 @RequestMapping(BEURI.PR.CONTROLLER_PR_SERVICIO_PTV_FTTH)
-public class ControllerPRServicioPTVFtth {
+public class ControllerPRServicioPTVFtth extends BasicController<ServicioPTVFtthPRDTO, ServicioPTVFtthPRMapper, IServicioPTVFtthPRBusiness> {
 
     private static final Logger logger = LoggerFactory.getLogger(ControllerPRServicioPTVFtth.class);
+
+    @Override
     @Autowired
-    private IServicioPTVFtthPRBusiness servicioPTVFtthPRBusiness;
-
-    @GetMapping(path = "/")
-    public List<ServicioPTVFtthPRDTO> obtenerTodos() {
-
-        List<ServicioPTVFtthPRDTO> list = null;
-        try {
-            list = servicioPTVFtthPRBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
-        return list;
+    public void setBusiness(IServicioPTVFtthPRBusiness servicioPTVFtthPRBusiness) {
+        super.setBusiness(servicioPTVFtthPRBusiness);
     }
 
-    @PostMapping(path = "/search")
-    public List<ServicioPTVFtthPRDTO> search(@RequestBody ServicioPTVFtthPRDTO dto) {
-        try {
-            return servicioPTVFtthPRBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected ServicioPTVFtthPRDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
     }
 
-    @PostMapping(path = "/")
-    public ServicioPTVFtthPRDTO create(@RequestBody ServicioPTVFtthPRDTO newParam) {
-        try {
-            return servicioPTVFtthPRBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected Logger getLogger() {
+        return logger;
     }
+
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public ServicioPTVFtthPRDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    // create
+
+    @ApiIgnore
+    @Override
+    public ServicioPTVFtthPRDTO update(ServicioPTVFtthPRDTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public ServicioPTVFtthPRDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @DeleteMapping(path = "/{codServicio}/{idPTV}")
     public void delete(@PathVariable Long codServicio, @PathVariable String idPTV) {
         try {
-            servicioPTVFtthPRBusiness.delete(new ServicioPTVFtthPRDTO(codServicio, idPTV));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
+            getBusiness().delete(new ServicioPTVFtthPRDTO(codServicio, idPTV));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

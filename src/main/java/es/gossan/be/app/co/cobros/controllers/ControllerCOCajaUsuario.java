@@ -2,75 +2,81 @@ package es.gossan.be.app.co.cobros.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.co.cajas.business.ICajasUsuariosCOBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.co.cajas.CajasUsuariosCODTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.co.cajas.business.ICajasUsuariosCOBusiness;
+import es.gossan.kernel.app.co.cajas.mapper.CajasUsuariosCOMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CO.CONTROLLER_CO_CAJAUSUARIO)
-public class ControllerCOCajaUsuario {
+public class ControllerCOCajaUsuario extends BasicController<CajasUsuariosCODTO, CajasUsuariosCOMapper, ICajasUsuariosCOBusiness> {
 
     private static final Logger logger = LoggerFactory.getLogger(ControllerCOCajaUsuario.class);
 
+    @Override
     @Autowired
-    private ICajasUsuariosCOBusiness cajasUsuariosCOBusiness;
-
-    @PostMapping(path = "/search")
-    public List<CajasUsuariosCODTO> search(@RequestBody CajasUsuariosCODTO dto) {
-        try {
-            return cajasUsuariosCOBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    public void setBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
+        super.setBusiness(cajasUsuariosCOBusiness);
     }
 
-    @PostMapping(path = "/")
-    public CajasUsuariosCODTO create(@RequestBody CajasUsuariosCODTO newParam) {
-        try {
-            return cajasUsuariosCOBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected CajasUsuariosCODTO getObjectFor(Long id) {
+        throw new IllegalStateException();
     }
 
-    @DeleteMapping(path = "/")
-    public void delete(@RequestBody CajasUsuariosCODTO dto) {
-        try {
-            cajasUsuariosCOBusiness.delete(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<CajasUsuariosCODTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public CajasUsuariosCODTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // create
+
+    @ApiIgnore
+    @Override
+    public CajasUsuariosCODTO update(CajasUsuariosCODTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // delete
+
+    @ApiIgnore
+    @Override
+    public CajasUsuariosCODTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
     }
 
 }

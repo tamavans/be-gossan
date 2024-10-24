@@ -1,6 +1,7 @@
 package es.gossan.be.clients.controller;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,12 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.clients.avatel.IHoradadaBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.clients.horadada.ContratarInternetPorDiaDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -29,19 +28,18 @@ public class ControllerHoradada {
 
     @Autowired
     private IHoradadaBusiness horadadaBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     @PostMapping(path = "/contratar-internet-por-dia")
     public void contratarInternetPorDia(@RequestBody ContratarInternetPorDiaDTO dto) {
         printLog(dto);
         try {
             horadadaBusiness.contratarInternetPorDia(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -49,13 +47,10 @@ public class ControllerHoradada {
     public void activarInternetPorDia() {
         try {
             horadadaBusiness.activarInternetPorDia();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 

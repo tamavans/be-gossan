@@ -3,7 +3,8 @@ package es.gossan.be.app.bi.controllers;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,15 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.mapper.PeriodosBIMapper;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.bi.facturacion.GenPeriodoDTO;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.mapper.PeriodosBIMapper;
 
 @RestController
 @Scope("prototype")
@@ -53,9 +50,10 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
             PeriodosBIDTO dto = new PeriodosBIDTO();
             dto.setCodCiclo(codCiclo);
             return getBusiness().obtenerFechaMaximaPeriodo(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -63,20 +61,15 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     public void generarPeriodos(@RequestBody GenPeriodoDTO dto) {
         try {
             getBusiness().generarPeriodos(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     /**
      * Listado de periodos en ra. ver dao.
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
      */
     @GetMapping(path = "/obtenerPeriodosEnRAPorClientes/{cliente}/{abonado}")
     public List<PeriodosBIDTO> obtenerPeriodosEnRAPorClientes(@PathVariable Long cliente, @PathVariable Long abonado) {
@@ -85,9 +78,10 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
             dto.setCodCliente(cliente);
             dto.setCodAbonado(abonado);
             return getBusiness().obtenerPeriodosEnRAPorClientes(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -95,9 +89,10 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     public List<PeriodosBIDTO> obtenerPeriodosPendienteCliente(@PathVariable Long cliente) {
         try {
             return getBusiness().obtenerPeriodosPendienteCliente(new PeriodosBIDTO().setCodClienteObject(cliente));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -105,9 +100,10 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     public List<PeriodosBIDTO> obtenerPeriodoActualCiclo(@PathVariable Long codCiclo) {
         try {
             return getBusiness().obtenerPeriodoActualCiclo(new PeriodosBIDTO().setCodCicloObject(codCiclo));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -115,9 +111,10 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     public PeriodosBIDTO obtenerSiguientePeriodoAFacturarCliente(@PathVariable Long codCliente) {
         try {
             return getBusiness().obtenerSiguientePeriodoAFacturarCliente(new PeriodosBIDTO().setCodClienteObject(codCliente));
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

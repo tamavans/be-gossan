@@ -2,7 +2,8 @@ package es.gossan.be.system.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,13 +13,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.lucene.GosLuceneDataDTO;
 import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 
 @RestController
 @Scope("prototype")
@@ -29,20 +29,17 @@ public class ControllerLucene {
 
     @Autowired(required = true)
     private IGosLuceneBusiness gosLuceneBusiness;
-
-    public ControllerLucene() {
-        // No hacemos nada
-    }
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @GetMapping(path = "/search/{queryString}")
     public List<GosLuceneDataDTO> search(@PathVariable String queryString) {
         try {
             return gosLuceneBusiness.search(new GosLuceneQueryDTO(queryString));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -53,11 +50,10 @@ public class ControllerLucene {
                 return gosLuceneBusiness.search(query, query.getFields());
             else
                 return gosLuceneBusiness.search(query);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -65,9 +61,10 @@ public class ControllerLucene {
     public void indexAll() {
         try {
             gosLuceneBusiness.indexar();
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 

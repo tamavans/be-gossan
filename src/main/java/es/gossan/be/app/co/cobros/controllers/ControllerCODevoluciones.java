@@ -3,7 +3,8 @@ package es.gossan.be.app.co.cobros.controllers;
 import java.util.Collections;
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,13 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.co.cobros.business.IProcessDevolucionesBancariasBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
+import es.gossan.common.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
@@ -29,12 +28,14 @@ public class ControllerCODevoluciones {
 
     @Autowired
     private IProcessDevolucionesBancariasBusiness iProcessDevolucionesBancariasBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     @PostMapping(path = "/devolver")
     public List<ErroresRecepcionCSBDTO> devolver(@RequestBody List<GenCSBSEPADTO> listaGenCSB) {
 
-        logger.info(String.format("Devolución SEPA [ %s ] Inicio", String.valueOf(Thread.currentThread().getId())));
-        logger.info(String.format("List<GenCSBSEPADTO> size [ %s ]", String.valueOf((listaGenCSB != null) ? listaGenCSB.size() : 0)));
+        logger.info("Devolución SEPA [ {} ] Inicio", Thread.currentThread().getId());
+        logger.info("List<GenCSBSEPADTO> size [ {} ]", (listaGenCSB != null) ? listaGenCSB.size() : 0);
 
         List<ErroresRecepcionCSBDTO> listadoErrores = null;
 
@@ -48,28 +49,25 @@ public class ControllerCODevoluciones {
                 listadoErrores = iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
             }
 
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
 
-        logger.info(String.format("Devolución SEPA [ %s ] Fin", String.valueOf(Thread.currentThread().getId())));
+        logger.info("Devolución SEPA [ {} ] Fin", Thread.currentThread().getId());
 
         return listadoErrores;
 
     }
 
     private void tracear(GenCSBSEPADTO dto) {
-        logger.info(String.format("fechaDevolucion [ %s ]", dto.getFechaDevolucion()));
-        logger.info(String.format("is [ %s ]", dto.getIs() == null ? "vacío" : "contiene valor"));
-        logger.info(String.format("fileName  [ %s ]", dto.getFileName()));
+        logger.info("fechaDevolucion [ {} ]", dto.getFechaDevolucion());
+        logger.info("is [ {} ]", dto.getIs() == null ? "vacío" : "contiene valor");
+        logger.info("fileName  [ {} ]", dto.getFileName());
         TipoFicheroDevolucion tipoFichero = TipoFicheroDevolucion.fromValue(dto.getTipoFichero());
-        logger.info(String.format("tipoFichero [ %s ]", tipoFichero != null ? tipoFichero.name() : "tipoFichero no reconocido"));
-        logger.info(String.format("validarCodigoRemesa [ %s ]", String.valueOf(dto.getValidarCodigoRemesa())));
-        logger.info(String.format("validarReferenciaSEPA [ %s ]", String.valueOf(dto.getValidarReferenciaSEPA())));
+        logger.info("tipoFichero [ {} ]", tipoFichero != null ? tipoFichero.name() : "tipoFichero no reconocido");
+        logger.info("validarCodigoRemesa [ {} ]", dto.getValidarCodigoRemesa());
+        logger.info("validarReferenciaSEPA [ {} ]", dto.getValidarReferenciaSEPA());
     }
 }

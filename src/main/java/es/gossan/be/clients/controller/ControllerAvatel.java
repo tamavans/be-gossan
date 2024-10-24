@@ -2,7 +2,8 @@ package es.gossan.be.clients.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,12 +16,11 @@ import es.gossan.be.clients.avatel.IAvatelBusiness;
 import es.gossan.be.clients.avatel.IAvatelDatosClientesAbonadosPorComercialBusiness;
 import es.gossan.be.clients.avatel.dto.AvatelDatosClientesAbonadosPorComercialDTO;
 import es.gossan.be.clients.avatel.dto.clientes.ClienteCCLiteDTO;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -35,19 +35,17 @@ public class ControllerAvatel {
     private IAvatelBusiness avatelBusiness;
     @Autowired
     private IAvatelDatosClientesAbonadosPorComercialBusiness avatelDatosClientesAbonadosPorComercialBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @PostMapping(path = "/control-impagos-efectivo/{diasAntiguedad}/{fechaLimite}")
     public void controlImpagosEfectivo(@PathVariable int diasAntiguedad, @PathVariable String fechaLimite) {
         try {
             avatelBusiness.controlImpagosEfectivo(diasAntiguedad, fechaLimite);
-        } catch (RuleException re) {
-            logger.warn(re.getMessage(), re);
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -57,9 +55,10 @@ public class ControllerAvatel {
         try {
             validarDatosEntrada(abonadoDTO);
             return avatelDatosClientesAbonadosPorComercialBusiness.findPorComercial(abonadoDTO);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -68,9 +67,9 @@ public class ControllerAvatel {
         // fechas desde y hasta
         if (abonadoDTO.getFecha() != null) {
             if (abonadoDTO.getFecha().getHasta() != null && abonadoDTO.getFecha().getHasta().before(abonadoDTO.getFecha().getDesde())) {
-                throw new BusinessException("Error fecha Hasta < fechas Desde", "La fecha Hasta es anterior a la fecha Desde");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "La fecha Hasta es anterior a la fecha Desde");
             } else if (abonadoDTO.getFecha().getDesde() != null && abonadoDTO.getFecha().getDesde().after(abonadoDTO.getFecha().getHasta())) {
-                throw new BusinessException("Error fecha Desde < fechas Hasta", "La fecha Desde es anterior a la fecha Hasta");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "La fecha Desde es anterior a la fecha Hasta");
             }
 
         }

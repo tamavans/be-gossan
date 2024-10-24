@@ -2,7 +2,8 @@ package es.gossan.be.push.controller;
 
 import java.util.Map;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.MediaType;
@@ -16,11 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.it.lleidaNet.business.LleidaNetBusiness;
 import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
 import es.gossan.be.app.it.vidsigne.business.VIDsignerBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
 
 @RestController
@@ -34,9 +33,11 @@ public class ControllerPushSignContract {
     private LleidaNetBusiness lleidaNetBusiness;
     @Autowired
     private VIDsignerBusiness vIDsignerBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @PostMapping(value = "/lleida-net", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
-    public void RecepcionRs(@RequestParam Map<String, String> param) {
+    public void recepcionRs(@RequestParam Map<String, String> param) {
         try {
             NotificationDTO notification = null;
 
@@ -45,18 +46,15 @@ public class ControllerPushSignContract {
             notification.setSignatureId(param.get("signature_id"));
             notification.setStatus(param.get("status"));
 
-            logger.info("contractId: " + notification.getContractId());
-            logger.info("signatureId: " + notification.getSignatureId());
-            logger.info("status: " + notification.getStatus());
+            logger.info("contractId: {}", notification.getContractId());
+            logger.info("signatureId: {}", notification.getSignatureId());
+            logger.info("status: {}", notification.getStatus());
 
             lleidaNetBusiness.notification(notification);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -64,17 +62,14 @@ public class ControllerPushSignContract {
     public void vIDsignerNotification(@RequestBody DocumentInfoDTO documentInfo, @PathVariable(name = "docGUI") String docGUI) {
         try {
 
-            logger.info("docGUI: " + docGUI);
-            logger.info("documentInfo: " + documentInfo.toString());
+            logger.info("docGUI: {}", docGUI);
+            logger.info("documentInfo: {}", documentInfo);
 
             vIDsignerBusiness.notification(documentInfo, docGUI);
-        } catch (RuleException e) {
-            throw new UnprocessableEntity(e.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

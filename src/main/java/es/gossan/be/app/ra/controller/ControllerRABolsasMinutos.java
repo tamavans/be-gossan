@@ -2,61 +2,100 @@ package es.gossan.be.app.ra.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.ra.llamadas.business.IBolsasMinutosRABusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ra.llamadas.BolsasMinutosRADTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ra.llamadas.business.IBolsasMinutosRABusiness;
+import es.gossan.kernel.app.ra.llamadas.mapper.BolsasMinutosRAMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.RA.CONTROLLER_RA_BOLSASMINUTOS)
-public class ControllerRABolsasMinutos {
+public class ControllerRABolsasMinutos extends BasicController<BolsasMinutosRADTO, BolsasMinutosRAMapper, IBolsasMinutosRABusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerRABolsasMinutos.class);
 
+    @Override
     @Autowired
-    private IBolsasMinutosRABusiness bolsasMinutosRABusiness;
-
-    @PostMapping(path = "/search")
-    public List<BolsasMinutosRADTO> search(@RequestBody BolsasMinutosRADTO dto) {
-        try {
-            return bolsasMinutosRABusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
+    public void setBusiness(IBolsasMinutosRABusiness bolsasMinutosRABusiness) {
+        super.setBusiness(bolsasMinutosRABusiness);
     }
+
+    @Override
+    protected BolsasMinutosRADTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<BolsasMinutosRADTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public BolsasMinutosRADTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    @ApiIgnore
+    @Override
+    public BolsasMinutosRADTO create(BolsasMinutosRADTO newParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public BolsasMinutosRADTO update(BolsasMinutosRADTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public BolsasMinutosRADTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @DeleteMapping(path = "/cliente/{id}")
     public void deleteCliente(@PathVariable Long id) {
         try {
             BolsasMinutosRADTO dto = new BolsasMinutosRADTO();
             dto.setCodCliente(id);
-            bolsasMinutosRABusiness.delete(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
+            getBusiness().delete(dto);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

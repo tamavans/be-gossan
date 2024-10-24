@@ -2,11 +2,10 @@ package es.gossan.be.app.ra.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,16 +13,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ra.tarificacion.AsigImportesRADTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.ra.tarificacion.business.IAsigImportesRABusiness;
 import es.gossan.kernel.app.ra.tarificacion.mapper.AsigImportesRAMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
@@ -41,7 +38,7 @@ public class ControllerRAAsigImportes extends BasicController<AsigImportesRADTO,
 
     @Override
     protected AsigImportesRADTO getObjectFor(Long id) {
-        return null;
+        throw new IllegalStateException();
     }
 
     @Override
@@ -49,41 +46,52 @@ public class ControllerRAAsigImportes extends BasicController<AsigImportesRADTO,
         return logger;
     }
 
+    // === Ignores ===
+
     @ApiIgnore
     @Override
-    @GetMapping(path = "/")
     public List<AsigImportesRADTO> obtenerTodos() {
         throw new ServiceUnavailableException();
     }
 
     @ApiIgnore
     @Override
-    @GetMapping(path = "/{id}")
     public AsigImportesRADTO obtenerPorID(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
+    // search
+
     @ApiIgnore
     @Override
-    @PostMapping(path = "/")
     public AsigImportesRADTO create(@RequestBody AsigImportesRADTO newParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    // update
+
+    @ApiIgnore
+    @Override
+    public void delete(@PathVariable Long id) {
         throw new ServiceUnavailableException();
     }
 
     @ApiIgnore
     @Override
-    @DeleteMapping(path = "/{id}")
-    public void delete(@PathVariable Long id) {
+    public AsigImportesRADTO updatePatch(Long id, JsonMergePatch jsonMerge) {
         throw new ServiceUnavailableException();
     }
+
+    // === Propios ===
 
     @PostMapping(path = "/findExportar")
     public List<AsigImportesRADTO> findExportar(@RequestBody AsigImportesRADTO dto) {
         try {
             return getBusiness().findExportar(dto);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -91,13 +99,10 @@ public class ControllerRAAsigImportes extends BasicController<AsigImportesRADTO,
     public void modifyAll(@RequestBody List<AsigImportesRADTO> dtoList) {
         try {
             getBusiness().modifyAll(dtoList);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

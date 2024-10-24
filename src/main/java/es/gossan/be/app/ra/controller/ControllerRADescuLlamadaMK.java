@@ -2,7 +2,8 @@ package es.gossan.be.app.ra.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ra.tarificacion.DescuLlamadaMKRADTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.ra.tarificacion.business.IDescuLlamadaMKRABusiness;
@@ -31,7 +31,7 @@ public class ControllerRADescuLlamadaMK extends BasicController<DescuLlamadaMKRA
 
     @Override
     protected DescuLlamadaMKRADTO getObjectFor(Long id) {
-        return null;
+        throw new IllegalStateException();
     }
 
     @Override
@@ -44,8 +44,9 @@ public class ControllerRADescuLlamadaMK extends BasicController<DescuLlamadaMKRA
         try {
             return getBusiness().obtenerPrefijos();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

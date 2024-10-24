@@ -1,64 +1,90 @@
 package es.gossan.be.app.cc.controllers;
 
-import java.util.List;
-
 import org.apache.hc.core5.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.cc.almacen.business.IIVStocksCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
 import es.gossan.common.dto.app.cc.almacen.IVStocksCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IIVStocksCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVStocksCCMapper;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CC.CONTROLLER_CC_IVSTOCK)
-public class ControllerCCIVStock {
+public class ControllerCCIVStock extends BasicController<IVStocksCCDTO, IVStocksCCMapper, IIVStocksCCBusiness> {
     private static Logger logger = LoggerFactory.getLogger(ControllerCCIVStock.class);
 
+    @Override
     @Autowired
-    private IIVStocksCCBusiness ivStocksCCBusiness;
-
-    @ApiOperation(value = "Devuelve un listado con todas las entidades")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @GetMapping(path = "/")
-    public List<IVStocksCCDTO> obtenerTodos() {
-
-        List<IVStocksCCDTO> list = null;
-        try {
-            list = ivStocksCCBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        return list;
+    public void setBusiness(IIVStocksCCBusiness ivStocksCCBusiness) {
+        super.setBusiness(ivStocksCCBusiness);
     }
+
+    @Override
+    protected IVStocksCCDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public IVStocksCCDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public IVStocksCCDTO create(IVStocksCCDTO newParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    // search
+
+    @ApiIgnore
+    @Override
+    public IVStocksCCDTO update(IVStocksCCDTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
+    }
+
+    @ApiIgnore
+    @Override
+    public IVStocksCCDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @ApiOperation(value = "Devuelve una entidad correspondiente al ID indicado")
     @ApiResponses(value = { //
@@ -69,37 +95,13 @@ public class ControllerCCIVStock {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @GetMapping(path = "/{almacen}/{articulo}")
-    public IVStocksCCDTO obtenerById(@PathVariable Long almacen, @PathVariable Long articulo) {
+    public IVStocksCCDTO obtenerByAlmacenArticulo(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
-            return ivStocksCCBusiness.findById(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-    }
+            return getBusiness().findById(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
+        } catch (Exception e) {
+            managerException(e);
 
-    @ApiOperation(value = "Devuelve un listado de entidades según un criterio de búsqueda")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @PostMapping(path = "/search")
-    public List<IVStocksCCDTO> search(@RequestBody IVStocksCCDTO dto) {
-        try {
-            return ivStocksCCBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            throw new IllegalStateException();
         }
     }
 
@@ -112,74 +114,66 @@ public class ControllerCCIVStock {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @DeleteMapping(path = "/{almacen}/{articulo}")
-    public void delete(@PathVariable Long articulo, @PathVariable Long almacen) {
+    public void deleteAlmacenArticulo(@PathVariable Long articulo, @PathVariable Long almacen) {
         try {
-            ivStocksCCBusiness.delete(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            getBusiness().delete(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/calcularTotal/{almacen}/{articulo}")
     public Double calcularTotal(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
-            return ivStocksCCBusiness.calcularTotal(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
+            return getBusiness().calcularTotal(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     /**
      * Devuelve el número total de equipos asignados.
-     * 
-     * @param dto
-     * @return
      */
     @GetMapping(path = "/calcularAsignados/{almacen}/{articulo}")
     public Double calcularAsignados(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
-            return ivStocksCCBusiness.calcularAsignados(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
+            return getBusiness().calcularAsignados(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     /**
      * Devuelve el número total de equipos libres.
-     * 
-     * @param dto
-     * @return
      */
     @GetMapping(path = "/calcularLibres/{almacen}/{articulo}")
     public Integer calcularLibres(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
-            return ivStocksCCBusiness.calcularLibres(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
+            return getBusiness().calcularLibres(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     /**
      * Devuelve el número total de equipos sin referencia.
-     * 
-     * @param dto
-     * @return
      */
     @GetMapping(path = "/calcularSinReferencia/{almacen}/{articulo}")
     public Integer calcularSinReferencia(@PathVariable Long almacen, @PathVariable Long articulo) {
         try {
-            return ivStocksCCBusiness.calcularSinReferencia(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
+            return getBusiness().calcularSinReferencia(new IVStocksCCDTO(new IVAlmacenCCDTO(almacen), new IVArticulosCCDTO(articulo)));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

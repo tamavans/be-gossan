@@ -2,7 +2,8 @@ package es.gossan.be.app.ge.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.ge.direccion.PaisGEDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.ge.direccion.business.IPaisGEBusiness;
@@ -45,8 +45,9 @@ public class ControllerGEPais extends BasicController<PaisGEDTO, PaisGEMapper, I
         try {
             return getBusiness().obtenerPaisDefault();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

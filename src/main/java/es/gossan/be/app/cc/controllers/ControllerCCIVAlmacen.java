@@ -3,7 +3,8 @@ package es.gossan.be.app.cc.controllers;
 import java.util.List;
 
 import org.apache.hc.core5.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,13 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.app.cc.almacen.business.IIVAlmacenCCBusiness;
-import es.gossan.kernel.app.cc.almacen.mapper.IVAlmacenCCMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IIVAlmacenCCBusiness;
+import es.gossan.kernel.app.cc.almacen.mapper.IVAlmacenCCMapper;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -61,11 +59,10 @@ public class ControllerCCIVAlmacen extends BasicController<IVAlmacenCCDTO, IVAlm
             IVAlmacenCCDTO criteria = new IVAlmacenCCDTO();
             criteria.setCodArticulo(codArticulo);
             return getBusiness().obtenerAlmacenesPorAticulo(criteria);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

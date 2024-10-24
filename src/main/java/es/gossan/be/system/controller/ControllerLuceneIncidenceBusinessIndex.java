@@ -1,7 +1,8 @@
 package es.gossan.be.system.controller;
 
 import org.apache.hc.core5.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,13 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
@@ -36,10 +36,8 @@ public class ControllerLuceneIncidenceBusinessIndex {
     private ILuceneIncidenceBusiness luceneIncidenceBusiness;
     @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-
-    public ControllerLuceneIncidenceBusinessIndex() {
-        // No hacemos nada
-    }
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @ApiOperation(value = "Crea el índice con todas las incidencias", notes = "Si ya existe un índice, la operación eliminará el índice actual. Es posible seguir operando en el sistema mientras se crea el índice, aunque no estarán disponibles el total de las incidencias")
     @ApiResponses(value = { //
@@ -51,12 +49,10 @@ public class ControllerLuceneIncidenceBusinessIndex {
     public void all() {
         try {
             luceneIncidenceBusiness.indexAll();
-        } catch (RuleException e) {
-            logger.warn(e.getMessage(), e);
-            throw new UnprocessableEntity(e.getMessage());
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -71,8 +67,9 @@ public class ControllerLuceneIncidenceBusinessIndex {
         try {
             luceneIncidenceBusiness.createDocument(incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(codIncidencia)).get(0));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -87,8 +84,9 @@ public class ControllerLuceneIncidenceBusinessIndex {
         try {
             luceneIncidenceBusiness.updateDocument(incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(codIncidencia)).get(0));
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -103,8 +101,9 @@ public class ControllerLuceneIncidenceBusinessIndex {
         try {
             luceneIncidenceBusiness.deleteDocument(codIncidencia);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -118,8 +117,9 @@ public class ControllerLuceneIncidenceBusinessIndex {
         try {
             return luceneIncidenceBusiness.getIndexAllStatus();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -133,8 +133,9 @@ public class ControllerLuceneIncidenceBusinessIndex {
         try {
             luceneIncidenceBusiness.indexAllStop();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -148,8 +149,9 @@ public class ControllerLuceneIncidenceBusinessIndex {
         try {
             return luceneIncidenceBusiness.isActiveLucene();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

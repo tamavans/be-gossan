@@ -2,7 +2,8 @@ package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,16 +18,13 @@ import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IMigraGestionDocumental;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
 import es.gossan.common.dto.app.cc.clientes.MigraGestionDocumentalCCDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @RestController
 @Scope("prototype")
@@ -61,9 +59,10 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
     public List<String> obtenerComboTipos() {
         try {
             return getBusiness().obtenerComboTipos(new GestionDocumentalCCDTO());
-        } catch (Exception re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -71,9 +70,10 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
     public void cambioCliente(@PathVariable Long id, @PathVariable Long codCliente) {
         try {
             getBusiness().cambioCliente(new GestionDocumentalCCDTO(id).setCodClienteObject(codCliente));
-        } catch (Exception re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -83,35 +83,43 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             GestionDocumentalCCDTO dto = new GestionDocumentalCCDTO(id);
             dto.setIndEstado(indEstado);
             getBusiness().modificarEstado(dto);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception re) {
-            logger.error(re.getMessage(), re);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/file/{id}")
     public StreamDTO getFile(@PathVariable Long id) {
-        return getBusiness().getFile(new GestionDocumentalCCDTO(id));
+        try {
+            return getBusiness().getFile(new GestionDocumentalCCDTO(id));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
     }
 
     @GetMapping(path = "/file/{id}/{name:.+}")
     public StreamDTO getFile(@PathVariable Long id, @PathVariable String name) {
-        return getBusiness().getFile(new GestionDocumentalCCDTO(id).setNameDoc(name));
+        try {
+            return getBusiness().getFile(new GestionDocumentalCCDTO(id).setNameDoc(name));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
     }
 
     @PostMapping(path = "/sendfile")
     public void sendFile(@RequestBody GestionDocumentalMailDTO dto) throws RuleException {
         try {
             getBusiness().sendFile(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -121,13 +129,10 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             MigraGestionDocumentalCCDTO filtroMigracion = new MigraGestionDocumentalCCDTO();
             filtroMigracion.setIdMin(idMin);
             migraGestionDocumental.migra(filtroMigracion);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -138,13 +143,10 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
             filtroMigracion.setIdMin(idMin);
             filtroMigracion.setIdMax(idMax);
             migraGestionDocumental.migra(filtroMigracion);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -152,13 +154,10 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
     public void migraDocumentosAGoogleDrive() throws RuleException {
         try {
             migraGestionDocumental.migra(new MigraGestionDocumentalCCDTO());
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }

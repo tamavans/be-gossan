@@ -8,12 +8,11 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.ErrorManagement;
-import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @RunWith(MockitoJUnitRunner.class)
 public class CarteraCOBusinessTest {
@@ -36,7 +35,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void beforeDeleteThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.beforeDelete(dto));
 
@@ -48,7 +47,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void beforeDeleteThrowApiExceptionWhenFacturaIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.beforeDelete(dto));
 
@@ -62,7 +61,7 @@ public class CarteraCOBusinessTest {
         final CarteraCODTO dto = new CarteraCODTO();
         final FacturaBIDTO factura = new FacturaBIDTO();
         dto.setFactura(factura);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA_ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA_ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.beforeDelete(dto));
 
@@ -78,7 +77,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void deudaTotalClienteThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.deudaTotalCliente(dto));
 
@@ -90,7 +89,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void deudaTotalClienteThrowApiExceptionWhenCodClienteIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_CLIENTE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), COD_CLIENTE);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.deudaTotalCliente(dto));
 
@@ -104,7 +103,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerImporteClienteCarteraThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerImporteClienteCartera(dto));
 
@@ -116,7 +115,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerImporteClienteCarteraThrowApiExceptionWhenCodClienteIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_CLIENTE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), COD_CLIENTE);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerImporteClienteCartera(dto));
 
@@ -130,7 +129,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateDevolucionThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateDevolucion(dto));
 
@@ -142,7 +141,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateDevolucionThrowApiExceptionWhenIdIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateDevolucion(dto));
 
@@ -156,7 +155,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void deleteByIntroCarteraThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.deleteByIntroCartera(dto));
 
@@ -168,7 +167,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void deleteByIntroCarteraThrowApiExceptionWhenIdIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.deleteByIntroCartera(dto));
 
@@ -182,7 +181,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateCambioFacturaThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateCambioFactura(dto));
 
@@ -194,7 +193,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateCambioFacturaThrowApiExceptionWhenFacturaIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateCambioFactura(dto));
 
@@ -208,7 +207,7 @@ public class CarteraCOBusinessTest {
         final CarteraCODTO dto = new CarteraCODTO();
         final FacturaBIDTO factura = new FacturaBIDTO();
         dto.setFactura(factura);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA_ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA_ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateCambioFactura(dto));
 
@@ -223,7 +222,7 @@ public class CarteraCOBusinessTest {
         final FacturaBIDTO factura = new FacturaBIDTO();
         dto.setFactura(factura);
         dto.getFactura().setId(1L);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA_NUM_FACTURA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA_NUM_FACTURA);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateCambioFactura(dto));
 
@@ -237,7 +236,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateImporteThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateImporte(dto));
 
@@ -249,7 +248,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateImporteThrowApiExceptionWhenIdIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateImporte(dto));
 
@@ -263,7 +262,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerDatosPagoThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerDatosPago(dto));
 
@@ -275,7 +274,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerDatosPagoThrowApiExceptionWhenFacturaIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerDatosPago(dto));
 
@@ -289,7 +288,7 @@ public class CarteraCOBusinessTest {
         final CarteraCODTO dto = new CarteraCODTO();
         final FacturaBIDTO factura = new FacturaBIDTO();
         dto.setFactura(factura);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA_ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA_ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerDatosPago(dto));
 
@@ -303,7 +302,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void existeEnCarteraPorNumFactInternoThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.existeEnCarteraPorNumFactInterno(dto));
 
@@ -315,7 +314,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void existeEnCarteraPorNumFactInternoThrowApiExceptionWhenFacturaIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.existeEnCarteraPorNumFactInterno(dto));
 
@@ -329,7 +328,7 @@ public class CarteraCOBusinessTest {
         final CarteraCODTO dto = new CarteraCODTO();
         final FacturaBIDTO factura = new FacturaBIDTO();
         dto.setFactura(factura);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA_ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA_ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.existeEnCarteraPorNumFactInterno(dto));
 
@@ -343,7 +342,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerAbonoCarteraPorIDFacturaThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerAbonoCarteraPorIDFactura(dto));
 
@@ -355,7 +354,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerAbonoCarteraPorIDFacturaThrowApiExceptionWhenFacturaIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerAbonoCarteraPorIDFactura(dto));
 
@@ -369,7 +368,7 @@ public class CarteraCOBusinessTest {
         final CarteraCODTO dto = new CarteraCODTO();
         final FacturaBIDTO factura = new FacturaBIDTO();
         dto.setFactura(factura);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), FACTURA_ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), FACTURA_ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerAbonoCarteraPorIDFactura(dto));
 
@@ -383,7 +382,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerAbonoCarteraPorClienteThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerAbonoCarteraPorCliente(dto));
 
@@ -395,7 +394,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerAbonoCarteraPorClienteThrowApiExceptionWhenCodClienteIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_CLIENTE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), COD_CLIENTE);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerAbonoCarteraPorCliente(dto));
 
@@ -409,7 +408,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerDarkSideCarteraPorClienteThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerDarkSideCarteraPorCliente(dto));
 
@@ -421,7 +420,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void obtenerDarkSideCarteraPorClienteThrowApiExceptionWhenCodClienteIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_CLIENTE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), COD_CLIENTE);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.obtenerDarkSideCarteraPorCliente(dto));
 
@@ -435,7 +434,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void sepaThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.sepa(dto));
 
@@ -449,7 +448,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void cargoEnTarjetaThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.cargoEnTarjeta(dto));
 
@@ -463,7 +462,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void remesaStripeThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.remesaStripe(dto));
 
@@ -477,7 +476,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateFechaGeneracionCarteraThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateFechaGeneracionCartera(dto));
 
@@ -489,7 +488,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void updateFechaGeneracionCarteraThrowApiExceptionWhenIdIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.updateFechaGeneracionCartera(dto));
 
@@ -503,7 +502,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void addCargoThrowApiExceptionWhenDtoIsNull() {
         final CarteraCODTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.addCargo(dto));
 
@@ -515,7 +514,7 @@ public class CarteraCOBusinessTest {
     @Test
     public void addCargoThrowApiExceptionWhenIdIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.addCargo(dto));
 
@@ -528,7 +527,7 @@ public class CarteraCOBusinessTest {
     public void addCargoThrowApiExceptionWhenImDebeIsNull() {
         final CarteraCODTO dto = new CarteraCODTO();
         dto.setId(1L);
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), IMP_DEBE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), IMP_DEBE);
 
         Throwable error = Assertions.catchThrowable(() -> carteraCOBusiness.addCargo(dto));
 

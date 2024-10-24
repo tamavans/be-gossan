@@ -2,7 +2,6 @@ package es.gossan.be.app.bi.controllers;
 
 import java.util.List;
 
-import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,15 +18,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.SystemConfig;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.BadRequestException;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.be.core.mail.business.IFacturaMailBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -40,12 +39,10 @@ import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.GosSecurity;
 import springfox.documentation.annotations.ApiIgnore;
@@ -63,8 +60,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired
     private IClientesBIBusiness clientesBIBusiness;
-    @Autowired(required = true)
-    protected IUtilsMessages utilsMessages;
     @Autowired
     private IParlemPagosBusiness parlemPagosBusiness;
     @Autowired
@@ -88,19 +83,72 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         return logger;
     }
 
+    // === Ignores ===
+
+    @ApiIgnore
+    @Override
+    public List<FacturaBIDTO> obtenerTodos() {
+        throw new ServiceUnavailableException();
+    }
+
+    // obtenerPorID
+
+    // search
+
+    @ApiIgnore
     @Override
     @PostMapping(path = "/")
     public FacturaBIDTO create(@RequestBody FacturaBIDTO newParam) {
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
     }
+
+    @ApiIgnore
+    @Override
+    public FacturaBIDTO update(FacturaBIDTO modifyParam) {
+        throw new ServiceUnavailableException();
+    }
+
+    @Override
+    @DeleteMapping(path = "/{id}")
+    public void delete(@PathVariable Long id) {
+        try {
+            FacturaBIDTO dto = getBusiness().findHeader(new FacturaBIDTO(id));
+
+            if (dto.getIndPacobros() != null && dto.getIndPacobros().intValue() > 0 && !gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CO))
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+
+            if (dto.getIndPacontable() != null && dto.getIndPacontable().intValue() > 0
+                    && !gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CONTABILIDAD))
+                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+
+            if (dto.getTipDocum().intValue() == TipoDocumentoEnum.ABONO.getId()) {
+                getBusiness().deleteAbono(dto);
+            } else {
+                getBusiness().delete(dto);
+            }
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiIgnore
+    @Override
+    public FacturaBIDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @PutMapping(path = "/actualizarPorDatosActuales")
     public void actualizarPorDatosActuales(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().actualizarPorDatosActuales(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -108,13 +156,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void modificarFactura(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().modificarFactura(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -122,13 +167,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void modificarDatosFactura(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().modificarDatosFactura(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -136,13 +178,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void pasoACobros(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().pasoACobros(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -164,13 +203,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
                     }
                 }
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -180,41 +216,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
             FacturaBIDTO f = getBusiness().findHeader(new FacturaBIDTO(id));
             getBusiness().cambioCliente(f, cliente);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
-        }
-    }
+            managerException(e);
 
-    @Override
-    @DeleteMapping(path = "/{id}")
-    public void delete(@PathVariable Long id) {
-        try {
-            FacturaBIDTO dto = getBusiness().findHeader(new FacturaBIDTO(id));
-
-            if (dto.getIndPacobros() != null && dto.getIndPacobros().intValue() > 0 && !gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CO))
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-            if (dto.getIndPacontable() != null && dto.getIndPacontable().intValue() > 0
-                    && !gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CONTABILIDAD))
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-            if (dto.getTipDocum().intValue() == TipoDocumentoEnum.ABONO.getId()) {
-                getBusiness().deleteAbono(dto);
-            } else {
-                getBusiness().delete(dto);
-            }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ax) {
-            throw new UnprocessableEntity(ax.getMessage(), ax);
-        } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            throw new IllegalStateException();
         }
     }
 
@@ -223,8 +228,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().obtenerTipoDocumento(new FacturaBIDTO(id));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -233,8 +239,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().findHeader(new FacturaBIDTO(id));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -243,8 +250,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().findSearch(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -253,8 +261,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().facturasProcesadas(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -265,8 +274,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             f.setNumFactref(id);
             return getBusiness().obtenerAbonos(f);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -275,18 +285,20 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().obtenerFacturaDelAbono(new FacturaBIDTO(id));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/validarDescargaFactura/{id}")
-    public Boolean validarDescargaFactura(@PathVariable long id) {
+    public boolean validarDescargaFactura(@PathVariable long id) {
         try {
             return getBusiness().validarDescargaFactura(new FacturaBIDTO(id));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -295,8 +307,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().facturasEnCobroPorPeriodo(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -305,8 +318,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().facturasEnRemesas(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -315,22 +329,31 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().facturasCanceladas(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @GetMapping(path = "/comprobarEstadoProceso")
     public boolean comprobarEstadoProceso() {
-        return getBusiness().comprobarEstadoProceso();
+        try {
+            return getBusiness().comprobarEstadoProceso();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
     }
 
     @GetMapping(path = "/arrancarProceso")
     public void arrancarProceso() {
         try {
             getBusiness().arrancarProceso();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -338,8 +361,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void pararProcesoFactuacion() {
         try {
             getBusiness().pararProceso();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -347,13 +372,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public Long crearAbono(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().crearAbono(dto).getResult().getId();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -374,33 +396,26 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
                 factura.setCliente(clientesBIBusiness.findById(new ClientesBIDTO(factura.getFactura().getCodCliente())));
 
             return getBusiness().crearFactura(factura.getCliente(), factura.getFactura(), factura.getFactura().getConceptos(), op).getResult();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
     @PostMapping(path = "/proforma-inmediata/{id}")
     public Long pasoProformaInmediata(@PathVariable Long id) {
-        Long numf = null;
         try {
-            numf = getBusiness().pasoProformaInmediata(new FacturaBIDTO(id));
+            Long numf = getBusiness().pasoProformaInmediata(new FacturaBIDTO(id));
             if (numf == null || numf < 0) {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ERROR_PASAR_FI));
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ax) {
-            throw new UnprocessableEntity(ax.getMessage(), ax);
+            return numf;
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
-        return numf;
     }
 
     @PostMapping(path = "/pagar-factura/{id}")
@@ -415,13 +430,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
                     getBusiness().pagar(factura);
                 }
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -437,13 +449,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
                     getBusiness().pagar(factura, CodigoProcesoPagoEnum.fromValueLiteral(type), StringUtils.EMPTY);
                 }
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -451,11 +460,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public byte[] imprimeDefault(@PathVariable Long id) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), OrigenPeticionEnum.SERVICIO_REST.getValor());
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -463,11 +471,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public byte[] imprime(@PathVariable Long id, @PathVariable Integer modoImpresion) {
         try {
             return getBusiness().imprime(new FacturaBIDTO(id), (modoImpresion == null) ? OrigenPeticionEnum.SERVICIO_REST.getValor() : modoImpresion);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -475,11 +482,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public byte[] imprimeFacturaElectronica(@PathVariable Long id) {
         try {
             return getBusiness().imprimeElectronica(new FacturaBIDTO(id));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -498,8 +504,9 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         try {
             return getBusiness().totalesFacturas(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -507,11 +514,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void facturacionCiclica(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclica(factura, false);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -519,11 +525,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void simulacionCiclica(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclica(factura, true);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -531,11 +536,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void facturacionCiclicaMultiProceso(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclicaMultiProceso(factura, false);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -543,11 +547,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void simulacionCiclicaMultiProceso(@RequestBody FacturaBIDTO factura) {
         try {
             getBusiness().facturacionCiclicaMultiProceso(factura, true);
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -555,13 +558,10 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void enviarFactura(@RequestBody FacturaBIDTO dto, @RequestParam(value = "mailNotificacion", required = false) String mailNotificacion) {
         try {
             facturaMailBusiness.sendMail(OrigenPeticionEnum.ENVIO_FACTURA, dto, mailNotificacion);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -571,20 +571,11 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             facturaMailBusiness.sendMail(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO, facturaEnvio.getConfigFile(), facturaEnvio.getPeriodo(),
                     facturaEnvio.getTipoImpresion(), facturaEnvio.getFormaPago(), facturaEnvio.getNombreFactura(),
                     facturaEnvio.getMailNotification());
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
-    @ApiIgnore
-    @Override
-    @GetMapping(path = "/")
-    public List<FacturaBIDTO> obtenerTodos() {
-        throw new NotImplementedException();
-    }
 }

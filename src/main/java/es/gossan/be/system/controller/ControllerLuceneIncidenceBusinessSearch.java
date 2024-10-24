@@ -3,7 +3,8 @@ package es.gossan.be.system.controller;
 import java.util.List;
 
 import org.apache.hc.core5.http.HttpStatus;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,13 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
@@ -30,8 +29,10 @@ public class ControllerLuceneIncidenceBusinessSearch {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerLuceneIncidenceBusinessSearch.class);
 
-    @Autowired(required = true)
+    @Autowired
     private ILuceneIncidenceBusiness luceneIncidenceBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     public ControllerLuceneIncidenceBusinessSearch() {
         // No hacemos nada
@@ -47,13 +48,10 @@ public class ControllerLuceneIncidenceBusinessSearch {
     public List<IncidenciasPasosSPDTO> search(@RequestBody IncidenciasPasosSPDTO query) {
         try {
             return luceneIncidenceBusiness.search(query);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -67,8 +65,9 @@ public class ControllerLuceneIncidenceBusinessSearch {
         try {
             return luceneIncidenceBusiness.isActiveSearch();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

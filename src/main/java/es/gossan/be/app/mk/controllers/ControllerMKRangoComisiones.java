@@ -1,124 +1,102 @@
 package es.gossan.be.app.mk.controllers;
 
-import java.util.List;
-
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.mk.business.IRangoComisionesMKBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.BasicController;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.mk.comercial.RangoComisionesMKDTO;
+import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.mk.business.IRangoComisionesMKBusiness;
+import es.gossan.kernel.app.mk.mapper.RangoComisionesMKMapper;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
-@RequestMapping("/app/mk/rango-comisiones")
-public class ControllerMKRangoComisiones {
+@RequestMapping(BEURI.MK.CONTROLLER_MK_RANGO_COMISIONES)
+public class ControllerMKRangoComisiones extends BasicController<RangoComisionesMKDTO, RangoComisionesMKMapper, IRangoComisionesMKBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerMKRangoComisiones.class);
 
+    @Override
     @Autowired
-    private IRangoComisionesMKBusiness rangoComisionesMKBusiness;
-
-    @GetMapping(path = "/")
-    public List<RangoComisionesMKDTO> obtenerTodos() {
-
-        List<RangoComisionesMKDTO> list = null;
-        try {
-            list = rangoComisionesMKBusiness.findAll(null);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
-        return list;
+    public void setBusiness(IRangoComisionesMKBusiness rangoComisionesMKBusiness) {
+        super.setBusiness(rangoComisionesMKBusiness);
     }
 
-    @GetMapping(path = "/{codRango}")
-    public RangoComisionesMKDTO obtenerPorID(@PathVariable Long codRango) {
-        try {
-            RangoComisionesMKDTO rangoComisiones = new RangoComisionesMKDTO();
-            rangoComisiones.setId(codRango);
-            return rangoComisionesMKBusiness.findById(rangoComisiones);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected RangoComisionesMKDTO getObjectFor(Long id) {
+        throw new IllegalStateException();
     }
 
-    @PostMapping(path = "/search")
-    public List<RangoComisionesMKDTO> search(@RequestBody RangoComisionesMKDTO dto) {
-        try {
-            return rangoComisionesMKBusiness.find(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    @Override
+    protected Logger getLogger() {
+        return logger;
     }
 
-    @PostMapping(path = "/")
-    public RangoComisionesMKDTO create(@RequestBody RangoComisionesMKDTO newParam) {
-        try {
-            return rangoComisionesMKBusiness.create(newParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    // === Ignores ===
+
+    // obtenerTodos
+
+    @ApiIgnore
+    @Override
+    public RangoComisionesMKDTO obtenerPorID(Long id) {
+        throw new ServiceUnavailableException();
     }
 
-    @PutMapping(path = "/")
-    public RangoComisionesMKDTO update(@RequestBody RangoComisionesMKDTO modifyParam) {
-        try {
-            return rangoComisionesMKBusiness.modify(modifyParam);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
-        }
+    // search
+
+    // create
+
+    // update
+
+    @ApiIgnore
+    @Override
+    public void delete(Long id) {
+        throw new ServiceUnavailableException();
     }
 
-    @DeleteMapping(path = "/{codRango}")
-    public void delete(@PathVariable Long codRango) {
+    @ApiIgnore
+    @Override
+    public RangoComisionesMKDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
+
+    @GetMapping(path = "rangoComisiones/{id}")
+    public RangoComisionesMKDTO obtenerPorRangoComisiones(@PathVariable Long id) {
         try {
             RangoComisionesMKDTO rangoComisiones = new RangoComisionesMKDTO();
-            rangoComisiones.setId(codRango);
-            rangoComisionesMKBusiness.delete(rangoComisiones);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+            rangoComisiones.setId(id);
+            return getBusiness().findById(rangoComisiones);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
+
+    @DeleteMapping(path = "rangoComisiones/{id}")
+    public void deletePorRangoComisiones(@PathVariable Long id) {
+        try {
+            RangoComisionesMKDTO rangoComisiones = new RangoComisionesMKDTO();
+            rangoComisiones.setId(id);
+            getBusiness().delete(rangoComisiones);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
 }

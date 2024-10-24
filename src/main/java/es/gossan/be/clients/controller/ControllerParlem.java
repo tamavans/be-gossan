@@ -1,6 +1,7 @@
 package es.gossan.be.clients.controller;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +21,10 @@ import es.gossan.be.clients.parlem.dto.AplicarCambiosPimDTO;
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
 import es.gossan.be.clients.parlem.dto.controller.CatalogConfigResponseDTO;
 import es.gossan.be.clients.parlem.dto.crm.Customer;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.IUtilsMessages;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
@@ -44,6 +43,8 @@ public class ControllerParlem {
     private IParlemCatalogBusiness parlemCatalogBusiness;
     @Autowired
     private IParlemCrmSellsBusiness parlemCrmSellsBusiness;
+    @Autowired
+    protected IUtilsMessages utilsMessages;
 
     private static final Logger logger = LoggerFactory.getLogger(ControllerParlem.class);
 
@@ -53,7 +54,9 @@ public class ControllerParlem {
             logger.info("/fec-init/");
             dwhBusiness.fechaInstalacion();
         } catch (Exception e) {
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -62,7 +65,9 @@ public class ControllerParlem {
         try {
             dwhBusiness.fechaDesintalacion();
         } catch (Exception e) {
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -70,13 +75,10 @@ public class ControllerParlem {
     public void pagarDeudaFactura(@PathVariable Long id, @PathVariable String type) {
         try {
             parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.fromValueLiteral(type));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -84,13 +86,10 @@ public class ControllerParlem {
     public void aplicarDevolucionFactura(@RequestBody DevolucionFacturaDTO devolucionFactura) {
         try {
             parlemPagosBusiness.aplicarDevolucionFactura(devolucionFactura);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -98,13 +97,10 @@ public class ControllerParlem {
     public void aplicarCambiosPim(@RequestBody AplicarCambiosPimDTO aplicarCambiosPim) {
         try {
             parlemPIMBusiness.aplicarCambiosPim(aplicarCambiosPim);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -113,8 +109,9 @@ public class ControllerParlem {
         try {
             parlemCatalogBusiness.sincronizar();
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -122,13 +119,10 @@ public class ControllerParlem {
     public CatalogConfigResponseDTO catalogoConfig(@PathVariable String pimBusinessKey) {
         try {
             return parlemCatalogBusiness.configuracion(pimBusinessKey);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -136,13 +130,10 @@ public class ControllerParlem {
     public void crmSellsCreate(@RequestBody Customer customer) {
         try {
             parlemCrmSellsBusiness.create(customer);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -150,13 +141,10 @@ public class ControllerParlem {
     public void crmSellsDelete(@PathVariable String customerId) {
         try {
             parlemCrmSellsBusiness.delete(customerId);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            throw new InternalErrorException();
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

@@ -1,6 +1,7 @@
 package es.gossan.be.app.cl.controllers;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -9,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.cc.callcenter.AsistenteCLDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.cl.business.IAsistenteCLBusiness;
@@ -44,9 +44,10 @@ public class ControllerCLAsistente extends BasicController<AsistenteCLDTO, Asist
     public void actualizarPantallaInicio(@RequestBody AsistenteCLDTO dto) {
         try {
             getBusiness().actualizarPantallaInicio(dto);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 

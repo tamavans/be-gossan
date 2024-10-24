@@ -14,6 +14,13 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.be.error.management.ClassIdEnum;
+import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
+import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
+import es.gossan.common.dto.app.cc.almacen.IVOrdenListaCCDTO;
+import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
+import es.gossan.common.dto.app.cc.almacen.IVProveedorCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.kernel.app.cc.almacen.business.IIVAlmacenCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVArticulosCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVOrdenListaCCBusiness;
@@ -22,16 +29,8 @@ import es.gossan.kernel.app.cc.almacen.business.IIVStocksCCBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.ErrorManagement;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.security.GosSecurity;
-import es.gossan.common.dto.app.cc.almacen.IVAlmacenCCDTO;
-import es.gossan.common.dto.app.cc.almacen.IVArticulosCCDTO;
-import es.gossan.common.dto.app.cc.almacen.IVOrdenListaCCDTO;
-import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
-import es.gossan.common.dto.app.cc.almacen.IVProveedorCCDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 
 @RunWith(MockitoJUnitRunner.class)
 public class IVOrdenesCCBusinessTest {
@@ -78,7 +77,7 @@ public class IVOrdenesCCBusinessTest {
     @Test
     public void beforeCreateThrowApiExceptionWhenDtoIsNull() {
         final IVOrdenesCCDTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -91,7 +90,7 @@ public class IVOrdenesCCBusinessTest {
     public void beforeCreateThrowApiExceptionWhenNameIsBlank() {
         final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), NAME);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), NAME);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -105,7 +104,7 @@ public class IVOrdenesCCBusinessTest {
         final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
         dto.setName(NAME);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), IND_ORDEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), IND_ORDEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -120,7 +119,7 @@ public class IVOrdenesCCBusinessTest {
         dto.setName(NAME);
         dto.setIndOrden(3);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_ORIGEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), COD_ORIGEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -136,7 +135,7 @@ public class IVOrdenesCCBusinessTest {
         dto.setIndOrden(3);
         dto.setCodOrigen(3L);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), COD_DESTINO);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), COD_DESTINO);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -159,7 +158,7 @@ public class IVOrdenesCCBusinessTest {
 
         when(ivProveedorCCBusiness.findById(new IVProveedorCCDTO(dto.getCodOrigen()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), PROVEEDOR);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), PROVEEDOR);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -182,7 +181,7 @@ public class IVOrdenesCCBusinessTest {
         when(ivProveedorCCBusiness.findById(new IVProveedorCCDTO(dto.getCodOrigen()))).thenReturn(new IVProveedorCCDTO());
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodDestino()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), ALMACEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -208,7 +207,7 @@ public class IVOrdenesCCBusinessTest {
 
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), ALMACEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -232,7 +231,7 @@ public class IVOrdenesCCBusinessTest {
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()))).thenReturn(new IVAlmacenCCDTO());
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodDestino()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), ALMACEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -255,7 +254,7 @@ public class IVOrdenesCCBusinessTest {
 
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), ALMACEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -279,7 +278,7 @@ public class IVOrdenesCCBusinessTest {
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()))).thenReturn(new IVAlmacenCCDTO());
         when(clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodDestino()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), CLIENTE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), CLIENTE);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -302,7 +301,7 @@ public class IVOrdenesCCBusinessTest {
 
         when(clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodOrigen()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), CLIENTE);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), CLIENTE);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -326,7 +325,7 @@ public class IVOrdenesCCBusinessTest {
         when(clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodOrigen()))).thenReturn(new ClienteCCDTO());
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodDestino()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), ALMACEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -349,7 +348,7 @@ public class IVOrdenesCCBusinessTest {
 
         when(ivAlmacenCCBusiness.findById(new IVAlmacenCCDTO(dto.getCodOrigen()))).thenReturn(null);
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0004.getDescription(), ALMACEN);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0004.getMessage(), ALMACEN);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeCreate(dto));
 
@@ -362,7 +361,7 @@ public class IVOrdenesCCBusinessTest {
     @Test
     public void afterCreateThrowApiExceptionWhenListaOrdenArticulosIsNull() {
         final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ARTICULOS);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ARTICULOS);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.afterCreate(dto, dto));
 
@@ -375,7 +374,7 @@ public class IVOrdenesCCBusinessTest {
     @Test
     public void beforeModifyThrowApiExceptionWhenDtoIsNull() {
         final IVOrdenesCCDTO dto = null;
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0001.getDescription());
+        final String expectedMessage = GenericErrorEnum.ERROR_0001.getMessage();
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeModify(dto));
 
@@ -388,7 +387,7 @@ public class IVOrdenesCCBusinessTest {
     public void beforeModifyThrowApiExceptionWhenIdIsBlank() {
         final IVOrdenesCCDTO dto = new IVOrdenesCCDTO();
 
-        final String expectedMessage = ErrorManagement.exceptionMessage(GenericErrorEnum.ERROR_0002.getDescription(), ID);
+        final String expectedMessage = String.format(GenericErrorEnum.ERROR_0002.getMessage(), ID);
 
         Throwable error = Assertions.catchThrowable(() -> iVOrdenesCCBusiness.beforeModify(dto));
 

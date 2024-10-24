@@ -3,7 +3,8 @@ package es.gossan.be.app.sp.controller;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
 import es.gossan.common.dto.app.sp.pda.GeoPositionPDASPDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
@@ -24,7 +23,6 @@ import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.kernel.app.sp.pda.business.IGeoPositionPDASPBusiness;
 import es.gossan.kernel.app.sp.pda.mapper.GeoPositionPDASPMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import springfox.documentation.annotations.ApiIgnore;
@@ -55,6 +53,11 @@ public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASP
     }
 
     @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    @Override
     @PostMapping(path = "/tech")
     public GeoPositionPDASPDTO create(@RequestBody GeoPositionPDASPDTO dto) {
         try {
@@ -66,13 +69,10 @@ public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASP
             } else {
                 throw new RuleException(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO);
             }
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -81,8 +81,9 @@ public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASP
         try {
             return getBusiness().obtenerPosicionTecnicos();
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -91,13 +92,10 @@ public class ControllerSPGeoPositionPDA extends BasicController<GeoPositionPDASP
         try {
             return getBusiness().comboFecha(new GeoPositionPDASPDTO(codTecnico));
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
 }

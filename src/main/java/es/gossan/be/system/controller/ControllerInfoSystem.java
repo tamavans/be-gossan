@@ -8,13 +8,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.BasicController;
 import es.gossan.be.system.business.ISystemInfoBusiness;
 import es.gossan.common.dto.system.SystemInfoDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.common.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
@@ -25,18 +23,17 @@ public class ControllerInfoSystem {
 
     @Autowired
     private ISystemInfoBusiness systemInfoBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     @GetMapping
     public SystemInfoDTO getInfoSystem() {
         try {
             return systemInfoBusiness.obtenerInformacionSistema();
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-            throw new InternalErrorException();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
         }
     }
 }

@@ -2,32 +2,31 @@ package es.gossan.be.app.bi.controllers;
 
 import java.util.List;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.BadRequestException;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionConceptoBIDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
 import io.swagger.annotations.ApiOperation;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
@@ -38,8 +37,8 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
 
     @Autowired
     @Override
-    protected void setBusiness(IFacturaSimulacionBIBusiness IFacturaSimulacionBIBusiness) {
-        super.setBusiness(IFacturaSimulacionBIBusiness);
+    protected void setBusiness(IFacturaSimulacionBIBusiness facturaSimulacionBIBusiness) {
+        super.setBusiness(facturaSimulacionBIBusiness);
     }
 
     @Autowired
@@ -55,36 +54,54 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
         return logger;
     }
 
+    // === Ignores ===
+
+    // obtenerTodos
+
+    // obtenerPorID
+
+    // search
+
     @Override
     @ApiOperation(value = "Simular facturación", notes = "Crea una simualción de factura para el periodo indicado.")
     @PostMapping(path = "/")
     public FacturaSimulacionBIDTO create(@RequestBody FacturaSimulacionBIDTO dto) {
         try {
             this.getBusiness().crearFactura(dto);
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
+
+            // de momento el proceso no nos devuelve id de la factura simulada.
+            return new FacturaSimulacionBIDTO();
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
-        // de momento el proceso no nos devuelve id de la factura simulada.
-        return new FacturaSimulacionBIDTO();
     }
 
+    @ApiIgnore
     @Override
-    @PutMapping(path = "/")
     public FacturaSimulacionBIDTO update(@RequestBody FacturaSimulacionBIDTO dto) {
-        // TO-DO dejar de extender para evitar métodos no implementados que lanzan excepciones
-        throw new BadRequestException();
+        throw new ServiceUnavailableException();
     }
+
+    // delete
+
+    @ApiIgnore
+    @Override
+    public FacturaSimulacionBIDTO updatePatch(Long id, JsonMergePatch jsonMerge) {
+        throw new ServiceUnavailableException();
+    }
+
+    // === Propios ===
 
     @PostMapping(path = "/findLikeFactura")
-    public List<FacturaBIDTO> searchAsFactura(@RequestBody FacturaBIDTO dto) {
+    public List<FacturaBIDTO> searchLikeFactura(@RequestBody FacturaBIDTO dto) {
         try {
             return getBusiness().findLikeFactura(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -93,8 +110,9 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
         try {
             return getBusiness().facturasProcesadas(dto);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -102,13 +120,10 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
     public List<FacturaSimulacionConceptoBIDTO> obtenerConceptos(@PathVariable Long id) {
         try {
             return facturaSimulacionConceptoBIBusiness.find(new FacturaSimulacionConceptoBIDTO(id));
-        } catch (RuleException re) {
-            throw new UnprocessableEntity(re.getMessage());
-        } catch (ApiException ae) {
-            throw new UnprocessableEntity(ae.getMessage(), ae);
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 
@@ -117,8 +132,9 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
         try {
             return getBusiness().borrarTodasSimulaciones();
         } catch (Exception e) {
-            getLogger().error(e.getMessage(), e);
-            throw new InternalErrorException();
+            managerException(e);
+
+            throw new IllegalStateException();
         }
     }
 }
