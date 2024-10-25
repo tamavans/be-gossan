@@ -39,9 +39,7 @@ public class ControllerSPAsignacionesUsuarios
 
     @Override
     protected AsignacionesUsuariosSPDTO getObjectFor(Long id) {
-        AsignacionesUsuariosSPDTO filter = new AsignacionesUsuariosSPDTO();
-        filter.setId(id);
-        return filter;
+        throw new IllegalStateException();
     }
 
     @Override
@@ -87,8 +85,8 @@ public class ControllerSPAsignacionesUsuarios
 
     // === Propios ===
 
-    @DeleteMapping(path = "/{id}/{user}")
-    public void deleteIdUser(@PathVariable Long id, @PathVariable String user) {
+    @DeleteMapping(path = "/{idAsignacion}/{user}")
+    public void deleteIdAsignacionUser(@PathVariable Long id, @PathVariable String user) {
         try {
             getBusiness().delete(new AsignacionesUsuariosSPDTO(new AsignacionesSPDTO(id), user));
         } catch (Exception e) {

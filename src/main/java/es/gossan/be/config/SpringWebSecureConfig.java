@@ -98,11 +98,11 @@ public class SpringWebSecureConfig {
 
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + "/install-info/")).permitAll()
-
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + "/login")).permitAll()
 
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + "/refresh")).authenticated()
+
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + "/user-info")).authenticated()
 
                 )
 
@@ -2204,11 +2204,13 @@ public class SpringWebSecureConfig {
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.MK.CONTROLLER_MK_PLAN_COMISIONES + "/"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.DELETE,
-                                BEURI.API + BEURI.MK.CONTROLLER_MK_PLAN_COMISIONES + "planComisiones/*"))
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, BEURI.API + BEURI.MK.CONTROLLER_MK_PLAN_COMISIONES + "/*"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
-                        // PATCH no implementado
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.PATCH, BEURI.API + BEURI.MK.CONTROLLER_MK_PLAN_COMISIONES + "/*"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
 
                         .requestMatchers(
                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.MK.CONTROLLER_MK_PLAN_COMISIONES + "/search"))
@@ -2228,11 +2230,13 @@ public class SpringWebSecureConfig {
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.MK.CONTROLLER_MK_RANGO_COMISIONES + "/"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.DELETE,
-                                BEURI.API + BEURI.MK.CONTROLLER_MK_RANGO_COMISIONES + "rangoComisiones/*"))
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, BEURI.API + BEURI.MK.CONTROLLER_MK_RANGO_COMISIONES + "/*"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
-                        // PATCH no implementado
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.PATCH, BEURI.API + BEURI.MK.CONTROLLER_MK_RANGO_COMISIONES + "/*"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
 
                         .requestMatchers(
                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.MK.CONTROLLER_MK_RANGO_COMISIONES + "/search"))
@@ -3449,11 +3453,11 @@ public class SpringWebSecureConfig {
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.GE.CONTROLLER_GE_CODIGO_POSTAL + "/"))
                         .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, BEURI.API + BEURI.GE.CONTROLLER_GE_CODIGO_POSTAL + "/*"))
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.DELETE, BEURI.API + BEURI.GE.CONTROLLER_GE_CODIGO_POSTAL + "/*/*"))
                         .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PATCH, BEURI.API + BEURI.GE.CONTROLLER_GE_CODIGO_POSTAL + "/*"))
-                        .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
+                        // PATCH no implementado
 
                         .requestMatchers(
                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.GE.CONTROLLER_GE_CODIGO_POSTAL + "/search"))

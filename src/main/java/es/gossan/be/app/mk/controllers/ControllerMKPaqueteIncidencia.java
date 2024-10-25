@@ -73,11 +73,11 @@ public class ControllerMKPaqueteIncidencia extends BasicController<PaqueteIncide
 
     // === Propios ===
 
-    @GetMapping(path = "/paquete/{id}")
-    public PaqueteIncidenciaMKDTO obtenerPorPaquete(@PathVariable Long id) {
+    @GetMapping(path = "/paquete/{codPaquete}")
+    public PaqueteIncidenciaMKDTO obtenerPorPaquete(@PathVariable Long codPaquete) {
         try {
             PaqueteIncidenciaMKDTO paqueteIncidencia = new PaqueteIncidenciaMKDTO();
-            paqueteIncidencia.setId(id);
+            paqueteIncidencia.setId(codPaquete);
             return getBusiness().findById(paqueteIncidencia);
         } catch (Exception e) {
             managerException(e);
@@ -86,11 +86,11 @@ public class ControllerMKPaqueteIncidencia extends BasicController<PaqueteIncide
         }
     }
 
-    @DeleteMapping(path = "/paquete/{id}")
-    public void deletePorPaquete(@PathVariable Long id) {
+    @DeleteMapping(path = "/paquete/{codPaquete}")
+    public void deletePorPaquete(@PathVariable Long codPaquete) {
         try {
             PaqueteIncidenciaMKDTO paqueteIncidencia = new PaqueteIncidenciaMKDTO();
-            paqueteIncidencia.setId(id);
+            paqueteIncidencia.setId(codPaquete);
             getBusiness().delete(paqueteIncidencia);
         } catch (Exception e) {
             managerException(e);

@@ -12,6 +12,7 @@ import com.google.common.base.Predicates;
 
 import es.gossan.common.utils.dto.enums.IndAdelantadoEnum;
 import es.gossan.common.utils.dto.enums.IndFacturacionEnum;
+import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import springfox.documentation.builders.PathSelectors;
 import springfox.documentation.builders.RequestHandlerSelectors;
 import springfox.documentation.service.ApiInfo;
@@ -185,12 +186,13 @@ public class SpringSwaggerConfig {
     }
 
     /**
-     * Establece en el modelo de datos los sustituos de determinadas clases, por ejemplo, propiedades transformadas a enumerados que originalmente
+     * Establece en el modelo de datos los sustitutos de determinadas clases, por ejemplo, propiedades transformadas a enumerados que originalmente
      * eran tratadas como enteros.
      */
     private Docket directModelSubstitute(Docket docket) {
         docket.directModelSubstitute(IndFacturacionEnum.class, Integer.class);
         docket.directModelSubstitute(IndAdelantadoEnum.class, Integer.class);
+        docket.directModelSubstitute(TipoConceptoEnum.class, Integer.class);
 
         return docket;
     }

@@ -66,7 +66,7 @@ public class ControllerMKServicios extends BasicController<ServiciosMKDTO, Servi
     }
 
     @PostMapping(path = "/obtenerServiciosVigentes")
-    public List<ServiciosMKDTO> obtenerServiciosVigentes(ServiciosMKDTO dto) {
+    public List<ServiciosMKDTO> obtenerServiciosVigentes(@RequestBody ServiciosMKDTO dto) {
         try {
             return getBusiness().obtenerServiciosVigentes(dto);
         } catch (Exception e) {

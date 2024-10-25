@@ -107,11 +107,11 @@ public class ControllerMKPaqueteDominio extends BasicController<PaqueteDominioMK
         }
     }
 
-    @DeleteMapping(path = "/dominio/{id}")
-    public void deleteDominio(@PathVariable Long id) {
+    @DeleteMapping(path = "/dominio/{codDominio}")
+    public void deleteDominio(@PathVariable Long codDominio) {
         try {
             PaqueteDominioMKDTO pd = new PaqueteDominioMKDTO();
-            pd.setDominio(id);
+            pd.setDominio(codDominio);
             getBusiness().delete(pd);
         } catch (Exception e) {
             managerException(e);
