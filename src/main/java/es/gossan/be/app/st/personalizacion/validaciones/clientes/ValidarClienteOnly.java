@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.ra.process.controller.EnvioAlarmasRADE;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.common.dto.app.cc.clientes.ClienteAtributoCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -77,12 +76,12 @@ public class ValidarClienteOnly extends ValidarClienteImpl implements ValidarEnt
                 if ((!StringUtils.isBlank(cliente.getTxtNumtelf1()) && UtilsEnum.instance.esTelefono(cliente.getTxtNumtelf1()))
                         || (!StringUtils.isBlank(cliente.getTxtNumtelf2()) && UtilsEnum.instance.esTelefono(cliente.getTxtNumtelf1()))) {
                     a = new AlarmasRADTO();
-                    a.setTxtDirmail(EnvioAlarmasRADE.PREFIJO_SMSTO
+                    a.setTxtDirmail(Constantes.Alarmas.PREFIJO_SMSTO
                             + (StringUtils.isBlank(cliente.getTxtNumtelf1()) ? cliente.getTxtNumtelf2() : cliente.getTxtNumtelf1()));
                 } else {
                     if (!StringUtils.isBlank(cliente.getTxtEmail())) {
                         a = new AlarmasRADTO();
-                        a.setTxtDirmail(EnvioAlarmasRADE.PREFIJO_MAILTO + cliente.getTxtEmail());
+                        a.setTxtDirmail(Constantes.Alarmas.PREFIJO_MAILTO + cliente.getTxtEmail());
                     }
                 }
 

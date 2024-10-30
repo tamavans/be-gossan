@@ -210,7 +210,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     alarma.setFecEjecucion(null);
                     alarma.setNumCaducidad(1l);
                     alarma.setImpAlarma(0d);
-                    alarma.setTxtDirmail("smsto:" + telefono);
+                    alarma.setTxtDirmail(Constantes.Alarmas.PREFIJO_SMSTO + telefono);
                     alarma.setTxtSubject(parseoIncidenciaTxtSMS(parseoGeneralTxtSMS(obtenerTxtSMS(item.getIncidencia().getCliente())), item));
                     alarma.setFecIntro(new Date());
                     alarma.setBoolCorteSoftsitch(0);
@@ -609,7 +609,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                                     || alarma.getBoolEjecutadoEnum() == AlarmaBoolEjecutadoEnum.COMUNICACION_DEVOLUCIONES) {
 
                                 if (!StringUtils.isBlank(alarma.getTxtDirmail())) {
-                                    if (StringUtils.containsIgnoreCase(alarma.getTxtDirmail(), "mailto:")) {
+                                    if (StringUtils.containsIgnoreCase(alarma.getTxtDirmail(), Constantes.Alarmas.PREFIJO_MAILTO)) {
                                         String[] mails = StringUtils
                                                 .split(StringUtils.replace(StringUtils.substring(alarma.getTxtDirmail(), 7), ",", ";"), ";");
                                         if (mails != null && mails.length > 0) {
@@ -639,7 +639,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                                             contador++;
                                         }
                                     } else {
-                                        if (StringUtils.containsIgnoreCase(alarma.getTxtDirmail(), "smsto:")) {
+                                        if (StringUtils.containsIgnoreCase(alarma.getTxtDirmail(), Constantes.Alarmas.PREFIJO_SMSTO)) {
                                             String[] sms = StringUtils
                                                     .split(StringUtils.substring(StringUtils.replace(alarma.getTxtDirmail(), ";", ","), 6), ",");
                                             if (sms != null && sms.length > 0) {
