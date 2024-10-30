@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -546,7 +547,7 @@ public class VIDsignerBusinessImpl implements VIDsignerBusiness {
             visible.setSizeY(paramSignatureSizeY.get(entry.getKey()));
             visible.setSignatureField(paramSignatureField.get(entry.getKey()));
 
-            SignerDTO signerCopy = UtilsEnum.instance.clone(signer);
+            SignerDTO signerCopy = SerializationUtils.clone(signer);
             signerCopy.setVisible(visible);
 
             signers.add(signerCopy);

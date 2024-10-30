@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -273,7 +274,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
             IncidenciasAtributosSPDTO elemento = null;
             for (IncidenciasAtributosSPDTO item : dto.getAtributos()) {
-                elemento = UtilsEnum.instance.clone(item);
+                elemento = SerializationUtils.clone(item);
                 elemento.setTxtValor(item.getTxtValor());
                 elemento.setIncidencia(dto.getIncidencia());
                 incidenciasAtributosSPBusiness.create(elemento);
@@ -758,7 +759,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             for (IncidenciasAtributosSPDTO item : dto.getAtributos()) {
                 if (item.getIncidencia() == null) {
                     if (!StringUtils.isBlank(item.getTxtValor())) {
-                        elemento = UtilsEnum.instance.clone(item);
+                        elemento = SerializationUtils.clone(item);
                         elemento.setTxtValor(item.getTxtValor());
                         elemento.setIncidencia(dto.getIncidencia());
                         incidenciasAtributosSPBusiness.create(elemento);

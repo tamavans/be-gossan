@@ -10,6 +10,7 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Objects;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.iban4j.IbanUtil;
 import org.slf4j.Logger;
@@ -720,7 +721,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     // comprobar que es un deuda en cartera
                     if (deuda != null && deuda.getImpDebe() != null && deuda.getImpDebe() > 0) {
-                        deudaOriginal = UtilsEnum.instance.clone(deuda);
+                        deudaOriginal = SerializationUtils.clone(deuda);
                         // buscar en cartera abonos pendientes (obtener listado ordenado por fecha) (Primero intentar anular con la factura)
                         // carteraCOBusiness.
                         impDeudaInicial = deuda.getImpDebe();
@@ -1199,7 +1200,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     logger.info("Validaciones [OK]");
 
-                    CarteraCODTO carteraOriginal = UtilsEnum.instance.clone(cartera);
+                    CarteraCODTO carteraOriginal = SerializationUtils.clone(cartera);
 
                     double sobrante = 0;
 

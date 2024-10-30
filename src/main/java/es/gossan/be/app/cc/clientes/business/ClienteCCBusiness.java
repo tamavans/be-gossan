@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1234,7 +1235,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         dto.setDirecciones(new ArrayList<>());
         dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValue(), null));
         dto.getDirecciones().add(new DireccionClienteCCDTO(dto, dto.getDireccion()));
-        dto.setDireccion(UtilsEnum.instance.clone(dto.getDireccion()));
+        dto.setDireccion(SerializationUtils.clone(dto.getDireccion()));
         dto.getDireccion().setId(null);
         dto.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue(), null));
         dto.getDirecciones().add(new DireccionClienteCCDTO(dto, dto.getDireccion()));
