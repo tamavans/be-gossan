@@ -24,6 +24,8 @@ public class ControllerTasks {
     private ITasksBusiness checkPointBusiness;
     @Autowired
     private ITasksBusiness avanzarIncidenciasBusiness;
+    @Autowired
+    private ITasksBusiness envioAlarmasRadeBusiness;
 
     @PostMapping(value = BEURI.TASKS.LUCENE_INDEX_CLIENTS)
     public void luceneIndexClients() {
@@ -47,6 +49,15 @@ public class ControllerTasks {
     public void avanzarIncidencias() {
         try {
             avanzarIncidenciasBusiness.run();
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
+
+    @PostMapping(value = BEURI.TASKS.ENVIO_ALARMAS_RADE)
+    public void envioAlarmasRade() {
+        try {
+            envioAlarmasRadeBusiness.run();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
