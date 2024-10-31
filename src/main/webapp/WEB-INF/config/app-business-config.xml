@@ -1849,4 +1849,14 @@
             <property name="ivStocksCCBusiness" 
             		  ref="ivStocksCCBusiness" />
     </bean>
+    
+    <bean id="bonoSocialBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.BonoSocialBIBusiness" 
+    	  scope="request">
+        
+        <property name="clienteAtributoCCBusiness"      
+        		  ref="clienteAtributoCCBusiness" />
+        <property name="paramGSBusiness"                
+        		  ref="paramGSBusiness" />
+    </bean>
 </beans>
