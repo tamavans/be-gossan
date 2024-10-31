@@ -7,21 +7,30 @@ import java.util.Set;
 
 import org.assertj.core.api.Assertions;
 import org.junit.Test;
+import org.mockito.InjectMocks;
 
-import es.gossan.be.excel.dto.LibroExcelDTO;
-import es.gossan.be.excel.estilos.TipoEstilo;
+import es.gossan.be.excel.parser.ParserInformesConsultas;
+import es.gossan.be.excel.request.RequestInformesConsultas;
 import es.gossan.be.test.utils.ResultadosQueryTestDataHelper;
 import es.gossan.common.dto.app.ge.query.ResultadosQuery;
+import es.gossan.kernel.excel.dto.LibroExcelDTO;
+import es.gossan.kernel.excel.estilos.TipoEstilo;
+import es.gossan.kernel.excel.exception.ParserExcelException;
 
-public class ParserResultadosQueryToLibroExcelDTOEnumTest {
+public class ParserResultadosQueryTest {
+
+    @InjectMocks
+    ParserInformesConsultas parserInformesConsultas;
 
     @Test
-    public void should_be_LibroExcelDTO_from_ResultadosQuery() {
+    public void should_be_LibroExcelDTO_from_InformesConsultas() throws ParserExcelException {
         // given
         ResultadosQuery expected = ResultadosQueryTestDataHelper.BUILD.createValidResultadosQuery();
+        RequestInformesConsultas request = new RequestInformesConsultas();
+        request.setResults(expected);
 
         // when
-        LibroExcelDTO result = ParserResultadosQueryToLibroExcelDTOEnum.INSTANCE.toLibroExcelDTO(expected);
+        LibroExcelDTO result = parserInformesConsultas.parse(request);
 
         // then
         Assertions.assertThat(result).isNotNull();

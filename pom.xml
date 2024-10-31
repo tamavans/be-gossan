@@ -136,15 +136,6 @@
 			<artifactId>slf4j-reload4j</artifactId>
 			<version>2.0.16</version>
 		</dependency>
-		<!--
-			En el resto de proyecto se está usando la versión 4.0.1, aquí no podemos aumentar la versión hasta que no aumentemos la versión de Jasper
-			ojo a que una dependencia con la descargar de cdrs
-		-->
-		<dependency>
-			<groupId>org.apache.poi</groupId>
-			<artifactId>poi</artifactId>
-			<version>3.8</version>
-		</dependency>
 		<!-- mail -->
 		<dependency>
 			<groupId>org.apache.velocity</groupId>

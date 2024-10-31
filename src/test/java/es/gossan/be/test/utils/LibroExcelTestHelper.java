@@ -3,11 +3,11 @@ package es.gossan.be.test.utils;
 import java.util.Collections;
 import java.util.Date;
 
-import es.gossan.be.excel.dto.CeldaExcelDTO;
-import es.gossan.be.excel.dto.FilaExcelDTO;
-import es.gossan.be.excel.dto.HojaExcelDTO;
-import es.gossan.be.excel.dto.LibroExcelDTO;
-import es.gossan.be.excel.estilos.TipoEstilo;
+import es.gossan.kernel.excel.dto.CeldaExcelDTO;
+import es.gossan.kernel.excel.dto.FilaExcelDTO;
+import es.gossan.kernel.excel.dto.HojaExcelDTO;
+import es.gossan.kernel.excel.dto.LibroExcelDTO;
+import es.gossan.kernel.excel.estilos.TipoEstilo;
 
 public enum LibroExcelTestHelper {
 

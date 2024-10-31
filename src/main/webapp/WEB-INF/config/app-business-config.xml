@@ -3,6 +3,28 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
+	<!-- excel -->
+    <bean id="excelFacadeXLS" 
+    	  class="es.gossan.kernel.excel.ExcelFacadeXLS"
+    	  lazy-init="true">
+        <property name="renderer" 
+        		  ref="renderer" />
+    </bean>
+
+    <bean id="renderer"
+          class="es.gossan.kernel.excel.xls.render.Renderer"
+          lazy-init="true">
+        <property name="writerFactoria" 
+        		  ref="excelWriterFactory" />
+    </bean>
+    
+    <bean id="excelWriterFactory" 
+    	  class="es.gossan.kernel.excel.xls.render.ExcelWriterFactoria"
+          lazy-init="true">
+    </bean>
+    <!-- end excel -->
+    
+    
 	<bean id="tipoCalleCCBusiness"
 	      class="es.gossan.kernel.app.ge.direccion.business.TipoCalleCCBusiness"
 	      scope="request"

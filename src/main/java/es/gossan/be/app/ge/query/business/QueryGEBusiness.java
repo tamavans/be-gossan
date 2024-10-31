@@ -23,10 +23,6 @@ import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
-import es.gossan.be.excel.IExcelFacade;
-import es.gossan.be.excel.ParserResultadosQueryToLibroExcelDTOEnum;
-import es.gossan.be.excel.dto.LibroExcelDTO;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.ge.query.ClaseQueryEnum;
 import es.gossan.common.dto.app.ge.query.ParserQueryEnum;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
@@ -44,7 +40,6 @@ import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.security.GosPermisosEnum;
-import es.gossan.excel.exception.ExcelException;
 import es.gossan.kernel.app.ge.query.business.QueryExecute;
 import es.gossan.kernel.app.re.informes.business.ILogReportingBusiness;
 import es.gossan.kernel.core.AdapterBasicBusiness;
@@ -53,6 +48,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
@@ -82,8 +78,6 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     private IReportingBusiness reportingBusiness;
     @Autowired
     private DataSource dataSource;
-    @Autowired
-    private IExcelFacade excelFacade;
 
     @Override
     @Autowired(required = true)
@@ -261,19 +255,6 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
         filtros.add(fieldItem);
 
         return executeQuery(filtros, id);
-    }
-
-    @Override
-    public byte[] getExcelExecuteQuery(List<FieldItemDTO> filtros, Long id) throws BusinessException, RuleException, ApiException {
-
-        ResultadosQuery results = executeQuery(filtros, id);
-
-        try {
-            LibroExcelDTO librosExcel = ParserResultadosQueryToLibroExcelDTOEnum.INSTANCE.toLibroExcelDTO(results);
-            return excelFacade.exportarExcel(librosExcel);
-        } catch (ExcelException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-        }
     }
 
     @Override

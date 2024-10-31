@@ -19,10 +19,12 @@ import es.gossan.be.app.ge.query.business.IQueryGEBusiness;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.core.BasicController;
+import es.gossan.be.excel.request.RequestInformesConsultas;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
 import es.gossan.common.dto.app.ge.query.ResultadosQuery;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.excel.IExcelFacade;
 
 @RestController
 @Scope("prototype")
@@ -30,6 +32,9 @@ import es.gossan.common.utils.BEURI;
 public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper, IQueryGEBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerGEQuery.class);
+
+    @Autowired
+    private IExcelFacade excelFacadeXLS;
 
     @Override
     @Autowired
@@ -83,7 +88,10 @@ public class ControllerGEQuery extends BasicController<QueryGEDTO, QueryGEMapper
     @PostMapping(path = "/excel-execute-with-params/{id}")
     public byte[] getExcelExecuteQuery(@RequestBody List<FieldItemDTO> filtros, @PathVariable Long id) {
         try {
-            return Base64.getEncoder().encode(getBusiness().getExcelExecuteQuery(filtros, id));
+            ResultadosQuery results = getBusiness().executeQuery(filtros, id);
+            RequestInformesConsultas request = new RequestInformesConsultas();
+            request.setResults(results);
+            return Base64.getEncoder().encode(excelFacadeXLS.exportarExcel(request));
         } catch (Exception e) {
             managerException(e);
 
