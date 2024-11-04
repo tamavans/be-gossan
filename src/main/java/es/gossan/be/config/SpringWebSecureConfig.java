@@ -3821,20 +3821,6 @@ public class SpringWebSecureConfig {
 
                 )
 
-                // ControllerHoradada
-                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.GOSCLI.CONTROLLER_HORADADA + "/**"))
-                        .hasAuthority(GosPermisosEnum.CONTRATACION_IPD.name())
-
-                )
-
-                // ControllerAvatel
-                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.GOSCLI.CONTROLLER_AVATEL + "/**"))
-                        .hasAuthority(GosPermisosEnum.EJECUCION_PROCESOS_SISTEMA.name())
-
-                )
-
                 // ControllerCOPasarelaPago
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
                         .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.CO.CONTROLLER_CO_PASARELA_PAGO + "/**"))

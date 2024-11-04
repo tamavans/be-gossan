@@ -22,9 +22,6 @@ import es.gossan.be.app.cc.abonados.mapper.AbonadoArticuloCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadoServicioCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
-import es.gossan.kernel.app.cc.almacen.mapper.IVCTOTipoInstalacionCCMapper;
-import es.gossan.kernel.app.cc.almacen.mapper.IVOrdenListaCCMapper;
-import es.gossan.kernel.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
@@ -33,7 +30,6 @@ import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.app.mk.mapper.ServicioProvisionMKMapper;
-import es.gossan.kernel.app.pr.mapper.ConceptosAteneaPRMapper;
 import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
 import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
@@ -41,11 +37,8 @@ import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
 import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
 import es.gossan.be.app.ra.tarificacion.mapper.PlanTarifRAMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
-import es.gossan.be.clients.avatel.mapper.AvatelDatosClientesAbonadosPorComercialMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemCatalogPRMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
-import es.gossan.kernel.mq.mapper.ListenerMQMapper;
-import es.gossan.kernel.mq.mapper.QueueMQMapper;
 import es.gossan.be.mq.mapper.MessageMQMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
@@ -82,6 +75,9 @@ import es.gossan.kernel.app.cc.almacen.mapper.IVCATArticulosCCMapper;
 import es.gossan.kernel.app.cc.almacen.mapper.IVCTOAbonadoCCMapper;
 import es.gossan.kernel.app.cc.almacen.mapper.IVCTOCCMapper;
 import es.gossan.kernel.app.cc.almacen.mapper.IVCTOModeloCCMapper;
+import es.gossan.kernel.app.cc.almacen.mapper.IVCTOTipoInstalacionCCMapper;
+import es.gossan.kernel.app.cc.almacen.mapper.IVOrdenListaCCMapper;
+import es.gossan.kernel.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.kernel.app.cc.almacen.mapper.IVProveedorCCMapper;
 import es.gossan.kernel.app.cc.almacen.mapper.IVStocksAtributosCCMapper;
 import es.gossan.kernel.app.cc.almacen.mapper.IVStocksCCMapper;
@@ -156,6 +152,7 @@ import es.gossan.kernel.app.mk.mapper.RegCuadranteDescuentoMKMapper;
 import es.gossan.kernel.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.kernel.app.pr.mapper.AccionesProgramadasPRMapper;
 import es.gossan.kernel.app.pr.mapper.CalixPRMapper;
+import es.gossan.kernel.app.pr.mapper.ConceptosAteneaPRMapper;
 import es.gossan.kernel.app.pr.mapper.EjecucionesPRMapper;
 import es.gossan.kernel.app.pr.mapper.FelixPRMapper;
 import es.gossan.kernel.app.pr.mapper.FelixTemplatePRMapper;
@@ -219,6 +216,8 @@ import es.gossan.kernel.app.sp.incidencias.mapper.PlantillaSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.SubIncidenciaSPMapper;
 import es.gossan.kernel.app.sp.pda.mapper.GeoPositionPDASPMapper;
+import es.gossan.kernel.mq.mapper.ListenerMQMapper;
+import es.gossan.kernel.mq.mapper.QueueMQMapper;
 import es.gossan.kernel.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 
@@ -1505,11 +1504,6 @@ public class SpringJDBCConfig {
     // ================================
     // Clientes
     // ================================
-    @Bean(name = "avatelDatosClientesAbonadosPorComercialDAO")
-    @RequestScope
-    public AvatelDatosClientesAbonadosPorComercialMapper avatelDatosClientesAbonadosPorComercialDAO() {
-        return getMapper(AvatelDatosClientesAbonadosPorComercialMapper.class);
-    }
 
     @Bean(name = "parlemPimServiciosPRDAO")
     @RequestScope
