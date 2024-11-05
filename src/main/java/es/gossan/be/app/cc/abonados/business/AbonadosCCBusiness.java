@@ -114,6 +114,7 @@ import es.gossan.kernel.app.cc.abonados.business.IAbonadoConsumoMinimoCCBusiness
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoGolixCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoGolixVoipCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoObsCCBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosDescTarifCCBusiness;
 import es.gossan.kernel.app.cc.almacen.business.IIVCTOAbonadoCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;

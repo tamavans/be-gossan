@@ -31,7 +31,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadoArticuloCCBusiness;
-import es.gossan.be.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.mk.business.IServicioProvisionMKBusiness;
@@ -60,6 +59,7 @@ import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;

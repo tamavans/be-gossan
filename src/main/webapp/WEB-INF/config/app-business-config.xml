@@ -1859,4 +1859,29 @@
         <property name="paramGSBusiness"                
         		  ref="paramGSBusiness" />
     </bean>
+    
+    <bean id="abonadoServicioCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoServicioCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"                                
+            		  ref="abonadoServicioCCDAO" />
+            <property name="logCCBusiness"                      
+					  ref="logCCBusiness" />
+            <property name="abonadosServicioBIBusiness"         
+					  ref="abonadosServicioBIBusiness" />
+            <property name="serviciosMKBusiness"                
+					  ref="serviciosMKBusiness" />
+            <property name="paqueteServicioMKBusiness"          
+					  ref="paqueteServicioMKBusiness" />
+            <property name="accionesProgramadasPRBusiness"      
+					  ref="accionesProgramadasPRBusiness" />
+            <property name="paramGSBusiness"                    
+					  ref="paramGSBusiness" />
+            <property name="operacionesLogGEBusiness"           
+					  ref="operacionesLogGEBusiness" />
+            <property name="abonadoServicioCalcularFecha"       
+					  ref="abonadoServicioCalcularFecha" />
+    </bean>
 </beans>
