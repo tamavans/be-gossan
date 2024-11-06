@@ -1884,4 +1884,19 @@
             <property name="abonadoServicioCalcularFecha"       
 					  ref="abonadoServicioCalcularFecha" />
     </bean>
+    
+    <bean id="planTarifRABusiness" 
+    	  class="es.gossan.kernel.app.ra.tarificacion.business.PlanTarifRABusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"                        	
+            		  ref="planTarifRADAO" />
+            <property name="carrierRABusiness"          	
+            		  ref="carrierRABusiness" />
+            <property name="asigImportesRABusiness"     	
+            		  ref="asigImportesRABusiness" />
+            <property name="vigenciaImportesRABusiness" 	
+            		  ref="vigenciaImportesRABusiness" />
+    </bean>
 </beans>

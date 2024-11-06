@@ -13,13 +13,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.app.re.informes.PlanTarifExportDTO;
+import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.core.StreamDTO;
+import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.app.ra.tarificacion.business.IPlanTarifRABusiness;
 
 @RestController
 @Scope("prototype")
@@ -70,7 +72,14 @@ public class ControllerRAPlanTarif { // No es posible heredar de BasicController
     @PostMapping(path = "/exportarPlanTarifarioCSV")
     public StreamDTO exportarPlanTarifarioCSV(@RequestBody PlanTarifRADTO dto) {
         try {
-            return planTarifRABusiness.exportarPlanTarifarioCSV(dto);
+            byte[] contenidoCSV = planTarifRABusiness.exportarPlanTarifarioToByteArray(dto);
+            StreamDTO archivoCsvStream = null;
+            if (contenidoCSV != null) {
+                archivoCsvStream = new StreamDTO(contenidoCSV, //
+                        TipoReportingEnum.CSV.getContentType(), //
+                        utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_PLAN_TARIFARIO_NAME));
+            }
+            return archivoCsvStream;
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -88,5 +97,4 @@ public class ControllerRAPlanTarif { // No es posible heredar de BasicController
             throw new IllegalStateException();
         }
     }
-
 }
