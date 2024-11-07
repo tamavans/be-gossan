@@ -35,7 +35,7 @@ import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.it.avatel.atenea.CreateAteneaFactory;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.be.app.pr.IProvisionStatus;
 import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
 import es.gossan.be.app.st.personalizacion.asignar.valores.AsignarValoresEntidades;
@@ -278,7 +278,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Autowired
     private IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness;
     @Autowired
-    private CreateAteneaFactory createAteneaFactory;
+    private ICreateAteneaFactory createAteneaFactory;
     @Autowired
     private transient IProvisionStatus provisionStatus;
     @Autowired
@@ -2727,11 +2727,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    public CreateAteneaFactory getCreateAteneaFactory() {
+    public ICreateAteneaFactory getCreateAteneaFactory() {
         return createAteneaFactory;
     }
 
-    public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
+    public void setCreateAteneaFactory(ICreateAteneaFactory createAteneaFactory) {
         this.createAteneaFactory = createAteneaFactory;
     }
 

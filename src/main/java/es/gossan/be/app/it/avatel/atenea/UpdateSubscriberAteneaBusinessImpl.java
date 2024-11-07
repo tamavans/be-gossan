@@ -13,11 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
-import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.security.DomainDTO;
@@ -27,6 +22,12 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.ResponseTransaction;
 import es.gossan.it.atenea.model.line.update.UpdateLine;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("updateSubscriberAteneaBusiness")
 @RequestScope
@@ -41,7 +42,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
-    private CreateAteneaFactory createAteneaFactory;
+    private ICreateAteneaFactory createAteneaFactory;
     @Autowired
     private RetryCreateLineAteneaBusiness retryCreateLineAteneaBusiness;
     @Autowired

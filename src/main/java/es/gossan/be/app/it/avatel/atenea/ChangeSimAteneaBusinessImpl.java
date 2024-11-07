@@ -13,13 +13,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
@@ -32,6 +25,14 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.line.services.ChangeSim;
+import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("changeSimAteneaBusiness")
 @RequestScope
@@ -44,7 +45,7 @@ public class ChangeSimAteneaBusinessImpl implements ChangeSimAteneaBusiness {
     private static final long serialVersionUID = -5048893446284876146L;
 
     @Autowired
-    private CreateAteneaFactory createAteneaFactory;
+    private ICreateAteneaFactory createAteneaFactory;
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
@@ -139,7 +140,7 @@ public class ChangeSimAteneaBusinessImpl implements ChangeSimAteneaBusiness {
         return periodoActual;
     }
 
-    public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
+    public void setCreateAteneaFactory(ICreateAteneaFactory createAteneaFactory) {
         this.createAteneaFactory = createAteneaFactory;
     }
 

@@ -30,6 +30,7 @@ import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.MsisdnObject;
 import es.gossan.it.atenea.model.TransactionIdObject;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
@@ -47,7 +48,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
     @Autowired
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     @Autowired
-    private CreateAteneaFactory createAteneaFactory;
+    private ICreateAteneaFactory createAteneaFactory;
     @Autowired
     private IUtilsMessages utilsMessages;
 

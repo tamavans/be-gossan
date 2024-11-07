@@ -1899,4 +1899,14 @@
             <property name="vigenciaImportesRABusiness" 	
             		  ref="vigenciaImportesRABusiness" />
     </bean>
+    
+    <bean id="createAteneaFactory" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.CreateAteneaFactory"  
+    	  scope="request">
+    	  
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness" />
+        <property name="timeOutNotification" 
+        		  ref="timeOutNotification"/>
+    </bean>
 </beans>

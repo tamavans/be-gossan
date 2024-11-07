@@ -16,13 +16,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.pr.business.IConceptosAteneaPRBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
@@ -37,6 +30,14 @@ import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.line.services.AdditionalBonus;
+import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
+import es.gossan.kernel.app.pr.business.IConceptosAteneaPRBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("contractAdditionalBonusBusiness")
 @RequestScope
@@ -49,7 +50,7 @@ public class ContractAdditionalBonusBusinessImpl implements ContractAdditionalBo
     private static final long serialVersionUID = -7604137925202000757L;
 
     @Autowired
-    private CreateAteneaFactory createAteneaFactory;
+    private ICreateAteneaFactory createAteneaFactory;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired

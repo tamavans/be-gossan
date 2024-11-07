@@ -24,7 +24,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
-import es.gossan.be.app.it.avatel.atenea.CreateAteneaFactory;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.be.app.it.avatel.atenea.GetUpdateCustomerRequest;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.pr.IProvisionStatus;
@@ -179,7 +179,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private ICarteraCOBusiness carteraCOBusiness;
 
     @Autowired
-    private CreateAteneaFactory createAteneaFactory;
+    private ICreateAteneaFactory createAteneaFactory;
     @Autowired
     private transient IProvisionStatus provisionStatus;
 
