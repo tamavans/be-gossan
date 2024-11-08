@@ -1916,8 +1916,19 @@
      init-method="init"> 
      
         <property name="paramGSBusiness"				
-        ref="paramGSBusiness" /> 
+        		  ref="paramGSBusiness" /> 
         <property name="dsManager"                      
-        ref="txManager"/>
+        		  ref="txManager"/>
+    </bean>
+    
+    <bean id="timeOutNotification" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.TimeOutNotification" 
+    	  scope="request" 
+    	  init-method="init">
+    	  
+        <property name="mailBusiness"    
+        		  ref="mailBusiness" />
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness"/>
     </bean>
 </beans>
