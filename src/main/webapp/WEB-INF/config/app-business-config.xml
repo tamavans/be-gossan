@@ -1909,4 +1909,15 @@
         <property name="timeOutNotification" 
         		  ref="timeOutNotification"/>
     </bean>
+    
+     <bean id="externalFunctionsBusiness" 
+     class="es.gossan.kernel.it.external.ExternalFunctionsBusiness" 
+     scope="request" 
+     init-method="init"> 
+     
+        <property name="paramGSBusiness"				
+        ref="paramGSBusiness" /> 
+        <property name="dsManager"                      
+        ref="txManager"/>
+    </bean>
 </beans>
