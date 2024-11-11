@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.config.factories.CacheGSParamFactory;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @RestController

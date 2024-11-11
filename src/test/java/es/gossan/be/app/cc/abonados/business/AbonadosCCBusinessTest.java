@@ -14,8 +14,8 @@ import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadoObsCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.ge.MotivosOperGEDTO;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 
 @RunWith(MockitoJUnitRunner.class)

@@ -8,11 +8,11 @@ import org.slf4j.Logger; import org.slf4j.LoggerFactory;
 import es.gossan.be.app.co.cobros.devoluciones.business.LectorSEPAXML.LectorSEPAXMLBuilder;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 import es.gossan.common.dto.core.WrapperDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 
 public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
 

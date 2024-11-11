@@ -13,7 +13,7 @@ import es.gossan.be.app.co.cobros.business.CobrosCOBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.CobroCODTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 
 @RestController

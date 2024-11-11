@@ -22,9 +22,9 @@ import es.gossan.common.dto.app.re.informes.InformesREDTO;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

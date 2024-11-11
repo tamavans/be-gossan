@@ -24,7 +24,7 @@ import es.gossan.be.clients.parlem.dto.crm.Customer;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore

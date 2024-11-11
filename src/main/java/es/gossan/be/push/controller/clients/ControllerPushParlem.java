@@ -20,7 +20,7 @@ import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.StatusMessageMQ;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

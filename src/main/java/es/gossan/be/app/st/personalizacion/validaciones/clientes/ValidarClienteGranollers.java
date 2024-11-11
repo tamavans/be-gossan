@@ -11,13 +11,13 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @Component("validarClienteGranollers")
 @RequestScope

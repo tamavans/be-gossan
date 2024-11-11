@@ -32,7 +32,6 @@ import es.gossan.common.dto.system.ColumnModel;
 import es.gossan.common.dto.system.DiskDTO;
 import es.gossan.common.dto.system.DiskStatusEnum;
 import es.gossan.common.dto.system.SystemInfoDTO;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.formatters.PeriodosFormatter;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
@@ -42,6 +41,7 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.ssh.ISSHBusiness;
 
 @Component("systemInfoBusiness")

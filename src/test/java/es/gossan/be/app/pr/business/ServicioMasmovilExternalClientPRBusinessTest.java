@@ -14,13 +14,13 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPRDTO;
 import es.gossan.common.dto.app.pr.ServicioMasmovilExternalClientPackageTypeEnum;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.app.pr.business.ServicioMasmovilExternalClientPRBusiness;
 import es.gossan.kernel.app.pr.mapper.ServicioMasmovilExternalClientPRMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ServicioMasmovilExternalClientPRBusinessTest {

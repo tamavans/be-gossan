@@ -38,7 +38,6 @@ import es.gossan.common.dto.app.pr.aeat.SIILogManualPRDTO;
 import es.gossan.common.dto.app.pr.aeat.SIILogStatus;
 import es.gossan.common.dto.core.WrapperDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.it.aeat.sii.AEATService;
 import es.gossan.it.aeat.sii.AEATServiceBuilder;
 import es.gossan.it.aeat.sii.AEATServiceBuilder.EndPoint;
@@ -59,6 +58,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import jakarta.xml.bind.JAXB;
 

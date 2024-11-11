@@ -19,7 +19,7 @@ import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;

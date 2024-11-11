@@ -27,6 +27,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
@@ -43,7 +44,6 @@ import es.gossan.common.dto.app.ra.llamadas.AcumuladoRADTO;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 
 @Component("cambiaAbonadosCCBusiness")
 @RequestScope

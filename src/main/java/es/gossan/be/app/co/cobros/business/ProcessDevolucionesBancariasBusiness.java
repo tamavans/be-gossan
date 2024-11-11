@@ -15,12 +15,12 @@ import es.gossan.be.app.co.cobros.devoluciones.business.ILecturaDevolucionesTemp
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 
 @Component("processDevolucionesBancariasBusiness")
 @RequestScope

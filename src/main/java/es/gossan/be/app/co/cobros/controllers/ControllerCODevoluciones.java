@@ -17,7 +17,7 @@ import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

@@ -13,7 +13,7 @@ import es.gossan.be.core.BasicController;
 import es.gossan.be.sepa.business.IGenDebitoBusiness;
 import es.gossan.common.dto.app.co.cobros.GenDebitoDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

@@ -21,7 +21,7 @@ import es.gossan.common.dto.app.it.lleidaNet.ConfigDTO;
 import es.gossan.common.dto.core.ItemDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

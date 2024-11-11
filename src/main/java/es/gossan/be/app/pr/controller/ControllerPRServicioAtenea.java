@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.pr.ServiciosAteneaPRDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.kernel.app.pr.business.IServiciosAteneaPRBusiness;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope(value = BeanDefinition.SCOPE_PROTOTYPE)

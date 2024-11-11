@@ -40,7 +40,6 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.it.intranet.UserIntranetDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.cl.business.IBlackListCLBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
@@ -49,6 +48,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 

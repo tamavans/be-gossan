@@ -22,9 +22,9 @@ import org.xml.sax.SAXException;
 
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.be.core.utils.UtilsMessagesEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.helpers.http.RestUtils;
 
 public class LleidanetSMS implements IProveedorSMS {

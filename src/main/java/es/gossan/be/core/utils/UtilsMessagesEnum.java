@@ -6,7 +6,7 @@ import java.util.ResourceBundle;
 
 import org.apache.commons.lang3.StringUtils;
 
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 public enum UtilsMessagesEnum implements IUtilsMessages {
     es(new Locale("es", "ES")),

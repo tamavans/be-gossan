@@ -14,7 +14,7 @@ import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @ControllerAdvice
 public class SpringHandleErrors extends ResponseEntityExceptionHandler {

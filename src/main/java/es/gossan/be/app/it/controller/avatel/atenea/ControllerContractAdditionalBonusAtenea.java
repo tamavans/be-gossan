@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.app.it.avatel.atenea.ContractAdditionalBonusBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.it.atenea.ContractBonusAtenea;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

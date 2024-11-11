@@ -17,7 +17,7 @@ import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.lucene.GosLuceneDataDTO;
 import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 
 @RestController

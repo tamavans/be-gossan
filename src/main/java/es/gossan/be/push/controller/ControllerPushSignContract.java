@@ -19,8 +19,8 @@ import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
 import es.gossan.be.app.it.vidsigne.business.VIDsignerBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

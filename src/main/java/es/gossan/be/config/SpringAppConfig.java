@@ -20,8 +20,8 @@ import es.gossan.be.core.utils.UtilsMessagesEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.IUtilsMessages;
 import es.gossan.common.utils.conn.ClientList;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @Configuration
 @ImportResource("/WEB-INF/config/app-basic-config.xml")

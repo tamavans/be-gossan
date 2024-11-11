@@ -14,7 +14,7 @@ import es.gossan.be.core.BasicController;
 import es.gossan.be.system.communication.sms.business.ISMSFacade;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")

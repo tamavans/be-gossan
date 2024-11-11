@@ -13,7 +13,7 @@ import es.gossan.be.app.it.avatel.atenea.CreateSubscriberAteneaBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.it.atenea.CreateSubscriberAtenea;
 import es.gossan.common.dto.app.it.atenea.FixSubscriberAtenea;
-import es.gossan.common.utils.IUtilsMessages;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
