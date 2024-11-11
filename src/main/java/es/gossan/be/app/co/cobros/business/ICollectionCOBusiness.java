@@ -1,10 +1,9 @@
 package es.gossan.be.app.co.cobros.business;
 
+import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
-import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 
 public interface ICollectionCOBusiness {
 
@@ -13,8 +12,6 @@ public interface ICollectionCOBusiness {
      * @return Identificador de Cartera generado o actualizado. Si no se crea o modificada ningún registro se devuelve un 0.
      */
     long desaplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
-
-    int desaplicarPagoDevolucion(IntroCarteraCODTO dto, Double cargoPorDevolucion) throws BusinessException;
 
     void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException, ApiException;
 

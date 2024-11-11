@@ -209,51 +209,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
-    @Override
-    public int desaplicarPagoDevolucion(final IntroCarteraCODTO dto, final Double cargoPorDevolucion) throws BusinessException {
-
-        int resultado = 0;
-        if (dto == null || dto.getCodIntroCartera() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Faltan Parametros");
-        }
-        try {
-            Long bfnDes = null;
-            CollectionsCODTO collec = new CollectionsCODTO();
-            collec.setIndDesaplicacion(dto.getIndDesaplicado());
-            collec.setFecDesaplicacion(dto.getFecDesaplicacion());
-            collec.setCodIntroCartera(dto.getCodIntroCartera());
-            collec.setTxtObservaciones(dto.getTxtObservaciones());
-            collec.setCheckBloqueaoCliente(false);
-
-            bfnDes = desaplicarPago(collec);
-
-            if (bfnDes != null) {
-                if (bfnDes.intValue() > 0) {
-                    if (cargoPorDevolucion != null) {
-                        CarteraCODTO c = new CarteraCODTO().setIdObject(bfnDes);
-                        c.setImpDebe(cargoPorDevolucion);
-                        carteraCOBusiness.addCargo(c);
-                        IntroCarteraCODTO ic = new IntroCarteraCODTO().setCodIntroCarteraObject(bfnDes);
-                        ic.setImpImporte(cargoPorDevolucion);
-                        introCarteraCOBusiness.addCargo(ic);
-                    }
-                    // -- Para poner fec de generacion a la deuda que acabamos de dar por devuelta
-                    // desde
-                    // el fichero de devoluciones de la N19.
-                    // --Lo hacemos si asi lo indica CO_DATOSGENERALES.IND_REMESAR_DEVN19
-                    carteraCOBusiness.updateFechaGeneracionCartera(new CarteraCODTO().setIdObject(bfnDes));
-                    resultado = 1;
-                } else {
-                    resultado = bfnDes.intValue();
-                }
-            }
-
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-        }
-        return resultado;
-    }
-
     /**
      * Si la caja ya se cerró el pago hay que mantenerlo, pero si la caja está abierta hay que eliminarlo
      */
