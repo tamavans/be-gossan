@@ -122,7 +122,6 @@
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO"            alias="PaqueteServicioMKDTO" />
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.PaqueteDominioMKDTO"             alias="PaqueteDominioMKDTO" />
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO"                   alias="PaquetesMKDTO" />
-        <typeAlias type="es.gossan.common.dto.app.mk.comercial.PenalizacionesMKDTO"             alias="PenalizacionesMKDTO" />
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.RegCuadranteDescuentoMKDTO"      alias="RegCuadranteDescuentoMKDTO" />
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO"                  alias="ServiciosMKDTO" />
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.PaqueteGRPImpresionMKDTO"        alias="PaqueteGRPImpresionMKDTO" />
