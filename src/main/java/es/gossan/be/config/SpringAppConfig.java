@@ -16,11 +16,11 @@ import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
 import es.gossan.be.app.st.personalizacion.asignar.valores.AsignarValoresEntidades;
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.core.SystemConfig;
+import es.gossan.be.core.utils.UtilsMessagesEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
-import es.gossan.common.utils.UtilsMessagesEnum;
 import es.gossan.common.utils.conn.ClientList;
 
 @Configuration

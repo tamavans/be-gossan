@@ -27,13 +27,13 @@ import org.w3c.dom.NodeList;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.gossan.be.core.utils.UtilsMessagesEnum;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.dto.app.re.informes.FieldTypeParser;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.core.ItemDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.IUtilsMessages;
-import es.gossan.common.utils.UtilsMessagesEnum;
 import es.gossan.common.utils.formatters.GosFormatter;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperCompileManager;
