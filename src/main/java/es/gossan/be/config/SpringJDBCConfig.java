@@ -37,7 +37,7 @@ import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemCatalogPRMapper;
 import es.gossan.be.clients.parlem.mapper.ParlemPimServiciosPRMapper;
-import es.gossan.be.mq.mapper.MessageMQMapper;
+import es.gossan.kernel.mq.mapper.MessageMQMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.app.bi.facturacion.mapper.AbonadosBIMapper;

@@ -19,7 +19,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.app.cc.almacen.business.IIVOrdenesCCBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CiclosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
@@ -47,6 +46,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.mq.business.IMessageMQBusiness;
 import es.gossan.kernel.security.dto.GosUserDTO;
 
 @Component("cargosBIBusiness")

@@ -40,7 +40,6 @@ import es.gossan.be.app.st.personalizacion.asignar.valores.AsignarValoresEntidad
 import es.gossan.be.app.st.personalizacion.validaciones.ValidarEntidades;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.error.management.ClassIdEnum;
-import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.AbonadosServicioBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
@@ -136,6 +135,7 @@ import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import es.gossan.kernel.error.management.IClassErrorEnum;
+import es.gossan.kernel.mq.business.IMessageMQBusiness;
 import es.gossan.kernel.security.GosSecurity;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;

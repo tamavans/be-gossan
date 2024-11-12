@@ -14,13 +14,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.StatusMessageMQ;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.mq.business.IMessageMQBusiness;
 
 @RestController
 @Scope("prototype")

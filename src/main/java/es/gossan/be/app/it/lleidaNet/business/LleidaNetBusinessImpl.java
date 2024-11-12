@@ -34,7 +34,6 @@ import es.gossan.be.app.it.lleidaNet.dto.ResponseStarSignatureDTO;
 import es.gossan.be.app.it.lleidaNet.dto.SignatoryDTO;
 import es.gossan.be.app.it.lleidaNet.dto.SignatureDTO;
 import es.gossan.be.app.it.lleidaNet.dto.SignaturePositionDTO;
-import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.EstadosDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
@@ -53,6 +52,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.mq.business.IMessageMQBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("lleidaNetBusiness")

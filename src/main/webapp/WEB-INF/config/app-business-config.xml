@@ -3,6 +3,21 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
+    <bean id="gossanObjectMapperConfigFactory" 
+    	  class="es.gossan.kernel.core.spring.factory.GossanObjectMapperConfigFactory"/>
+    <bean id="objectMapper" 
+    	  factory-bean="gossanObjectMapperConfigFactory" 
+    	  factory-method="create" />
+    
+    <bean id="gossanMQConnectionFactory" 
+    	  class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
+    	  scope="prototype" />
+    	  
+    <bean id="gossanMQConnector" 
+    	  factory-bean="gossanMQConnectionFactory" 
+    	  factory-method="gossanMQConnector" 
+    	  scope="prototype" />
+    	  
 	<!-- excel -->
     <bean id="excelFacadeXLS" 
     	  class="es.gossan.kernel.excel.ExcelFacadeXLS"
@@ -1930,5 +1945,22 @@
         		  ref="mailBusiness" />
         <property name="paramGSBusiness" 
         		  ref="paramGSBusiness"/>
+    </bean>
+    
+    <bean id="messageMQBusiness" 
+    	  class="es.gossan.kernel.mq.business.MessageMQBusiness" 
+    	  scope="request" 
+    	  init-method="init">
+    	  
+        <property name="gossanMQConnector"          
+				  ref="gossanMQConnector"/>
+        <property name="objectMapper"               
+				  ref="objectMapper"/>
+        <property name="dao"                         
+				  ref="messageMQDAO" />
+        <property name="listenerMQBusiness"         
+				  ref="listenerMQBusiness"/>
+        <property name="queueMQBusiness"           
+				  ref="queueMQBusiness"/>
     </bean>
 </beans>
