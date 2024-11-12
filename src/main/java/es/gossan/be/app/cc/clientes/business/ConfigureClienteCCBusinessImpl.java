@@ -12,7 +12,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.config.ContextApp;
-import es.gossan.kernel.security.GosSecurity;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.TipoHerenciaClienteEnum;
@@ -37,8 +36,6 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
     private ContextApp contextApp;
     @Autowired
     private ClienteCCMapper clienteCCDAO;
-    @Autowired
-    private GosSecurity gosSecurity;
     @Autowired
     private IParamGSBusiness paramGSBusiness;
 
@@ -101,7 +98,6 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
     }
 
     private void setUpCommon(ClienteCCDTO dto) {
-
         dto.setTxtNombre(StringUtils.trim(dto.getTxtNombre()));
         dto.setTxtApellido(StringUtils.trim(dto.getTxtApellido()));
         dto.setTxtLastApellido(StringUtils.trim(dto.getTxtLastApellido()));
@@ -116,6 +112,7 @@ class ConfigureClienteCCBusinessImpl implements ConfigureClienteCCBusiness {
                 && !StringUtils.isBlank(dto.getTxtNumformatopago())) {
             dto.setTxtNumformatopago(StringUtils.upperCase(StringUtils.replace(dto.getTxtNumformatopago(), "-", "")));
         }
+
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
                 if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValue()) {

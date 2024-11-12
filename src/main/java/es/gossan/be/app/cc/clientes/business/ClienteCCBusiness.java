@@ -254,7 +254,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         validarClienteCCBusiness.checkForNew(dto);
 
         configureClienteCCBusiness.setUpForNew(dto);
-
     }
 
     private void checkBirthDateIsValid(Date birthDate) throws RuleException {
@@ -271,6 +270,9 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
+                if (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValue()) {
+                    dto.setDireccion(item.getDireccion());
+                }
                 item.setCliente(new ClienteCCDTO(created.getId()));
                 direccionClienteCCBusiness.create(item);
             }
@@ -284,10 +286,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             cliente.setCodTipcliente(TipoHerenciaClienteEnum.CON_HIJOS.getValue());
             try {
                 getDao().updateSubnivel(cliente);
-            } catch (GossanMapperException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-            } catch (SQLException sql) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
             }
         }
 
@@ -623,7 +623,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 logger.error(ex.getMessage(), ex);
             }
         }
-
     }
 
     public boolean esClienteAtenea(ClienteCCDTO dto) throws BusinessException {
@@ -672,7 +671,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
-
     }
 
     @Override
@@ -1001,12 +999,10 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
 
         return total == null || total.intValue() == 0;
-
     }
 
     private void cambiociclocliente(ClienteCCDTO cliente) throws BusinessException {
         try {
-
             if (cliente.isCicloModificado()) {
                 getDao().updateCambioCicloCCAbonado(cliente);
                 getDao().updateCambioCicloBIAbonado(cliente);
@@ -1252,7 +1248,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         dto.setAtributos(vClienteAtributos);
 
         create(dto);
-
     }
 
     @Override

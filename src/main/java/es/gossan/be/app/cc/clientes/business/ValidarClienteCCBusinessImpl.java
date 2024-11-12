@@ -114,6 +114,7 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
                 }
             }
         }
+
         checkCliente(dto);
 
         userIntranetBusiness.checkForNew(new UserIntranetDTO(dto.getTxtUsuarioWeb()));
@@ -192,7 +193,6 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
         checkNumDiasVenc(dto);
 
         validarEntidadesClientes.validar(dto);
-
     }
 
     private void checkNumDiasVenc(ClienteCCDTO dto) throws RuleException {
@@ -268,9 +268,6 @@ class ValidarClienteCCBusinessImpl implements ValidarClienteCCBusiness {
                 throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_DIR_INST));
             }
         }
-
-        // TODO: comprobar el id de la localidad, recuperar localidad de bbdd.
-
     }
 
     private void checkRerquiredAddressField(DireccionClienteCCDTO dir) throws RuleException {
