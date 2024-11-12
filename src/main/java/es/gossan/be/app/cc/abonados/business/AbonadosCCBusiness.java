@@ -35,7 +35,6 @@ import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
 import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.be.app.pr.IProvisionStatus;
 import es.gossan.be.app.st.personalizacion.acciones.AccionEntidades;
 import es.gossan.be.app.st.personalizacion.asignar.valores.AsignarValoresEntidades;
@@ -122,6 +121,7 @@ import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IDireccionCCBusiness;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.kernel.app.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
@@ -399,8 +399,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         }
                     }
                 }
+
                 if (!esDireccionInstalacion)
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_DIRECCION_INSTALACION));
+
+                direccionCCBusiness.modify(dto.getDireccion());
             }
         } else {
             ClienteCCDTO filtro = new ClienteCCDTO(dto.getCliente().getId());
@@ -555,6 +558,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         accionAltaAbonado.realizarAccion(dto);
 
         createMessage(dto, null, ConstantesMQ.Queues.CREAR_ABONADO);
+
         if (dto.getFecInstalacion() != null) {
             createMessage(dto, null, ConstantesMQ.Queues.INSTALAR_ABONADO);
         }
@@ -631,7 +635,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
         dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
 
-        dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
+        // Si un abonado está en baja no es posible instalarlo
+        if (original.getFecBaja() != null)
+            dto.setFecInstalacion(original.getFecInstalacion());
+        else
+            dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
+
         dto.setFechaOperacion(UtilsEnum.instance.limpiarFecha(dto.getFechaOperacion()));
 
         dto.setFecBaja(original.getFecBaja());
@@ -686,8 +695,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         }
                     }
                 }
+
                 if (!esDireccionInstalacion)
-                    direccionCCBusiness.modify(dto.getDireccion());
+                    throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_DIRECCION_INSTALACION));
+
+                direccionCCBusiness.modify(dto.getDireccion());
             }
         } else {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_DIRECCION_INSTALACION));
@@ -801,6 +813,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 abonadoServicioCCBusiness.delete(item);
             }
         }
+
         modificarServiciosCCBI(dto, instalado);
 
         // Creamos, modificamos o eliminamos los artículos del abonado según proceda
@@ -835,7 +848,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 filtro.setEstado(EstadosPuertosCTOEnum.BAJA.getValue());
                 filtro.setCto(item.getCto());
                 filtro.setPuerto(item.getPuerto());
-
                 filtro.setDescription(String.valueOf(dto.getCliente().getId()) + " - " + dto.getTxtTerminal() + " - "
                         + DireccionFormatter.generarDireccion(dto.getDireccion(),
                                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_NUM),
@@ -843,6 +855,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_ESC),
                                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_PIS),
                                 utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_PUE)));
+
                 ivCTOAbonadoCCBusiness.modify(filtro);
             }
 
@@ -853,9 +866,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 dto.getCto().setFecIntro(new Date());
                 ivCTOAbonadoCCBusiness.modify(dto.getCto());
             }
-
         }
-        // log
 
         if (dto.getPenalizacion() != null && dto.getPenalizacion().getPenalizacion() != null) {
             if (Boolean.TRUE.equals(dto.getPenalizacion().getEliminar())) {
@@ -887,6 +898,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.EDITAR_ABONADO);
 
         createMessage(dto, original, ConstantesMQ.Queues.EDITAR_ABONADO);
+
         if (instalado) {
             createMessage(dto, null, ConstantesMQ.Queues.INSTALAR_ABONADO);
         }
@@ -1149,7 +1161,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 }
             }
         }
-
     }
 
     /**
@@ -1242,7 +1253,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         return instalado;
-
     }
 
     private void actualizarConsumosMinimos(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
@@ -1339,7 +1349,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     private void checkBeforeDelete(AbonadosCCDTO abonado) throws RuleException, BusinessException {
-
         StringBuilder txtTerminalChilds = new StringBuilder();
 
         AbonadosCCDTO rootSubscriber = new AbonadosCCDTO(abonado.getId());
@@ -1357,10 +1366,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
+
         if (total != null && total.longValue() > 0) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_LLAMADAS_ELIMINAR_CON_LLAMADAS));
         }
-
     }
 
     private void writeTxtTerminalChilds(StringBuilder abonadosAsociados, AbonadosCCDTO dto) throws RuleException, BusinessException {
@@ -1802,6 +1811,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     cargosBIBusiness.create(cargoExtra);
 
                 } else {
+                    if (!facturaBIBusiness.comprobarEstadoProceso()) {
+                        facturaBIBusiness.arrancarProceso();
+                    }
                     FacturaBIDTO factura = new FacturaBIDTO();
                     FacturaConceptoBIDTO concepto = new FacturaConceptoBIDTO();
                     concepto.setCodConcepto(penalizacionAbonado.getPenalizacion().getCodConcepto());
@@ -1926,7 +1938,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     public Long consultaAbonadoVigenteFecBaja(AbonadosCCDTO dto) throws BusinessException {
-
         if (dto == null || dto.getId() == null || dto.getFecBaja() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
@@ -1943,7 +1954,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     public Long obtenerCodSec(AbonadosCCDTO dto) throws BusinessException {
-
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
@@ -2744,6 +2754,21 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
+    public Long countSubscriberByCustomer(AbonadosCCDTO abonado) throws BusinessException, ApiException {
+        if (abonado == null)
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+
+        if (abonado.getCliente() == null || abonado.getCliente().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, CLIENTE_ID);
+
+        try {
+            return getDao().countSubscriberByCustomer(abonado);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    @Override
     public AbonadosCCDTO modify(AbonadosCCDTO abonado) throws BusinessException, RuleException, ApiException {
         if (abonado == null)
             throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
@@ -2833,6 +2858,31 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtTerminal"));
 
         return abonado.getTxtTerminal();
+    }
+
+    @Override
+    public List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO abonado) throws BusinessException, ApiException {
+        if (abonado == null)
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+
+        if (abonado.getCliente() == null || abonado.getCliente().getId() == null)
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, CLIENTE_ID);
+
+        if (StringUtils.isBlank(abonado.getTxtTerminal()))
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "txtTerminal");
+
+        if (StringUtils.isBlank(abonado.getTxtAlias()))
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "txtAlias");
+
+        if (StringUtils.isBlank(abonado.getTxtObservaciones()))
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "txtObservaciones");
+
+        try {
+            abonado.setLimiteQuery(IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER);
+            return getDao().searchByCustomerAndTxtTerminal(abonado);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
     }
 
     private boolean existe(AbonadosCCDTO dto) throws BusinessException {

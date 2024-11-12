@@ -4,10 +4,10 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
-import es.gossan.kernel.core.BaseMapperInterface;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoPaqueteRelacionados;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.kernel.core.BaseMapperInterface;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 
 /**
  * Contiene las operaciones básicas de la capa de persistencia para el dominio AbonadosCC.
@@ -182,7 +182,11 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     void updateMigraManual(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
+    Long countSubscriberByCustomer(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
     List<AbonadosCCDTO> findByListId4OMV(List<Long> list) throws SQLException, GossanMapperException;
 
     Long existe(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
+    List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 }

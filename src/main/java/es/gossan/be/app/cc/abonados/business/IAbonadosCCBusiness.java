@@ -21,6 +21,8 @@ import es.gossan.kernel.core.exceptions.RuleException;
  */
 public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> {
 
+    static final Long LIMIT_SEARCH_BY_CUSTOMER = 20l;
+
     List<AbonadosCCDTO> findFineGranular(AbonadosCCDTO criteria, boolean showDescTarif) throws BusinessException, RuleException, ApiException;
 
     /**
@@ -147,4 +149,8 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
     void updateMigraManual(AbonadosCCDTO dto) throws BusinessException;
 
     List<AbonadosCCDTO> findByListId4OMV(List<Long> listId) throws RuleException, BusinessException;
+
+    Long countSubscriberByCustomer(AbonadosCCDTO dto) throws BusinessException, ApiException;
+
+    List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO abonado) throws BusinessException, ApiException;
 }

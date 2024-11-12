@@ -1288,8 +1288,106 @@
                 AND c.cod_sec = (SELECT MAX (subC.COD_SEC) from CC_CLIENTES subC WHERE subC.cod_cliente = c.cod_cliente)
                 AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC) FROM CC_ABONADOS subAB WHERE subAB.COD_ABONADO = ab.COD_ABONADO )
     </select>
-    
-    <select id="costeTotalPaqueteActual" parameterType="AbonadosCCDTO" resultMap="costetotalAbonPaq">
+
+    <select id="countSubscriberByCustomer" parameterType="AbonadosCCDTO" resultType="Long" useCache="false">
+        SELECT count(1)
+        FROM CC_ABONADOS ab
+        WHERE ab.COD_CLIENTE = #{cliente.id}
+                AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                FROM CC_ABONADOS subAB
+                WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                )
+    </select>
+
+    <select id="searchByCustomerAndTxtTerminal" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
+        SELECT
+        ab.COD_ABONADO,
+        ab.COD_SEC,
+        ab.COD_CLIENTE as "codCliente",
+        ab.TXT_TERMINAL,
+        ab.COD_DIRECCION,
+        ab.FEC_ALTA,
+        ab.FEC_BAJA,
+        ab.FEC_INSTALACION,
+        ab.FEC_DESDE,
+        ab.FEC_HASTA,
+        ab.COD_PAQUETE PA_COD_PAQUETE,
+        ab.COD_AGRUPACIONDESCUENTO,
+        ab.COD_PLANTARIFARIO,
+        ab.TXT_OBSERVACIONES,
+        ab.IND_SNMP,
+        ab.TXT_ALIAS,
+        ab.COD_CICLO,
+        ab.COD_CTAFACTURABLE,
+        ab.NUM_MINUTOSLIBRES,
+        ab.COD_TECNOLOGIA,
+        ab.COD_PREPAGO,
+        ab.COD_PROVISION,
+        ab.COD_COMERCIAL,
+        ab.COD_ABONADO_PADRE,
+        ab.PR_STATUS,
+        ab.LOCK_STATUS,
+        pt.des_plantarif,
+        ciclo.DES_CICLO,
+        tec.DES_TECNOLOGIA,
+        paq.TXT_PAQUETE PA_TXT_PAQUETE,
+        paq.IND_TELEFONIA PA_IND_TELEFONIA,
+        dir.COD_TIPO_DIRECCION,
+        dir.COD_TIPO_CALLE,
+        dir.TXT_SOLO_CALLE,
+        dir.COD_LOCALIDAD,
+        dir.COD_PROVINCIA,
+        dir.COD_PAIS,
+        dir.COD_POSTAL,
+        dir.TXT_OBSERVACIONES as "TXT_OBSERVACIONES_DIR",
+        dir.COD_EMPRESA,
+        dir.COD_UNIDAD,
+        dir.COD_NODO,
+        dir.TXT_ESCALERA,
+        dir.TXT_PLANTA,
+        dir.TXT_PUERTA,
+        dir.TXT_NUMERO,
+        dir.TXT_BLOQUE,
+        dir.TXT_LETRA,
+        dir.COD_CALLEJERO,
+        dir.TXT_COORDENADAS_X,
+        dir.TXT_COORDENADAS_Y,
+        tdir.TXT_TIPO_DIRECCION,
+        tcall.TXT_TIPO_CALLE,
+        pais.TXT_PAIS,
+        prov.TXT_PROVINCIA,
+        loc.TXT_LOCALIDAD
+        FROM CC_ABONADOS ab
+        LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
+        LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
+        LEFT JOIN GE_TECNOLOGIA tec ON (ab.COD_TECNOLOGIA = tec.COD_TECNOLOGIA)
+        LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
+        INNER JOIN CC_DIRECCION dir ON (ab.COD_DIRECCION = dir.COD_DIRECCION)
+        INNER JOIN CC_TIPO_DIRECCION tdir ON (dir.cod_tipo_direccion = tdir.cod_tipo_direccion)
+        INNER JOIN CC_TIPO_CALLE tcall ON (dir.cod_tipo_calle = tcall.cod_tipo_calle)
+        INNER JOIN GE_PAIS pais ON (dir.cod_pais = pais.cod_pais)
+        INNER JOIN GE_PROVINCIA prov ON (dir.cod_provincia = prov.cod_provincia)
+        INNER JOIN GE_LOCALIDAD loc ON (dir.cod_localidad = loc.cod_localidad)
+        <where>
+            ab.COD_CLIENTE = #{cliente.id}
+            
+            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                    FROM CC_ABONADOS subAB
+                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                    )
+            AND (
+                ab.TXT_TERMINAL like #{txtTerminal}
+                OR ab.TXT_ALIAS like #{txtAlias}
+                OR ab.TXT_OBSERVACIONES like #{txtObservaciones}
+            ) 
+            <![CDATA[
+                AND rownum < #{limiteQuery}
+            ]]>
+        </where>
+        ORDER BY ab.TXT_TERMINAL 
+    </select>
+
+	<select id="costeTotalPaqueteActual" parameterType="AbonadosCCDTO" resultMap="costetotalAbonPaq">
 		  <![CDATA[
 		  SELECT SUM (IMP_PRECIO * NUM_UNIDADES) AS TOTAL,
 		         IVA,
