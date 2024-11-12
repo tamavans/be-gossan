@@ -7,13 +7,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
 import es.gossan.common.utils.Constantes;
+import es.gossan.kernel.core.ISystemConfig;
 
-public class SystemConfig {
+public class SystemConfig implements ISystemConfig {
 
     private static final String CONFIG_FILE = "be_app.properties";
     private static final Logger logger = LoggerFactory.getLogger(SystemConfig.class);
@@ -42,24 +43,11 @@ public class SystemConfig {
         }
     }
 
-    public void setCustomer(Properties customer) {
-        CollectionUtils.mergePropertiesIntoMap(customer, this.customer);
-    }
-
+    @Override
     public String value(String key) {
         if (!customer.isEmpty())
             return customer.get(key);
 
         return null;
-    }
-
-    public Map<String, String> keys(String baseKey) {
-        Map<String, String> values = null;
-        values = new HashMap<>();
-        for (String sk : customer.keySet()) {
-            if (sk.startsWith(baseKey))
-                values.put(StringUtils.substringAfter(sk, baseKey), customer.get(sk));
-        }
-        return values;
     }
 }

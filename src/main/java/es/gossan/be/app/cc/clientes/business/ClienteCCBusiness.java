@@ -24,12 +24,9 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.co.cobros.business.IReferenciasRemesaCOBusiness;
-import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.be.app.it.avatel.atenea.GetUpdateCustomerRequest;
 import es.gossan.be.app.it.intranet.business.IUserIntranetBusiness;
 import es.gossan.be.app.pr.IProvisionStatus;
-import es.gossan.be.config.ContextApp;
-import es.gossan.be.core.SystemConfig;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.be.mq.business.IMessageMQBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CatImpositivaBIDTO;
@@ -79,8 +76,11 @@ import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
 import es.gossan.kernel.app.ge.data.business.IOperacionesLogGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.ITipoCalleCCBusiness;
+import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.kernel.app.ra.alarmas.business.IAlarmasRABusiness;
+import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.AdapterBasicBusiness;
+import es.gossan.kernel.core.ISystemConfig;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -142,11 +142,11 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private static final FSync<Long, ClienteCCDTO, ClienteCCDTO> modifySync = new FSync<>();
 
     @Autowired
-    private transient ContextApp contextApp;
+    private transient IContextApp contextApp;
     @Autowired
     private transient GosSecurity gosSecurity;
     @Autowired
-    private transient SystemConfig systemConfig;
+    private transient ISystemConfig systemConfig;
     @Autowired
     private transient ValidarClienteCCBusiness validarClienteCCBusiness;
     @Autowired
