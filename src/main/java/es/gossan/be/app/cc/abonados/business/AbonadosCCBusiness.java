@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -167,6 +166,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
          * Description: El servicio opcional %s, que desea modificar, no existe en la base de datos
          */
         ERROR_1003("1003", "El servicio opcional %s, que desea modificar, no existe en la base de datos"), //
+        /**
+         * Description: No se puede desinstalar un abonado si está en baja
+         */
+        ERROR_1004("1004", "No se puede desinstalar un abonado si está en baja"), //
+        /**
+         * Description: No se puede instalar un abonado si está en baja
+         */
+        ERROR_1005("1005", "No se puede instalar un abonado si está en baja"), //
+        /**
+         * Description: Solape de fecha para el servicios: %s
+         */
+        ERROR_1006("1006", "Solape de fecha para el servicios: %s")
 
         ;
 
@@ -348,13 +359,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty() && (dto.getPaquete() == null || dto.getPaquete().getId() == null)) {
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "paquete.id"));
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "paquete.id");
         }
 
         // Es una modificación
         if (original != null) {
             if (original.getFecInstalacion() == null && dto.getFecInstalacion() != null && original.getFecBaja() != null) {
-                throw new ApiException("No se puede instalar un abonado si está en baja");
+                throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1005);
             }
 
             if (original.getCodPassToken() != null && !original.getCodPassToken().equals(dto.getCodPassToken())) {
@@ -1032,9 +1043,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                             AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
 
                             if (asbiOriginal == null) {
-                                logger.info(String.format(
-                                        "Abonado Servicio BI no encontrado: %s. Se realiza la búsqueda por fecha de instalación del abonado.",
-                                        asbiFindCCMatch.toString()));
+                                logger.info("Abonado Servicio BI no encontrado: {}. Se realiza la búsqueda por fecha de instalación del abonado.",
+                                        asbiFindCCMatch);
                                 asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
                                 asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
                             }
@@ -1100,8 +1110,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                             AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
 
                             if (asbiOriginal == null) {
-                                logger.info("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString()
-                                        + ". Se realiza la búsqueda por fecha de instalación del abonado.");
+                                logger.info("Abonado Servicio BI no encontrado: {}. Se realiza la búsqueda por fecha de instalación del abonado.",
+                                        asbiFindCCMatch);
                                 asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
                                 asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
                             }
@@ -1895,7 +1905,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     private boolean esAbonadoAtenea(AbonadosCCDTO subscriber) {
-        return subscriber.getCodProvision() != null && subscriber.getCodProvision() == ProvisionEnum.ATENEA.getValue()
+        return subscriber.getCodProvision() != null && subscriber.getCodProvision().equals(ProvisionEnum.ATENEA.getValue())
                 && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal());
     }
 
@@ -2539,7 +2549,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             AbonadosCCDTO original = getDao().getById(new AbonadosCCDTO(dto.getId()));
 
             if (original.getFecBaja() != null) {
-                throw new ApiException("No se puede desinstalar un abonado si está en baja");
+                throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1004);
             }
 
             abonadosBIBusiness.desinstalar(new AbonadosBIDTO(dto.getId()));
@@ -2601,7 +2611,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_OMV_SEARCH_QUERY_MAX, "20"));
         }
 
-        final List<Long> filterList = listId.stream().filter(id -> id != null && id.longValue() > 0).distinct().collect(Collectors.toList());
+        final List<Long> filterList = listId.stream().filter(id -> id != null && id.longValue() > 0).distinct().toList();
         if (filterList.isEmpty()) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_OMV_SEARCH_ID_LIST_REQUIRED));
         }
@@ -2717,13 +2727,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             for (AbonadosCCDTO abonadoLoop : listAbonados) {
                 if (abonadoLoop.getCodProvision() != null) {
-                    if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+                    if (abonadoLoop.getCodProvision().equals(ProvisionEnum.GOLIX.getValue())) {
                         AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
                         abonadoGolix.setAbonado(abonadoLoop);
                         abonadoLoop.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
                     }
 
-                    if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+                    if (abonadoLoop.getCodProvision().equals(ProvisionEnum.GOLIX_VOIP.getValue())) {
                         AbonadoGolixVoipCCDTO abonadoGolixVoip = new AbonadoGolixVoipCCDTO();
                         abonadoGolixVoip.setAbonado(abonadoLoop);
                         abonadoLoop.setAbonadoGolixVoip(abonadoGolixVoipCCBusiness.findById(abonadoGolixVoip));
@@ -2854,8 +2864,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     private String getTxtTerminal(AbonadosCCDTO abonado) throws ApiException {
-        if (abonado == null || abonado.getTxtTerminal() == null)
-            throw new ApiException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtTerminal"));
+        if (abonado == null)
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+
+        if (StringUtils.isBlank(abonado.getTxtTerminal()))
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, TXT_TERMINAL);
 
         return abonado.getTxtTerminal();
     }
@@ -2869,7 +2882,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, CLIENTE_ID);
 
         if (StringUtils.isBlank(abonado.getTxtTerminal()))
-            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "txtTerminal");
+            throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, TXT_TERMINAL);
 
         if (StringUtils.isBlank(abonado.getTxtAlias()))
             throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "txtAlias");
@@ -3005,11 +3018,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         if (abonadoServicioValido(listAbonadoServicio.get(vIndex2))
                                 && solapeAbonadoServicio(listAbonadoServicio.get(vIndex1), listAbonadoServicio.get(vIndex2))) {
 
-                            if (!error.toString().isEmpty()) {
-                                error.append("\n");
-                            }
-
-                            error.append(String.format("Solape de fecha para el servicio %d [%s - %s] y [%s - %s]", //
+                            error.append(String.format("%n%d [%s - %s] y [%s - %s]", //
                                     listAbonadoServicio.get(vIndex1).getServicio().getId(), //
                                     sdf.format(listAbonadoServicio.get(vIndex1).getFecDesde()), //
                                     listAbonadoServicio.get(vIndex1).getFecHasta() == null ? ""
@@ -3023,7 +3032,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
 
             if (!error.toString().isEmpty()) {
-                throw new ApiException(error.toString());
+                throw new ApiException(ClassIdEnum.CLASS_0011, ClassErrorEnum.ERROR_1006, error.toString());
             }
         }
     }
