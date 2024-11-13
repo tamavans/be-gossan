@@ -1982,4 +1982,13 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
     </bean>
+
+    <bean class="es.gossan.kernel.app.pr.ProvisionStatus" 
+    	  id="provisionStatus" 
+    	  init-method="init" 
+    	  scope="request">
+    	  
+        <property name="paramGSBusiness" 
+        	      ref="paramGSBusiness" />
+    </bean>
 </beans>
