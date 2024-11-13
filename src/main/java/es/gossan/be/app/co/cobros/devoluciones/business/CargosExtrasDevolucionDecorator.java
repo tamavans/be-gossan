@@ -15,6 +15,7 @@ import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
@@ -45,6 +46,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     private Double importe = null;
     private boolean recuperarPeridoFactura = false;
     private String descConcepto = null;
+    private boolean aplicarSiClienteEstaActivo = false;
 
     @PostConstruct
     public void init() {
@@ -76,58 +78,67 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             return error;
         }
 
-        if (dto.getCartera() != null && dto.getCartera().getId() != null) {
-            PeriodosBIDTO periodo = null;
-            long codAbonado = -1;
+        if (dto.getCartera() == null || dto.getCartera().getId() == null)
+            return null;
 
-            if (dto.getCartera().getFactura() != null && dto.getCartera().getFactura().getId() != null) {
-                FacturaBIDTO factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
+        if (aplicarSiClienteEstaActivo) {
+            ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCartera().getCodCliente()));
 
-                if (factura != null) {
-                    if (recuperarPeridoFactura && factura.getCodPeriodo() != null) {
-                        periodo = periodosBIBusiness.findById(new PeriodosBIDTO(factura.getCodPeriodo()));
-                    }
-
-                    codAbonado = findAbonado(factura);
-                }
-            }
-
-            if (periodo == null) {
-                periodo = new PeriodosBIDTO();
-                periodo.setCodCliente(dto.getCartera().getCodCliente());
-                periodo = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(periodo);
-            }
-
-            if (periodo == null) {
-                ErroresRecepcionCSBDTO error = new ErroresRecepcionCSBDTO();
-                error.setNombre(dto.getNombre());
-                error.setCodigo(dto.getRefInterna());
-                error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_PERIODO));
-                logger.error("Error al aplicar el cargo Extra: no existe periodo {}", dto.getRefInterna());
-                return error;
-            }
-
-            CargosBIDTO cargos = new CargosBIDTO();
-            cargos.setPeriodo(periodo);
-            cargos.setCodCliente(dto.getCartera().getCodCliente());
-            cargos.setNumCargo(1l);
-            cargos.setCodAbonado(codAbonado);
-            cargos.setImpCargo(importe);
-            cargos.setIndDebe(1);
-            cargos.setCodModulo(1l);
-            cargos.setFecCargos(new Date());
-            cargos.setConcepto(new ConceptosBIDTO());
-            cargos.getConcepto().setId(codConcepto);
-            cargos.setNumUnidades(1d);
-            cargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
-            cargos.setIndFacturable(1);
-
-            if (StringUtils.isNotBlank(descConcepto)) {
-                cargos.setTxtConcepto(StringUtils.replaceOnce(descConcepto, NUM_FACTURA, dto.getCartera().getFactura().getNumFactura()));
-            }
-
-            cargosBIBusiness.create(cargos);
+            if (cliente.getFecBaja() != null)
+                return null;
         }
+
+        PeriodosBIDTO periodo = null;
+        long codAbonado = -1;
+
+        if (dto.getCartera().getFactura() != null && dto.getCartera().getFactura().getId() != null) {
+            FacturaBIDTO factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
+
+            if (factura != null) {
+                if (recuperarPeridoFactura && factura.getCodPeriodo() != null) {
+                    periodo = periodosBIBusiness.findById(new PeriodosBIDTO(factura.getCodPeriodo()));
+                }
+
+                codAbonado = findAbonado(factura);
+            }
+        }
+
+        if (periodo == null) {
+            periodo = new PeriodosBIDTO();
+            periodo.setCodCliente(dto.getCartera().getCodCliente());
+            periodo = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(periodo);
+        }
+
+        if (periodo == null) {
+            ErroresRecepcionCSBDTO error = new ErroresRecepcionCSBDTO();
+            error.setNombre(dto.getNombre());
+            error.setCodigo(dto.getRefInterna());
+            error.setDetalleError(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_PERIODO));
+            logger.error("Error al aplicar el cargo Extra: no existe periodo {}", dto.getRefInterna());
+            return error;
+        }
+
+        CargosBIDTO cargos = new CargosBIDTO();
+        cargos.setPeriodo(periodo);
+        cargos.setCodCliente(dto.getCartera().getCodCliente());
+        cargos.setNumCargo(1l);
+        cargos.setCodAbonado(codAbonado);
+        cargos.setImpCargo(importe);
+        cargos.setIndDebe(1);
+        cargos.setCodModulo(1l);
+        cargos.setFecCargos(new Date());
+        cargos.setConcepto(new ConceptosBIDTO());
+        cargos.getConcepto().setId(codConcepto);
+        cargos.setNumUnidades(1d);
+        cargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
+        cargos.setIndFacturable(1);
+
+        if (StringUtils.isNotBlank(descConcepto)) {
+            cargos.setTxtConcepto(StringUtils.replaceOnce(descConcepto, NUM_FACTURA, dto.getCartera().getFactura().getNumFactura()));
+        }
+
+        cargosBIBusiness.create(cargos);
+
         return null;
     }
 
@@ -151,6 +162,9 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 descConcepto = StringUtils.trim(param.getValor());
             }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_APLICAR_SI_CLIENTE_ESTA_ACTIVO, paramFilters);
+            aplicarSiClienteEstaActivo = param != null && !StringUtils.isBlank(param.getValor());
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
