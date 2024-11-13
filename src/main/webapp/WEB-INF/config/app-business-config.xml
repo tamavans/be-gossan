@@ -18,6 +18,14 @@
     	  factory-method="gossanMQConnector" 
     	  scope="prototype" />
     	  
+   	<bean id="gossanIntranetConnectionFactory" 
+   		  class="es.gossan.kernel.config.factories.GossanIntranetConnectionFactory"/>
+   		  
+    <bean id="gossanIntranetConnector" 
+    	  factory-bean="gossanIntranetConnectionFactory" 
+    	  factory-method="gossanIntranetConnector" 
+    	  scope="prototype"/>
+    	  
 	<!-- excel -->
     <bean id="excelFacadeXLS" 
     	  class="es.gossan.kernel.excel.ExcelFacadeXLS"
@@ -1962,5 +1970,16 @@
 				  ref="listenerMQBusiness"/>
         <property name="queueMQBusiness"           
 				  ref="queueMQBusiness"/>
+    </bean>
+    
+    <bean id="userIntranetBusiness" 
+    	  class="es.gossan.kernel.app.it.intranet.business.UserIntranetBusiness" 
+    	  init-method="init" 
+    	  scope="request">
+    	  
+        <property name="gossanIntranetConnector"          
+        		  ref="gossanIntranetConnector"/>
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
     </bean>
 </beans>
