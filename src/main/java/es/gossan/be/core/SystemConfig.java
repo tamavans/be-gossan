@@ -50,4 +50,8 @@ public class SystemConfig implements ISystemConfig {
 
         return null;
     }
+
+    public void setCustomer(Properties customer) {
+        CollectionUtils.mergePropertiesIntoMap(customer, this.customer);
+    }
 }
