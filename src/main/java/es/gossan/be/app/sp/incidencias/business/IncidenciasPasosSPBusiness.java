@@ -24,7 +24,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
-import es.gossan.be.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
@@ -70,6 +69,7 @@ import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.kernel.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.kernel.app.ra.alarmas.business.IAlarmasRABusiness;
 import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesSPBusiness;

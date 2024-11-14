@@ -1991,4 +1991,15 @@
         <property name="paramGSBusiness" 
         	      ref="paramGSBusiness" />
     </bean>
+    
+    <bean id="googleCalendarFacade" 
+    	  class="es.gossan.kernel.app.it.google.api.GoogleCalendarFacade" 
+   		  init-method="init" 
+    	  scope="request">
+    	  
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+    </bean>
 </beans>
