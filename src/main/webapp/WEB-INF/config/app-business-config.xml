@@ -1085,7 +1085,7 @@
 
 	<bean id="gestionDocumentalFactory"
 	      class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalFactoryImpl"
-	      scope="prototype">
+	      scope="request">
 	
 		<property name="paramGSBusiness"
 		          ref="paramGSBusiness" />
@@ -2001,5 +2001,16 @@
         		  ref="paramGSBusiness" />
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
+    </bean>
+    
+    <bean id="gestionDocumentalCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalCCBusiness" 
+          scope="request"
+          init-method="init"> 
+        <property name="dao" ref="gestionDocumentalCCDAO" />
+        <property name="logCCBusiness" ref="logCCBusiness" />
+        <property name="mailBusiness" ref="mailBusiness" />
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+        <property name="gestionDocumentalFactory" ref="gestionDocumentalFactory" />
     </bean>
 </beans>

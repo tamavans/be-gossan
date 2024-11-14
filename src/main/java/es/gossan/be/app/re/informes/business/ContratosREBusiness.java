@@ -29,7 +29,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ContratosREMailDTO;

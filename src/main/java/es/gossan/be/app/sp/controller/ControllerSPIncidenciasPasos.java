@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;

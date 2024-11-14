@@ -18,7 +18,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
 import es.gossan.be.it.tvup.ITVPlusBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;

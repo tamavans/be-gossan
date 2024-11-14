@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IMigraGestionDocumental;
-import es.gossan.be.app.cc.clientes.mapper.GestionDocumentalCCMapper;
+import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
