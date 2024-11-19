@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.ge.query.business.IQueryGEBusiness;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
-import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.excel.request.RequestInformesConsultas;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;
 import es.gossan.common.dto.app.ge.query.ResultadosQuery;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.re.informes.business.ReportingBusiness;
 import es.gossan.kernel.excel.IExcelFacade;
 
 @RestController

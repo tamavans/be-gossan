@@ -15,14 +15,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.re.informes.business.IReportingBusiness;
-import es.gossan.be.app.re.informes.business.ReportingBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.re.informes.InformesREDTO;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
+import es.gossan.kernel.app.re.informes.business.IReportingBusiness;
+import es.gossan.kernel.app.re.informes.business.ReportingBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 

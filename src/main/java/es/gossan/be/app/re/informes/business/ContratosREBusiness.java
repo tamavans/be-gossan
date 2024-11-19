@@ -29,7 +29,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.config.ContextApp;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ContratosREMailDTO;
@@ -50,6 +49,8 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.helpers.http.GosConnectionException;
 import es.gossan.helpers.http.HTTPUtils;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.kernel.app.re.informes.business.IReportingBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -68,9 +69,7 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 public class ContratosREBusiness implements IContratoREBusiness {
 
     private static final Logger logger = LoggerFactory.getLogger(ContratosREBusiness.class);
-    /**
-     * 
-     */
+
     private static final long serialVersionUID = 5563904132196881671L;
 
     private static class RequestBodyContrato {

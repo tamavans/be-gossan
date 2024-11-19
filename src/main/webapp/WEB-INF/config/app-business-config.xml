@@ -2013,4 +2013,41 @@
         <property name="paramGSBusiness" ref="paramGSBusiness" />
         <property name="gestionDocumentalFactory" ref="gestionDocumentalFactory" />
     </bean>
+    
+    <bean id="reportingBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.ReportingBusiness" 
+          scope="request" 
+          init-method="init"> 
+        
+        <property name="periodosBIBusiness"     
+				  ref="periodosBIBusiness" />
+        <property name="dataSource"              
+				  ref="dataSource" />
+        <property name="logReportingBusiness"   
+				  ref="logReportingBusiness" />
+        <property name="paramGSBusiness"        
+				  ref="paramGSBusiness" />
+        <property name="informesREBusiness"             
+				  ref="informesREBusiness" />
+        <property name="catClienteBusiness"             
+				  ref="catClienteBusiness" />
+        <property name="formaPagoCOBusiness"            
+				  ref="formaPagoCOBusiness" />
+        <property name="grpImpresionBusiness"           
+				  ref="grpImpresionBusiness" />
+        <property name="cajasCOBusiness"                
+				  ref="cajasCOBusiness" />
+        <property name="localidadGEBusiness"            
+				  ref="localidadGEBusiness" />
+        <property name="provinciaGEBusiness"            
+				  ref="provinciaGEBusiness" />
+        <property name="tecnologiaGEBusiness"           
+				  ref="tecnologiaGEBusiness" />
+        <property name="planTarifRABusiness"            
+				  ref="planTarifRABusiness" />
+        <property name="externalFunctionsBusiness"      
+				  ref="externalFunctionsBusiness" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+    </bean>
 </beans>

@@ -18,8 +18,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.re.informes.business.IReportingBusiness;
-import es.gossan.be.app.re.informes.business.ReportingParserFacade;
 import es.gossan.be.system.business.ISystemInfoBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.ge.query.ResultadosQuery;
@@ -40,7 +38,10 @@ import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
 import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
+import es.gossan.kernel.app.re.informes.business.IReportingBusiness;
+import es.gossan.kernel.app.re.informes.business.ReportingParserFacade;
 import es.gossan.kernel.config.IContextApp;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
@@ -90,6 +91,9 @@ public class CheckPointBusiness implements ITasksBusiness {
     @Autowired
     @Lazy
     private ISystemInfoBusiness systemInfoBusiness;
+    @Autowired
+    @Lazy
+    private IUtilsMessages utilsMessages;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 
@@ -155,8 +159,7 @@ public class CheckPointBusiness implements ITasksBusiness {
                             reporting.setName(informesLoop.getFichero());
                             reporting.setTipo(TipoReportingEnum.PDF);
                             reporting.setFieldItem(ReportingParserFacade.instance
-                                    .getParser(new ByteArrayInputStream(informesLoop.getInforme().getBytes(StandardCharsets.UTF_8)),
-                                            contextApp.getRequestLocale())
+                                    .getParser(new ByteArrayInputStream(informesLoop.getInforme().getBytes(StandardCharsets.UTF_8)), utilsMessages)
                                     .parserData());
 
                             for (PeriodosBIDTO periodoLoop : listPeriodos) {

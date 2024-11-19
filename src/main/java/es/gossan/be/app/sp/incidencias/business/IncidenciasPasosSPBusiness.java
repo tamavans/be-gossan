@@ -23,8 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
-import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
-import es.gossan.be.app.re.informes.business.IReportingBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
@@ -39,7 +37,6 @@ import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
-import es.gossan.common.dto.app.re.informes.InformesREDTO;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
@@ -66,12 +63,13 @@ import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.app.it.google.api.IGoogleCalendarFacade;
 import es.gossan.kernel.app.ra.alarmas.business.IAlarmasRABusiness;
-import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
+import es.gossan.kernel.app.re.informes.business.IReportingBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesSPBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.kernel.app.sp.data.business.IEstadosSPBusiness;
@@ -126,8 +124,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private IAlarmasRABusiness alarmasRABusiness;
     @Autowired
     private IMailBusiness mailBusiness;
-    @Autowired
-    private IInformesREBusiness informesREBusiness;
     @Autowired
     private IReportingBusiness reportingBusiness;
     @Autowired
@@ -657,17 +653,13 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     public byte[] generarInforme(String informe, Long codIncidencia) throws BusinessException, RuleException, ApiException {
         byte[] result = null;
-        InformesREDTO dto = null;
         ReportingDTO repoDto = new ReportingDTO();
-
-        dto = new InformesREDTO();
-        dto.setFichero(informe);
-        dto = informesREBusiness.findById(dto);
+        repoDto.setName(informe);
+        repoDto.setTipo(TipoReportingEnum.PDF);
 
         repoDto.setFieldItem(new ArrayList<>());
         repoDto.getFieldItem().add(new FieldItemDTO(0, "COD_INCIDENCIA", String.valueOf(codIncidencia)));
-        repoDto.setName(dto.getFichero());
-        repoDto.setTipo(TipoReportingEnum.PDF);
+
         StreamDTO stream = reportingBusiness.generarInforme(repoDto);
         if (stream != null && stream.getStream() != null) {
             result = stream.getStream();
@@ -678,18 +670,14 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     public byte[] generarParteConFirma(Long codIncidencia, byte[] firma) throws BusinessException, RuleException, ApiException {
         byte[] result = null;
-        InformesREDTO dto = null;
         ReportingDTO repoDto = new ReportingDTO();
-
-        dto = new InformesREDTO();
-        dto.setFichero(Constantes.App.PARTE_TRABAJO);
-        dto = informesREBusiness.findById(dto);
+        repoDto.setName(Constantes.App.PARTE_TRABAJO);
+        repoDto.setTipo(TipoReportingEnum.PDF);
 
         repoDto.setFieldItem(new ArrayList<>());
         repoDto.getFieldItem().add(new FieldItemDTO(0, "COD_INCIDENCIA", String.valueOf(codIncidencia)));
         repoDto.getFieldItem().add(new FieldItemDTO(1, "FIRMA", new ByteArrayInputStream(firma)));
-        repoDto.setName(dto.getFichero());
-        repoDto.setTipo(TipoReportingEnum.PDF);
+
         StreamDTO stream = reportingBusiness.generarInforme(repoDto);
         if (stream != null && stream.getStream() != null) {
             result = stream.getStream();
