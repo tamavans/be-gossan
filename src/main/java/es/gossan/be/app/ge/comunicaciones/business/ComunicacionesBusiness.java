@@ -28,7 +28,6 @@ import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.system.communication.sms.business.ISMSFacade;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.AtributosDTO;
@@ -76,6 +75,7 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.communication.mail.exception.MailGosException;
+import es.gossan.kernel.system.communication.sms.business.ISMSFacade;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("comunicacionesBusiness")
@@ -650,7 +650,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                                                 for (String item : sms) {
                                                     ele.setDestinatario(item);
                                                     ele.setMensaje(alarma.getTxtSubject());
-                                                    smsFacade.enviar(ele);
+                                                    smsFacade.enviarSMS(ele);
                                                     contador++;
                                                 }
                                             }
@@ -772,7 +772,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
 
                             for (String ntelf : telefono) {
                                 sms.setDestinatario(ntelf);
-                                smsFacade.enviar(sms);
+                                smsFacade.enviarSMS(sms);
                             }
                             sbuild.append(String.valueOf(telefRegistro)).append(", ");
                         }
@@ -1053,7 +1053,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                         sms.setMensaje(dto.getTexto());
                         for (String ntelf : telefono) {
                             sms.setDestinatario(ntelf);
-                            smsFacade.enviar(sms);
+                            smsFacade.enviarSMS(sms);
                         }
                         sbuild.append(String.valueOf(item.getId())).append(", ");
                     }
@@ -1117,7 +1117,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                             sms.setMensaje(dto.getTexto());
                             for (String ntlef : telefono) {
                                 sms.setDestinatario(ntlef);
-                                smsFacade.enviar(sms);
+                                smsFacade.enviarSMS(sms);
                             }
                             sbuild.append(String.valueOf(item.getCliente().getId())).append(", ");
                         }

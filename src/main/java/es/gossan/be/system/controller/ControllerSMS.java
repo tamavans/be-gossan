@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.system.communication.sms.business.ISMSFacade;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.system.communication.sms.business.ISMSFacade;
 
 @RestController
 @Scope("prototype")
@@ -31,7 +31,7 @@ public class ControllerSMS {
     @PostMapping(path = "/enviar")
     public void enviar(@RequestBody SMSDTO smsdto) {
         try {
-            smsFacade.enviar(smsdto);
+            smsFacade.enviarSMS(smsdto);
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -42,7 +42,7 @@ public class ControllerSMS {
     @GetMapping(path = "/consultar")
     public SMSDTO consulta() {
         try {
-            return smsFacade.consulta();
+            return smsFacade.consultaCreditos();
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 

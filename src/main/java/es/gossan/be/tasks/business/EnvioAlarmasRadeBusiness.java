@@ -17,7 +17,6 @@ import org.springframework.web.context.annotation.RequestScope;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.system.communication.sms.business.ISMSFacade;
 import es.gossan.common.dto.app.cc.sms.SMSDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
@@ -36,6 +35,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.communication.mail.business.MailBusiness;
+import es.gossan.kernel.system.communication.sms.business.ISMSFacade;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.kernel.system.util.FSync;
 
@@ -129,7 +129,7 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
                         String telefono = StringUtils.substringAfter(alarma.getTxtDirmail(), Constantes.Alarmas.PREFIJO_SMSTO);
 
                         if (UtilsEnum.instance.esTelefono(telefono)) {
-                            smsFacade.enviar(
+                            smsFacade.enviarSMS(
                                     new SMSDTO().setCertificadoObject(false).setDestinatarioObject(telefono).setMensajeObject(alarma.getTxtTexto()));
                             alarmaProcesada = true;
                         }

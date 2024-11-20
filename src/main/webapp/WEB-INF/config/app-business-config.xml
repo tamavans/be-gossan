@@ -2050,4 +2050,15 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
     </bean>
+    
+    <bean id="smsFacade" 
+    	  class="es.gossan.kernel.system.communication.sms.business.SMSFacade" 
+   		  init-method="init" 
+    	  scope="request">
+    	  
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+    </bean>
 </beans>
