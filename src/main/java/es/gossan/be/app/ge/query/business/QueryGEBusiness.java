@@ -249,10 +249,8 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
     @Override
     public ResultadosQuery executeQuery(Long id, Long periodo) throws BusinessException, RuleException, ApiException {
         List<FieldItemDTO> filtros = new ArrayList<>();
-        FieldItemDTO fieldItem = new FieldItemDTO();
-        fieldItem.setName(Constantes.App.PARAMETRO_COD_PERIODO);
-        fieldItem.setValue(periodo.toString());
-        filtros.add(fieldItem);
+
+        filtros.add(new FieldItemDTO(FieldTypeParser.ENTERO, Constantes.App.PARAMETRO_COD_PERIODO, periodo.toString()));
 
         return executeQuery(filtros, id);
     }
@@ -273,18 +271,19 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
             for (FieldItemDTO paramLoop : queryParamList) {
                 if (StringUtils.equalsIgnoreCase(ReportingBusiness.PARAMETRO_DOMINIO, paramLoop.getName())) {
                     GosUserDTO gu = contextApp.getUser();
-                    FieldItemDTO fieldItem = new FieldItemDTO();
-                    fieldItem.setName(Constantes.App.PARAMETRO_DOMINIO);
+                    StringBuilder sbuild = new StringBuilder();
+
                     if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {
-                        StringBuilder sbuild = new StringBuilder();
+
                         for (DomainDTO d : gu.getDominios()) {
                             sbuild.append(d.getId()).append(",");
                         }
-                        fieldItem.setValue(sbuild.substring(0, sbuild.length() - 1));
                     } else {
-                        fieldItem.setValue("-1");
+                        sbuild.append("-1,");
                     }
-                    filtros.add(fieldItem);
+
+                    filtros.add(new FieldItemDTO(FieldTypeParser.TEXTO, Constantes.App.PARAMETRO_DOMINIO, sbuild.substring(0, sbuild.length() - 1)));
+
                     break;
                 }
             }
@@ -357,14 +356,9 @@ public class QueryGEBusiness extends AdapterBasicBusiness<QueryGEDTO, QueryGEMap
                 parametros = reportingBusiness.obtenerParametros(reporting).getFieldItem();
             } else {
                 for (String key : StringUtils.split(query.getTxtParam(), ",")) {
-                    fieldItem = new FieldItemDTO();
-                    fieldItem.setId(key.trim());
-                    fieldItem.setName(key.trim());
+                    fieldItem = new FieldItemDTO(FieldTypeParser.TEXTO, key.trim(), null);
                     fieldItem.setLabel(key.trim());
                     fieldItem.setRequired(false);
-                    fieldItem.setSubreport(false);
-                    fieldItem.setClase(String.class);
-                    fieldItem.setMode(FieldTypeParser.TEXTO.ordinal());
                     parametros.add(fieldItem);
                 }
             }

@@ -37,6 +37,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.re.informes.ContratoREDTO;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
+import es.gossan.common.dto.app.re.informes.FieldTypeParser;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.app.re.informes.SignatureDTO;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
@@ -140,20 +141,19 @@ public class ContratosREBusiness implements IContratoREBusiness {
                     if (paramContrato.getItipo().intValue() == Constantes.ImpresionContratoTipo.INFORME) {
                         ReportingDTO reportingDto = new ReportingDTO();
                         Map<String, String> paramQuery = UtilsEnum.instance.getQueryMap(paramContrato.getValor());
-                        int index = 0;
 
                         reportingDto.setFieldItem(new ArrayList<>());
-                        reportingDto.getFieldItem().add(new FieldItemDTO(index++, Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase(),
-                                dto.getCodCliente().toString()));
+                        reportingDto.getFieldItem().add(new FieldItemDTO(FieldTypeParser.ENTERO,
+                                Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase(), dto.getCodCliente().toString()));
 
                         if (dto.getSignature() != null && dto.getSignature().getBase64() != null) {
-                            reportingDto.getFieldItem().add(new FieldItemDTO(index++, Constantes.ImpresionContratoParam.FIRMA_IMG.toUpperCase(),
+                            reportingDto.getFieldItem().add(new FieldItemDTO(Constantes.ImpresionContratoParam.FIRMA_IMG.toUpperCase(),
                                     new ByteArrayInputStream(Base64.getDecoder().decode(dto.getSignature().getBase64()))));
                         }
 
                         if (dto.getSignature() != null && dto.getSignature().getText() != null) {
-                            reportingDto.getFieldItem().add(
-                                    new FieldItemDTO(index, Constantes.ImpresionContratoParam.FIRMA_TXT.toUpperCase(), dto.getSignature().getText()));
+                            reportingDto.getFieldItem().add(new FieldItemDTO(FieldTypeParser.TEXTO,
+                                    Constantes.ImpresionContratoParam.FIRMA_TXT.toUpperCase(), dto.getSignature().getText()));
                         }
 
                         reportingDto.setTipo(TipoReportingEnum.PDF);

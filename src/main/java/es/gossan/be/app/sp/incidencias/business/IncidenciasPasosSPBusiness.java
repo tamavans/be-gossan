@@ -37,6 +37,7 @@ import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.re.informes.FieldItemDTO;
+import es.gossan.common.dto.app.re.informes.FieldTypeParser;
 import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
@@ -658,7 +659,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         repoDto.setTipo(TipoReportingEnum.PDF);
 
         repoDto.setFieldItem(new ArrayList<>());
-        repoDto.getFieldItem().add(new FieldItemDTO(0, "COD_INCIDENCIA", String.valueOf(codIncidencia)));
+        repoDto.getFieldItem().add(new FieldItemDTO(FieldTypeParser.ENTERO, "COD_INCIDENCIA", String.valueOf(codIncidencia)));
 
         StreamDTO stream = reportingBusiness.generarInforme(repoDto);
         if (stream != null && stream.getStream() != null) {
@@ -675,8 +676,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         repoDto.setTipo(TipoReportingEnum.PDF);
 
         repoDto.setFieldItem(new ArrayList<>());
-        repoDto.getFieldItem().add(new FieldItemDTO(0, "COD_INCIDENCIA", String.valueOf(codIncidencia)));
-        repoDto.getFieldItem().add(new FieldItemDTO(1, "FIRMA", new ByteArrayInputStream(firma)));
+        repoDto.getFieldItem().add(new FieldItemDTO(FieldTypeParser.ENTERO, "COD_INCIDENCIA", String.valueOf(codIncidencia)));
+        repoDto.getFieldItem().add(new FieldItemDTO("FIRMA", new ByteArrayInputStream(firma)));
 
         StreamDTO stream = reportingBusiness.generarInforme(repoDto);
         if (stream != null && stream.getStream() != null) {
