@@ -246,7 +246,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
         List<ClienteAtributoCCDTO> clienteAtributoList;
 
         clienteAtributo.setCliente(cliente);
-        clienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.LOCALE_CLIENTE));
+        clienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.Cliente.LOCALE));
 
         clienteAtributoList = clienteAtributoCCBusiness.find(clienteAtributo);
 

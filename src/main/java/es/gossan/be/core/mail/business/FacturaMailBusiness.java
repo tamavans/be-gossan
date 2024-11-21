@@ -383,7 +383,7 @@ public class FacturaMailBusiness implements IFacturaMailBusiness {
         if (pCodCliente != null) {
             vClienteAtributo = new ClienteAtributoCCDTO();
             vClienteAtributo.setCliente(new ClienteCCDTO(pCodCliente));
-            vClienteAtributo.setAtributo(new AtributosDTO(Constantes.ATRIBUTO_LOCALE_CLIENTE));
+            vClienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.Cliente.LOCALE));
             vClienteAtributos = clienteAtributoCCBusiness.find(vClienteAtributo);
 
             if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {

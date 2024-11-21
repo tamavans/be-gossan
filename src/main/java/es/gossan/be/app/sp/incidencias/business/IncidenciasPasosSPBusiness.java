@@ -363,7 +363,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private Optional<AsignacionesSPDTO> recuperarComercial(IncidenciasPasosSPDTO incidencia) {
         try {
             ClienteAtributoCCDTO atributoComercial = clienteAtributoCCBusiness.findById(
-                    new ClienteAtributoCCDTO(incidencia.getIncidencia().getCliente(), new AtributosDTO(Constantes.Atributos.COMERCIAL_CLIENTE, "")));
+                    new ClienteAtributoCCDTO(incidencia.getIncidencia().getCliente(), new AtributosDTO(Constantes.Atributos.Cliente.COMERCIAL, "")));
             if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getValue())
                     && EmailValidator.instance.validarMail(StringUtils.trim(atributoComercial.getValue()))) {
                 String mail = StringUtils.trim(atributoComercial.getValue());

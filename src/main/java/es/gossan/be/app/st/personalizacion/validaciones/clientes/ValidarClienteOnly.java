@@ -102,7 +102,7 @@ public class ValidarClienteOnly extends ValidarClienteImpl implements ValidarEnt
 
                         if (cliente.getAtributos() != null && !cliente.getAtributos().isEmpty()) {
                             for (ClienteAtributoCCDTO atr : cliente.getAtributos()) {
-                                if (atr.getAtributo().getId() == Constantes.Atributos.LOCALE_CLIENTE) {
+                                if (atr.getAtributo().getId() == Constantes.Atributos.Cliente.LOCALE) {
                                     locale = "_" + StringUtils.trim(atr.getName());
                                 }
                             }

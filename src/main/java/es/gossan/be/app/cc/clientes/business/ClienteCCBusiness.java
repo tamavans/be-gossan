@@ -1240,10 +1240,10 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
          * Establezco el atríbuto para indicar que es un cliente potencial
          */
         vClienteAtributos = new ArrayList<>();
+        vClienteAtributos.add(
+                new ClienteAtributoCCDTO(dto.getCodCliente(), dto.getCodSec(), Constantes.Atributos.Cliente.CLIENTE_POTENCIAL, (long) 1, "Si", null));
         vClienteAtributos
-                .add(new ClienteAtributoCCDTO(dto.getCodCliente(), dto.getCodSec(), Constantes.Atributos.CLIENTE_POTENCIAL, (long) 1, "Si", null));
-        vClienteAtributos
-                .add(new ClienteAtributoCCDTO(dto.getCodCliente(), dto.getCodSec(), Constantes.Atributos.COMERCIAL_CLIENTE, (long) 1, "", null));
+                .add(new ClienteAtributoCCDTO(dto.getCodCliente(), dto.getCodSec(), Constantes.Atributos.Cliente.COMERCIAL, (long) 1, "", null));
 
         dto.setAtributos(vClienteAtributos);
 
@@ -1303,7 +1303,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             if (cliente != null) {
                 vClienteAtributo = new ClienteAtributoCCDTO();
                 vClienteAtributo.setCliente(cliente);
-                vClienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.LOCALE_CLIENTE));
+                vClienteAtributo.setAtributo(new AtributosDTO(Constantes.Atributos.Cliente.LOCALE));
                 vClienteAtributos = clienteAtributoCCBusiness.find(vClienteAtributo);
 
                 if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
@@ -1399,7 +1399,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
 
         List<ClienteAtributoCCDTO> atributos = clienteAtributoCCBusiness
-                .find(new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.CLIENTE_POTENCIAL)));
+                .find(new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.Cliente.CLIENTE_POTENCIAL)));
 
         if (atributos != null && !atributos.isEmpty()) {
 
