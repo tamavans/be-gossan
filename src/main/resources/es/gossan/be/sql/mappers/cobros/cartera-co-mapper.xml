@@ -475,6 +475,67 @@
               </if>
          ORDER BY A.IND_FORMAPAGO,A.COD_CLIENTE,  A.NUM_FACTINTERNO
     </select>
+    
+    <select id="remesaStripe"  parameterType="CarteraCODTO" resultMap="carteraMapper">
+        SELECT
+            A.COD_INTRO_CARTERA,
+            A.COD_CLIENTE,
+            A.IMP_DEBE,
+            A.FEC_GENERACION,
+            A.FEC_VENCIMIENTO,
+            A.NUM_FACTINTERNO,
+            A.TXT_TITULAR,
+            A.TXT_NUMFORMATOPAGO,
+            A.NUM_FACTURA,
+            A.IND_FORMAPAGO,
+            A.TXT_TITULAR_ALT,
+            A.FEC_ANTIGUEDAD - SYSDATE,
+            A.TIP_DOCUM
+         FROM  CO_CARTERA A
+         WHERE  a.IMP_DEBE >0  
+             <![CDATA[
+                AND TRUNC(A.FEC_GENERACION) <= TRUNC(SYSDATE)
+             ]]>
+             	AND  A.IND_FORMAPAGO = #{indFormapago}  
+                AND a.TIP_DOCUM in (5,2,10,9)  
+             <if test="indRemesaExpres != null">
+                AND IND_REMESA_EXPRES>0
+             </if>
+         ORDER BY A.IND_FORMAPAGO,A.COD_CLIENTE,  A.NUM_FACTINTERNO
+    </select>
+    
+    <select id="enviarFacturasElectronicas" parameterType="CarteraCODTO" resultMap="carteraMapper">
+		<![CDATA[
+		SELECT C.COD_ABONADO,
+		       C.COD_CLIENTE,
+		       C.COD_CONCEPTO,
+		       C.COD_INCIDENCIA,
+		       C.COD_INTRO_CARTERA,
+		       C.FEC_ANTIGUEDAD,
+		       C.FEC_EFECTIVIDAD,
+		       C.FEC_GENERACION,
+		       C.FEC_PAGO,
+		       C.FEC_REQUERIDO,
+		       C.FEC_VENCIMIENTO,
+		       C.IMP_DEBE,
+		       C.IMP_HABER,
+		       C.IMP_SALDO,
+		       C.NUM_FACTINTERNO,
+		       C.NUM_FACTURA,
+		       C.TIP_DOCUM,
+		       C.IND_FORMAPAGO,
+		       C.TXT_NUMFORMATOPAGO,
+		       C.IND_REFINANCIACION,
+		       C.TXT_TITULAR
+		  FROM CO_CARTERA  C
+		       INNER JOIN BI_FACTURA F ON C.NUM_FACTINTERNO = F.NUM_FACTINTERNO
+		 WHERE     C.IMP_DEBE > 0
+		       AND TRUNC (C.FEC_GENERACION) <= TRUNC (SYSDATE)
+		       AND C.IND_FORMAPAGO = #{indFormapago}
+		       AND C.TIP_DOCUM IN (2, 5)
+		       AND F.B2BROUTER_INVOICE_ID IS NULL
+		]]>
+    </select>
 
     <select id="cargoEnTarjeta"  parameterType="CarteraCODTO" resultMap="carteraMapper">
         SELECT
@@ -514,34 +575,6 @@
                         AND a.TIP_DOCUM in (5,2,10,9)  
                     </otherwise>
               </choose>
-         ORDER BY A.IND_FORMAPAGO,A.COD_CLIENTE,  A.NUM_FACTINTERNO
-    </select>
-
-    <select id="remesaStripe"  parameterType="CarteraCODTO" resultMap="carteraMapper">
-        SELECT
-            A.COD_INTRO_CARTERA,
-            A.COD_CLIENTE,
-            A.IMP_DEBE,
-            A.FEC_GENERACION,
-            A.FEC_VENCIMIENTO,
-            A.NUM_FACTINTERNO,
-            A.TXT_TITULAR,
-            A.TXT_NUMFORMATOPAGO,
-            A.NUM_FACTURA,
-            A.IND_FORMAPAGO,
-            A.TXT_TITULAR_ALT,
-            A.FEC_ANTIGUEDAD - SYSDATE,
-            A.TIP_DOCUM
-         FROM  CO_CARTERA A
-         WHERE  a.IMP_DEBE >0  
-             <![CDATA[
-                AND TRUNC(A.FEC_GENERACION) <= TRUNC(SYSDATE)
-             ]]>
-             	AND  A.IND_FORMAPAGO = #{indFormapago}  
-                AND a.TIP_DOCUM in (5,2,10,9)  
-             <if test="indRemesaExpres != null">
-                AND IND_REMESA_EXPRES>0
-             </if>
          ORDER BY A.IND_FORMAPAGO,A.COD_CLIENTE,  A.NUM_FACTINTERNO
     </select>
     

@@ -110,7 +110,6 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
                 dto.setTxtNumformatopago(dto.getTxtNumformatopago().replace("-", ""));
             }
         }
-
     }
 
     @Override
@@ -406,6 +405,18 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
             return getDao().remesaStripe(dto);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    @Override
+    public List<CarteraCODTO> enviarFacturasElectronicas(CarteraCODTO dto) throws BusinessException, ApiException {
+        if (dto == null)
+            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
+
+        try {
+            return getDao().enviarFacturasElectronicas(dto);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 

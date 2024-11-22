@@ -3,54 +3,29 @@ package es.gossan.be.app.co.cobros.business;
 import java.util.List;
 
 import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.kernel.core.IBasicBusiness;
+import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
+import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface ICarteraCOBusiness extends IBasicBusiness<CarteraCODTO, CarteraCOMapper> {
     /**
      * Devuelve un lisatdo de deduda, cliente, titular
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
      */
     List<CarteraCODTO> findCSBExtraordinario(CarteraCODTO dto) throws BusinessException;
 
     /**
      * Actualiza el indicador indRemesaExpress
-     * 
-     * @param dto
-     * @throws BusinessException
-     * @throws ApiException
      */
     void updateCSBExtra(List<CarteraCODTO> dtos) throws BusinessException, ApiException;
 
     /**
      * Devuelve la deuda total del cliente.
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
-     * @throws ApiException
      */
     Double deudaTotalCliente(CarteraCODTO dto) throws BusinessException, ApiException;
 
-    /**
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
-     * @throws ApiException
-     */
     Double obtenerImporteClienteCartera(CarteraCODTO dto) throws BusinessException, ApiException;
 
     void updateDevolucion(CarteraCODTO dto) throws BusinessException, ApiException;
@@ -88,4 +63,6 @@ public interface ICarteraCOBusiness extends IBasicBusiness<CarteraCODTO, Cartera
     void changeIBAN(CarteraUpdatePayInfoDTO dto) throws BusinessException;
 
     void changeFormaPago(CarteraUpdatePayInfoDTO dto) throws BusinessException;
+
+    List<CarteraCODTO> enviarFacturasElectronicas(CarteraCODTO dto) throws BusinessException, ApiException;
 }

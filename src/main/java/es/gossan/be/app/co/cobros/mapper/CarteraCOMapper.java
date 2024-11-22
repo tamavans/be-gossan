@@ -3,10 +3,10 @@ package es.gossan.be.app.co.cobros.mapper;
 import java.sql.SQLException;
 import java.util.List;
 
-import es.gossan.kernel.core.BaseMapperInterface;
-import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
-import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
+import es.gossan.kernel.app.co.cobros.dto.CarteraUpdatePayInfoDTO;
+import es.gossan.kernel.core.BaseMapperInterface;
+import es.gossan.kernel.core.exceptions.GossanMapperException;
 
 /**
  * * Contiene las operaciones básicas de la capa de persistencia para el dominio CarteraCO. * *
@@ -66,9 +66,11 @@ public interface CarteraCOMapper extends BaseMapperInterface<CarteraCODTO> {
 
     List<CarteraCODTO> sepa(CarteraCODTO dto) throws SQLException, GossanMapperException;
 
-    List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws SQLException, GossanMapperException;
-
     List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws SQLException, GossanMapperException;
+
+    List<CarteraCODTO> enviarFacturasElectronicas(CarteraCODTO dto) throws SQLException, GossanMapperException;
+
+    List<CarteraCODTO> cargoEnTarjeta(CarteraCODTO dto) throws SQLException, GossanMapperException;
 
     /**
      * Actualiza la fecha de generación, sólo será obligatorio el id
