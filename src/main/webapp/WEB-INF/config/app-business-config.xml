@@ -2061,4 +2061,17 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
     </bean>
+    
+    <bean id="siiLogManualPRBusiness" 
+    	  class="es.gossan.kernel.app.pr.business.SIILogManualPRBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="siiLogManualPRDAO" />
+       		<property name="paramGSBusiness" 
+      		  		  ref="paramGSBusiness" />
+			<property name="contextApp"
+			          ref="contextApp" />
+    </bean>
 </beans>

@@ -13,13 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.pr.business.ISIILogManualPRBusiness;
-import es.gossan.be.app.pr.mapper.SIILogManualPRMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.pr.aeat.SIILogManualPRDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.pr.business.ISIILogManualPRBusiness;
+import es.gossan.kernel.app.pr.mapper.SIILogManualPRMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @ApiIgnore
