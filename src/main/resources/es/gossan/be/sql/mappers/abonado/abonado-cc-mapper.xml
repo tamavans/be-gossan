@@ -352,7 +352,7 @@
             )
     </select>
 
-    <select id="getById" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc" useCache="false">
+    <select id="getById" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc">
         
         SELECT
             ab.COD_ABONADO,
@@ -1281,7 +1281,7 @@
     </select>
 
 
-    <select id="obtenerDominio" parameterType="AbonadosCCDTO" resultType="Long" useCache="false">
+    <select id="obtenerDominio" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT c.cod_empresa
         FROM CC_CLIENTES c inner join CC_ABONADOS ab on c.cod_cliente = ab.cod_cliente
         WHERE ab.COD_ABONADO = #{id}
@@ -1289,7 +1289,7 @@
                 AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC) FROM CC_ABONADOS subAB WHERE subAB.COD_ABONADO = ab.COD_ABONADO )
     </select>
 
-    <select id="countSubscriberByCustomer" parameterType="AbonadosCCDTO" resultType="Long" useCache="false">
+    <select id="countSubscriberByCustomer" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT count(1)
         FROM CC_ABONADOS ab
         WHERE ab.COD_CLIENTE = #{cliente.id}
@@ -1895,7 +1895,7 @@
     </select>
     
     
-    <select id="getMinimalById" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc" useCache="false">
+    <select id="getMinimalById" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc">
         
         SELECT
             ab.COD_ABONADO,
@@ -1955,7 +1955,7 @@
     </select>
     
     
-    <select id="findByListId4OMV" parameterType="List" resultMap="basicAbonadoDesc" useCache="false">
+    <select id="findByListId4OMV" parameterType="List" resultMap="basicAbonadoDesc">
         SELECT
             ab.COD_ABONADO,
             ab.COD_SEC,
@@ -1996,7 +1996,7 @@
         </where> 
     </select>
     
-    <select id="getChilds" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc" useCache="false">
+    <select id="getChilds" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc">
         
         SELECT
             ab.COD_ABONADO,
@@ -2050,7 +2050,7 @@
     </select>
     
     
-    <select id="obtenerCodSec" parameterType="AbonadosCCDTO" resultType="Long" useCache="false">
+    <select id="obtenerCodSec" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT ab.COD_SEC
         FROM CC_ABONADOS ab
         WHERE ab.COD_ABONADO = #{id}
@@ -2060,7 +2060,7 @@
                 )
     </select>
     
-    <select id="obtenerCodCliente" parameterType="AbonadosCCDTO" resultType="Long" useCache="false">
+    <select id="obtenerCodCliente" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT ab.COD_CLIENTE
         FROM CC_ABONADOS ab
         WHERE ab.COD_ABONADO = #{id}

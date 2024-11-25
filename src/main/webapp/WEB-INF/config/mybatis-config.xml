@@ -4,7 +4,7 @@
  "http://mybatis.org/dtd/mybatis-3-config.dtd">
 <configuration>
 	<settings>
-		<setting name="cacheEnabled" value="true" />
+		<setting name="cacheEnabled" value="false" /> <!-- No es posible usar la caché al tener más de una aplicacione operando concurrentemente con la BD, be-gossan y gosbilling. -->
 		<setting name="lazyLoadingEnabled" value="true" />
 		<setting name="multipleResultSetsEnabled" value="true" />
 		<setting name="useColumnLabel" value="true" />
@@ -13,7 +13,7 @@
  		<setting name="defaultStatementTimeout" value="100" />
 		<setting name="safeRowBoundsEnabled" value="false" />
 		<setting name="mapUnderscoreToCamelCase" value="false" />
-		<setting name="localCacheScope" value="STATEMENT" />
+		<setting name="localCacheScope" value="STATEMENT" /> <!-- No es posible usar la caché a nivel de SESSION debido al más de una aplicacione operando concurrentemente con la BD, be-gossan y gosbilling. -->
 		<setting name="jdbcTypeForNull" value="OTHER" />
  		<setting name="lazyLoadTriggerMethods" value="equals,clone,hashCode,toString" />
 	</settings>

@@ -169,7 +169,7 @@
         ORDER BY COD_CLIENTE, FEC_CARGOS
     </select>
     
-    <select id="find" parameterType="CargosBIDTO" resultMap="mapCargosBI" useCache="true">
+    <select id="find" parameterType="CargosBIDTO" resultMap="mapCargosBI">
         SELECT
             c.COD_ABONADO,
             c.COD_CLIENTE,

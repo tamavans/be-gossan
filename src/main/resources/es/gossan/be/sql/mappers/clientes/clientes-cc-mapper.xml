@@ -717,7 +717,7 @@
         ORDER BY TXT_NOMBRE, TXT_APELLIDO, TXT_LAST_APELLIDO
     </select>
 
-    <select id="find" parameterType="ClienteCCDTO" resultMap="basicClienteAV" useCache="true">
+    <select id="find" parameterType="ClienteCCDTO" resultMap="basicClienteAV">
         SELECT
         c.COD_CLIENTE as "codCliente",
         c.COD_SEC as "codSec",
@@ -965,7 +965,7 @@
         ORDER BY c.TXT_NOMBRE, c.TXT_APELLIDO, c.TXT_LAST_APELLIDO
     </select>
 
-    <select id="obtenerClientesHijos" parameterType="ClienteCCDTO" resultMap="minCliente" useCache="true">
+    <select id="obtenerClientesHijos" parameterType="ClienteCCDTO" resultMap="minCliente">
         SELECT
         DISTINCT (cod_cliente) as codCliente
         FROM CC_CLIENTES
@@ -973,7 +973,7 @@
         ORDER BY COD_CLIENTE ASC
     </select>
 
-    <select id="obtenerPeriodoCliente" parameterType="ClienteCCDTO" resultType="PeriodosBIDTO" useCache="true">
+    <select id="obtenerPeriodoCliente" parameterType="ClienteCCDTO" resultType="PeriodosBIDTO">
         SELECT COD_PERIODO as "id",
         FEC_HASTA as "fecHasta",
         FEC_DESDE as "fecDesde"
@@ -985,7 +985,7 @@
     </select>
 
 
-    <select id="nombreUnico" parameterType="ClienteCCDTO" resultType="long" useCache="true">
+    <select id="nombreUnico" parameterType="ClienteCCDTO" resultType="long">
         SELECT COUNT(*) as total
         FROM CC_CLIENTES A
         WHERE 
@@ -1014,7 +1014,7 @@
         )
     </select>
 
-    <select id="obtenerHistoricoCliente" parameterType="ClienteCCDTO" resultMap="minCliente" useCache="true">
+    <select id="obtenerHistoricoCliente" parameterType="ClienteCCDTO" resultMap="minCliente">
         SELECT
         c.COD_CLIENTE as "codCliente",
         c.COD_SEC as "codSec",
@@ -1166,7 +1166,7 @@
         )
     </select>
 
-    <select id="existeClientePotencial" parameterType="ClienteCCDTO" resultMap="basicClienteAV" useCache="true">
+    <select id="existeClientePotencial" parameterType="ClienteCCDTO" resultMap="basicClienteAV">
         SELECT
         c.COD_CLIENTE as "codCliente",
         c.FEC_BAJA as "fecBaja",
@@ -1226,7 +1226,7 @@
     </select>
     
     
-    <select id="existeDireccionClientePotencial" parameterType="ClienteCCDTO" resultMap="basicClienteAV" useCache="true">
+    <select id="existeDireccionClientePotencial" parameterType="ClienteCCDTO" resultMap="basicClienteAV">
         SELECT
             c.COD_CLIENTE as "codCliente",
             c.FEC_BAJA as "fecBaja",
@@ -1451,7 +1451,7 @@
     
     
     
-    <select id="findBasic" parameterType="ClienteCCDTO" resultMap="basicClienteAV" useCache="true">
+    <select id="findBasic" parameterType="ClienteCCDTO" resultMap="basicClienteAV">
         SELECT
             c.COD_CLIENTE as "codCliente",
             c.COD_SEC as "codSec",
