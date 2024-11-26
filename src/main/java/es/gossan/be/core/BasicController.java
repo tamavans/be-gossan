@@ -28,6 +28,7 @@ import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.communication.mail.exception.MailGosException;
@@ -109,6 +110,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     @PostMapping(path = "/")
     public DTO create(@RequestBody DTO newParam) {
         try {
+            beforeCreateBusiness(newParam);
             return business.create(newParam);
         } catch (Exception e) {
             managerException(e);
@@ -128,6 +130,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     @PutMapping(path = "/")
     public DTO update(@RequestBody DTO modifyParam) {
         try {
+            beforeUpdateBusiness(modifyParam);
             return business.modify(modifyParam);
         } catch (Exception e) {
             managerException(e);
@@ -184,7 +187,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
 
             @SuppressWarnings("unchecked")
             Class<DTO> persistentClass = (Class<DTO>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[0];
-
+            beforeUpdateBusiness(dto);
             dto = mergePatch(jsonMerge, dto, persistentClass);
 
             return business.modify(dto);
@@ -193,6 +196,14 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
 
             throw new IllegalStateException();
         }
+    }
+
+    protected void beforeCreateBusiness(DTO dto) throws BusinessException, RuleException, ApiException {
+
+    }
+
+    protected void beforeUpdateBusiness(DTO dto) throws BusinessException, RuleException, ApiException {
+
     }
 
     protected DTO mergePatch(JsonMergePatch mergePatch, DTO dto, Class<DTO> persistentClass)

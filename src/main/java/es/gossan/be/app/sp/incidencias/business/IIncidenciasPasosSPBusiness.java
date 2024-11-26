@@ -5,42 +5,27 @@ import java.util.Date;
 import java.util.List;
 
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
+import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IIncidenciasPasosSPBusiness extends IBasicBusiness<IncidenciasPasosSPDTO, IncidenciasPasosSPMapper> {
 
     /**
      * crear una incidencia identica a la facilitada por codIncidencia aumentando el codseq.
-     * 
-     * @param dto
-     * @throws BusinessException
      */
     void avanzarIncidencia(IncidenciasPasosSPDTO dto) throws BusinessException;
 
     /**
      * Avanza la incidencia e inserta un registro actualizado en incidencias asignaciones.
-     * 
-     * @param dto
-     * @throws BusinessException
      */
     void anvanzarIncidenciaTrabajo(IncidenciasPasosSPDTO dto) throws BusinessException;
 
     /**
      * devuelve un listado de incidencias por tipo de trabajo.
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
      */
     List<IncidenciasPasosSPDTO> obtenerIncidenciasPorTrabajo(IncidenciasPasosSPDTO dto) throws BusinessException;
 
@@ -71,5 +56,4 @@ public interface IIncidenciasPasosSPBusiness extends IBasicBusiness<IncidenciasP
     Date maxFecIntroduccion() throws GossanMapperException, SQLException;
 
     Date minFecIntroduccion() throws GossanMapperException, SQLException;
-
 }

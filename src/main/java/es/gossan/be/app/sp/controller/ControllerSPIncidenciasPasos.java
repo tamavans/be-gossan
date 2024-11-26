@@ -6,6 +6,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -28,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.be.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
@@ -60,6 +60,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
@@ -266,6 +267,10 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
     @PostMapping(path = "/lanzarNotificaciones")
     public void lanzarNotificaciones(@RequestBody IncidenciasPasosSPDTO dto) {
         try {
+
+            if (dto.getIncidencia() != null && dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null)
+                dto.getIncidencia().setAbonado(abonadosCCBusiness.findById(dto.getIncidencia().getAbonado()));
+
             getBusiness().lanzarNotificaciones(dto);
         } catch (Exception e) {
             managerException(e);
@@ -277,6 +282,10 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
     @PostMapping(path = "/lanzarNotificaciones/{preSubject}")
     public void lanzarNotificacionesSubject(@RequestBody IncidenciasPasosSPDTO dto, @PathVariable String preSubject) {
         try {
+
+            if (dto.getIncidencia() != null && dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null)
+                dto.getIncidencia().setAbonado(abonadosCCBusiness.findById(dto.getIncidencia().getAbonado()));
+
             getBusiness().lanzarNotificaciones(dto, preSubject);
         } catch (Exception e) {
             managerException(e);
@@ -337,7 +346,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             SimpleDateFormat fmesanio = new SimpleDateFormat(GosFormatter.Date.MYEAR_FORMAT);
             GregorianCalendar gc = new GregorianCalendar();
             gc.setTime(new Date());
-            gc.add(GregorianCalendar.DAY_OF_YEAR, 15);
+            gc.add(Calendar.DAY_OF_YEAR, 15);
             MailDTO mdto = new MailDTO();
 
             NotificacionesSPDTO notif = new NotificacionesSPDTO();
@@ -460,5 +469,23 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
             throw new IllegalStateException();
         }
+    }
+
+    @Override
+    protected void beforeCreateBusiness(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException, ApiException {
+
+        super.beforeCreateBusiness(dto);
+
+        if (dto.getIncidencia() != null && dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null)
+            dto.getIncidencia().setAbonado(abonadosCCBusiness.findById(dto.getIncidencia().getAbonado()));
+    }
+
+    @Override
+    protected void beforeUpdateBusiness(IncidenciasPasosSPDTO dto) throws BusinessException, RuleException, ApiException {
+        super.beforeUpdateBusiness(dto);
+
+        if (dto.getIncidencia() != null && dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null)
+            dto.getIncidencia().setAbonado(abonadosCCBusiness.findById(dto.getIncidencia().getAbonado()));
+
     }
 }

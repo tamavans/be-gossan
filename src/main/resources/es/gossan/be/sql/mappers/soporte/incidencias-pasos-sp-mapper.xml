@@ -146,7 +146,7 @@
             asig.COD_RESPONSABLE as asig_COD_RESPONSABLE,
             spi.COD_RESULTADO as RES_COD_RESULTADO,
             res.TXT_DESCRIPCION as RES_TXT_DESCRIPCION,
-            spi.TXT_ACCION
+            SUBSTR(spi.TXT_ACCION, 1, 4000) as TXT_ACCION
         FROM SP_INCIDENCIAS_PASOS spi
             INNER JOIN SP_INCIDENCIAS i on (spi.COD_INCIDENCIA = i.COD_INCIDENCIA AND i.COD_INCIDENCIA= #{incidencia.id})
             LEFT JOIN SP_ESTADOS est on (spi.IND_ESTADO = est.COD_ESTADO)
@@ -183,7 +183,7 @@
             spi.HORA_CITA,
             est.COD_ESTADO as "est_COD_ESTADO",
             est.TXT_DESCRIPCION as "est_TXT_DESCRIPCION",
-            SUBSTR(spi.TXT_DESCRIPCION, 1, 4000) as TXT_DESCRIPCION,
+            SUBSTR(spi.TXT_DESCRIPCION, 1, 1333) as TXT_DESCRIPCION,
             spi.TXT_DURCITA,
             spi.TXT_FIN_CITA,
             spi.TXT_INICIO_CITA,
@@ -195,7 +195,7 @@
             i.IND_BLOQUEO,
             spi.COD_RESULTADO as RES_COD_RESULTADO,
             res.TXT_DESCRIPCION as RES_TXT_DESCRIPCION,
-            spi.TXT_ACCION
+            SUBSTR(spi.TXT_ACCION, 1, 1333) as TXT_ACCION
         FROM SP_INCIDENCIAS_PASOS spi
             INNER JOIN SP_INCIDENCIAS i on (spi.COD_INCIDENCIA = i.COD_INCIDENCIA )
             LEFT JOIN SP_ESTADOS est on (spi.IND_ESTADO = est.COD_ESTADO)
@@ -429,15 +429,6 @@
                                         FROM SP_INCIDENCIAS_PASOS SUBSPISELECT WHERE SUBSPISELECT.COD_INCIDENCIA = SPISELECT.COD_INCIDENCIA  )  
     </select>
     
-    <!-- 
-    <select id="obtenerNombresDeTecnicos"  parameterType="IncidenciasPasosSPDTO" resultType="String">
-        select asig.TXT_NOMBRE  
-        from sp_asignaciones asig inner join SP_INCIDENCIAS_ASIGNACIONES iasig on (asig.cod_asignacion = iasig.cod_asignacion)
-        where iasig.cod_incidencia =#{incidencia.id}
-                      AND iasig.cod_seq= #{codSeq}
-    </select>
-     -->
-    
     <select id="find4Home"  parameterType="IncidenciasPasosSPDTO" resultMap="incidenciaHomeMap">
         SELECT
             spi.COD_INCIDENCIA,
@@ -520,7 +511,6 @@
                  AND IND_ESTADO <> 2
               ]]>
     </select>
-    
     
     <!--  obtener historico -->
     <select id="obtenerHistorico"  parameterType="IncidenciasPasosSPDTO" resultMap="incidenciasPasosDetalleMap">
@@ -909,7 +899,6 @@
          </association>
          
          <association property="incidencia" javaType="IncidenciasSPDTO"  resultMap="incidenciasMap"></association>
-         
     </resultMap>
     
     <resultMap id="incidenciasPasosDetalleMap" type="IncidenciasPasosSPDTO">
@@ -995,7 +984,6 @@
         </association>
     </resultMap>
     
-    
     <resultMap id="abonadoCCMap" type="AbonadosCCDTO" >
             <result column="COD_ABONADO"        property="id"               javaType="Long" />
             <result column="txt_terminal"       property="txtTerminal"      javaType="String" />
@@ -1065,7 +1053,6 @@
             <result  column="COD_CALLEJERO" property="codCallejero" javaType="String"/>
         </association>
     </resultMap>
-    
     
     <resultMap id="incidenciasDevoCom" type="IncidenciasPasosSPDTO">
         <id column="rowid"/>
