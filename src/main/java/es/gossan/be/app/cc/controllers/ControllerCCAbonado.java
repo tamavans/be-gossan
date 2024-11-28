@@ -22,6 +22,7 @@ import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadoArticuloCCBusiness;
 import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
+import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadoArticuloCCDTO;
@@ -54,6 +55,8 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     private CambiaAbonadosCCBusiness cambiaAbonadosCCBusiness;
     @Autowired
     private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
+    @Autowired
+    private IClienteCCBusiness clienteCCBusiness;
 
     @Override
     @Autowired
@@ -591,6 +594,14 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
 
             throw new IllegalStateException();
         }
+    }
+
+    @Override
+    protected void beforeCreateBusiness(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException {
+        ClienteCCDTO cliente = clienteCCBusiness.findById(dto.getCliente());
+
+        // Chema indica que los abonados tienen que tener el mismo ciclo que el cliente.
+        dto.setCiclo(cliente.getCiclo());
     }
 
 }

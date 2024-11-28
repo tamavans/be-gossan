@@ -5,7 +5,6 @@
 
 <mapper namespace="es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper">
 
-
     <insert id="save" parameterType="AbonadosCCDTO">
         INSERT INTO CC_ABONADOS (
                         COD_ABONADO,
@@ -128,6 +127,23 @@
         </set>
         WHERE COD_ABONADO = #{id} AND COD_SEC = #{codSec}
     </update>
+     
+    <update id="updateMigraManual" parameterType="AbonadosCCDTO">
+        UPDATE CC_ABONADOS ab
+        <set>
+            LOCK_STATUS = #{lockStatus, javaType=int,jdbcType=NUMERIC}
+            <if test="codComercial != null">
+                ,COD_COMERCIAL = #{codComercial, javaType=long,jdbcType=NUMERIC}
+            </if>
+        </set>
+        <where>
+            COD_ABONADO = #{id} 
+            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                    FROM CC_ABONADOS subAB
+                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                    )
+        </where>
+    </update>
 
     <update id="bajaLogica" parameterType="AbonadosCCDTO">
         UPDATE CC_ABONADOS
@@ -194,7 +210,6 @@
         WHERE COD_ABONADO=#{id}
     </update>
     
-    
     <update id="eliminarReferenciasStock"   parameterType="AbonadosCCDTO">
         UPDATE CC_IV_STOCKS_ATRIBUTOS 
              SET COD_ABONADO = NULL
@@ -219,23 +234,6 @@
         UPDATE sp_incidencias
              SET COD_ABONADO = NULL
              WHERE cod_abonado = #{id}
-    </update>
-        
-    <update id="updateMigraManual" parameterType="AbonadosCCDTO">
-        UPDATE CC_ABONADOS ab
-        <set>
-            LOCK_STATUS = #{lockStatus, javaType=int,jdbcType=NUMERIC}
-            <if test="codComercial != null">
-                ,COD_COMERCIAL = #{codComercial, javaType=long,jdbcType=NUMERIC}
-            </if>
-        </set>
-        <where>
-            COD_ABONADO = #{id} 
-            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
-                    FROM CC_ABONADOS subAB
-                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
-                    )
-        </where>
     </update>
     
     <delete id="delete" parameterType="AbonadosCCDTO">
@@ -267,7 +265,6 @@
     <delete id="deleteAbonadoConumoMinimo"  parameterType="AbonadosCCDTO">
         DELETE CC_ABONADO_CONSUMO_MINIMO WHERE cod_abonado  = #{id}
     </delete>
-    
     
     <delete id="deleteDescuentoTarifario"  parameterType="AbonadosCCDTO">
         DELETE CC_ABONADOS_DESC_TARIF WHERE cod_abonado  = #{id}
@@ -323,7 +320,7 @@
             AND  to_date(to_char(FEC_DESDE,'DD/MM/YYYY'),'DD/MM/YYYY') >= to_date(to_char(#{fecBaja},'DD/MM/YYYY'),'DD/MM/YYYY')
     </select>
 
-<!-- obtenemso todos los aboando que estén vigentes (la subquery filtra) y de estos me quedo con el mímo por que el resto lo eliminamos -->
+	<!-- obtenemso todos los aboando que estén vigentes (la subquery filtra) y de estos me quedo con el mímo por que el resto lo eliminamos -->
     <select id="consultaAbonadoVigenteFecBaja" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT MIN (COD_SEC)
         FROM CC_ABONADOS
@@ -453,7 +450,6 @@
                                     )
         </if>
     </select>
-
 
     <select id="getAll" resultMap="basicAbonado">
         SELECT
@@ -628,115 +624,6 @@
         ORDER BY COD_CLIENTE, ab.FEC_BAJA DESC, COD_ABONADO
     </select>
     
-    
-    <select id="findBasic" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
-        SELECT
-        ab.COD_ABONADO,
-        ab.COD_SEC,
-        ab.COD_CLIENTE as "codCliente",
-        ab.TXT_TERMINAL,
-        ab.COD_DIRECCION,
-        ab.FEC_ALTA,
-        ab.FEC_BAJA,
-        ab.FEC_INSTALACION,
-        ab.FEC_DESDE,
-        ab.FEC_HASTA,
-        ab.COD_PAQUETE PA_COD_PAQUETE,
-        ab.COD_AGRUPACIONDESCUENTO,
-        ab.COD_PLANTARIFARIO,
-        ab.TXT_OBSERVACIONES,
-        ab.IND_SNMP,
-        ab.TXT_ALIAS,
-        ab.COD_CICLO,
-        ab.COD_CTAFACTURABLE,
-        ab.NUM_MINUTOSLIBRES,
-        ab.COD_TECNOLOGIA,
-        ab.COD_PREPAGO,
-        ab.COD_PROVISION,
-        ab.COD_COMERCIAL,
-            ab.COD_ABONADO_PADRE,
-            ab.PR_STATUS,
-            ab.LOCK_STATUS,
-        pt.des_plantarif,
-        ciclo.DES_CICLO,
-        tec.DES_TECNOLOGIA,
-        paq.TXT_PAQUETE PA_TXT_PAQUETE,
-        paq.IND_TELEFONIA PA_IND_TELEFONIA
-        FROM CC_ABONADOS ab
-        LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
-        LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
-        LEFT JOIN GE_TECNOLOGIA tec ON (ab.COD_TECNOLOGIA = tec.COD_TECNOLOGIA)
-        LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
-        <where>
-            <if test="limiteQuery != null">
-                <![CDATA[
-                   rownum < #{limiteQuery}
-                ]]>
-            </if>
-            <if test="cliente != null and  cliente.id != null">
-                AND ab.COD_CLIENTE = #{cliente.id}
-            </if>
-            <if test="id != null">
-                and ab.cod_abonado =  #{id}
-            </if>
-            <if test="fecBaja != null">
-                AND ab.FEC_BAJA = #{fecBaja}
-            </if>
-            <choose>
-                <when test="codSec != null">
-                    AND ab.COD_SEC = #{codSec}
-                </when>
-                <otherwise>
-                    AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
-                    FROM CC_ABONADOS subAB
-                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
-                    )
-                </otherwise>
-            </choose>
-            
-            <if test="txtTerminal != null">
-                AND ab.TXT_TERMINAL like #{txtTerminal}
-            </if>
-
-            <if test="txtAlias != null">
-                AND ab.TXT_ALIAS like #{txtAlias}
-            </if>
-
-            <if test="codProvision != null">
-                AND ab.COD_PROVISION = #{codProvision}
-            </if>
-
-            <if test="ciclo != null and ciclo.id != null">
-                AND ab.COD_CICLO = #{ciclo.id}
-            </if>
-            
-            <if test="paquete != null and paquete.id != null">
-                AND ab.COD_PAQUETE = #{paquete.id}
-            </if>
-            
-            <if test="fpaquetes != null">
-                AND ab.COD_PAQUETE IN 
-                <foreach item="item" index="index" collection="fpaquetes" open="(" separator="," close=")">
-                    #{item}
-                </foreach>
-            </if>
-            
-            <if test="planTarifario != null and planTarifario.codPlantarif != null">
-                AND ab.COD_PLANTARIFARIO = #{planTarifario.codPlantarif}
-            </if>
-            
-            <if test="vigente != null and vigente">
-                <![CDATA[
-                    AND ( (ab.fec_desde>=ab.FEC_INSTALACION AND ab.fec_desde <= TRUNC(SYSDATE))
-                                 or (ab.fec_desde<ab.FEC_INSTALACION AND ab.FEC_INSTALACION <= TRUNC(SYSDATE))
-                                 )
-                    AND ( ab.fec_hasta is null  or ab.fec_hasta > TRUNC(SYSDATE) )
-                ]]>
-            </if>
-        </where>
-        ORDER BY COD_CLIENTE, ab.FEC_BAJA DESC, COD_ABONADO
-    </select>
-
     <select id="findFineGranular" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc">
         SELECT
             ab.COD_ABONADO,
@@ -850,7 +737,6 @@
                 </foreach>
              </if>
 
-
             <if test="codLocalidad != null ">
                 AND dir.COD_LOCALIDAD = #{codLocalidad}
             </if>
@@ -896,7 +782,6 @@
             <if test="fecInstalacionDesde != null and fecInstalacionHasta != null ">
                 AND ab.FEC_INSTALACION between TO_DATE(TO_CHAR(#{fecInstalacionDesde}, 'DD/MM/YYYY'), 'DD/MM/YYYY') and TO_DATE(TO_CHAR(#{fecInstalacionHasta}, 'DD/MM/YYYY'), 'DD/MM/YYYY')
             </if>
-            
             
             <if test="filtroFechaInstall != null and filtroFechaInstall == 1">
                 AND ab.FEC_INSTALACION is null
@@ -954,7 +839,6 @@
             <if test="agrupaciones != null and agrupaciones.id != null">
                 AND ab.COD_AGRUPACIONDESCUENTO = #{agrupaciones.id}
             </if>
-            
             
             <if test="tecnologia != null and tecnologia.id != null">
                 AND ab.COD_TECNOLOGIA = #{tecnologia.id}
@@ -1179,15 +1063,13 @@
         </where>
         ORDER BY COD_CLIENTE, COD_ABONADO
     </select>
-    
-    
+        
     <select id="consultaSecEnBIAbonado" parameterType="AbonadosCCDTO" resultType="long">
         select max(cod_sec)
         from bi_abonados
         where cod_abonado = #{id}
     </select>
     
-
     <select id="nextId" resultType="long">
         select CC_SEQ_ABONADO.nextval as id from dual
     </select>
@@ -1210,7 +1092,6 @@
              ]]>
         </where>
     </select>
-    
     
     <select id="existeTxtTerminalMismocliente" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT count (1) as total
@@ -1247,7 +1128,7 @@
                 AND ab.TXT_TERMINAL like #{txtTerminal}
             </if>
     </select>
-
+    
     <select id="consultaDireccionAbonado" parameterType="AbonadosCCDTO" resultType="long">
         SELECT count(*) as total
         FROM
@@ -1279,115 +1160,8 @@
         WHERE COD_ABONADO = #{id}
         ORDER BY FEC_DESDE DESC, COD_SEC DESC
     </select>
-
-
-    <select id="obtenerDominio" parameterType="AbonadosCCDTO" resultType="Long">
-        SELECT c.cod_empresa
-        FROM CC_CLIENTES c inner join CC_ABONADOS ab on c.cod_cliente = ab.cod_cliente
-        WHERE ab.COD_ABONADO = #{id}
-                AND c.cod_sec = (SELECT MAX (subC.COD_SEC) from CC_CLIENTES subC WHERE subC.cod_cliente = c.cod_cliente)
-                AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC) FROM CC_ABONADOS subAB WHERE subAB.COD_ABONADO = ab.COD_ABONADO )
-    </select>
-
-    <select id="countSubscriberByCustomer" parameterType="AbonadosCCDTO" resultType="Long">
-        SELECT count(1)
-        FROM CC_ABONADOS ab
-        WHERE ab.COD_CLIENTE = #{cliente.id}
-                AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
-                FROM CC_ABONADOS subAB
-                WHERE subAB.COD_ABONADO = ab.COD_ABONADO
-                )
-    </select>
-
-    <select id="searchByCustomerAndTxtTerminal" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
-        SELECT
-        ab.COD_ABONADO,
-        ab.COD_SEC,
-        ab.COD_CLIENTE as "codCliente",
-        ab.TXT_TERMINAL,
-        ab.COD_DIRECCION,
-        ab.FEC_ALTA,
-        ab.FEC_BAJA,
-        ab.FEC_INSTALACION,
-        ab.FEC_DESDE,
-        ab.FEC_HASTA,
-        ab.COD_PAQUETE PA_COD_PAQUETE,
-        ab.COD_AGRUPACIONDESCUENTO,
-        ab.COD_PLANTARIFARIO,
-        ab.TXT_OBSERVACIONES,
-        ab.IND_SNMP,
-        ab.TXT_ALIAS,
-        ab.COD_CICLO,
-        ab.COD_CTAFACTURABLE,
-        ab.NUM_MINUTOSLIBRES,
-        ab.COD_TECNOLOGIA,
-        ab.COD_PREPAGO,
-        ab.COD_PROVISION,
-        ab.COD_COMERCIAL,
-        ab.COD_ABONADO_PADRE,
-        ab.PR_STATUS,
-        ab.LOCK_STATUS,
-        pt.des_plantarif,
-        ciclo.DES_CICLO,
-        tec.DES_TECNOLOGIA,
-        paq.TXT_PAQUETE PA_TXT_PAQUETE,
-        paq.IND_TELEFONIA PA_IND_TELEFONIA,
-        dir.COD_TIPO_DIRECCION,
-        dir.COD_TIPO_CALLE,
-        dir.TXT_SOLO_CALLE,
-        dir.COD_LOCALIDAD,
-        dir.COD_PROVINCIA,
-        dir.COD_PAIS,
-        dir.COD_POSTAL,
-        dir.TXT_OBSERVACIONES as "TXT_OBSERVACIONES_DIR",
-        dir.COD_EMPRESA,
-        dir.COD_UNIDAD,
-        dir.COD_NODO,
-        dir.TXT_ESCALERA,
-        dir.TXT_PLANTA,
-        dir.TXT_PUERTA,
-        dir.TXT_NUMERO,
-        dir.TXT_BLOQUE,
-        dir.TXT_LETRA,
-        dir.COD_CALLEJERO,
-        dir.TXT_COORDENADAS_X,
-        dir.TXT_COORDENADAS_Y,
-        tdir.TXT_TIPO_DIRECCION,
-        tcall.TXT_TIPO_CALLE,
-        pais.TXT_PAIS,
-        prov.TXT_PROVINCIA,
-        loc.TXT_LOCALIDAD
-        FROM CC_ABONADOS ab
-        LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
-        LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
-        LEFT JOIN GE_TECNOLOGIA tec ON (ab.COD_TECNOLOGIA = tec.COD_TECNOLOGIA)
-        LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
-        INNER JOIN CC_DIRECCION dir ON (ab.COD_DIRECCION = dir.COD_DIRECCION)
-        INNER JOIN CC_TIPO_DIRECCION tdir ON (dir.cod_tipo_direccion = tdir.cod_tipo_direccion)
-        INNER JOIN CC_TIPO_CALLE tcall ON (dir.cod_tipo_calle = tcall.cod_tipo_calle)
-        INNER JOIN GE_PAIS pais ON (dir.cod_pais = pais.cod_pais)
-        INNER JOIN GE_PROVINCIA prov ON (dir.cod_provincia = prov.cod_provincia)
-        INNER JOIN GE_LOCALIDAD loc ON (dir.cod_localidad = loc.cod_localidad)
-        <where>
-            ab.COD_CLIENTE = #{cliente.id}
-            
-            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
-                    FROM CC_ABONADOS subAB
-                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
-                    )
-            AND (
-                ab.TXT_TERMINAL like #{txtTerminal}
-                OR ab.TXT_ALIAS like #{txtAlias}
-                OR ab.TXT_OBSERVACIONES like #{txtObservaciones}
-            ) 
-            <![CDATA[
-                AND rownum < #{limiteQuery}
-            ]]>
-        </where>
-        ORDER BY ab.TXT_TERMINAL 
-    </select>
-
-	<select id="costeTotalPaqueteActual" parameterType="AbonadosCCDTO" resultMap="costetotalAbonPaq">
+    
+    <select id="costeTotalPaqueteActual" parameterType="AbonadosCCDTO" resultMap="costetotalAbonPaq">
 		  <![CDATA[
 		  SELECT SUM (IMP_PRECIO * NUM_UNIDADES) AS TOTAL,
 		         IVA,
@@ -1828,7 +1602,7 @@
 		         T
 		]]> 
     </select>
-    
+        
     <select id="obtenerAbonadosPlantarifario" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
         SELECT 
             ab.COD_ABONADO,
@@ -1845,7 +1619,6 @@
             AND COD_PLANTARIFARIO is not null
             AND FEC_BAJA is null
     </select>
-    
         
     <select id="obtenerTodoServiciosOpcionales" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT distinct (s.cod_servicio)
@@ -1856,7 +1629,6 @@
               AND cod_servicio <>-999
               ]]>
     </select>
-    
     
     <select id="comprobarLlamadasAntesDeBorrar" parameterType="AbonadosCCDTO" resultType="Long">
         select sum (total)
@@ -1893,7 +1665,6 @@
           and b.fec_baja is null 
           and ( b.TXT_TERMINAL like '6%' or  b.TXT_TERMINAL like '7%' or  b.TXT_TERMINAL like '8%')
     </select>
-    
     
     <select id="getMinimalById" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc">
         
@@ -1951,49 +1722,6 @@
                                                             where scli.cod_cliente = cli.cod_cliente)
                                     )
         </if>
-       
-    </select>
-    
-    
-    <select id="findByListId4OMV" parameterType="List" resultMap="basicAbonadoDesc">
-        SELECT
-            ab.COD_ABONADO,
-            ab.COD_SEC,
-            ab.COD_CLIENTE as "codCliente",
-            ab.TXT_TERMINAL,
-            ab.COD_DIRECCION,
-            ab.FEC_ALTA,
-            ab.FEC_BAJA,
-            ab.FEC_INSTALACION,
-            ab.FEC_DESDE,
-            ab.FEC_HASTA,
-            ab.COD_PAQUETE PA_COD_PAQUETE,
-            ab.COD_AGRUPACIONDESCUENTO,
-            ab.COD_PLANTARIFARIO,
-            ab.TXT_OBSERVACIONES,
-            ab.IND_SNMP,
-            ab.TXT_ALIAS,
-            ab.COD_CICLO,
-            ab.COD_CTAFACTURABLE,
-            ab.NUM_MINUTOSLIBRES,
-            ab.COD_TECNOLOGIA,
-            ab.COD_PREPAGO,
-            ab.COD_DESCUENTOTARIFARIO,
-            ab.COD_ABONADO_PADRE,
-            ab.PR_STATUS,
-            ab.LOCK_STATUS,
-            ab.COD_PROVISION
-        FROM CC_ABONADOS ab
-        <where>
-             ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
-                FROM CC_ABONADOS subAB
-                WHERE subAB.COD_ABONADO = ab.COD_ABONADO
-                )
-            and ab.cod_abonado in 
-                    <foreach item="item" collection="list" open="(" separator="," close=")">
-                            #{item}
-                    </foreach> 
-        </where> 
     </select>
     
     <select id="getChilds" parameterType="AbonadosCCDTO" resultMap="basicAbonadoDesc">
@@ -2049,7 +1777,6 @@
         </where> 
     </select>
     
-    
     <select id="obtenerCodSec" parameterType="AbonadosCCDTO" resultType="Long">
         SELECT ab.COD_SEC
         FROM CC_ABONADOS ab
@@ -2069,7 +1796,6 @@
                 WHERE subAB.COD_ABONADO = ab.COD_ABONADO
                 )
     </select>
-    
     
     <select id="abonadosConPaquetesRelacinados" parameterType="AbonadosCCDTO" resultMap="abonadosPaqueteRelMap">
      select cod_abonado, txt_terminal, a.cod_paquete, mkr.cod_paquete_relacionado, mk.cod_producto
@@ -2092,6 +1818,281 @@
                         and chab.cod_abonado_padre = a.cod_abonado
                         and chab.cod_paquete = mkr.cod_paquete_relacionado
                         and chab.fec_baja is null)
+    </select>
+    
+    <select id="obtenerDominio" parameterType="AbonadosCCDTO" resultType="Long">
+        SELECT c.cod_empresa
+        FROM CC_CLIENTES c inner join CC_ABONADOS ab on c.cod_cliente = ab.cod_cliente
+        WHERE ab.COD_ABONADO = #{id}
+                AND c.cod_sec = (SELECT MAX (subC.COD_SEC) from CC_CLIENTES subC WHERE subC.cod_cliente = c.cod_cliente)
+                AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC) FROM CC_ABONADOS subAB WHERE subAB.COD_ABONADO = ab.COD_ABONADO )
+    </select>
+
+    <select id="countSubscriberByCustomer" parameterType="AbonadosCCDTO" resultType="Long">
+        SELECT count(1)
+        FROM CC_ABONADOS ab
+        WHERE ab.COD_CLIENTE = #{cliente.id}
+                AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                FROM CC_ABONADOS subAB
+                WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                )
+    </select>
+    
+    <select id="countSearchByCustomerAndTxtTerminal" parameterType="AbonadosCCDTO" resultType="Long">
+        SELECT count(1)
+        FROM CC_ABONADOS ab
+        <where>
+            ab.COD_CLIENTE = #{cliente.id}
+            
+            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                    FROM CC_ABONADOS subAB
+                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                    )
+            AND (
+                ab.TXT_TERMINAL like #{txtTerminal}
+                OR ab.TXT_ALIAS like #{txtAlias}
+                OR ab.TXT_OBSERVACIONES like #{txtObservaciones}
+            ) 
+            
+        </where>
+        ORDER BY ab.TXT_TERMINAL 
+    </select>
+
+    <select id="searchByCustomerAndTxtTerminal" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
+        SELECT
+        ab.COD_ABONADO,
+        ab.COD_SEC,
+        ab.COD_CLIENTE as "codCliente",
+        ab.TXT_TERMINAL,
+        ab.COD_DIRECCION,
+        ab.FEC_ALTA,
+        ab.FEC_BAJA,
+        ab.FEC_INSTALACION,
+        ab.FEC_DESDE,
+        ab.FEC_HASTA,
+        ab.COD_PAQUETE PA_COD_PAQUETE,
+        ab.COD_AGRUPACIONDESCUENTO,
+        ab.COD_PLANTARIFARIO,
+        ab.TXT_OBSERVACIONES,
+        ab.IND_SNMP,
+        ab.TXT_ALIAS,
+        ab.COD_CICLO,
+        ab.COD_CTAFACTURABLE,
+        ab.NUM_MINUTOSLIBRES,
+        ab.COD_TECNOLOGIA,
+        ab.COD_PREPAGO,
+        ab.COD_PROVISION,
+        ab.COD_COMERCIAL,
+        ab.COD_ABONADO_PADRE,
+        ab.PR_STATUS,
+        ab.LOCK_STATUS,
+        pt.des_plantarif,
+        ciclo.DES_CICLO,
+        tec.DES_TECNOLOGIA,
+        paq.TXT_PAQUETE PA_TXT_PAQUETE,
+        paq.IND_TELEFONIA PA_IND_TELEFONIA,
+        dir.COD_TIPO_DIRECCION,
+        dir.COD_TIPO_CALLE,
+        dir.TXT_SOLO_CALLE,
+        dir.COD_LOCALIDAD,
+        dir.COD_PROVINCIA,
+        dir.COD_PAIS,
+        dir.COD_POSTAL,
+        dir.TXT_OBSERVACIONES as "TXT_OBSERVACIONES_DIR",
+        dir.COD_EMPRESA,
+        dir.COD_UNIDAD,
+        dir.COD_NODO,
+        dir.TXT_ESCALERA,
+        dir.TXT_PLANTA,
+        dir.TXT_PUERTA,
+        dir.TXT_NUMERO,
+        dir.TXT_BLOQUE,
+        dir.TXT_LETRA,
+        dir.COD_CALLEJERO,
+        dir.TXT_COORDENADAS_X,
+        dir.TXT_COORDENADAS_Y,
+        tdir.TXT_TIPO_DIRECCION,
+        tcall.TXT_TIPO_CALLE,
+        pais.TXT_PAIS,
+        prov.TXT_PROVINCIA,
+        loc.TXT_LOCALIDAD
+        FROM CC_ABONADOS ab
+        LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
+        LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
+        LEFT JOIN GE_TECNOLOGIA tec ON (ab.COD_TECNOLOGIA = tec.COD_TECNOLOGIA)
+        LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
+        INNER JOIN CC_DIRECCION dir ON (ab.COD_DIRECCION = dir.COD_DIRECCION)
+        INNER JOIN CC_TIPO_DIRECCION tdir ON (dir.cod_tipo_direccion = tdir.cod_tipo_direccion)
+        INNER JOIN CC_TIPO_CALLE tcall ON (dir.cod_tipo_calle = tcall.cod_tipo_calle)
+        INNER JOIN GE_PAIS pais ON (dir.cod_pais = pais.cod_pais)
+        INNER JOIN GE_PROVINCIA prov ON (dir.cod_provincia = prov.cod_provincia)
+        INNER JOIN GE_LOCALIDAD loc ON (dir.cod_localidad = loc.cod_localidad)
+        <where>
+            ab.COD_CLIENTE = #{cliente.id}
+            
+            AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                    FROM CC_ABONADOS subAB
+                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                    )
+            AND (
+                ab.TXT_TERMINAL like #{txtTerminal}
+                OR ab.TXT_ALIAS like #{txtAlias}
+                OR ab.TXT_OBSERVACIONES like #{txtObservaciones}
+            ) 
+            <![CDATA[
+                AND rownum < #{limiteQuery}
+            ]]>
+        </where>
+        ORDER BY ab.TXT_TERMINAL 
+    </select>
+    
+    <select id="findBasic" parameterType="AbonadosCCDTO" resultMap="basicAbonado">
+        SELECT
+        ab.COD_ABONADO,
+        ab.COD_SEC,
+        ab.COD_CLIENTE as "codCliente",
+        ab.TXT_TERMINAL,
+        ab.COD_DIRECCION,
+        ab.FEC_ALTA,
+        ab.FEC_BAJA,
+        ab.FEC_INSTALACION,
+        ab.FEC_DESDE,
+        ab.FEC_HASTA,
+        ab.COD_PAQUETE PA_COD_PAQUETE,
+        ab.COD_AGRUPACIONDESCUENTO,
+        ab.COD_PLANTARIFARIO,
+        ab.TXT_OBSERVACIONES,
+        ab.IND_SNMP,
+        ab.TXT_ALIAS,
+        ab.COD_CICLO,
+        ab.COD_CTAFACTURABLE,
+        ab.NUM_MINUTOSLIBRES,
+        ab.COD_TECNOLOGIA,
+        ab.COD_PREPAGO,
+        ab.COD_PROVISION,
+        ab.COD_COMERCIAL,
+            ab.COD_ABONADO_PADRE,
+            ab.PR_STATUS,
+            ab.LOCK_STATUS,
+        pt.des_plantarif,
+        ciclo.DES_CICLO,
+        tec.DES_TECNOLOGIA,
+        paq.TXT_PAQUETE PA_TXT_PAQUETE,
+        paq.IND_TELEFONIA PA_IND_TELEFONIA
+        FROM CC_ABONADOS ab
+        LEFT JOIN RA_PLANTARIF pt ON (ab.COD_PLANTARIFARIO = pt.COD_PLANTARIF)
+        LEFT JOIN BI_CICLOS ciclo ON (ab.COD_CICLO = ciclo.COD_CICLO)
+        LEFT JOIN GE_TECNOLOGIA tec ON (ab.COD_TECNOLOGIA = tec.COD_TECNOLOGIA)
+        LEFT JOIN MK_PAQUETES paq ON (ab.COD_PAQUETE = paq.COD_PAQUETE)
+        <where>
+            <if test="limiteQuery != null">
+                <![CDATA[
+                   rownum < #{limiteQuery}
+                ]]>
+            </if>
+            <if test="cliente != null and  cliente.id != null">
+                AND ab.COD_CLIENTE = #{cliente.id}
+            </if>
+            <if test="id != null">
+                and ab.cod_abonado =  #{id}
+            </if>
+            <if test="fecBaja != null">
+                AND ab.FEC_BAJA = #{fecBaja}
+            </if>
+            <choose>
+                <when test="codSec != null">
+                    AND ab.COD_SEC = #{codSec}
+                </when>
+                <otherwise>
+                    AND ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                    FROM CC_ABONADOS subAB
+                    WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                    )
+                </otherwise>
+            </choose>
+            
+            <if test="txtTerminal != null">
+                AND ab.TXT_TERMINAL like #{txtTerminal}
+            </if>
+
+            <if test="txtAlias != null">
+                AND ab.TXT_ALIAS like #{txtAlias}
+            </if>
+
+            <if test="codProvision != null">
+                AND ab.COD_PROVISION = #{codProvision}
+            </if>
+
+            <if test="ciclo != null and ciclo.id != null">
+                AND ab.COD_CICLO = #{ciclo.id}
+            </if>
+            
+            <if test="paquete != null and paquete.id != null">
+                AND ab.COD_PAQUETE = #{paquete.id}
+            </if>
+            
+            <if test="fpaquetes != null">
+                AND ab.COD_PAQUETE IN 
+                <foreach item="item" index="index" collection="fpaquetes" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            
+            <if test="planTarifario != null and planTarifario.codPlantarif != null">
+                AND ab.COD_PLANTARIFARIO = #{planTarifario.codPlantarif}
+            </if>
+            
+            <if test="vigente != null and vigente">
+                <![CDATA[
+                    AND ( (ab.fec_desde>=ab.FEC_INSTALACION AND ab.fec_desde <= TRUNC(SYSDATE))
+                                 or (ab.fec_desde<ab.FEC_INSTALACION AND ab.FEC_INSTALACION <= TRUNC(SYSDATE))
+                                 )
+                    AND ( ab.fec_hasta is null  or ab.fec_hasta > TRUNC(SYSDATE) )
+                ]]>
+            </if>
+        </where>
+        ORDER BY COD_CLIENTE, ab.FEC_BAJA DESC, COD_ABONADO
+    </select>
+  
+    <select id="findByListId4OMV" parameterType="List" resultMap="basicAbonadoDesc">
+        SELECT
+            ab.COD_ABONADO,
+            ab.COD_SEC,
+            ab.COD_CLIENTE as "codCliente",
+            ab.TXT_TERMINAL,
+            ab.COD_DIRECCION,
+            ab.FEC_ALTA,
+            ab.FEC_BAJA,
+            ab.FEC_INSTALACION,
+            ab.FEC_DESDE,
+            ab.FEC_HASTA,
+            ab.COD_PAQUETE PA_COD_PAQUETE,
+            ab.COD_AGRUPACIONDESCUENTO,
+            ab.COD_PLANTARIFARIO,
+            ab.TXT_OBSERVACIONES,
+            ab.IND_SNMP,
+            ab.TXT_ALIAS,
+            ab.COD_CICLO,
+            ab.COD_CTAFACTURABLE,
+            ab.NUM_MINUTOSLIBRES,
+            ab.COD_TECNOLOGIA,
+            ab.COD_PREPAGO,
+            ab.COD_DESCUENTOTARIFARIO,
+            ab.COD_ABONADO_PADRE,
+            ab.PR_STATUS,
+            ab.LOCK_STATUS,
+            ab.COD_PROVISION
+        FROM CC_ABONADOS ab
+        <where>
+             ab.COD_SEC = ( SELECT MAX (subAB.COD_SEC)
+                FROM CC_ABONADOS subAB
+                WHERE subAB.COD_ABONADO = ab.COD_ABONADO
+                )
+            and ab.cod_abonado in 
+                    <foreach item="item" collection="list" open="(" separator="," close=")">
+                            #{item}
+                    </foreach> 
+        </where> 
     </select>
     
     <select id="existe" parameterType="AbonadosCCDTO" resultType="Long">
@@ -2268,8 +2269,6 @@
         </collection>
     </resultMap>
 
-
-
     <resultMap type="ClienteCCDTO" id="basicCliente">
         <id column="codCliente" property="id" javaType="long" />
 
@@ -2282,12 +2281,10 @@
         <result column="TXT_NUMTELF1" property="txtNumtelf1" javaType="String" />
         <result column="TXT_NUMTELF2" property="txtNumtelf2" javaType="String" />
         
-        
         <association property="numSerie" javaType="NumSerieBIDTO">
             <result column="COD_NUM_SERIE" property="id" javaType="long" />
         </association>
     </resultMap>
-
 
     <!-- copiado de direcciones mapper -->
     <resultMap type="DireccionCCDTO" id="direccionMap">

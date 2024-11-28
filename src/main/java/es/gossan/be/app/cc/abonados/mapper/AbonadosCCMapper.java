@@ -9,11 +9,6 @@ import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
 
-/**
- * Contiene las operaciones básicas de la capa de persistencia para el dominio AbonadosCC.
- * 
- * @author jmsanchezmartagon
- */
 public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
     /**
      * Obtiene el siguiente valor de la secuencia de clientes.
@@ -102,8 +97,6 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     List<AbonadosCCDTO> obtenerHistoricoAbonado(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    List<AbonadosCCDTO> findBasic(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
-
     List<AbonadosCCDTO> obtenerAbonadosCombo(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     // Deletes para eliminar todas las referencias al abonado.
@@ -139,12 +132,14 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
     // devuelve 1 o mayor si el cliente asocido al abonado está en baja. en otro caso 0
     Long abonadoConClienteBaja(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    Long existeTxtTerminalMismocliente(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
-
     // Devuelve 1 o mayor que 1 si el txtTerminal
     Long existeTxtTerminal(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
+    Long existeTxtTerminalMismocliente(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
     Long consultaSecEnBIAbonado(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
+    void updateLockStatus(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     Date obtenerFecDesdeInicial(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
@@ -174,8 +169,6 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     List<AbonadosCCDTO> getChilds(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    void updateLockStatus(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
-
     List<AbonadoPaqueteRelacionados> abonadosConPaquetesRelacinados(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
     Long obtenerDominio(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
@@ -184,9 +177,11 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     Long countSubscriberByCustomer(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
+    List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
     List<AbonadosCCDTO> findByListId4OMV(List<Long> list) throws SQLException, GossanMapperException;
 
     Long existe(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
-    List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+    List<AbonadosCCDTO> findBasic(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 }

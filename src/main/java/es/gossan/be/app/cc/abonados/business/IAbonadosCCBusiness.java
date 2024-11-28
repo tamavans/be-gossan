@@ -14,11 +14,6 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> {
 
     static final Long LIMIT_SEARCH_BY_CUSTOMER = 20l;
@@ -30,7 +25,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      * 
      * @param dto
      *            obligatorio informar id y fecBaja
-     * @return
      */
     Long consultaVersionesAbonadoPostFecBaja(AbonadosCCDTO dto) throws BusinessException;
 
@@ -40,9 +34,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      * 
      * @param dto
      *            será obligatorio el codigo del abonado, la fecha de baja y abonado observacioesn
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
      */
     void bajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
@@ -53,8 +44,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      * @param dto
      *            id del abonado obligatorio y fec_baja.
      * @return null si no está vigente, entero positivo en otro caso.
-     * @throws BusinessException
-     *             error interno, falta de parametros, etc...
      */
     Long consultaAbonadoVigenteFecBaja(AbonadosCCDTO dto) throws BusinessException;
 
@@ -63,28 +52,16 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
      * 
      * @param dto
      *            id y codsec será obligatorios
-     * @throws BusinessException
-     * @throws ApiException
      */
     void anularBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * permite rehabilitar un abonado.
-     * 
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     *             en caso de no cumplir con los permisos.
-     * @throws ApiException
      */
     void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
     /**
      * DEvuelve el historico de abonados cod_abonado, sec, fec desde y hasta.
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
      */
     List<AbonadosCCDTO> obtenerHistoricoAbonado(AbonadosCCDTO dto) throws BusinessException;
 
@@ -124,15 +101,7 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Long obtenerCliente(AbonadosCCDTO dto) throws BusinessException;
 
-    List<AbonadosCCDTO> findBasic(AbonadosCCDTO dto) throws BusinessException;
-
-    List<AbonadosCCDTO> getMinimalByFatherId(AbonadosCCDTO fatherSubscriber) throws BusinessException;
-
     List<AbonadosCCDTO> getChilds(AbonadosCCDTO dto) throws BusinessException;
-
-    void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
-
-    AbonadosCCDTO findByIdWithServices(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
 
     void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException, ApiException;
 
@@ -142,15 +111,23 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException;
 
-    Date fechaMenorRALLamadas(AbonadosCCDTO abonado) throws BusinessException;
-
-    List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException;
-
     void updateMigraManual(AbonadosCCDTO dto) throws BusinessException;
-
-    List<AbonadosCCDTO> findByListId4OMV(List<Long> listId) throws RuleException, BusinessException;
 
     Long countSubscriberByCustomer(AbonadosCCDTO dto) throws BusinessException, ApiException;
 
     List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO abonado) throws BusinessException, ApiException;
+
+    List<AbonadosCCDTO> findByListId4OMV(List<Long> listId) throws RuleException, BusinessException;
+
+    Date fechaMenorRALLamadas(AbonadosCCDTO abonado) throws BusinessException;
+
+    List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException;
+
+    void instalar(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
+
+    AbonadosCCDTO findByIdWithServices(AbonadosCCDTO abonado) throws RuleException, BusinessException, ApiException;
+
+    List<AbonadosCCDTO> findBasic(AbonadosCCDTO dto) throws BusinessException;
+
+    List<AbonadosCCDTO> getMinimalByFatherId(AbonadosCCDTO fatherSubscriber) throws BusinessException;
 }
