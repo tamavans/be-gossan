@@ -65,9 +65,9 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     @Autowired
     private IPeriodosBIBusiness periodosBIBusiness;
     @Autowired
-    private ContextApp contextApp;
-    @Autowired
     private IMessageMQBusiness messageMQBusiness;
+    @Autowired
+    private ContextApp contextApp;
 
     @Override
     @Autowired(required = true)
@@ -112,10 +112,8 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
                         cliente.setCodPeriodo(periodo.getId());
                         clientesBIBusiness.duplicarCliente(cliente);
                     }
-
                 }
             }
-
         }
     }
 
@@ -262,7 +260,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     @Override
     public void createAll(List<CargosBIDTO> newCargos) throws BusinessException, RuleException, ApiException {
 
-        if (newCargos != null)
+        if (newCargos != null && !newCargos.isEmpty()) {
             for (CargosBIDTO cargo : newCargos) {
                 validateCargo(cargo);
                 preparedCargo(cargo);
@@ -272,6 +270,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                 }
             }
+        }
         log4CreateAll(newCargos);
     }
 
@@ -349,7 +348,6 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         item.setClass(CargosBIBusiness.class);
         item.setDescription(String.format(" Create All BI Cargos, total : %d", listado != null ? listado.size() : 0));
         logCCBusiness.create(item);
-
     }
 
     private void createMessage(CargosBIDTO dto, Long queue) throws BusinessException, RuleException, ApiException {
