@@ -102,17 +102,17 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     @Autowired
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
     @Autowired
-    private IUtilsMessages utilsMessages;
-    @Autowired
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
-    @Autowired
-    private IMailBusiness mailBusiness;
-    @Autowired
-    private ISMSFacade smsFacade;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
+    @Autowired
+    private ISMSFacade smsFacade;
+    @Autowired
+    private IMailBusiness mailBusiness;
+    @Autowired
+    private IUtilsMessages utilsMessages;
 
     private static boolean procesoEnvioAlarmasOn = false;
 
@@ -123,11 +123,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     }
 
     /**
-     * 
      * @return Devuelve el numero de avisos generados
-     * @throws BusinessException
-     * @throws RuleException
-     * @throws ApiException
      */
     @Override
     public long generarComunicacionesDevoluciones() throws BusinessException, RuleException, ApiException {
@@ -448,10 +444,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     }
 
     /**
-     * 
-     * @return Devuelve el numero de incidencias avanzadas.
-     * @throws BusinessException
-     * @throws RuleException
+     * @return Devuelve el numero de incidencias avanzadas
      */
     @Override
     public long avanzarIncidenciasEnBloque(ComunicacionesDTO dto) throws BusinessException {
@@ -488,6 +481,143 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Error en los datos internos");
         }
         return contador;
+    }
+
+    /**
+     * <p>
+     * El parametro que controla el funcionamiento de las notificaciones es RED_SYS_NOTIFICACION_PAGO_RECIBIDO_COD_TRABAJOS_INCIDENCIA_NOTIFICAR.
+     * </p>
+     * 
+     * <p>
+     * Funcionamiento:
+     * </p>
+     * 
+     * <lu>
+     * 
+     * <li>Si no existe se notificará todos los pagos.</li>
+     * 
+     * <li>Si existe y el pago no tiene asociada una incidencia no se notifica el pago.</li>
+     * 
+     * <li>Si existe, el pago tiene asociada una incidencia y está cerrada no se notifica el pago.</li>
+     * 
+     * <li>Si existe, el pago tiene asociada una incidencia, no está cerrada y no está en los trabajos indicados en el parámetro se cierra la
+     * incidencia y no se notifica el pago.</li>
+     * 
+     * <li>Si existe, el pago tiene asociada una incidencia, no está cerrada y está en los trabajos indicados en el parámetro se notifica el
+     * pago.</li>
+     * 
+     * </lu>
+     */
+    @Override
+    public void notificarPago(CarteraCODTO cartera) {
+        try {
+            if (cartera == null)
+                return;
+
+            if (cartera.getFactura() == null || cartera.getFactura().getId() == null)
+                return;
+
+            ParamGSDTO param = null;
+            String asunto = null;
+            String mails = null;
+            String urlClienteGossan = null;
+            String codigoTrabajosIncidenciaNotificar = null;
+            MailDTO mail = new MailDTO();
+            Map<String, String> params = new HashMap<>();
+            boolean notificar = true;
+
+            // Si no existe el parámetro con los mail de destino consideramos que no se quiere utilizar la funcionalidad
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_MAILS);
+            if (param == null || StringUtils.isEmpty(param.getValor())) {
+                return;
+            } else {
+                mails = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_ASUNTO);
+            if (param != null && !StringUtils.isEmpty(param.getValor())) {
+                asunto = param.getValor();
+            } else {
+                logger.info("Falta el parámetro {}", FinalParamGSEnum.NOTIFICACION_PAGO_ASUNTO.name());
+                return;
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_URL_CLIENTE_GOSSAN);
+            if (param != null && !StringUtils.isEmpty(param.getValor())) {
+                urlClienteGossan = param.getValor();
+            } else {
+                logger.info("Falta el parámetro {}", FinalParamGSEnum.NOTIFICACION_PAGO_URL_CLIENTE_GOSSAN.name());
+                return;
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_COD_TRABAJOS_INCIDENCIA_NOTIFICAR);
+            if (param != null && !StringUtils.isEmpty(param.getValor())) {
+                codigoTrabajosIncidenciaNotificar = param.getValor();
+            }
+
+            // Verifico los diferentes estado en los que se tiene que parar el proceso de notificación
+            if (codigoTrabajosIncidenciaNotificar != null) {
+                notificar = false;
+
+                IntroCarteraCODTO introCartera = new IntroCarteraCODTO();
+                introCartera.setFactura(cartera.getFactura());
+                List<IntroCarteraCODTO> listIntroCartera = introCarteraCOBusiness.obtenerCodIncidencias(introCartera);
+
+                if (listIntroCartera != null && !listIntroCartera.isEmpty()) {
+
+                    for (IntroCarteraCODTO iIntroCartera : listIntroCartera) {
+
+                        IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness
+                                .findById(new IncidenciasPasosSPDTO(iIntroCartera.getCodIncidencia()));
+
+                        if (Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaNotificar))
+                                .contains(incidenciasPasos.getTrabajo().getId().toString())) {
+                            notificar = true;
+                        }
+                    }
+                }
+            }
+
+            if (notificar) {
+                mail.setSubject(asunto);
+                mail.setTemplate(MailBusiness.TEMPLATE_DISK_CLIENT_NOTIFICACION_PAGO);
+                mail.setMails(new ArrayList<>());
+
+                for (String m : UtilsEnum.instance.tokenizer(mails)) {
+                    if (EmailValidator.instance.validarMail(m)) {
+                        mail.getMails().add(m);
+                    }
+                }
+
+                if (!mail.getMails().isEmpty()) {
+                    ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
+
+                    params.put("codCliente", cliente.getId().toString());
+                    params.put("cliente", cliente.getName());
+                    params.put("numFactura", cartera.getFactura().getNumFactura());
+                    params.put("impFactura", cartera.getImpSaldo().toString());
+                    params.put("email", StringUtils.isBlank(cliente.getTxtEmail()) ? "" : cliente.getTxtEmail());
+                    params.put("telefono1", StringUtils.isBlank(cliente.getTxtNumtelf1()) ? "" : cliente.getTxtNumtelf1());
+                    params.put("telefono2", StringUtils.isBlank(cliente.getTxtNumtelf2()) ? "" : cliente.getTxtNumtelf2());
+                    params.put("urlCliente", new StringBuilder(urlClienteGossan).append(cliente.getId()).toString());
+
+                    mail.setParamsTemplate(params);
+
+                    mailBusiness.config();
+                    mailBusiness.sendMail(mail);
+                }
+            }
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+    }
+
+    private Long setDelay(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     @Override
@@ -793,6 +923,169 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     }
 
     @Override
+    public void enviarSmsBuscador(EnviarSmsBuscadorDTO dto) {
+        Long delay = null;
+        StringBuilder sbuild = new StringBuilder();
+
+        try {
+            ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
+            if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
+                delay = setDelay(paramgs.getValor());
+            }
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        List<ClienteCCDTO> clientes = null;
+
+        if (dto.getFiltroCliente() != null) {
+            try {
+                dto.getFiltroCliente().setLimiteResultados(null);
+                clientes = clienteCCBusiness.threadFind(dto.getFiltroCliente());
+            } catch (Exception ex) {
+                clientes = null;
+                logger.error(ex.getMessage(), ex);
+            }
+        }
+
+        if (clientes != null && !clientes.isEmpty()) {
+            ParamGSDTO pdto = null;
+            try {
+                pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SMS_BUSCADOR_ADD_ABONADO);
+            } catch (Exception ex) {
+                pdto = null;
+            }
+            boolean anadirAbonados = pdto != null && !StringUtils.isBlank(pdto.getValor());
+
+            List<String> telefono = null;
+            String aux = null;
+            for (ClienteCCDTO item : clientes) {
+                // usar un mapa con los codigos de clientes procesados. para los abonados
+                try {
+                    if (delay != null) {
+                        UtilsEnum.instance.sleep(delay);
+                    }
+
+                    telefono = new ArrayList<>();
+                    aux = "";
+                    if (!StringUtils.isEmpty(item.getTxtNumtelf1())) {
+                        aux = StringUtils.trim(item.getTxtNumtelf1());
+                    }
+                    if (!StringUtils.isEmpty(item.getTxtNumtelf2())) {
+                        aux += ";" + StringUtils.trim(item.getTxtNumtelf2());
+                    }
+
+                    aux = StringUtils.replace(StringUtils.replace(aux, " ", ""), "-", "");
+                    if (!StringUtils.isBlank(aux)) {
+                        String[] st = StringUtils.split(StringUtils.replace(aux, ",", ";"), ";");
+                        for (String ele : st) {
+                            ele = StringUtils.trim(ele);
+                            if (UtilsEnum.instance.esTelefonoMovil(ele)) {
+                                telefono.add(ele);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (anadirAbonados) {
+                        List<String> abonadosTelefonos = abonadosCCBusiness.obtenerAbonadosTelefonos(new AbonadosCCDTO().setClienteObject(item));
+                        if (abonadosTelefonos != null) {
+                            for (String t : abonadosTelefonos)
+                                telefono.add(t);
+                        }
+                    }
+
+                    if (!telefono.isEmpty()) {
+                        SMSDTO sms = new SMSDTO();
+                        sms.setCliente(item.getName());
+                        sms.setMensaje(dto.getTexto());
+                        for (String ntelf : telefono) {
+                            sms.setDestinatario(ntelf);
+                            smsFacade.enviarSMS(sms);
+                        }
+                        sbuild.append(String.valueOf(item.getId())).append(", ");
+                    }
+                } catch (BusinessException | RuleException e) {
+                    logger.error(e.getMessage(), e);
+                }
+            }
+        }
+
+        List<AbonadosCCDTO> abonados = null;
+
+        if (dto.getFiltroAbonado() != null) {
+            dto.getFiltroAbonado().setLimiteQuery(null);
+            try {
+                abonados = abonadosCCBusiness.threadFindGranular(dto.getFiltroAbonado());
+            } catch (Exception ex) {
+                abonados = null;
+                logger.error(ex.getMessage(), ex);
+            }
+        }
+
+        Map<Long, Boolean> notificados = new HashMap<>();
+        if (abonados != null && !abonados.isEmpty()) {
+            String aux = "";
+            List<String> telefono = null;
+            for (AbonadosCCDTO item : abonados) {
+                if (item.getCliente() != null && item.getCliente().getId() != null
+                        && (!StringUtils.isBlank(item.getCliente().getTxtNumtelf1()) || !StringUtils.isBlank(item.getCliente().getTxtNumtelf2()))
+                        && !notificados.containsKey(item.getCliente().getId())) {
+                    notificados.put(item.getCliente().getId(), Boolean.TRUE);
+                    try {
+                        if (delay != null) {
+                            UtilsEnum.instance.sleep(delay);
+                        }
+
+                        telefono = new ArrayList<>();
+                        aux = "";
+                        if (!StringUtils.isEmpty(item.getCliente().getTxtNumtelf1())) {
+                            aux = StringUtils.trim(item.getCliente().getTxtNumtelf1());
+                        }
+                        if (!StringUtils.isEmpty(item.getCliente().getTxtNumtelf2())) {
+                            aux += ";" + StringUtils.trim(item.getCliente().getTxtNumtelf2());
+                        }
+
+                        aux = StringUtils.replace(StringUtils.replace(aux, " ", ""), "-", "");
+                        if (!StringUtils.isBlank(aux)) {
+                            String[] st = StringUtils.split(StringUtils.replace(aux, ",", ";"), ";");
+                            for (String ele : st) {
+                                ele = StringUtils.trim(ele);
+
+                                if (UtilsEnum.instance.esTelefonoMovil(ele)) {
+                                    telefono.add(ele);
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (!telefono.isEmpty()) {
+                            SMSDTO sms = new SMSDTO();
+                            sms.setCliente(item.getCliente().getName());
+                            sms.setMensaje(dto.getTexto());
+                            for (String ntlef : telefono) {
+                                sms.setDestinatario(ntlef);
+                                smsFacade.enviarSMS(sms);
+                            }
+                            sbuild.append(String.valueOf(item.getCliente().getId())).append(", ");
+                        }
+                    } catch (BusinessException | RuleException e) {
+                        logger.error(e.getMessage(), e);
+                    }
+                }
+            }
+        }
+
+        if (sbuild != null)
+            logger.info(LOG_ENVIO + "{}", sbuild);
+
+        mailNotificacion(dto.getMailNotificacion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_ASUNTO),
+                utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_NOMBRE_PROCESO),
+                (StringUtils.isBlank(dto.getTextoNotificacion()) ? "" : dto.getTextoNotificacion() + " ")
+                        + (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
+    }
+
+    @Override
     public void enviarCorreosBuscador(EnviarCorreosBuscadorDTO dto) {
         Long delay = null;
         Map<String, String> param = new HashMap<>();
@@ -971,306 +1264,6 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
             } catch (MailGosException | BusinessException e) {
                 logger.error(e.getMessage(), e);
             }
-        }
-    }
-
-    @Override
-    public void enviarSmsBuscador(EnviarSmsBuscadorDTO dto) {
-        Long delay = null;
-        StringBuilder sbuild = new StringBuilder();
-
-        try {
-            ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
-            if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                delay = setDelay(paramgs.getValor());
-            }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-        }
-
-        List<ClienteCCDTO> clientes = null;
-
-        if (dto.getFiltroCliente() != null) {
-            try {
-                dto.getFiltroCliente().setLimiteResultados(null);
-                clientes = clienteCCBusiness.threadFind(dto.getFiltroCliente());
-            } catch (Exception ex) {
-                clientes = null;
-                logger.error(ex.getMessage(), ex);
-            }
-        }
-
-        if (clientes != null && !clientes.isEmpty()) {
-            ParamGSDTO pdto = null;
-            try {
-                pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SMS_BUSCADOR_ADD_ABONADO);
-            } catch (Exception ex) {
-                pdto = null;
-            }
-            boolean anadirAbonados = pdto != null && !StringUtils.isBlank(pdto.getValor());
-
-            List<String> telefono = null;
-            String aux = null;
-            for (ClienteCCDTO item : clientes) {
-                // usar un mapa con los codigos de clientes procesados. para los abonados
-                try {
-                    if (delay != null) {
-                        UtilsEnum.instance.sleep(delay);
-                    }
-
-                    telefono = new ArrayList<>();
-                    aux = "";
-                    if (!StringUtils.isEmpty(item.getTxtNumtelf1())) {
-                        aux = StringUtils.trim(item.getTxtNumtelf1());
-                    }
-                    if (!StringUtils.isEmpty(item.getTxtNumtelf2())) {
-                        aux += ";" + StringUtils.trim(item.getTxtNumtelf2());
-                    }
-
-                    aux = StringUtils.replace(StringUtils.replace(aux, " ", ""), "-", "");
-                    if (!StringUtils.isBlank(aux)) {
-                        String[] st = StringUtils.split(StringUtils.replace(aux, ",", ";"), ";");
-                        for (String ele : st) {
-                            ele = StringUtils.trim(ele);
-                            if (UtilsEnum.instance.esTelefonoMovil(ele)) {
-                                telefono.add(ele);
-                                break;
-                            }
-                        }
-                    }
-
-                    if (anadirAbonados) {
-                        List<String> abonadosTelefonos = abonadosCCBusiness.obtenerAbonadosTelefonos(new AbonadosCCDTO().setClienteObject(item));
-                        if (abonadosTelefonos != null) {
-                            for (String t : abonadosTelefonos)
-                                telefono.add(t);
-                        }
-                    }
-
-                    if (!telefono.isEmpty()) {
-                        SMSDTO sms = new SMSDTO();
-                        sms.setCliente(item.getName());
-                        sms.setMensaje(dto.getTexto());
-                        for (String ntelf : telefono) {
-                            sms.setDestinatario(ntelf);
-                            smsFacade.enviarSMS(sms);
-                        }
-                        sbuild.append(String.valueOf(item.getId())).append(", ");
-                    }
-                } catch (BusinessException | RuleException e) {
-                    logger.error(e.getMessage(), e);
-                }
-            }
-        }
-
-        List<AbonadosCCDTO> abonados = null;
-
-        if (dto.getFiltroAbonado() != null) {
-            dto.getFiltroAbonado().setLimiteQuery(null);
-            try {
-                abonados = abonadosCCBusiness.threadFindGranular(dto.getFiltroAbonado());
-            } catch (Exception ex) {
-                abonados = null;
-                logger.error(ex.getMessage(), ex);
-            }
-        }
-
-        Map<Long, Boolean> notificados = new HashMap<>();
-        if (abonados != null && !abonados.isEmpty()) {
-            String aux = "";
-            List<String> telefono = null;
-            for (AbonadosCCDTO item : abonados) {
-                if (item.getCliente() != null && item.getCliente().getId() != null
-                        && (!StringUtils.isBlank(item.getCliente().getTxtNumtelf1()) || !StringUtils.isBlank(item.getCliente().getTxtNumtelf2()))
-                        && !notificados.containsKey(item.getCliente().getId())) {
-                    notificados.put(item.getCliente().getId(), Boolean.TRUE);
-                    try {
-                        if (delay != null) {
-                            UtilsEnum.instance.sleep(delay);
-                        }
-
-                        telefono = new ArrayList<>();
-                        aux = "";
-                        if (!StringUtils.isEmpty(item.getCliente().getTxtNumtelf1())) {
-                            aux = StringUtils.trim(item.getCliente().getTxtNumtelf1());
-                        }
-                        if (!StringUtils.isEmpty(item.getCliente().getTxtNumtelf2())) {
-                            aux += ";" + StringUtils.trim(item.getCliente().getTxtNumtelf2());
-                        }
-
-                        aux = StringUtils.replace(StringUtils.replace(aux, " ", ""), "-", "");
-                        if (!StringUtils.isBlank(aux)) {
-                            String[] st = StringUtils.split(StringUtils.replace(aux, ",", ";"), ";");
-                            for (String ele : st) {
-                                ele = StringUtils.trim(ele);
-
-                                if (UtilsEnum.instance.esTelefonoMovil(ele)) {
-                                    telefono.add(ele);
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (!telefono.isEmpty()) {
-                            SMSDTO sms = new SMSDTO();
-                            sms.setCliente(item.getCliente().getName());
-                            sms.setMensaje(dto.getTexto());
-                            for (String ntlef : telefono) {
-                                sms.setDestinatario(ntlef);
-                                smsFacade.enviarSMS(sms);
-                            }
-                            sbuild.append(String.valueOf(item.getCliente().getId())).append(", ");
-                        }
-                    } catch (BusinessException | RuleException e) {
-                        logger.error(e.getMessage(), e);
-                    }
-                }
-            }
-        }
-
-        if (sbuild != null)
-            logger.info(LOG_ENVIO + "{}", sbuild);
-
-        mailNotificacion(dto.getMailNotificacion(), utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_ASUNTO),
-                utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_ENVIO_SMS_BUSCADOR_NOMBRE_PROCESO),
-                (StringUtils.isBlank(dto.getTextoNotificacion()) ? "" : dto.getTextoNotificacion() + " ")
-                        + (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
-    }
-
-    /**
-     * <p>
-     * El parametro que controla el funcionamiento de las notificaciones es RED_SYS_NOTIFICACION_PAGO_RECIBIDO_COD_TRABAJOS_INCIDENCIA_NOTIFICAR.
-     * </p>
-     * 
-     * <p>
-     * Funcionamiento:
-     * </p>
-     * 
-     * <lu>
-     * 
-     * <li>Si no existe se notificará todos los pagos.</li>
-     * 
-     * <li>Si existe y el pago no tiene asociada una incidencia no se notifica el pago.</li>
-     * 
-     * <li>Si existe, el pago tiene asociada una incidencia y está cerrada no se notifica el pago.</li>
-     * 
-     * <li>Si existe, el pago tiene asociada una incidencia, no está cerrada y no está en los trabajos indicados en el parámetro se cierra la
-     * incidencia y no se notifica el pago.</li>
-     * 
-     * <li>Si existe, el pago tiene asociada una incidencia, no está cerrada y está en los trabajos indicados en el parámetro se notifica el
-     * pago.</li>
-     * 
-     * </lu>
-     */
-    @Override
-    public void notificarPago(CarteraCODTO cartera) {
-        try {
-            if (cartera == null)
-                return;
-
-            if (cartera.getFactura() == null || cartera.getFactura().getId() == null)
-                return;
-
-            ParamGSDTO param = null;
-            String asunto = null;
-            String mails = null;
-            String urlClienteGossan = null;
-            String codigoTrabajosIncidenciaNotificar = null;
-            MailDTO mail = new MailDTO();
-            Map<String, String> params = new HashMap<>();
-            boolean notificar = true;
-
-            // Si no existe el parámetro con los mail de destino consideramos que no se quiere utilizar la funcionalidad
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_MAILS);
-            if (param == null || StringUtils.isEmpty(param.getValor())) {
-                return;
-            } else {
-                mails = param.getValor();
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_ASUNTO);
-            if (param != null && !StringUtils.isEmpty(param.getValor())) {
-                asunto = param.getValor();
-            } else {
-                logger.info("Falta el parámetro {}", FinalParamGSEnum.NOTIFICACION_PAGO_ASUNTO.name());
-                return;
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_URL_CLIENTE_GOSSAN);
-            if (param != null && !StringUtils.isEmpty(param.getValor())) {
-                urlClienteGossan = param.getValor();
-            } else {
-                logger.info("Falta el parámetro {}", FinalParamGSEnum.NOTIFICACION_PAGO_URL_CLIENTE_GOSSAN.name());
-                return;
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOTIFICACION_PAGO_COD_TRABAJOS_INCIDENCIA_NOTIFICAR);
-            if (param != null && !StringUtils.isEmpty(param.getValor())) {
-                codigoTrabajosIncidenciaNotificar = param.getValor();
-            }
-
-            // Verifico los diferentes estado en los que se tiene que parar el proceso de notificación
-            if (codigoTrabajosIncidenciaNotificar != null) {
-                notificar = false;
-
-                IntroCarteraCODTO introCartera = new IntroCarteraCODTO();
-                introCartera.setFactura(cartera.getFactura());
-                List<IntroCarteraCODTO> listIntroCartera = introCarteraCOBusiness.obtenerCodIncidencias(introCartera);
-
-                if (listIntroCartera != null && !listIntroCartera.isEmpty()) {
-
-                    for (IntroCarteraCODTO iIntroCartera : listIntroCartera) {
-
-                        IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness
-                                .findById(new IncidenciasPasosSPDTO(iIntroCartera.getCodIncidencia()));
-
-                        if (Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaNotificar))
-                                .contains(incidenciasPasos.getTrabajo().getId().toString())) {
-                            notificar = true;
-                        }
-                    }
-                }
-            }
-
-            if (notificar) {
-                mail.setSubject(asunto);
-                mail.setTemplate(MailBusiness.TEMPLATE_DISK_CLIENT_NOTIFICACION_PAGO);
-                mail.setMails(new ArrayList<>());
-
-                for (String m : UtilsEnum.instance.tokenizer(mails)) {
-                    if (EmailValidator.instance.validarMail(m)) {
-                        mail.getMails().add(m);
-                    }
-                }
-
-                if (!mail.getMails().isEmpty()) {
-                    ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
-
-                    params.put("codCliente", cliente.getId().toString());
-                    params.put("cliente", cliente.getName());
-                    params.put("numFactura", cartera.getFactura().getNumFactura());
-                    params.put("impFactura", cartera.getImpSaldo().toString());
-                    params.put("email", StringUtils.isBlank(cliente.getTxtEmail()) ? "" : cliente.getTxtEmail());
-                    params.put("telefono1", StringUtils.isBlank(cliente.getTxtNumtelf1()) ? "" : cliente.getTxtNumtelf1());
-                    params.put("telefono2", StringUtils.isBlank(cliente.getTxtNumtelf2()) ? "" : cliente.getTxtNumtelf2());
-                    params.put("urlCliente", new StringBuilder(urlClienteGossan).append(cliente.getId()).toString());
-
-                    mail.setParamsTemplate(params);
-
-                    mailBusiness.config();
-                    mailBusiness.sendMail(mail);
-                }
-            }
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-        }
-    }
-
-    private Long setDelay(String value) {
-        try {
-            return Long.parseLong(value);
-        } catch (Exception ex) {
-            return null;
         }
     }
 }
