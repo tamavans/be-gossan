@@ -5,7 +5,6 @@
 
 <mapper namespace="es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper">
 
-
     <insert id="save" parameterType="PenalizacionAbonadoCCDTO">
         <selectKey keyProperty="id" resultType="Long" order="BEFORE">
             select CC_SEQ_PENALIZACIONES.nextval as id from dual
@@ -25,7 +24,6 @@
             #{indTipo}
         )
     </insert>
-    
     
     <delete id="delete" parameterType="PenalizacionAbonadoCCDTO">
         DELETE FROM CC_ABONADOS_PENALIZACIONES 
@@ -48,7 +46,6 @@
         FROM CC_ABONADOS_PENALIZACIONES abp inner join CC_PENALIZACIONES p on (p.cod_penalizacion = abp.cod_penalizacion) 
         WHERE abp.COD_PENALIZACION = #{penalizacion.id} and abp.COD_ABONADO = #{codAbonado}
     </select>
-    
     
     <select id="getAll" resultMap="mapBasic">
         SELECT 
@@ -112,5 +109,4 @@
 	        <result column="IND_VISIBLE"        property="indVisible"       javaType="int" />
         </association>
     </resultMap>
-           
 </mapper>

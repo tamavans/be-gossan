@@ -13,6 +13,12 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
+import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
+import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
+import es.gossan.common.dto.app.cc.log.LogCCDTO;
+import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IPenalizacionCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
@@ -23,12 +29,6 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
-import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
-import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
-import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.cc.log.LogCCDTO;
-import es.gossan.common.utils.UtilsEnum;
 
 @Component("penalizacionAbonadoCCBusiness")
 @RequestScope
@@ -66,7 +66,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
 
         if (dto.getCodAbonado() == null || dto.getFecDesde() == null || dto.getIndTipo() == null || dto.getPenalizacion() == null
                 || dto.getPenalizacion().getId() == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
 
         if (dto.getFecIntro() == null)
             dto.setFecIntro(new Date());
@@ -74,12 +74,12 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
         try {
             Long count = getDao().exists(dto);
             if (count != null && count.longValue() > 0) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Ya existe una penalización para el abonado");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Ya existe una penalización para el abonado");
             }
         } catch (BusinessException be) {
             throw be;
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -92,7 +92,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
         logDTO.setCodCliente(null);
         logDTO.setDescription(" [id: " + String.valueOf(created.getId()) + "] ");
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name() + "_ABONADO_PENALIZACION");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.CREAR.name() + "_ABONADO_PENALIZACION");
         logCCBusiness.create(logDTO);
     }
 
@@ -110,7 +110,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
         logDTO.setCodCliente(null);
         logDTO.setDescription(" [" + UtilsEnum.instance.toStringObject(dto) + "] ");
         logDTO.setClass(this.getClass());
-        logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name() + "_ABONADO_PENALIZACION");
+        logDTO.setTxtOperacion(ILogCCBusiness.OPERACION.MODIFICAR.name() + "_ABONADO_PENALIZACION");
         logCCBusiness.create(logDTO);
     }
 
@@ -132,7 +132,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
         try {
             total = getDao().exists(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return total != null && total.longValue() > 0;
     }
@@ -151,7 +151,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
             try {
                 penalizacion = penalizacionCCBusiness.findById(dto.getPenalizacion());
             } catch (RuleException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
 
             if (impuesto != null && impuesto.doubleValue() > 0) {
@@ -177,7 +177,7 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
             try {
                 penalizacion = penalizacionCCBusiness.findById(dto.getPenalizacion());
             } catch (RuleException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
 
             importe = penalizacion.getNumImporte();
@@ -208,6 +208,11 @@ public class PenalizacionAbonadoCCBusiness extends AdapterBasicBusiness<Penaliza
     public Long diasRestantePenalizacion(PenalizacionAbonadoCCDTO dto, Date fecha) throws BusinessException {
         if (dto == null || dto.getFecDesde() == null)
             return null;
+
+        // No podemos realizar el cálculo con una fecha anterior a la fecha de inicio de la penalización
+        if (fecha.compareTo(dto.getFecDesde()) < 0)
+            fecha = dto.getFecDesde();
+
         LocalDate fechaHasta = dto.getFecDesde().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
         if (dto.getPenalizacion().getIndTipo().intValue() == 0) {
