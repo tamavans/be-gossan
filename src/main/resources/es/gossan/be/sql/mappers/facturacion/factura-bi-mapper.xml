@@ -5,8 +5,6 @@
 
 <mapper namespace="es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper">
 
-
-
     <update id="update" parameterType="FacturaBIDTO">
         UPDATE bi_factura f
         SET
@@ -35,7 +33,6 @@
 
         WHERE f.num_factinterno = #{id}
     </update>
-
 
     <update id="actualizarDatosFactura" parameterType="FacturaBIDTO">
         UPDATE bi_factura f
@@ -106,22 +103,18 @@
         WHERE
             num_factinterno = #{id}
     </update>
-    <!-- <update id="modificarFacturaInmediata" parameterType="FacturaBIDTO"> -->
-    <!-- UPDATE bi_factura A SET -->
-    <!-- A.tip_docum=(select tip_docum from bi_factura where num_factinterno = #{oldNumFactInterno}), -->
-    <!-- A.COD_PERIODO=(select COD_PERIODO from bi_factura where num_factinterno = #{oldNumFactInterno}), -->
-    <!-- A.IND_IMPRESION=(select IND_IMPRESION from bi_factura where num_factinterno = #{oldNumFactInterno}), -->
-    <!-- A.COD_GRPIMPRESION=(select COD_GRPIMPRESION from bi_factura where num_factinterno = #{oldNumFactInterno}), -->
-    <!-- A.COD_CATIMPOSITIVA=(select COD_CATIMPOSITIVA from bi_factura where num_factinterno = #{oldNumFactInterno}), -->
-    <!-- A.NUM_FACTREF=(select NUM_FACTREF from bi_factura where num_factinterno = #{oldNumFactInterno}) -->
-    <!-- WHERE A.num_factinterno = #{id} -->
-    <!-- </update> -->
    
     <update id="actualizarFechaEnvio" parameterType="FacturaBIDTO">
         UPDATE BI_FACTURA 
         SET FEC_ENVIO = SYSDATE 
         WHERE
             num_factinterno = #{id}
+    </update>
+    
+    <update id="actualizarB2BrouterInvoiceId" parameterType="FacturaBIDTO">
+        UPDATE BI_FACTURA 
+           SET B2BROUTER_INVOICE_ID = #{b2BrouterInvoiceId} 
+         WHERE NUM_FACTINTERNO = #{id}
     </update>
     
     <update id="actualizarFacturasFormatoM340" parameterType="FacturaBIDTO">
@@ -150,7 +143,6 @@
             </choose>
         </where>
     </update>
-
 
     <delete id="delete" parameterType="FacturaBIDTO">
         DELETE BI_FACTURA WHERE NUM_FACTINTERNO= #{id}
@@ -269,7 +261,6 @@
             </if>
         </where>
     </select>
-
 
     <select id="obtenerFacturaPorPeriodo" parameterType="FacturaBIDTO" resultMap="mapperFactura">
         SELECT
@@ -456,7 +447,6 @@
         WHERE f.NUM_FACTINTERNO = #{id}
     </select>
 
-
     <select id="obtenerAbonos" parameterType="FacturaBIDTO" resultMap="mapperFactura">
         SELECT
         f.NUM_FACTINTERNO,
@@ -605,10 +595,8 @@
 			<if test="numSerieBIDTO != null and numSerieBIDTO.id != null">
                 AND COD_NUM_SERIE = #{numSerieBIDTO.id}
           	</if>
-            
         </where>
     </select>
-
 
     <select id="obtenerTipoDocumento" parameterType="FacturaBIDTO" resultType="Long">
         SELECT
@@ -636,7 +624,6 @@
         </where> 
     </select>
     
-    
     <select id="facturasEnRemesas" parameterType="FacturaBIDTO" resultType="long">
         SELECT count(1)
         FROM CO_INTRO_CARTERA 
@@ -657,7 +644,6 @@
             <if test="id != null">
                 AND  NUM_FACTINTERNO = #{id}
             </if>
-            
         </where>
     </select>
     
@@ -771,7 +757,6 @@
         order by f.fec_emision
 	</select>
 	
-	
 	<select  id="totalFacturasFormatoSII" parameterType="FacturaBIDTO" resultType="Long">
 		SELECT count(1)
         FROM BI_FACTURA f inner join cc_clientes c on c.cod_cliente = f.cod_cliente
@@ -804,7 +789,6 @@
         order by f.fec_emision
 	</select>
 	
-	
     <select id="totalesFacturas" parameterType="FacturaBIDTO" resultMap="mapperTotales">
         SELECT SUM(s.tot_factura) as TOTAL , MAX(s.tot_factura) as FMAX, MIN(s.tot_factura) as FMIN ,  AVG(s.tot_factura) as FMEDIA
         FROM BI_FACTURA  s 
@@ -836,7 +820,6 @@
 			<if test="numSerieBIDTO != null and numSerieBIDTO.id != null">
                 AND s.COD_NUM_SERIE = #{numSerieBIDTO.id}
           	</if>
-            
         </where>
     </select>
 	
@@ -885,7 +868,6 @@
         <result column="TXT_CALLE" property="txtCalle" javaType="String" />
         <result column="COD_POSTAL" property="codPostal" javaType="String" />
         <result column="COD_CTAFACTURACION" property="codCtaFacturacion" javaType="Integer" />
-        
 
         <association property="localidad" javaType="LocalidadGEDTO">
             <result column="COD_LOCALIDAD" property="id" javaType="Long" />
@@ -908,15 +890,12 @@
 
         <collection property="conceptos" ofType="FacturaConceptoBIDTO" resultMap="conceptosMapper">
         </collection>
-        
     </resultMap>
-
 
     <resultMap type="FacturaBIDTO" id="mapperFactura340">
         <id column="NUM_FACTINTERNO" property="id" javaType="long" />
-
              
-<!--         <result column="NUM_FACTINTERNO" property="id" javaType="Long" /> -->
+		<!--         <result column="NUM_FACTINTERNO" property="id" javaType="Long" /> -->
         <result column="NUM_FACTURA" property="numFactura" javaType="String" />
         <result column="NUM_FACTREF" property="numFactref" javaType="Long" />
         <result column="TIP_DOCUM" property="tipDocum" javaType="Long" />
@@ -948,7 +927,6 @@
             <result column="TXT_APELLIDO"       property="txtApellido"      javaType="String" />
             <result column="TXT_LAST_APELLIDO"  property="txtLastApellido"  javaType="String" />
             <result column="IND_CENSADO"  		property="indCensado"  		javaType="Integer" />
-        
             
             <association property="tipoIdentificador" javaType="TipoIdentificadorCCDTO">
                 <id column="COD_TIPINDFISCAL" property="id" javaType="long" />
@@ -962,7 +940,6 @@
         <association property="numSerieBIDTO" javaType="NumSerieBIDTO">
                 <result column="COD_NUM_SERIE" property="id" javaType="Long" />
         </association>
-        
     </resultMap>
     
     <resultMap id="conceptosMapper" type="FacturaConceptoBIDTO">
@@ -980,7 +957,6 @@
         <result column="IND_ORDEN"          property="indOrden"         javaType="Long" />
         <result column="COD_ABONADO"        property="codAbonado"       javaType="Long" />
     </resultMap>
-
      
     <resultMap type="FacturaBIDTO" id="mapperTotales">
         <result  column="TOTAL"             property="totFactura"           javaType="Double"/>
@@ -988,6 +964,4 @@
         <result  column="FMIN"              property="importeMin"           javaType="Double"/>
         <result  column="FMEDIA"            property="totPagar"             javaType="Double"/>
     </resultMap>
-
-
 </mapper>

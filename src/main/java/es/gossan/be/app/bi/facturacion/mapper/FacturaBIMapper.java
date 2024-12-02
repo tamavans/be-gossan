@@ -3,9 +3,9 @@ package es.gossan.be.app.bi.facturacion.mapper;
 import java.sql.SQLException;
 import java.util.List;
 
+import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.exceptions.GossanMapperException;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 
 public interface FacturaBIMapper extends BaseMapperInterface<FacturaBIDTO> {
 
@@ -58,4 +58,6 @@ public interface FacturaBIMapper extends BaseMapperInterface<FacturaBIDTO> {
     void actualizarFechaEnvio(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     Long existe(FacturaBIDTO dto) throws SQLException, GossanMapperException;
+
+    void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 }

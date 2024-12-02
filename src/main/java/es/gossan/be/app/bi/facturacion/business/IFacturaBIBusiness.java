@@ -16,11 +16,6 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, FacturaBIMapper> {
 
     Long facturasProcesadas(FacturaBIDTO dto) throws BusinessException;
@@ -116,4 +111,5 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void pararProceso() throws RuleException;
 
+    void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws RuleException, BusinessException;
 }

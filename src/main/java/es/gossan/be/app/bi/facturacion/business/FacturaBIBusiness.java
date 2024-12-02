@@ -20,7 +20,8 @@ import java.util.TreeMap;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -113,6 +114,7 @@ import es.gossan.kernel.system.ssh.ISSHBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, FacturaBIMapper> implements IFacturaBIBusiness {
 
+    public static final String TOKEN_IMP = "///IMP///";
     private static final String CONCEPTOS_ABONO = "conceptos.abono";
     private static final String CONCEPTOS_IND_ORDEN = "conceptos.indOrden";
 
@@ -222,10 +224,12 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     protected void beforeDelete(FacturaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.beforeDelete(dto);
-        if (dto.getId() == null) {
+        if (dto.getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el dto.id de entrada - dao: " + getDao().getClass().getName());
-        }
+
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA))
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_FACTURA_ERROR));
 
         if (dto.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
             CollectionsCODTO c = new CollectionsCODTO();
@@ -244,10 +248,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     protected void securityDelete(FacturaBIDTO dto) throws RuleException, BusinessException {
         super.securityDelete(dto);
 
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA)) {
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA))
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_FACTURA_ERROR));
 
-        }
     }
 
     @Override
@@ -280,9 +283,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     private void actualizarObservaciones(FacturaBIDTO dto) throws BusinessException {
-        if (dto == null || dto.getId() == null) {
+        if (dto == null || dto.getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Error al actualizar las observaciones, faltan datos.");
-        }
+
         try {
             getDao().actualizarObservaciones(dto);
         } catch (SQLException | GossanMapperException e) {
@@ -293,9 +296,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     public Long facturasProcesadas(FacturaBIDTO dto) throws BusinessException {
         try {
-            if (dto == null) {
+            if (dto == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-            }
+
             return getDao().facturasProcesadas(dto);
         } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
@@ -305,9 +308,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     public Long facturasEnCobroPorPeriodo(FacturaBIDTO dto) throws BusinessException {
         try {
-            if (dto == null) {
+            if (dto == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-            }
+
             return getDao().facturasEnCobroPorPeriodo(dto);
         } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
@@ -317,9 +320,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     public Long facturasEnRemesas(FacturaBIDTO dto) throws BusinessException {
         try {
-            if (dto == null) {
+            if (dto == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-            }
+
             return getDao().facturasEnRemesas(dto);
         } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
@@ -329,53 +332,13 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     @Override
     public Long facturasCanceladas(FacturaBIDTO dto) throws BusinessException {
         try {
-            if (dto == null) {
+            if (dto == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-            }
+
             return getDao().facturasCanceladas(dto);
         } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
-    }
-
-    @Override
-    public Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException {
-
-        if (factura.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-        }
-
-        FacturaBIDTO f = findById(new FacturaBIDTO(factura.getId()));
-
-        if (f.getTipDocum().longValue() != TipoDocumentoEnum.PROFORMA.getId()) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_MODIFICAR_FACTURA_SINPERM));
-        }
-
-        f.setId(null);
-        f.setNumFactura(null);
-        f.setFecEmision(new Date());
-        f.setFecVencimiento(null);
-        f.setModoFactura(ModoFacturaEnum.INMEDIATA.getValue());
-        List<FacturaConceptoBIDTO> c = new ArrayList<>();
-        if (f.getConceptos() != null) {
-            for (FacturaConceptoBIDTO ele : f.getConceptos()) {
-                if (ele.getTipConcepto() != null && ele.getTipConcepto().intValue() != 1) {
-                    c.add(ele);
-                }
-            }
-        }
-        f.setConceptos(c);
-
-        ClientesBIDTO cliente = clientesBIBusiness.findById(new ClientesBIDTO(f.getCodCliente()));
-        Long numf = crearFactura(cliente, f, f.getConceptos(), ILogCCBusiness.OPERACION.CREAR_FACTURA_BASE_PROFORMA).getResult().getId();
-        if (numf != null) {
-            f = new FacturaBIDTO(factura.getId());
-            f.setTipDocum(TipoDocumentoEnum.PROFORMA.getId());
-            delete(f);
-        } else {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ERROR_PASAR_FI));
-        }
-        return numf;
     }
 
     @Override
@@ -387,15 +350,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     public void arrancarProceso() throws RuleException {
         try {
             sshBusiness.arrancarProcesoFactuacion();
-        } catch (BusinessException e) {
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_PROCESO_ESTADO_ERROR));
-        }
-    }
-
-    @Override
-    public void pararProceso() throws RuleException {
-        try {
-            sshBusiness.pararProcesoFactuacion();
         } catch (BusinessException e) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_PROCESO_ESTADO_ERROR));
         }
@@ -463,26 +417,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
 
         return operationResult;
-    }
-
-    private void checkCreateInvoice(FacturaBIDTO factura) throws RuleException {
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_FACTURA_INMEDIATA))
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.FACTURAI_EDITAR_FECHA)
-                && UtilsEnum.instance.compararFechas(factura.getFecEmision(), new Date()) != 0)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.FACTURAI_EDITAR_FECHA)
-                && UtilsEnum.instance.compararFechas(factura.getFecEmision(), new Date()) != 0)
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-        if (!gosSecurity.tienePermiso(GosPermisosEnum.FACTURAI_EDITAR_NUMERO) && !StringUtils.isBlank(factura.getNumFactura()))
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-        if (!comprobarEstadoProceso()) {
-            arrancarProceso();
-        }
     }
 
     @Override
@@ -702,45 +636,36 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         if (dto == null)
             throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0001);
 
-        if (dto.getId() == null) {
+        if (dto.getId() == null)
             throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0002, "id");
-        }
 
-        if (dto.getFecEmision() == null) {
+        if (dto.getFecEmision() == null)
             throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0002, "fecEmision");
-        }
 
-        if (dto.getConceptos() == null || dto.getConceptos().isEmpty()) {
+        if (dto.getConceptos() == null || dto.getConceptos().isEmpty())
             throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0002, "conceptos");
-        }
 
         List<FacturaConceptoBIDTO> listConceptosOriginales = facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(dto.getId()));
 
         for (FacturaConceptoBIDTO facturaConceptoLoop : dto.getConceptos()) {
-            if (facturaConceptoLoop.getIndOrden() == null) {
+            if (facturaConceptoLoop.getIndOrden() == null)
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0002, CONCEPTOS_IND_ORDEN);
-            }
 
-            if (facturaConceptoLoop.getIndOrden() <= 0) {
+            if (facturaConceptoLoop.getIndOrden() <= 0)
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0008, CONCEPTOS_IND_ORDEN, 0);
-            }
 
-            if (StringUtils.isBlank(facturaConceptoLoop.getDesConcepto())) {
+            if (StringUtils.isBlank(facturaConceptoLoop.getDesConcepto()))
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0002, "conceptos.desConcepto");
-            }
 
-            if (facturaConceptoLoop.getAbono() == null) {
+            if (facturaConceptoLoop.getAbono() == null)
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0002, CONCEPTOS_ABONO);
-            }
 
-            if (facturaConceptoLoop.getIndOrden() <= 0) {
+            if (facturaConceptoLoop.getIndOrden() <= 0)
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0008, CONCEPTOS_ABONO, 0);
-            }
         }
 
-        if (!existe(dto)) {
+        if (!existe(dto))
             throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0004, "id");
-        }
 
         Map<Long, FacturaConceptoBIDTO> mapConceptosOriginalesPorIndOrden = new HashMap<>();
 
@@ -752,13 +677,15 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
             FacturaConceptoBIDTO facturaConceptoOriginal = mapConceptosOriginalesPorIndOrden.get(facturaConceptoLoop.getIndOrden());
 
-            if (!mapConceptosOriginalesPorIndOrden.containsKey(facturaConceptoLoop.getIndOrden())) {
+            if (facturaConceptoOriginal == null)
                 throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0009, CONCEPTOS_IND_ORDEN, facturaConceptoLoop.getIndOrden());
-            }
 
-            if (facturaConceptoOriginal.getTipConcepto().longValue() != TipoConceptoEnum.CARGOS.getValue()) {
+            if (!mapConceptosOriginalesPorIndOrden.containsKey(facturaConceptoLoop.getIndOrden()))
+                throw new ApiException(ClassIdEnum.CLASS_0014, GenericErrorEnum.ERROR_0009, CONCEPTOS_IND_ORDEN, facturaConceptoLoop.getIndOrden());
+
+            if (facturaConceptoOriginal.getTipConcepto().longValue() != TipoConceptoEnum.CARGOS.getValue())
                 throw new ApiException(ClassIdEnum.CLASS_0014, ClassErrorEnum.ERROR_1001);
-            }
+
         }
 
         crearAbonoValidarImportes(dto, listConceptosOriginales);
@@ -1024,13 +951,14 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     private List<String> prepararDatos(Long numEjecucion, ClientesBIDTO cliente, FacturaBIDTO factura) {
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.INVOICE);
 
         String sTipoFactura = null;
         String sIndSimulacion = null;
         String sNumSerie = "0";
         String username = "no_indentificado";
         Integer modoFactura = ModoFacturaEnum.INMEDIATA.getValue();
+
         if (factura.getModoFactura() != null) {
             modoFactura = factura.getModoFactura();
         }
@@ -1135,7 +1063,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                 cliente.getLocalidad() != null && cliente.getLocalidad().getId() != null ? String.valueOf(cliente.getLocalidad().getId()) : null,
 
                 cliente.getLocalidad() != null && cliente.getLocalidad().getPaisGEDTO() != null
-                        && cliente.getLocalidad().getPaisGEDTO().getId() != null ? String.valueOf(cliente.getLocalidad().getPaisGEDTO().getId())
+                        && cliente.getLocalidad().getPaisGEDTO().getId() != null //
+                                ? String.valueOf(cliente.getLocalidad().getPaisGEDTO().getId()) //
                                 : null,
 
                 cliente.getCatImpositiva() != null && cliente.getCatImpositiva().getId() != null ? String.valueOf(cliente.getCatImpositiva().getId())
@@ -1647,7 +1576,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         dto.setTotNeto(totalNeto.setScale(2, RoundingMode.HALF_EVEN).doubleValue());
         dto.setAcumIva(totalImpuesto.setScale(2, RoundingMode.HALF_EVEN).doubleValue());
         dto.setTotFactura(dto.getTotNeto() + dto.getAcumIva());
-
         dto.setTotPagar(dto.getTotFactura());
 
         // Sumamos los descuentos ya aplicados.
@@ -1893,6 +1821,22 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
+    private void aplicarBonoSocialAFactura(BonoSocial bonoSocial, FacturaBIDTO factura, boolean listarSubvenciones) {
+        if (bonoSocialIsAplicableAFactura(bonoSocial, factura)) {
+            factura.setTotPagar(Math.round((factura.getTotPagar() - bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar())) * 100) / 100d);
+
+            if (listarSubvenciones) {
+                factura.setSubvenciones(new ArrayList<>());
+                factura.getSubvenciones().add(new FacturaSubvencioBIDTO(bonoSocial.getDescripcion(), bonoSocial.getCantidad()));
+            }
+        }
+    }
+
+    private boolean bonoSocialIsAplicableAFactura(BonoSocial bonoSocial, FacturaBIDTO factura) {
+        return bonoSocial != null && TipoDocumentoEnum.inverse(factura.getTipDocum()).equals(TipoDocumentoEnum.CICLICA)
+                && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()));
+    }
+
     @Override
     public void deleteAbono(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
         if (dto == null || dto.getId() == null || dto.getTipDocum() == null || dto.getTotFactura() == null) {
@@ -2097,16 +2041,13 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     @Override
     public List<FacturaBIDTO> findSearch(FacturaBIDTO dto) throws BusinessException {
-        if (dto == null) {
+        if (dto == null)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-        }
+
         try {
             GosUserDTO gu = contextApp.getUser();
             FacturaBIDTO f = new FacturaBIDTO() {
 
-                /**
-                 * 
-                 */
                 private static final long serialVersionUID = 5595546947526582767L;
 
                 @SuppressWarnings("unused")
@@ -2149,8 +2090,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      *            factura a modificar.
      * @param cliente
      *            cliente destino
-     * @throws BusinessException
-     * @throws ApiException
      */
     @Override
     public void cambioCliente(FacturaBIDTO factura, ClienteCCDTO cliente) throws BusinessException, RuleException, ApiException {
@@ -2280,63 +2219,24 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Override
+    public void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws RuleException, BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Error al actualizar fecha envio.");
+        }
+        try {
+            getDao().actualizarB2BrouterInvoiceId(dto);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    @Override
     public FacturaBIDTO obtenerFacturaDelAbono(FacturaBIDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
         }
         try {
             return getDao().obtenerFacturaDelAbono(dto);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
-        }
-    }
-
-    @Override
-    public void pagar(FacturaBIDTO dto) throws BusinessException, RuleException {
-        pagar(dto, CodigoProcesoPagoEnum.PAGO_MANUAL, StringUtils.EMPTY);
-    }
-
-    @Override
-    public void pagar(FacturaBIDTO dto, CodigoProcesoPagoEnum modoPago, String descripcion) throws BusinessException, RuleException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-        }
-        if (modoPago == null || modoPago.equals(CodigoProcesoPagoEnum.NO_ESPECIFICADO))
-            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS));
-        try {
-            // pasamos a cobros
-            FacturaBIDTO fd = findHeader(new FacturaBIDTO(dto.getId()));
-            if (fd.getIndPacobros() == null || fd.getIndPacobros().intValue() < 1)
-                pasoACobros(new FacturaBIDTO(dto.getId()));
-
-            List<CarteraCODTO> list = carteraCOBusiness.find(new CarteraCODTO(fd));
-            if (list != null && !list.isEmpty()) {
-                CollectionsCODTO cpay = null;
-                // pagamos la factura.
-                for (CarteraCODTO c : list) {
-                    cpay = new CollectionsCODTO();
-                    cpay.setCodIntroCartera(c.getId());
-                    cpay.setCodCliente(fd.getCodCliente());
-                    cpay.setCodFormaPago(fd.getIndFormapago());
-                    cpay.setTxtFormaPago(fd.getTxtNumformatopago());
-                    cpay.setNumfactinterno(fd.getId());
-                    cpay.setNumFact(fd.getNumFactura());
-                    cpay.setCodtipdocum(fd.getTipDocum() != null ? fd.getTipDocum().intValue() : null);
-                    if (c.getImpDebe() != null && c.getImpDebe().doubleValue() > 0) {
-                        cpay.setImporte(Math.abs(c.getImpDebe()));
-                    } else {
-                        cpay.setImporte(Math.abs(c.getImpHaber()) * -1);
-                    }
-                    cpay.setFecCargo(new Date());
-                    cpay.setFecIntro(new Date());
-                    cpay.setRealizaPago(3);
-                    cpay.setCodProceso(modoPago != null ? modoPago.getValue() : CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()); // 3
-                    cpay.setTxtObservaciones(descripcion);
-                    cpay.setCheckBloqueaoCliente(Boolean.FALSE);
-                    collectionCOBusiness.vfnPagos(cpay);
-                }
-            }
-
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
@@ -2446,38 +2346,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         logger.info(String.format("Paso a cobro [ %s ] Fin", String.valueOf(Thread.currentThread().getId())));
-    }
-
-    @Override
-    public void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
-        deshacerPasoACobro(dto, true);
-    }
-
-    @Override
-    public void deshacerPasoACobro(FacturaBIDTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException, ApiException {
-
-        if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
-        }
-
-        FacturaBIDTO factura = this.findHeader(dto);
-        if (factura.getIndPacobros() != null && factura.getIndPacobros() > 0) {
-
-            Long total = carteraCOBusiness.existeEnCarteraPorNumFactInterno(new CarteraCODTO(factura));
-            if (total == null || total.intValue() == 0) {
-                CollectionsCODTO c = new CollectionsCODTO();
-                c.setNumfactinterno(factura.getId());
-                c.setCheckBloqueaoCliente(validarBloqueoCliente);
-                collectionCOBusiness.desaplicarFactura(c);
-            }
-            introCarteraCOBusiness.delete(new IntroCarteraCODTO(factura.getId()));
-            carteraCOBusiness.delete(new CarteraCODTO(factura));
-            canceladoCOBusiness.delete(new CanceladoCODTO().setNumFacInternoObject(factura.getId()));
-
-            factura.setIndPacobros(Constantes.Facturas.FUERA_COBROS);
-            this.actualizarPasoACobros(factura);
-        }
-
     }
 
     /**
@@ -2878,6 +2746,29 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Override
+    public boolean isActiveProcFacturacion() {
+        synchronized (lockProcesosFacturacionActivos) {
+            return procesoFacturacionOn;
+        }
+    }
+
+    @Override
+    public boolean isActiveProcCobro() {
+        synchronized (lockProcesosPasoCobrosActivos) {
+            return procesoPasoCobrosOn;
+        }
+    }
+
+    private boolean existe(FacturaBIDTO dto) throws BusinessException {
+        try {
+            Long existe = getDao().existe(dto);
+            return existe != null && existe > 0;
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    @Override
     public boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException, ApiException {
         int error = -1;
         String params = "";
@@ -3047,6 +2938,158 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
+    private void checkCreateInvoice(FacturaBIDTO factura) throws RuleException {
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.ALTA_FACTURA_INMEDIATA))
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.FACTURAI_EDITAR_FECHA)
+                && UtilsEnum.instance.compararFechas(factura.getFecEmision(), new Date()) != 0)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.FACTURAI_EDITAR_FECHA)
+                && UtilsEnum.instance.compararFechas(factura.getFecEmision(), new Date()) != 0)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+
+        if (!gosSecurity.tienePermiso(GosPermisosEnum.FACTURAI_EDITAR_NUMERO) && !StringUtils.isBlank(factura.getNumFactura()))
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+
+        if (!comprobarEstadoProceso()) {
+            arrancarProceso();
+        }
+    }
+
+    @Override
+    public Long pasoProformaInmediata(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException {
+
+        if (factura.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
+        }
+
+        FacturaBIDTO f = findById(new FacturaBIDTO(factura.getId()));
+
+        if (f.getTipDocum().longValue() != TipoDocumentoEnum.PROFORMA.getId()) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_MODIFICAR_FACTURA_SINPERM));
+        }
+
+        f.setId(null);
+        f.setNumFactura(null);
+        f.setFecEmision(new Date());
+        f.setFecVencimiento(null);
+        f.setModoFactura(ModoFacturaEnum.INMEDIATA.getValue());
+        List<FacturaConceptoBIDTO> c = new ArrayList<>();
+        if (f.getConceptos() != null) {
+            for (FacturaConceptoBIDTO ele : f.getConceptos()) {
+                if (ele.getTipConcepto() != null && ele.getTipConcepto().intValue() != 1) {
+                    c.add(ele);
+                }
+            }
+        }
+        f.setConceptos(c);
+
+        ClientesBIDTO cliente = clientesBIBusiness.findById(new ClientesBIDTO(f.getCodCliente()));
+        Long numf = crearFactura(cliente, f, f.getConceptos(), ILogCCBusiness.OPERACION.CREAR_FACTURA_BASE_PROFORMA).getResult().getId();
+        if (numf != null) {
+            f = new FacturaBIDTO(factura.getId());
+            f.setTipDocum(TipoDocumentoEnum.PROFORMA.getId());
+            delete(f);
+        } else {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ERROR_PASAR_FI));
+        }
+        return numf;
+    }
+
+    @Override
+    public void pararProceso() throws RuleException {
+        try {
+            sshBusiness.pararProcesoFactuacion();
+        } catch (BusinessException e) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_PROCESO_ESTADO_ERROR));
+        }
+    }
+
+    @Override
+    public void pagar(FacturaBIDTO dto) throws BusinessException, RuleException {
+        pagar(dto, CodigoProcesoPagoEnum.PAGO_MANUAL, StringUtils.EMPTY);
+    }
+
+    @Override
+    public void pagar(FacturaBIDTO dto, CodigoProcesoPagoEnum modoPago, String descripcion) throws BusinessException, RuleException {
+        if (dto == null) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
+        }
+        if (modoPago == null || modoPago.equals(CodigoProcesoPagoEnum.NO_ESPECIFICADO))
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS));
+        try {
+            // pasamos a cobros
+            FacturaBIDTO fd = findHeader(new FacturaBIDTO(dto.getId()));
+            if (fd.getIndPacobros() == null || fd.getIndPacobros().intValue() < 1)
+                pasoACobros(new FacturaBIDTO(dto.getId()));
+
+            List<CarteraCODTO> list = carteraCOBusiness.find(new CarteraCODTO(fd));
+            if (list != null && !list.isEmpty()) {
+                CollectionsCODTO cpay = null;
+                // pagamos la factura.
+                for (CarteraCODTO c : list) {
+                    cpay = new CollectionsCODTO();
+                    cpay.setCodIntroCartera(c.getId());
+                    cpay.setCodCliente(fd.getCodCliente());
+                    cpay.setCodFormaPago(fd.getIndFormapago());
+                    cpay.setTxtFormaPago(fd.getTxtNumformatopago());
+                    cpay.setNumfactinterno(fd.getId());
+                    cpay.setNumFact(fd.getNumFactura());
+                    cpay.setCodtipdocum(fd.getTipDocum() != null ? fd.getTipDocum().intValue() : null);
+                    if (c.getImpDebe() != null && c.getImpDebe().doubleValue() > 0) {
+                        cpay.setImporte(Math.abs(c.getImpDebe()));
+                    } else {
+                        cpay.setImporte(Math.abs(c.getImpHaber()) * -1);
+                    }
+                    cpay.setFecCargo(new Date());
+                    cpay.setFecIntro(new Date());
+                    cpay.setRealizaPago(3);
+                    cpay.setCodProceso(modoPago != null ? modoPago.getValue() : CodigoProcesoPagoEnum.PAGO_MANUAL.getValue()); // 3
+                    cpay.setTxtObservaciones(descripcion);
+                    cpay.setCheckBloqueaoCliente(Boolean.FALSE);
+                    collectionCOBusiness.vfnPagos(cpay);
+                }
+            }
+
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        }
+    }
+
+    @Override
+    public void deshacerPasoACobro(FacturaBIDTO dto) throws BusinessException, RuleException, ApiException {
+        deshacerPasoACobro(dto, true);
+    }
+
+    @Override
+    public void deshacerPasoACobro(FacturaBIDTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException, ApiException {
+
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT);
+        }
+
+        FacturaBIDTO factura = this.findHeader(dto);
+        if (factura.getIndPacobros() != null && factura.getIndPacobros() > 0) {
+
+            Long total = carteraCOBusiness.existeEnCarteraPorNumFactInterno(new CarteraCODTO(factura));
+            if (total == null || total.intValue() == 0) {
+                CollectionsCODTO c = new CollectionsCODTO();
+                c.setNumfactinterno(factura.getId());
+                c.setCheckBloqueaoCliente(validarBloqueoCliente);
+                collectionCOBusiness.desaplicarFactura(c);
+            }
+            introCarteraCOBusiness.delete(new IntroCarteraCODTO(factura.getId()));
+            carteraCOBusiness.delete(new CarteraCODTO(factura));
+            canceladoCOBusiness.delete(new CanceladoCODTO().setNumFacInternoObject(factura.getId()));
+
+            factura.setIndPacobros(Constantes.Facturas.FUERA_COBROS);
+            this.actualizarPasoACobros(factura);
+        }
+
+    }
+
     @Override
     public byte[] imprime(FacturaBIDTO factura, int origenPeticion) throws BusinessException, RuleException {
 
@@ -3117,29 +3160,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     }
 
     @Override
-    public boolean isActiveProcFacturacion() {
-        synchronized (lockProcesosFacturacionActivos) {
-            return procesoFacturacionOn;
-        }
-    }
-
-    @Override
-    public boolean isActiveProcCobro() {
-        synchronized (lockProcesosPasoCobrosActivos) {
-            return procesoPasoCobrosOn;
-        }
-    }
-
-    private boolean existe(FacturaBIDTO dto) throws BusinessException {
-        try {
-            Long existe = getDao().existe(dto);
-            return existe != null && existe > 0;
-        } catch (GossanMapperException | SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-        }
-    }
-
-    @Override
     protected void afterFindById(FacturaBIDTO dto) throws RuleException, BusinessException, ApiException {
         super.afterFindById(dto);
 
@@ -3166,22 +3186,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         if (bonoSocialBIBusiness.isActive() && list != null) {
             for (FacturaBIDTO facturaLoop : list) {
                 aplicarBonoSocialAFactura(bonoSocialBIBusiness.getBonoSocial(facturaLoop.getCodCliente()), facturaLoop, true);
-            }
-        }
-    }
-
-    private boolean bonoSocialIsAplicableAFactura(BonoSocial bonoSocial, FacturaBIDTO factura) {
-        return bonoSocial != null && TipoDocumentoEnum.inverse(factura.getTipDocum()).equals(TipoDocumentoEnum.CICLICA)
-                && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()));
-    }
-
-    private void aplicarBonoSocialAFactura(BonoSocial bonoSocial, FacturaBIDTO factura, boolean listarSubvenciones) {
-        if (bonoSocialIsAplicableAFactura(bonoSocial, factura)) {
-            factura.setTotPagar(Math.round((factura.getTotPagar() - bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar())) * 100) / 100d);
-
-            if (listarSubvenciones) {
-                factura.setSubvenciones(new ArrayList<>());
-                factura.getSubvenciones().add(new FacturaSubvencioBIDTO(bonoSocial.getDescripcion(), bonoSocial.getCantidad()));
             }
         }
     }
