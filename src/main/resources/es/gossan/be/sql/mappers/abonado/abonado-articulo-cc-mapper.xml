@@ -115,7 +115,6 @@
               AND abatrib.COD_SEC = #{id}
     </select>
     
-    
     <select id="getAll" resultMap="mapAbArticulo">
         SELECT
             abatrib.COD_SEC,
@@ -227,7 +226,6 @@
             AND abs.COD_ARTICULO = #{articulo.id}
     </select>
     
-    
     <select id="obtenerArticulosInstalados" parameterType="AbonadoArticuloCCDTO" resultMap="mapAbArticulo">
         SELECT
             abatrib.COD_SEC,
@@ -252,7 +250,6 @@
               </if> 
               and abatrib.FEC_DESINST is null
     </select>
-    
     
     <!-- Result Maps -->
     <resultMap id="mapAbArticulo" type="AbonadoArticuloCCDTO">
