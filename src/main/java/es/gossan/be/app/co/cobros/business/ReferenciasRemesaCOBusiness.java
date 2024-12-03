@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
@@ -35,12 +36,6 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         implements IReferenciasRemesaCOBusiness {
 
     private static final long serialVersionUID = -190656420929146287L;
-
-    @Autowired
-    private IClienteCCBusiness clienteCCBusiness;
-
-    @Autowired
-    private IClienteFacturasCCBusiness clienteFacturasCCBusiness;
 
     @Override
     @Autowired(required = true)
@@ -69,10 +64,6 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         }
     }
 
-    /**
-     * @param dto
-     * @return
-     */
     @Override
     public String generaRefRemesa(ReferenciasRemesaCODTO dto) {
         return (new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date())) + new DecimalFormat("0000000000").format(dto.getCodCliente());
@@ -161,8 +152,6 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
 
     /**
      * Crea o modifica el mandato
-     * 
-     * @throws ApiException
      */
     @Override
     public void establecerMandato(ReferenciasRemesaCODTO dto) throws BusinessException, RuleException, ApiException {
@@ -189,6 +178,10 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
         ClienteCCDTO cliente;
 
         try {
+            // No es posible realizar la inyección con Spring ya que se producen una referencia circular
+            IClienteCCBusiness clienteCCBusiness = ContextLoader.getCurrentWebApplicationContext()
+                    .getBean(Constantes.ContextObjectName.CLIENTE_BUSINESS, IClienteCCBusiness.class);
+
             cliente = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodCliente()));
         } catch (Exception e) {
             throw new RuleException("Se ha producido un error en la búsqueda del cliente");
@@ -196,6 +189,10 @@ public class ReferenciasRemesaCOBusiness extends AdapterBasicBusiness<Referencia
 
         // Verifico si la cuenta está asociada al cliente
         if (!StringUtils.equalsIgnoreCase(dto.getTxtCtaAct(), cliente.getTxtNumformatopago())) {
+
+            // No es posible realizar la inyección con Spring ya que se producen una referencia circular
+            IClienteFacturasCCBusiness clienteFacturasCCBusiness = ContextLoader.getCurrentWebApplicationContext()
+                    .getBean(Constantes.ContextObjectName.CLIENTE_FACTURAS_BUSINESS, IClienteFacturasCCBusiness.class);
 
             List<ClienteFacturasCCDTO> listClienteFacturas = clienteFacturasCCBusiness.find(new ClienteFacturasCCDTO(dto.getCodCliente()));
             boolean txtNumFormaPagoEncontrada = false;

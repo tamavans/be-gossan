@@ -5,7 +5,6 @@
 
 <mapper namespace="es.gossan.be.app.co.cobros.mapper.ReferenciasRemesaCOMapper">
 
-
     <insert id="save" parameterType="ReferenciasRemesaCODTO">
         INSERT INTO CO_REFERENCIAS_REMESA (
             COD_CLIENTE,
@@ -24,7 +23,6 @@
         )
     </insert>
     
-    
     <update id="actualizarCuenta" parameterType="ReferenciasRemesaCODTO">
         UPDATE CO_REFERENCIAS_REMESA
         <set>
@@ -35,13 +33,11 @@
         WHERE COD_CLIENTE = #{codCliente}
     </update>
     
-    
     <delete id="eliminarMandato" parameterType="ReferenciasRemesaCODTO">
         DELETE FROM CO_REFERENCIAS_REMESA
         WHERE  TXT_CTA_ACT=#{txtCtaAct}
                 AND COD_CLIENTE = #{codCliente}
     </delete>
-    
     
     <select id="getAll"  resultMap="mapper">
         SELECT 
@@ -71,7 +67,6 @@
         </where>
     </select>
     
-    
     <select id="find" parameterType="ReferenciasRemesaCODTO" resultMap="mapper">
         SELECT 
             COD_CLIENTE,
@@ -90,7 +85,6 @@
             </if>
         </where>
     </select>
-    
     
     <select id="tipoCliente" parameterType="ReferenciasRemesaCODTO" resultType="int">
            select count (1)
@@ -125,5 +119,4 @@
          <result  column="TXT_CTA_ACT"       property="txtCtaAct"       javaType="String"/>
          <result  column="TXT_CTA_ANT"       property="txtCtaAnt"       javaType="String"/>
     </resultMap>
-
 </mapper>
