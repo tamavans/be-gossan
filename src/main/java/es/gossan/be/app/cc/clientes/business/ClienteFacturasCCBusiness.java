@@ -53,6 +53,7 @@ public class ClienteFacturasCCBusiness extends AdapterBasicBusiness<ClienteFactu
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
