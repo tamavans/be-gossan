@@ -20,8 +20,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

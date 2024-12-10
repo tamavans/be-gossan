@@ -10,11 +10,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
-import es.gossan.be.app.cc.abonados.mapper.AbonadosCCMapper;
-import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IAbonadosBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.ICargosBIBusiness;
+import es.gossan.kernel.app.cc.abonados.business.AbonadosCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoConsumoMinimoCCBusiness;
+import es.gossan.kernel.app.cc.abonados.mapper.AbonadosCCMapper;
+import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.app.cc.log.business.LogCCBusiness;
 import es.gossan.kernel.app.ra.llamadas.business.IAcumuladoRABusiness;

@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.ge.comunicaciones.ComunicacionesDTO;
 import es.gossan.common.dto.app.ge.comunicaciones.EnviarAlarmasDTO;
@@ -20,6 +19,7 @@ import es.gossan.common.dto.app.ge.comunicaciones.EnviarCorreosConsultaDTO;
 import es.gossan.common.dto.app.ge.comunicaciones.EnviarSmsBuscadorDTO;
 import es.gossan.common.dto.app.ge.comunicaciones.EnviarSmsConsultaDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController

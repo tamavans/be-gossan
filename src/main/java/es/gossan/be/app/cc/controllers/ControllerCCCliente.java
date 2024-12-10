@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
-import es.gossan.be.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.kernel.core.exceptions.BusinessException;
 
 @RestController

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.system.lucene.business.ILuceneIncidenceBusiness;
+import es.gossan.kernel.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;

@@ -11,8 +11,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
-import es.gossan.be.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
@@ -26,6 +24,8 @@ import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.line.services.ChangeSim;
 import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.ICargosBIBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

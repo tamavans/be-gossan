@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.CollectionsCODTO;
 import es.gossan.common.utils.BEURI;

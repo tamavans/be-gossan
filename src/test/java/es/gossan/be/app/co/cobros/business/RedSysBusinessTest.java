@@ -10,6 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IPayLogCOBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;

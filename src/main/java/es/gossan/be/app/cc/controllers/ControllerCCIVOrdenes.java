@@ -15,16 +15,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
-import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness.ClassErrorEnum;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
-import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.cc.almacen.IVOrdenesCCDTO;
 import es.gossan.common.dto.app.cc.almacen.TipoOrdenesEnum;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.almacen.business.IVOrdenesCCBusiness;
+import es.gossan.kernel.app.cc.almacen.business.IVOrdenesCCBusiness.ClassErrorEnum;
 import es.gossan.kernel.app.cc.almacen.mapper.IVOrdenesCCMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.error.management.ClassIdEnum;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;

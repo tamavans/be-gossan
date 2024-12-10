@@ -35,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 import org.xml.sax.SAXException;
 
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.core.mail.business.personalize.IPersonalizeFacturaMailBusiness;
 import es.gossan.be.core.mail.business.personalize.PersonalizeFacturaMailBusinessDefecto;
 import es.gossan.be.core.mail.business.personalize.PersonalizeFacturaMailBusinessEstabanell;

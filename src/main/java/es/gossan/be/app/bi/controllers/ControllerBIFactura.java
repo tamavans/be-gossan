@@ -20,9 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.bi.facturacion.mapper.FacturaBIMapper;
-import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.SystemConfig;
@@ -42,6 +41,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.GosSecurity;

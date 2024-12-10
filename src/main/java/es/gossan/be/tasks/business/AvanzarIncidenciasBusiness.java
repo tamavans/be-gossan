@@ -8,11 +8,11 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.common.dto.app.ge.comunicaciones.ComunicacionesDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.app.ge.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;

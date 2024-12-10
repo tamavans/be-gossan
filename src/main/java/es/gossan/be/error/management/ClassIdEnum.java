@@ -1,20 +1,9 @@
 package es.gossan.be.error.management;
 
-import es.gossan.be.app.bi.facturacion.business.FacturaBIBusiness;
-import es.gossan.be.app.cc.abonados.business.AbonadoArticuloCCBusiness;
-import es.gossan.be.app.cc.abonados.business.AbonadosCCBusiness;
-import es.gossan.be.app.cc.almacen.business.IVOrdenesCCBusiness;
-import es.gossan.be.app.cc.clientes.business.ClienteCCBusiness;
-import es.gossan.be.app.co.cobros.business.CarteraCOBusiness;
-import es.gossan.be.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.be.core.mail.business.FacturaMailBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
-import es.gossan.kernel.app.co.cobros.business.CanceladoCOBusiness;
-import es.gossan.kernel.app.sp.data.business.TrabajosSPBusiness;
+import es.gossan.kernel.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.kernel.error.management.IClassIdEnum;
-import es.gossan.kernel.system.communication.mail.business.MailBusiness;
-import es.gossan.kernel.system.communication.mail.business.MailSender;
-import es.gossan.kernel.system.param.business.ParamGSBusiness;
 
 public enum ClassIdEnum implements IClassIdEnum {
 
@@ -26,10 +15,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link AbonadosDescTarifCCBusiness}
     // */
     // CLASS_0001("0001", AbonadosDescTarifCCBusiness.class.getName()),
-    /**
-     * Class: {@link IVOrdenesCCBusiness}
-     */
-    CLASS_0002("0002", IVOrdenesCCBusiness.class.getName()),
+    // /**
+    // * Class: {@link IVOrdenesCCBusiness}
+    // */
+    // CLASS_0002("0002", IVOrdenesCCBusiness.class.getName()),
     // /**
     // * Class: {@link IVStocksAtributosCCBusiness}
     // */
@@ -38,10 +27,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link IVOrdenListaCCBusiness}
     // */
     // CLASS_0004("0004", IVOrdenListaCCBusiness.class.getName()),
-    /**
-     * Class: {@link ClienteCCBusiness}
-     */
-    CLASS_0005("0005", ClienteCCBusiness.class.getName()),
+    // /**
+    // * Class: {@link ClienteCCBusiness}
+    // */
+    // CLASS_0005("0005", ClienteCCBusiness.class.getName()),
     // /**
     // * Class: {@link IVAlmacenCCBusiness}
     // */
@@ -62,34 +51,34 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link IVCTOCCBusiness}
     // */
     // CLASS_0010("0010", IVCTOCCBusiness.class.getName()),
-    /**
-     * Class: {@link AbonadosCCBusiness}
-     */
-    CLASS_0011("0011", AbonadosCCBusiness.class.getName()),
-    /**
-     * Class: {@link CollectionCOBusiness}
-     */
-    CLASS_0012("0012", CollectionCOBusiness.class.getName()),
+    // /**
+    // * Class: {@link AbonadosCCBusiness}
+    // */
+    // CLASS_0011("0011", AbonadosCCBusiness.class.getName()),
+    // /**
+    // * Class: {@link CollectionCOBusiness}
+    // */
+    // CLASS_0012("0012", CollectionCOBusiness.class.getName()),
     /**
      * Class: {@link CollectionCOBusiness}
      */
     CLASS_0013("0013", GossanUserOracleDetailsManagerImpl.class.getName()),
-    /**
-     * Class: {@link FacturaBIBusiness}
-     */
-    CLASS_0014("0014", FacturaBIBusiness.class.getName()),
+    // /**
+    // * Class: {@link FacturaBIBusiness}
+    // */
+    // CLASS_0014("0014", FacturaBIBusiness.class.getName()),
     // /**
     // * Class: {@link IntroCarteraCOBusiness}
     // */
     // CLASS_0015("0015", IntroCarteraCOBusiness.class.getName()),
-    /**
-     * Class: {@link CarteraCOBusiness}
-     */
-    CLASS_0016("0016", CarteraCOBusiness.class.getName()),
-    /**
-     * Class: {@link CanceladoCOBusiness}
-     */
-    CLASS_0017("0017", CanceladoCOBusiness.class.getName()),
+    // /**
+    // * Class: {@link CarteraCOBusiness}
+    // */
+    // CLASS_0016("0016", CarteraCOBusiness.class.getName()),
+    // /**
+    // * Class: {@link CanceladoCOBusiness}
+    // */
+    // CLASS_0017("0017", CanceladoCOBusiness.class.getName()),
     // /**
     // * Class: {@link ClienteAtributoCCBusiness}
     // */
@@ -98,10 +87,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link AbonadoAtributoCCBusiness}
     // */
     // CLASS_0019("0019", AbonadoAtributoCCBusiness.class.getName()),
-    /**
-     * Class: {@link AbonadoArticuloCCBusiness}
-     */
-    CLASS_0020("0020", AbonadoArticuloCCBusiness.class.getName()),
+    // /**
+    // * Class: {@link AbonadoArticuloCCBusiness}
+    // */
+    // CLASS_0020("0020", AbonadoArticuloCCBusiness.class.getName()),
     // /**
     // * Class: {@link AsignacionesSPBusiness}
     // */
@@ -122,26 +111,26 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link AsignacionesUsuariosSPBusiness}
     // */
     // CLASS_0025("0025", AsignacionesUsuariosSPBusiness.class.getName()),
-    /**
-     * Class: {@link TrabajosSPBusiness}
-     */
-    CLASS_0026("0026", TrabajosSPBusiness.class.getName()),
-    /**
-     * Class: {@link ParamGSBusiness}
-     */
-    CLASS_0027("0027", ParamGSBusiness.class.getName()),
+    // /**
+    // * Class: {@link TrabajosSPBusiness}
+    // */
+    // CLASS_0026("0026", TrabajosSPBusiness.class.getName()),
+    // /**
+    // * Class: {@link ParamGSBusiness}
+    // */
+    // CLASS_0027("0027", ParamGSBusiness.class.getName()),
     // /**
     // * Class: {@link DireccionCCBusiness}
     // */
     // CLASS_0028("0028", DireccionCCBusiness.class.getName()),
-    /**
-     * Class: {@link MailSender}
-     */
-    CLASS_0029("0029", MailSender.class.getName()),
-    /**
-     * Class: {@link MailBusiness}
-     */
-    CLASS_0030("0030", MailBusiness.class.getName()),
+    // /**
+    // * Class: {@link MailSender}
+    // */
+    // CLASS_0029("0029", MailSender.class.getName()),
+    // /**
+    // * Class: {@link MailBusiness}
+    // */
+    // CLASS_0030("0030", MailBusiness.class.getName()),
     /**
      * Class: {@link FacturaMailBusiness}
      */

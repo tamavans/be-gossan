@@ -16,12 +16,12 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
-import es.gossan.be.app.co.cobros.business.ICollectionCOBusiness;
-import es.gossan.be.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
 import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

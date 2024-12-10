@@ -27,8 +27,7 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import es.gossan.be.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.app.co.cobros.redsys.RedSysData;
 import es.gossan.be.app.co.cobros.redsys.RedSysResponseData;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
@@ -46,6 +45,9 @@ import es.gossan.common.dto.app.co.cobros.RedSysResponseDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IPayLogCOBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;

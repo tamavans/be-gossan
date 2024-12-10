@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.bi.facturacion.business.ICargosBIBusiness;
-import es.gossan.be.app.bi.facturacion.mapper.CargosBIMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.bi.facturacion.mapper.CargosBIMapper;
+import es.gossan.kernel.app.bi.facturacion.simulacion.business.ICargosBIBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
 
 @RestController

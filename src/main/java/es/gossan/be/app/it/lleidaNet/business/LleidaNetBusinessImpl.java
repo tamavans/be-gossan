@@ -17,7 +17,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.it.lleidaNet.connector.LleidaNetConnector;
 import es.gossan.be.app.it.lleidaNet.dto.Constantes;

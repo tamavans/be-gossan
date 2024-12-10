@@ -11,12 +11,12 @@
     
     <bean id="gossanMQConnectionFactory" 
     	  class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
-    	  scope="prototype" />
+    	  scope="request" />
     	  
     <bean id="gossanMQConnector" 
     	  factory-bean="gossanMQConnectionFactory" 
     	  factory-method="gossanMQConnector" 
-    	  scope="prototype" />
+    	  scope="request" />
     	  
    	<bean id="gossanIntranetConnectionFactory" 
    		  class="es.gossan.kernel.config.factories.GossanIntranetConnectionFactory"/>
@@ -24,7 +24,7 @@
     <bean id="gossanIntranetConnector" 
     	  factory-bean="gossanIntranetConnectionFactory" 
     	  factory-method="gossanIntranetConnector" 
-    	  scope="prototype"/>
+    	  scope="request"/>
     	  
 	<!-- excel -->
     <bean id="excelFacadeXLS" 
@@ -47,6 +47,8 @@
     </bean>
     <!-- end excel -->
     
+    <!-- validaciones -->
+    <import resource="app-validaciones-config.xml"/>
     
 	<bean id="tipoCalleCCBusiness"
 	      class="es.gossan.kernel.app.ge.direccion.business.TipoCalleCCBusiness"
@@ -69,7 +71,7 @@
 	<bean id="cacheGSParamService"
 	      factory-bean="cacheGSParamFactory"
 	      factory-method="instanceCacheOfSession"
-	      scope="prototype"/>
+	      scope="request"/>
 
 	<bean id="paramGSBusiness"
 	      class="es.gossan.kernel.system.param.business.ParamGSBusiness" 
@@ -85,7 +87,7 @@
 	<bean id="sshBusiness" 
     	  class="es.gossan.kernel.system.ssh.SSHBusiness" 
     	  init-method="init" 
-    	  scope="prototype">
+    	  scope="request">
     	  
         <property name="paramGSBusiness" 
         		  ref="paramGSBusiness" />
@@ -2073,5 +2075,455 @@
       		  		  ref="paramGSBusiness" />
 			<property name="contextApp"
 			          ref="contextApp" />
+    </bean>
+    
+	<bean id="clienteCCBusiness"
+	      class="es.gossan.kernel.app.cc.clientes.business.ClienteCCBusiness" 
+	      scope="request"
+	      init-method="init">
+	      
+		<property name="dao"							
+				  ref="clienteCCDAO" />
+		<property name="contextoValidacion"
+		          ref="contextoValidacion" />
+		<property name="systemConfig"
+		          ref="systemConfig" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="gosSecurity" 					
+				  ref="gosSecurity"/>
+		<property name="logCCBusiness"					
+				  ref="logCCBusiness" />
+		<property name="provisionStatus"				
+				  ref="provisionStatus" />
+		<property name="createAteneaFactory"			
+				  ref="createAteneaFactory" />
+		<property name="direccionClienteCCBusiness"		
+				  ref="direccionClienteCCBusiness" />
+		<property name="clienteAtributoCCBusiness"		
+				  ref="clienteAtributoCCBusiness" />
+		<property name="gosLuceneBusiness"				
+				  ref="gosLuceneBusiness" />
+		<property name="clientesBIBusiness"				
+				  ref="clientesBIBusiness" />
+		<property name="tipoCalleCCBusiness"			
+				  ref="tipoCalleCCBusiness" />
+		<property name="operacionesLogGEBusiness"		
+				  ref="operacionesLogGEBusiness" />
+		<property name="paramGSBusiness"				
+				  ref="paramGSBusiness" />
+		<property name="referenciasRemesaCOBusiness"	
+				  ref="referenciasRemesaCOBusiness" />
+		<property name="alarmasRABusiness"				
+				  ref="alarmasRABusiness" />
+		<property name="carteraCOBusiness"				
+				  ref="carteraCOBusiness" />
+		<property name="userIntranetBusiness"			
+				  ref="userIntranetBusiness" />
+		<property name="messageMQBusiness"				
+				  ref="messageMQBusiness" />
+	</bean>
+	
+    <bean id="referenciasRemesaCOBusiness" 
+    	  class="es.gossan.kernel.app.co.cobros.business.ReferenciasRemesaCOBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 						
+        		  ref="referenciasRemesaCODAO" />
+    </bean>
+    
+    <bean id="clienteFacturasCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.ClienteFacturasCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="clienteFacturasCCDAO" />
+            <property name="referenciasRemesaCOBusiness" 	
+            		  ref="referenciasRemesaCOBusiness" />
+            <property name="clienteCCBusiness" 				
+					  ref="clienteCCBusiness" />
+            <property name="formaPagoCOBusiness" 			
+					  ref="formaPagoCOBusiness" />
+            <property name="numSerieBIBusiness" 			
+					  ref="numSerieBIBusiness" />
+    </bean>
+        
+    <bean id="penalizacionAbonadoCCBusiness" 
+		  class="es.gossan.kernel.app.cc.abonados.business.PenalizacionAbonadoCCBusiness" 
+		  scope="request" 
+		  init-method="init">
+		  
+            <property name="dao"                         
+					  ref="penalizacionAbonadoCCDAO" />
+            <property name="penalizacionCCBusiness"     
+					  ref="penalizacionCCBusiness" />
+            <property name="conceptosBIBusiness"         
+					  ref="conceptosBIBusiness" />
+            <property name="clienteCCBusiness"             
+					  ref="clienteCCBusiness" />
+            <property name="logCCBusiness"                 
+					  ref="logCCBusiness" />
+    </bean>
+    
+    <bean id="ivOrdenesCCBusiness" class="es.gossan.kernel.app.cc.almacen.business.IVOrdenesCCBusiness" 
+             scope="request" init-method="init">
+             
+            <property name="dao" 
+					  ref="ivOrdenesCCDAO" />
+            <property name="ivAlmacenCCBusiness" 
+					  ref="ivAlmacenCCBusiness" />
+            <property name="ivProveedorCCBusiness" 
+					  ref="ivProveedorCCBusiness" />
+            <property name="ivOrdenListaCCBusiness" 
+					  ref="ivOrdenListaCCBusiness" />
+            <property name="clienteCCBusiness" 
+					  ref="clienteCCBusiness" />
+            <property name="ivStocksCCBusiness" 
+					  ref="ivStocksCCBusiness" />
+            <property name="ivArticulosCCBusiness" 
+					  ref="ivArticulosCCBusiness" />
+            <property name="gosSecurity" 
+					  ref="gosSecurity"/>
+    </bean>
+    
+    <bean id="cargosBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.simulacion.business.CargosBIBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao"                    
+				  ref="cargosBIDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+        <property name="logCCBusiness"          
+				  ref="logCCBusiness" />
+        <property name="ivOrdenesCCBusiness"    
+				  ref="ivOrdenesCCBusiness" />
+        <property name="clientesBIBusiness"     
+				  ref="clientesBIBusiness" />
+        <property name="periodosBIBusiness"     
+				  ref="periodosBIBusiness" />
+        <property name="messageMQBusiness"     	
+				  ref="messageMQBusiness" />
+    </bean>
+    
+	<bean id="abonadoArticuloCCBusiness"
+		  class="es.gossan.kernel.app.cc.abonados.business.AbonadoArticuloCCBusiness" 
+		  scope="request"
+		  init-method="init">
+		
+		<property name="dao" 
+				  ref="abonadoArticuloCCDAO" />
+		<property name="ivStocksAtributosCCBusiness"	
+				  ref="ivStocksAtributosCCBusiness" />
+		<property name="ivArticulosCCBusiness"			
+				  ref="ivArticulosCCBusiness" />
+		<property name="cargosBIBusiness"				
+				  ref="cargosBIBusiness" />
+		<property name="paramGSBusiness"				
+				  ref="paramGSBusiness" />
+		<property name="periodosBIBusiness"				
+				  ref="periodosBIBusiness" />
+		<property name="ivOrdenesCCBusiness"			
+				  ref="ivOrdenesCCBusiness" />
+		<property name="ivOrdenListaCCBusiness"			
+				  ref="ivOrdenListaCCBusiness" />
+	</bean>
+	    
+    <bean id="comunicacionesBusiness" 
+		  class="es.gossan.kernel.app.ge.comunicaciones.business.ComunicacionesBusiness" 
+		  scope="request" 
+		  init-method="init"> 
+		  
+        <property name="incidenciasPasosSPBusiness"     
+				  ref="incidenciasPasosSPBusiness" />
+        <property name="introCarteraCOBusiness"         
+				  ref="introCarteraCOBusiness" />
+        <property name="carteraCOBusiness"              
+				  ref="carteraCOBusiness" />
+        <property name="mensajesSPBusiness"             
+				  ref="mensajesSPBusiness" />
+        <property name="alarmasRABusiness"              
+				  ref="alarmasRABusiness" />
+        <property name="paramGSBusiness"                
+				  ref="paramGSBusiness" />
+        <property name="clienteBloqueoCCBusiness"       
+				  ref="clienteBloqueoCCBusiness" />
+        <property name="clienteAtributoCCBusiness"      
+				  ref="clienteAtributoCCBusiness" /> 
+        <property name="clienteCCBusiness"              
+				  ref="clienteCCBusiness" />
+        <property name="mailBusiness"                   
+				  ref="mailBusiness" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+        <property name="smsFacade"                		
+        		  ref="smsFacade" />
+    </bean>
+        
+    <bean id="collectionCOBusiness"
+          class="es.gossan.kernel.app.co.cobros.business.CollectionCOBusiness" 
+          scope="request"
+          init-method="init"> 
+          
+        <property name="canceladoCOBusiness"        
+				  ref="canceladoCOBusiness"/>
+        <property name="introCarteraCOBusiness"     
+				  ref="introCarteraCOBusiness"/>
+        <property name="incidenciasPasosSPBusiness" 
+				  ref="incidenciasPasosSPBusiness"/>
+        <property name="clienteCCBusiness"          
+				  ref="clienteCCBusiness"/>
+        <property name="carteraCOBusiness"          
+				  ref="carteraCOBusiness"/>
+        <property name="clienteBloqueoCCBusiness"   
+				  ref="clienteBloqueoCCBusiness"/>
+        <property name="logCCBusiness"              
+				  ref="logCCBusiness"/>
+        <property name="cabecerasCajaCOBusiness"    
+				  ref="cabecerasCajaCOBusiness"/>
+        <property name="operacionesCajaCOBusiness"  
+				  ref="operacionesCajaCOBusiness"/>
+        <property name="paramGSBusiness"            
+				  ref="paramGSBusiness"/>
+        <property name="messageMQBusiness"          
+				  ref="messageMQBusiness"/>
+        <property name="comunicacionesBusiness"     
+				  ref="comunicacionesBusiness"/>
+        <property name="cajasCOBusiness"            
+				  ref="cajasCOBusiness"/>
+        <property name="formaPagoCOBusiness"        
+				  ref="formaPagoCOBusiness"/>
+        <property name="gosSecurity" 				
+				  ref="gosSecurity"/>
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+		<property name="contextApp"
+		          ref="contextApp" />
+    </bean>
+    
+     <bean id="facturaBIBusiness" 
+		   class="es.gossan.kernel.app.bi.facturacion.business.FacturaBIBusiness" 
+		   scope="request" 
+		   init-method="init"> 
+		   
+        <property name="dao" 
+        		  ref="facturaBIDAO" />
+        <property name="facturaAbonadoBIBusiness"       
+				  ref="facturaAbonadoBIBusiness" />
+        <property name="facturaConceptoBIBusiness"      
+				  ref="facturaConceptoBIBusiness" />
+        <property name="introCarteraCOBusiness"         
+				  ref="introCarteraCOBusiness" />
+        <property name="carteraCOBusiness"              
+				  ref="carteraCOBusiness" />
+        <property name="canceladoCOBusiness"            
+				  ref="canceladoCOBusiness" />
+        <property name="logCCBusiness"                  
+				  ref="logCCBusiness" />
+        <property name="impuestoBIBusiness"             
+				  ref="impuestoBIBusiness" />
+        <property name="conceptosBIBusiness"            
+				  ref="conceptosBIBusiness" />
+        <property name="collectionCOBusiness"           
+				  ref="collectionCOBusiness" />
+        <property name="formaPagoCOBusiness"            
+				  ref="formaPagoCOBusiness" />
+        <property name="datosGeneralesCOBusiness"       
+				  ref="datosGeneralesCOBusiness" />
+        <property name="grpServicioConceptoBusiness"    
+				  ref="grpServicioConceptoBusiness" />
+        <property name="paramGSBusiness"                
+				  ref="paramGSBusiness" />
+        <property name="clientesBIBusiness"             
+				  ref="clientesBIBusiness" />
+        <property name="processBusiness"                
+				  ref="processBusiness" />
+        <property name="sshBusiness"                    
+				  ref="sshBusiness" />
+        <property name="messageMQBusiness"              
+				  ref="messageMQBusiness" />
+        <property name="bonoSocialBIBusiness"           
+				  ref="bonoSocialBIBusiness" />
+        <property name="gosSecurity" 					
+				  ref="gosSecurity"/>
+        <property name="gosResourcesConn"               
+				  ref="gosResourcesConn"/>
+        <property name="contextApp"               		
+				  ref="contextApp"/>
+    </bean>
+    
+	<bean id="abonadosCCBusiness"
+	      class="es.gossan.kernel.app.cc.abonados.business.AbonadosCCBusiness"
+	      scope="request"
+	      init-method="init">
+
+		<property name="dao"							
+				  ref="abonadosCCDAO" />
+		<property name="gosSecurity" 					
+				  ref="gosSecurity"/>
+        <property name="contextApp"               		
+				  ref="contextApp"/>
+		<property name="direccionCCBusiness"			
+				  ref="direccionCCBusiness" />
+		<property name="abonadoAtributoCCBusiness"		
+				  ref="abonadoAtributoCCBusiness" />
+		<property name="abonadoServicioCCBusiness"		
+				  ref="abonadoServicioCCBusiness" />
+		<property name="abonadosServicioBIBusiness"		
+				  ref="abonadosServicioBIBusiness" />
+		<property name="abonadoConsumoMinimoCCBusiness"	
+				  ref="abonadoConsumoMinimoCCBusiness" />
+		<property name="gosLuceneBusiness"				
+				  ref="gosLuceneBusiness" />
+		<property name="abonadosDescTarifCCBusiness"	
+				  ref="abonadosDescTarifCCBusiness" />
+		<property name="llamadaCableMovilRABusiness"	
+				  ref="llamadaCableMovilRABusiness" />
+		<property name="anomaliaRABusiness"				
+				  ref="anomaliaRABusiness" />
+		<property name="cargosBIBusiness"				
+				  ref="cargosBIBusiness" />
+		<property name="paramGSBusiness"				
+				  ref="paramGSBusiness" />
+		<property name="periodosBIBusiness"				
+				  ref="periodosBIBusiness" />
+		<property name="alarmasRABusiness"				
+				  ref="alarmasRABusiness" />
+		<property name="agrupacionesMKBusiness"			
+				  ref="agrupacionesMKBusiness" />
+		<property name="accionesProgramadasPRBusiness"	
+				  ref="accionesProgramadasPRBusiness" />
+		<property name="ivCTOAbonadoCCBusiness"			
+				  ref="ivCTOAbonadoCCBusiness" />
+		<property name="clientesBIBusiness"				
+				  ref="clientesBIBusiness" />
+		<property name="facturaBIBusiness"				
+				  ref="facturaBIBusiness" />
+		<property name="abonadosBIBusiness"				
+				  ref="abonadosBIBusiness" />
+		<property name="abonadoObsCCBusiness"			
+				  ref="abonadoObsCCBusiness" />
+		<property name="logCCBusiness"					
+				  ref="logCCBusiness" />
+		<property name="operacionesLogGEBusiness"		
+				  ref="operacionesLogGEBusiness" />
+		<property name="penalizacionAbonadoCCBusiness"	
+				  ref="penalizacionAbonadoCCBusiness" />
+		<property name="messageMQBusiness"				
+				  ref="messageMQBusiness" />
+		<property name="abonadoGolixCCBusiness"			
+				  ref="abonadoGolixCCBusiness" />
+		<property name="abonadoGolixVoipCCBusiness"		
+				  ref="abonadoGolixVoipCCBusiness" />
+		<property name="createAteneaFactory"			
+				  ref="createAteneaFactory" />
+		<property name="provisionStatus"				
+				  ref="provisionStatus" />
+		<property name="abonadoArticuloCCBusiness"		
+				  ref="abonadoArticuloCCBusiness" />
+		<property name="direccionClienteCCBusiness"		
+				  ref="direccionClienteCCBusiness" />
+		<property name="paqueteServicioMKBusiness"		
+				  ref="paqueteServicioMKBusiness" />
+		<property name="contextoAsignarValores"		
+				  ref="contextoAsignarValores" />
+		<property name="contextoValidacion"		
+				  ref="contextoValidacion" />
+		<property name="contextoAccion"		
+				  ref="contextoAccion" />
+	</bean>
+    
+    <bean id="luceneIncidenceBusiness"
+          class="es.gossan.kernel.system.lucene.business.LuceneIncidenceBusiness"
+          scope="request"
+          init-method="init">
+          
+        <property name="paramGSBusiness" 
+				  ref="paramGSBusiness" />
+        <property name="utilsMessages" 	 
+				  ref="utilsMessages" />
+        <property name="contextApp" 	 
+				  ref="contextApp" />
+    </bean>
+    
+    <bean id="carteraCOBusiness" 
+     	  class="es.gossan.kernel.app.co.cobros.business.CarteraCOBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="carteraCODAO" />
+        <property name="logCCBusiness" 
+				  ref="logCCBusiness" />
+        <property name="introCarteraCOBusiness" 	 
+				  ref="introCarteraCOBusiness" />
+        <property name="incidenciasPasosSPBusiness" 	 
+				  ref="incidenciasPasosSPBusiness" />
+        <property name="formaPagoCOBusiness" 	 
+				  ref="formaPagoCOBusiness" />
+        <property name="contextApp" 	 
+				  ref="contextApp" />
+    </bean>
+    
+    <bean id="incidenciasPasosSPBusiness" 
+    	  class="es.gossan.kernel.app.sp.incidencias.business.IncidenciasPasosSPBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="contextApp" 	 
+				  ref="contextApp" />
+        <property name="dao" 
+				  ref="incidenciasPasosSPDAO" />
+        <property name="gosSecurity" 						
+				  ref="gosSecurity"/>
+        <property name="incidenciasSPBusiness"              
+				  ref="incidenciasSPBusiness" />
+        <property name="incidenciasAsignacionesSPBusiness"  
+				  ref="incidenciasAsignacionesSPBusiness" />
+        <property name="asignacionesSPBusiness"             
+				  ref="asignacionesSPBusiness" />
+        <property name="notificacionesSPBusiness"           
+				  ref="notificacionesSPBusiness" />
+        <property name="alarmasRABusiness"                  
+				  ref="alarmasRABusiness" />
+        <property name="mailBusiness"                       
+				  ref="mailBusiness" />
+        <property name="reportingBusiness"                  
+				  ref="reportingBusiness" />
+        <property name="paramGSBusiness"                    
+				  ref="paramGSBusiness" />
+        <property name="incidenciasAtributosSPBusiness"     
+				  ref="incidenciasAtributosSPBusiness" />
+        <property name="gestionDocumentalCCBusiness"        
+				  ref="gestionDocumentalCCBusiness" />
+        <property name="subIncidenciaSPBusiness"            
+				  ref="subIncidenciaSPBusiness" />
+        <property name="tiposSPBusiness"                    
+				  ref="tiposSPBusiness" />
+        <property name="trabajosSPBusiness"                 
+				  ref="trabajosSPBusiness" />
+        <property name="prioridadesSPBusiness"              
+				  ref="prioridadesSPBusiness" />
+        <property name="estadosSPBusiness"                  
+				  ref="estadosSPBusiness" />
+        <property name="clienteAtributoCCBusiness"          
+				  ref="clienteAtributoCCBusiness" />
+        <property name="luceneIncidenceBusiness"            
+				  ref="luceneIncidenceBusiness" />
+        <property name="incidenciasFirmasSPBusiness"        
+				  ref="incidenciasFirmasSPBusiness" />
+        <property name="pdaRertornoSPBusiness"              
+				  ref="pdaRertornoSPBusiness" />
+        <property name="introCarteraCOBusiness"             
+				  ref="introCarteraCOBusiness" />
+        <property name="logCCBusiness"                      
+				  ref="logCCBusiness" />
+        <property name="asignacionesUsuariosSPBusiness" 	
+				  ref="asignacionesUsuariosSPBusiness"/>
+        <property name="googleCalendarFacade" 				
+        		  ref="googleCalendarFacade"/>
     </bean>
 </beans>

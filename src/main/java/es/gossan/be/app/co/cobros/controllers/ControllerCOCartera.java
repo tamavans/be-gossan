@@ -17,16 +17,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.co.cobros.business.ICarteraCOBusiness;
-import es.gossan.be.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
-import es.gossan.be.error.management.ClassIdEnum;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.CambiarSistemaPagoDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.kernel.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.error.management.ClassIdEnum;
 import es.gossan.kernel.error.management.GenericErrorEnum;
 import springfox.documentation.annotations.ApiIgnore;
 

@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.cc.abonados.business.IPenalizacionAbonadoCCBusiness;
-import es.gossan.be.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
@@ -29,6 +27,8 @@ import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.kernel.app.cc.abonados.business.IPenalizacionAbonadoCCBusiness;
+import es.gossan.kernel.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController

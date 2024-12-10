@@ -12,12 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.cc.clientes.business.IClienteFacturasCCBusiness;
-import es.gossan.be.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.clientes.ClienteFacturasCCDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.clientes.business.IClienteFacturasCCBusiness;
+import es.gossan.kernel.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
