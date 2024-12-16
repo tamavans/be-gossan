@@ -438,6 +438,10 @@ ALTER TABLE CC_PENALIZACIONES MODIFY(NUM_IMPORTE NUMBER(14,4));
 -- Se amplía el número disponibles de caracteres permitidos del campo "Descripción" en las formas de pago.
 --
 ALTER TABLE CO_FORMAPAGO MODIFY(TXT_DESCRIPCION_DEFECTO VARCHAR2(100 BYTE));
+--
+-- BI_FACTURA no tenía PK.
+--
+ALTER TABLE BI_FACTURA ADD CONSTRAINT BI_FACTURA_PK PRIMARY KEY (NUM_FACTINTERNO);
 
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
