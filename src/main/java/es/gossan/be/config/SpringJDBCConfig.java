@@ -16,7 +16,6 @@ import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
-import es.gossan.be.app.bi.facturacion.mapper.ViewFacturaBIMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
@@ -46,6 +45,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.ImpuestoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieFormatoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.PeriodosBIMapper;
+import es.gossan.kernel.app.bi.facturacion.mapper.ViewFacturaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ZonaImpositivaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ZonaImpositivaProvinciaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.simulacion.mapper.FacturaSimulacionAbonadoBIMapper;

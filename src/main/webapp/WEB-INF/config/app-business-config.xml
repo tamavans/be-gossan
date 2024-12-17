@@ -2526,4 +2526,15 @@
         <property name="googleCalendarFacade" 				
         		  ref="googleCalendarFacade"/>
     </bean>
+    
+    <bean id="viewFacturaBIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.business.ViewFacturaBIBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            	      ref="viewFacturaBIDAO" />
+            <property name="carteraCOBusiness" 
+            	      ref="carteraCOBusiness" />
+    </bean>
 </beans>

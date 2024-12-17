@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.bi.facturacion.business.IViewFacturaBIBusiness;
-import es.gossan.be.app.bi.facturacion.mapper.ViewFacturaBIMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.bi.facturacion.ViewFacturaBIDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.bi.facturacion.business.IViewFacturaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.mapper.ViewFacturaBIMapper;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
