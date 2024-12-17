@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.cc.abonados.business.CambiaAbonadosCCBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
@@ -31,6 +30,7 @@ import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.ChangeCustomerLineService;
 import es.gossan.it.atenea.service.line.ServicesLineService;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.kernel.app.cc.abonados.business.ICambiarAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.it.avatel.atenea.GetUpdateCustomerRequest;
 import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
@@ -63,7 +63,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     @Autowired
     private RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea;
     @Autowired
-    private CambiaAbonadosCCBusiness cambiaAbonadosCCBusiness;
+    private ICambiarAbonadosCCBusiness cambiaAbonadosCCBusiness;
     @Autowired
     private IClienteCCBusiness clienteCCBusiness;
     @Autowired

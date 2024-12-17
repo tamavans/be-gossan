@@ -2537,4 +2537,34 @@
             <property name="carteraCOBusiness" 
             	      ref="carteraCOBusiness" />
     </bean>
+    
+	<bean id="cambiarAbonadosCCBusiness"
+	      class="es.gossan.kernel.app.cc.abonados.business.CambiarAbonadosCCBusiness" 
+	      scope="request">
+
+		<property name="dao"							
+				  ref="abonadosCCDAO" />
+		<property name="clienteCCBusiness"				
+				  ref="clienteCCBusiness" />
+		<property name="cargosBIBusiness"				
+				  ref="cargosBIBusiness" />
+		<property name="llamadaRABusiness"				
+				  ref="llamadaRABusiness" />
+		<property name="abonadosBIBusiness"				
+				  ref="abonadosBIBusiness" />
+		<property name="acumuladoRABusiness"			
+				  ref="acumuladoRABusiness" />
+		<property name="incidenciasSPBusiness"			
+				  ref="incidenciasSPBusiness" />
+		<property name="abonadoConsumoMinimoCCBusiness"	
+				  ref="abonadoConsumoMinimoCCBusiness" />
+		<property name="gosLuceneBusiness"				
+				  ref="gosLuceneBusiness" />
+		<property name="logCCBusiness"					
+				  ref="logCCBusiness" />
+        <property name="utilsMessages" 	 
+				  ref="utilsMessages" />
+        <property name="contextApp" 	 
+				  ref="contextApp" />
+	</bean>
 </beans>
