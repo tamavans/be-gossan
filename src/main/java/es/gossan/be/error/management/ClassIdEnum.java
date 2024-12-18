@@ -1,7 +1,6 @@
 package es.gossan.be.error.management;
 
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
-import es.gossan.kernel.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.kernel.error.management.IClassIdEnum;
 
 public enum ClassIdEnum implements IClassIdEnum {
@@ -59,7 +58,7 @@ public enum ClassIdEnum implements IClassIdEnum {
     // */
     // CLASS_0012("0012", CollectionCOBusiness.class.getName()),
     /**
-     * Class: {@link CollectionCOBusiness}
+     * Class: {@link GossanUserOracleDetailsManagerImpl}
      */
     CLASS_0013("0013", GossanUserOracleDetailsManagerImpl.class.getName()),
     // /**
@@ -138,6 +137,26 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link ComercialMKBusiness}
     // */
     // CLASS_0032("0032", ComercialMKBusiness.class.getName()),
+    // /**
+    // * Class: {@link SettingsBusiness}
+    // */
+    // CLASS_0033("0033", SettingsVFBusiness.class.getName()),
+    // /**
+    // * Class: {@link RegistrosVFBusiness}
+    // */
+    // CLASS_0034("0034", RegistrosVFBusiness.class.getName()),
+    // /**
+    // * Class: {@link RegistrosVFBusiness}
+    // */
+    // CLASS_0035("0035", comunicacionesVFBusiness.class.getName()),
+    // /**
+    // * Class: {@link EventosVFBusiness}
+    // */
+    // CLASS_0036("0036", EventosVFBusiness.class.getName()),
+    // /**
+    // * Class: {@link ExcepcionesVFBusiness}
+    // */
+    // CLASS_0037("0037", ExcepcionesVFBusiness.class.getName()),
 
     // Importante!! Actualizar esta misma clase en el resto de proyectos (Gosbilling, be-gossan y kernel).
 

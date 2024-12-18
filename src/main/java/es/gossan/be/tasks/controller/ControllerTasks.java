@@ -3,6 +3,7 @@ package es.gossan.be.tasks.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.tasks.business.ITasksBusiness;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.config.IContextApp;
 
 @RestController
 @Scope("prototype")
@@ -19,6 +21,8 @@ public class ControllerTasks {
     private static Logger logger = LoggerFactory.getLogger(ControllerTasks.class);
 
     @Autowired
+    private IContextApp contextApp;
+    @Autowired
     private ITasksBusiness luceneIndexClienteBusiness;
     @Autowired
     private ITasksBusiness checkPointBusiness;
@@ -26,6 +30,15 @@ public class ControllerTasks {
     private ITasksBusiness avanzarIncidenciasBusiness;
     @Autowired
     private ITasksBusiness envioAlarmasRadeBusiness;
+    @Autowired
+    @Lazy
+    private ITasksBusiness verifactuRegisterBusiness;
+    @Autowired
+    @Lazy
+    private ITasksBusiness verifactuValidateBusiness;
+    @Autowired
+    @Lazy
+    private ITasksBusiness verifactuSummaryBusiness;
 
     @PostMapping(value = BEURI.TASKS.LUCENE_INDEX_CLIENTS)
     public void luceneIndexClients() {
@@ -60,6 +73,51 @@ public class ControllerTasks {
             envioAlarmasRadeBusiness.run();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
+        }
+    }
+
+    @PostMapping(value = BEURI.TASKS.VERIFACTU_REGISTER)
+    public void verifactuRegister() {
+        try {
+            if (!isValidConnectionProfile())
+                return;
+
+            verifactuRegisterBusiness.run();
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
+
+    @PostMapping(value = BEURI.TASKS.VERIFACTU_VALIDATE)
+    public void verifactuValidate() {
+        try {
+            if (!isValidConnectionProfile())
+                return;
+
+            verifactuValidateBusiness.run();
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
+
+    @PostMapping(value = BEURI.TASKS.VERIFACTU_SUMMARY)
+    public void verifactuSummary() {
+        try {
+            if (!isValidConnectionProfile())
+                return;
+
+            verifactuSummaryBusiness.run();
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+    }
+
+    private boolean isValidConnectionProfile() {
+        if (contextApp.isValidConnectionProfile()) {
+            return true;
+        } else {
+            logger.info("Perfil de conexión no válido {}", contextApp.getProfile());
+            return false;
         }
     }
 }

@@ -271,8 +271,20 @@
         <!-- CLIENTES -->
         <typeAlias type="es.gossan.kernel.clients.parlem.dto.ParlemPimServiciosPRDTO"							alias="ParlemPimServiciosPRDTO" />
         <typeAlias type="es.gossan.kernel.clients.parlem.dto.ParlemCatalogPRDTO"								alias="ParlemCatalogPRDTO" />
-                
-    </typeAliases>
+		
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.RegistroVFDTO"
+		           alias="RegistroVFDTO" />
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO"
+		           alias="ComunicacionVFDTO" />
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.ComunicacionVFCriteriaDTO"
+		           alias="ComunicacionVFCriteriaDTO" />
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.SettingVFDTO"
+		           alias="SettingVFDTO" />
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.EventoVFDTO"
+		           alias="EventoVFDTO" />
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO"
+		           alias="ExcepcionVFDTO" />
+	</typeAliases>
 
 	<typeHandlers>
 		<typeHandler javaType="Boolean"
@@ -290,6 +302,42 @@
 		<typeHandler javaType="es.gossan.common.utils.dto.enums.TipoConceptoEnum"
 					 jdbcType="NUMERIC"
 					 handler="es.gossan.common.utils.dto.enums.TipoConceptoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum"
+					 jdbcType="VARCHAR"
+					 handler="es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum"
+					 jdbcType="VARCHAR"
+					 handler="es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.SettingVFModoTrabajoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.it.verifactu.SettingVFModoTrabajoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.EventoVFTipoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.it.verifactu.EventoVFTipoEnumTypeHandler" />
+		
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnumTypeHandler" />
 	</typeHandlers>
 
 </configuration>

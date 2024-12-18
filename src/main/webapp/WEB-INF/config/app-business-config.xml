@@ -8,20 +8,20 @@
     <bean id="objectMapper" 
     	  factory-bean="gossanObjectMapperConfigFactory" 
     	  factory-method="create" />
-
-	<bean id="gossanMQConnectionFactory" 
-	      class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
-	      scope="request" />
-
+    
+    <bean id="gossanMQConnectionFactory" 
+    	  class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
+    	  scope="request" />
+    	  
     <bean id="gossanMQConnector" 
     	  factory-bean="gossanMQConnectionFactory" 
     	  factory-method="gossanMQConnector" 
     	  scope="request" />
-
-	<bean id="gossanIntranetConnectionFactory" 
+    	  
+   	<bean id="gossanIntranetConnectionFactory" 
 	      class="es.gossan.kernel.config.factories.GossanIntranetConnectionFactory"
 	      scope="request"/>
-
+   		  
     <bean id="gossanIntranetConnector" 
     	  factory-bean="gossanIntranetConnectionFactory" 
     	  factory-method="gossanIntranetConnector" 
@@ -393,20 +393,20 @@
             <property name="dao" 
             		  ref="bkInformesREDAO" />
     </bean>
-
-	<bean id="informesREBusiness" 
-	      class="es.gossan.kernel.app.re.informes.business.InformesREBusiness" 
-	      scope="request" 
-	      init-method="init">
-	
-		<property name="dao" 
-		          ref="informesREDAO" />
+    
+    <bean id="informesREBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.InformesREBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="informesREDAO" />
 		<property name="contextApp"
 		          ref="contextApp" />
-		<property name="bkInformesREBusiness" 
-		          ref="bkInformesREBusiness" />
-	</bean>
-
+            <property name="bkInformesREBusiness" 
+            		  ref="bkInformesREBusiness" />
+    </bean>
+    
     <bean id="impuestoBIBusiness" 
     	  class="es.gossan.kernel.app.bi.facturacion.business.ImpuestoBIBusiness" 
           scope="request" 
@@ -591,20 +591,20 @@
             <property name="dao" 
             	      ref="tipoImpresionGEDAO" />
     </bean>
-
-	<bean id="clienteAtributoCCBusiness" 
-	      class="es.gossan.kernel.app.cc.clientes.business.ClienteAtributoCCBusiness" 
-	      scope="request" 
-	      init-method="init">
-
-		<property name="dao"				
-		          ref="clienteAtributoCCDAO" />
+    
+    <bean id="clienteAtributoCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.ClienteAtributoCCBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao"				
+            		  ref="clienteAtributoCCDAO" />
 		<property name="contextApp"
 		          ref="contextApp" />
-		<property name="paramGSBusiness"	
-		          ref="paramGSBusiness" />
-	</bean>
-
+            <property name="paramGSBusiness"	
+            		  ref="paramGSBusiness" />
+    </bean>
+    
     <bean id="tipPlanTarifRABusiness" 
     	  class="es.gossan.kernel.app.ra.tarificacion.business.TipPlanTarifRABusiness" 
           scope="request" 
@@ -693,18 +693,18 @@
             <property name="dao" 
             		  ref="motivosOperGEDAO" />
     </bean>
-
-	<bean id="abonadoAtributoCCBusiness" 
-	      class="es.gossan.kernel.app.cc.abonados.business.AbonadoAtributoCCBusiness" 
-	      scope="request" 
-	      init-method="init">
+    
+    <bean id="abonadoAtributoCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoAtributoCCBusiness" 
+          scope="request" 
+          init-method="init">
 		
-		<property name="dao" 
-		          ref="abonadoAtributoCCDAO" />
+            <property name="dao" 
+            		  ref="abonadoAtributoCCDAO" />
 		<property name="contextApp"
 		          ref="contextApp" />
-	</bean>
-
+    </bean>
+    
     <bean id="paqueteRelacionMKBusiness" 
     	  class="es.gossan.kernel.app.mk.business.PaqueteRelacionMKBusiness" 
           scope="request" 
@@ -1805,28 +1805,28 @@
             <property name="serviciosMKBusiness" 
             		  ref="serviciosMKBusiness" />
     </bean>
-
-	<bean id="paquetesMKBusiness" 
-	      class="es.gossan.kernel.app.mk.business.PaquetesMKBusiness" 
-	      scope="request" 
-	      init-method="init">
-	
-		<property name="dao" 
-		          ref="paquetesMKDAO" />
+    
+    <bean id="paquetesMKBusiness" 
+    	  class="es.gossan.kernel.app.mk.business.PaquetesMKBusiness" 
+          scope="request" 
+          init-method="init">
+          
+            <property name="dao" 
+            		  ref="paquetesMKDAO" />
 		<property name="contextApp"
 		          ref="contextApp" />
-		<property name="paqueteServicioMKBusiness"
-		          ref="paqueteServicioMKBusiness" />
-		<property name="paqueteAgrupacionesMKBusiness"
-		          ref="paqueteAgrupacionesMKBusiness" />
-		<property name="paqueteGRPImpresionMKBusiness"
-		          ref="paqueteGRPImpresionMKBusiness" />
-		<property name="paqueteIncidenciaMKBusiness"
-		          ref="paqueteIncidenciaMKBusiness" />
-		<property name="paqueteDominioMKBusiness"
-		          ref="paqueteDominioMKBusiness" />
-	</bean>
-
+            <property name="paqueteServicioMKBusiness"      
+					  ref="paqueteServicioMKBusiness" />
+            <property name="paqueteAgrupacionesMKBusiness"  
+					  ref="paqueteAgrupacionesMKBusiness" />
+            <property name="paqueteGRPImpresionMKBusiness"  
+					  ref="paqueteGRPImpresionMKBusiness" />
+            <property name="paqueteIncidenciaMKBusiness"    
+					  ref="paqueteIncidenciaMKBusiness" />
+            <property name="paqueteDominioMKBusiness"        
+					  ref="paqueteDominioMKBusiness" />
+    </bean>
+    
     <bean id="abonadoServicioCalcularFecha" 
     	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoServicioCalcularFecha" 
           scope="request">
@@ -2166,19 +2166,19 @@
         <property name="queueMQBusiness"           
 				  ref="queueMQBusiness"/>
     </bean>
-
-	<bean id="userIntranetBusiness" 
-	      class="es.gossan.kernel.app.it.intranet.business.UserIntranetBusiness" 
-	      init-method="init" 
-	      scope="request">
-	
+    
+    <bean id="userIntranetBusiness" 
+    	  class="es.gossan.kernel.app.it.intranet.business.UserIntranetBusiness" 
+    	  init-method="init" 
+    	  scope="request">
+    	  
 		<property name="restTemplate"
 		          ref="restTemplate" />
-		<property name="gossanIntranetConnector"
-		          ref="gossanIntranetConnector"/>
+        <property name="gossanIntranetConnector"          
+        		  ref="gossanIntranetConnector"/>
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
-	</bean>
+    </bean>
 
     <bean class="es.gossan.kernel.app.pr.ProvisionStatus" 
     	  id="provisionStatus" 
@@ -2199,11 +2199,11 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
     </bean>
-
-	<bean id="gestionDocumentalCCBusiness" 
-	      class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalCCBusiness" 
-	      scope="request"
-	      init-method="init">
+    
+    <bean id="gestionDocumentalCCBusiness" 
+    	  class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalCCBusiness" 
+          scope="request"
+          init-method="init"> 
 	
 		<property name="dao"
 		          ref="gestionDocumentalCCDAO" />
@@ -2217,13 +2217,13 @@
 		          ref="paramGSBusiness" />
 		<property name="gestionDocumentalFactory"
 		          ref="gestionDocumentalFactory" />
-	</bean>
-
-	<bean id="reportingBusiness" 
-	      class="es.gossan.kernel.app.re.informes.business.ReportingBusiness" 
-	      scope="request" 
-	      init-method="init"> 
-	
+    </bean>
+    
+    <bean id="reportingBusiness" 
+    	  class="es.gossan.kernel.app.re.informes.business.ReportingBusiness" 
+          scope="request" 
+          init-method="init"> 
+        
 		<property name="contextApp"
 		          ref="contextApp" />
 		<property name="utilsMessages"
@@ -2232,32 +2232,32 @@
 		          ref="dataSource" />
 		<property name="paramGSBusiness"
 		          ref="paramGSBusiness" />
-		<property name="periodosBIBusiness"
-		          ref="periodosBIBusiness" />
-		<property name="logReportingBusiness"
-		          ref="logReportingBusiness" />
-		<property name="informesREBusiness"
-		          ref="informesREBusiness" />
-		<property name="catClienteBusiness"
-		          ref="catClienteBusiness" />
-		<property name="formaPagoCOBusiness"
-		          ref="formaPagoCOBusiness" />
-		<property name="grpImpresionBusiness"
-		          ref="grpImpresionBusiness" />
-		<property name="cajasCOBusiness"
-		          ref="cajasCOBusiness" />
-		<property name="localidadGEBusiness"
-		          ref="localidadGEBusiness" />
-		<property name="provinciaGEBusiness"
-		          ref="provinciaGEBusiness" />
-		<property name="tecnologiaGEBusiness"
-		          ref="tecnologiaGEBusiness" />
-		<property name="planTarifRABusiness"
-		          ref="planTarifRABusiness" />
-		<property name="externalFunctionsBusiness"
-		          ref="externalFunctionsBusiness" />
-	</bean>
-
+        <property name="periodosBIBusiness"     
+				  ref="periodosBIBusiness" />
+        <property name="logReportingBusiness"   
+				  ref="logReportingBusiness" />
+        <property name="informesREBusiness"             
+				  ref="informesREBusiness" />
+        <property name="catClienteBusiness"             
+				  ref="catClienteBusiness" />
+        <property name="formaPagoCOBusiness"            
+				  ref="formaPagoCOBusiness" />
+        <property name="grpImpresionBusiness"           
+				  ref="grpImpresionBusiness" />
+        <property name="cajasCOBusiness"                
+				  ref="cajasCOBusiness" />
+        <property name="localidadGEBusiness"            
+				  ref="localidadGEBusiness" />
+        <property name="provinciaGEBusiness"            
+				  ref="provinciaGEBusiness" />
+        <property name="tecnologiaGEBusiness"           
+				  ref="tecnologiaGEBusiness" />
+        <property name="planTarifRABusiness"            
+				  ref="planTarifRABusiness" />
+        <property name="externalFunctionsBusiness"      
+				  ref="externalFunctionsBusiness" />
+    </bean>
+    
     <bean id="smsFacade" 
     	  class="es.gossan.kernel.system.communication.sms.business.SMSFacade" 
    		  init-method="init" 
@@ -2936,144 +2936,144 @@
     </bean>
     
     <bean id="mqDevolucionDecorator"
-          class="es.gossan.kernel.app.co.cobros.devoluciones.business.MqDevolucionDecorator" 
-          scope="request"
-          init-method="init"
-          parent="devolucionAbstractDecorator">
-           
-         <property name="messageMQBusiness" 
-         		   ref="messageMQBusiness"/>
-	     <property name="objectMapper"               
-			  	   ref="objectMapper"/>
-     </bean>
-     
-     <bean id="devolucionAbstractDecorator"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractDecorator" 
-           scope="request">
-           
-         <property name="paramGSBusiness"   
-		  		   ref="paramGSBusiness"/>
-         <property name="facturaBIBusiness" 
-		  		   ref="facturaBIBusiness"/>
-         <property name="clienteCCBusiness" 
-		  		   ref="clienteCCBusiness"/>
-      </bean>
-     
-     <bean id="incidenciaDevolucionDecorator"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.IncidenciaDevolucionDecorator" 
-           scope="request"
-           init-method="init"
-           parent="devolucionAbstractDecorator">
-           
-         <property name="introCarteraCOBusiness"     
-		  		   ref="introCarteraCOBusiness"/>
-         <property name="incidenciasPasosSPBusiness" 
-		  		   ref="incidenciasPasosSPBusiness"/>
-     </bean>
-     
-     <bean id="facturaInmediataDevolucionDecorator"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.FacturaInmediataDevolucionDecorator" 
-           scope="request"
-           init-method="init"
-           parent="devolucionAbstractDecorator">
-           
-         <property name="sshBusiness"              
-		  		   ref="sshBusiness"/>
-         <property name="datosGeneralesCOBusiness" 
-		  		   ref="datosGeneralesCOBusiness"/>
-         <property name="formaPagoCOBusiness"      
-		  		   ref="formaPagoCOBusiness"/>
-         <property name="clientesBIBusiness"       
-		  		   ref="clientesBIBusiness"/>
-		 <property name="utilsMessages"
-          		   ref="utilsMessages" />
-     </bean>
-     
-     <bean id="cargosExtrasDevolucionDecorator"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargosExtrasDevolucionDecorator"
-           scope="request"
-           init-method="init"
-           parent="devolucionAbstractDecorator">
-           
-         <property name="periodosBIBusiness" 
-		  		   ref="periodosBIBusiness"/>
-         <property name="cargosBIBusiness"   
-		  		   ref="cargosBIBusiness"/>
-		 <property name="utilsMessages"
-          		   ref="utilsMessages" />
-     </bean>
-     
-     <bean id="cargoDirectoDevolucionDecorator"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargoDirectoDevolucionDecorator"
-           scope="request"
-           init-method="init"
-           parent="devolucionAbstractDecorator">
-           
-         <property name="carteraCOBusiness"      
-		  		   ref="carteraCOBusiness"/>
-         <property name="introCarteraCOBusiness" 
-		  		   ref="introCarteraCOBusiness"/>
-		 <property name="utilsMessages"
-          		   ref="utilsMessages" />
-     </bean>
-     
-     <bean id="fixDescriptionsDevolucion"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.FixDescriptionsDevolucion" 
-           scope="request" >
-           
-         <property name="introCarteraCOBusiness" 
-         		   ref="introCarteraCOBusiness"/>
-		 <property name="utilsMessages"
-		           ref="utilsMessages" />
-     </bean>
-     
-     <bean id="componenteDevoluciones"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
-           scope="request" />
-     
-     <bean id="devolucion"
-           class="es.gossan.kernel.app.co.cobros.devoluciones.business.Devolucion" 
-           scope="request" >
-           
-         <property name="introCarteraCOBusiness" 
-		  		   ref="introCarteraCOBusiness"/>
-         <property name="collectionCOBusiness"   
-		  		   ref="collectionCOBusiness"/>
-         <property name="carteraCOBusiness"      
-		  		   ref="carteraCOBusiness"/>
-		 <property name="utilsMessages"
-          		   ref="utilsMessages" />
-     </bean>
-     
-     <bean id="lecturaDevolucionesFactoryMethod" 
-     	   class="es.gossan.kernel.app.co.cobros.devoluciones.business.LecturaDevolucionesFactoryMethodImpl" 
-           scope="request" >
-           
-         <property name="formaPagoCOBusiness" 
-		  		   ref="formaPagoCOBusiness"/>
-		 <property name="utilsMessages"
-          		   ref="utilsMessages" />
-     </bean>
-     
-     <bean id="devolucionesBancariasBusiness" 
-     	   class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionesBancariasBusiness"
-           scope="request">
-           
-         <property name="componenteDevoluciones"                          
-         		   ref="componenteDevoluciones" />
-     </bean>
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.MqDevolucionDecorator" 
+              scope="request"
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="messageMQBusiness" 
+            		  ref="messageMQBusiness"/>
+	        <property name="objectMapper"               
+					  ref="objectMapper"/>
+        </bean>
         
-	<bean id="processDevolucionesBancariasBusiness" 
-      	  class="es.gossan.kernel.app.co.cobros.business.ProcessDevolucionesBancariasBusiness"
-          scope="request">
-            
-          <property name="lecturaDevolucionesFactoryMethod"                    
-			  		ref="lecturaDevolucionesFactoryMethod" />
-          <property name="devolucionesBancariasBusiness"                  
-			  		ref="devolucionesBancariasBusiness" />
-		  <property name="utilsMessages"
-			        ref="utilsMessages" />
-	</bean>
+        <bean id="devolucionAbstractDecorator"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractDecorator" 
+              scope="request">
+              
+            <property name="paramGSBusiness"   
+					  ref="paramGSBusiness"/>
+            <property name="facturaBIBusiness" 
+					  ref="facturaBIBusiness"/>
+            <property name="clienteCCBusiness" 
+					  ref="clienteCCBusiness"/>
+         </bean>
+        
+        <bean id="incidenciaDevolucionDecorator"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.IncidenciaDevolucionDecorator" 
+              scope="request"
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="introCarteraCOBusiness"     
+					  ref="introCarteraCOBusiness"/>
+            <property name="incidenciasPasosSPBusiness" 
+					  ref="incidenciasPasosSPBusiness"/>
+        </bean>
+        
+        <bean id="facturaInmediataDevolucionDecorator"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.FacturaInmediataDevolucionDecorator" 
+              scope="request"
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="sshBusiness"              
+					  ref="sshBusiness"/>
+            <property name="datosGeneralesCOBusiness" 
+					  ref="datosGeneralesCOBusiness"/>
+            <property name="formaPagoCOBusiness"      
+					  ref="formaPagoCOBusiness"/>
+            <property name="clientesBIBusiness"       
+					  ref="clientesBIBusiness"/>
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
+        
+        <bean id="cargosExtrasDevolucionDecorator"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargosExtrasDevolucionDecorator"
+              scope="request"
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="periodosBIBusiness" 
+					  ref="periodosBIBusiness"/>
+            <property name="cargosBIBusiness"   
+					  ref="cargosBIBusiness"/>
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
+        
+        <bean id="cargoDirectoDevolucionDecorator"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargoDirectoDevolucionDecorator"
+              scope="request"
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="carteraCOBusiness"      
+					  ref="carteraCOBusiness"/>
+            <property name="introCarteraCOBusiness" 
+					  ref="introCarteraCOBusiness"/>
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
+        
+        <bean id="fixDescriptionsDevolucion"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.FixDescriptionsDevolucion" 
+              scope="request" >
+              
+            <property name="introCarteraCOBusiness" 
+            		  ref="introCarteraCOBusiness"/>
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
+        
+        <bean id="componenteDevoluciones"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
+              scope="request" />
+        
+        <bean id="devolucion"
+              class="es.gossan.kernel.app.co.cobros.devoluciones.business.Devolucion" 
+              scope="request" >
+              
+            <property name="introCarteraCOBusiness" 
+					  ref="introCarteraCOBusiness"/>
+            <property name="collectionCOBusiness"   
+					  ref="collectionCOBusiness"/>
+            <property name="carteraCOBusiness"      
+					  ref="carteraCOBusiness"/>
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
+        
+        <bean id="lecturaDevolucionesFactoryMethod" 
+        	  class="es.gossan.kernel.app.co.cobros.devoluciones.business.LecturaDevolucionesFactoryMethodImpl" 
+              scope="request" >
+              
+            <property name="formaPagoCOBusiness" 
+					  ref="formaPagoCOBusiness"/>
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
+        
+        <bean id="devolucionesBancariasBusiness" 
+        	  class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionesBancariasBusiness"
+              scope="request">
+              
+            <property name="componenteDevoluciones"                          
+            		  ref="componenteDevoluciones" />
+        </bean>
+        
+        <bean id="processDevolucionesBancariasBusiness" 
+        	  class="es.gossan.kernel.app.co.cobros.business.ProcessDevolucionesBancariasBusiness"
+              scope="request">
+              
+            <property name="lecturaDevolucionesFactoryMethod"                    
+					  ref="lecturaDevolucionesFactoryMethod" />
+            <property name="devolucionesBancariasBusiness"                  
+					  ref="devolucionesBancariasBusiness" />
+			<property name="utilsMessages"
+			          ref="utilsMessages" />
+        </bean>
 	
 	<bean id="redSysBusiness" 
     	  class="es.gossan.kernel.app.co.cobros.business.RedSysBusiness" 
@@ -3248,4 +3248,55 @@
         <property name="empresaBIBusiness"  	
 				  ref="empresaBIBusiness"/>
     </bean>
+
+	<bean id="settingsVFBusiness" 
+	      class="es.gossan.kernel.app.it.verifactu.business.SettingsVFBusiness"
+	      scope="request"
+	      init-method="init"> 
+
+		<property name="dao" 
+		          ref="settingsVFDAO" />
+	</bean>
+
+	<bean id="registrosVFBusiness" 
+	      class="es.gossan.kernel.app.it.verifactu.business.RegistrosVFBusiness"
+	      scope="request"
+	      init-method="init"> 
+
+		<property name="dao" 
+		          ref="registrosVFDAO" />
+	</bean>
+
+	<bean id="comunicacionesVFBusiness" 
+	      class="es.gossan.kernel.app.it.verifactu.business.ComunicacionesVFBusiness"
+	      scope="request"
+	      init-method="init"> 
+
+		<property name="dao" 
+		          ref="comunicacionesVFDAO" />
+	</bean>
+
+	<bean id="eventosVFBusiness" 
+	      class="es.gossan.kernel.app.it.verifactu.business.EventosVFBusiness"
+	      scope="request"
+	      init-method="init"> 
+
+		<property name="dao" 
+		          ref="eventosVFDAO" />
+	</bean>
+
+	<bean id="detectarAnomaliasRegistroEventoBusiness"
+	      class="es.gossan.kernel.app.it.verifactu.business.DetectarAnomaliasRegistroEventoBusiness" 
+	      scope="request">
+	</bean>
+
+	<bean id="detectarAnomaliasRegistroFacturacionBusiness"
+	      class="es.gossan.kernel.app.it.verifactu.business.DetectarAnomaliasRegistroFacturacionBusiness" 
+	      scope="request">
+	</bean>
+
+	<bean id="excepcionesVFBusiness"
+	      class="es.gossan.kernel.app.it.verifactu.business.ExcepcionesVFBusiness" 
+	      scope="request">
+	</bean>
 </beans>

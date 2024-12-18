@@ -1,0 +1,75 @@
+package es.gossan.be.app.it.verifactu;
+
+import java.util.Date;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.annotation.RequestScope;
+
+import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
+import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
+import es.gossan.common.utils.Constantes;
+import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+
+@Component("generarComunicacionesBusiness")
+@RequestScope
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+public class GenerarComunicacionesBusiness {
+
+    @Autowired
+    private IComunicacionesVFBusiness comunicacionesVFBusiness;
+    @Autowired
+    private IRegistrosVFBusiness registrosVFBusiness;
+
+    public void doAction(String idEmisorFactura, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException {
+
+        if (StringUtils.isBlank(idEmisorFactura))
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "idEmisorFactura"));
+
+        if (proceso == VerifactuProcesoEnum.REGISTRO)
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "proceso", proceso.name()));
+
+        RegistroVFDTO registroFilter = new RegistroVFDTO();
+
+        registroFilter.setIdEmisorFactura(idEmisorFactura);
+        registroFilter.setProceso(proceso);
+
+        List<RegistroVFDTO> listRegistroForComunicar = registrosVFBusiness.forComunicar(registroFilter);
+
+        while (!listRegistroForComunicar.isEmpty()) {
+            ComunicacionVFDTO comunicacion = generarComunicacion(idEmisorFactura, proceso);
+
+            for (RegistroVFDTO registroLoop : listRegistroForComunicar) {
+                registroLoop.setComunicacion(comunicacion);
+
+                registrosVFBusiness.modify(registroLoop);
+            }
+
+            listRegistroForComunicar = registrosVFBusiness.forComunicar(registroFilter);
+        }
+    }
+
+    private ComunicacionVFDTO generarComunicacion(String idEmisorFactura, VerifactuProcesoEnum proceso)
+            throws BusinessException, RuleException, ApiException {
+        ComunicacionVFDTO comunicacion = new ComunicacionVFDTO();
+
+        comunicacion.setFecha(new Date());
+        comunicacion.setIdEmisorFactura(idEmisorFactura);
+        comunicacion.setProceso(proceso);
+
+        return comunicacionesVFBusiness.create(comunicacion);
+    }
+}

@@ -121,6 +121,10 @@ import es.gossan.kernel.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.kernel.app.ge.query.mapper.QueryProcessGEMapper;
 import es.gossan.kernel.app.ge.query.mapper.TipoQueryGEMapper;
 import es.gossan.kernel.app.it.seafile.mapper.ServicioSeafileMapper;
+import es.gossan.kernel.app.it.verifactu.mapper.ComunicacionesVFMapper;
+import es.gossan.kernel.app.it.verifactu.mapper.EventosVFMapper;
+import es.gossan.kernel.app.it.verifactu.mapper.RegistrosVFMapper;
+import es.gossan.kernel.app.it.verifactu.mapper.SettingsVFMapper;
 import es.gossan.kernel.app.mk.mapper.AgrupacionesDescuentosMKMapper;
 import es.gossan.kernel.app.mk.mapper.AgrupacionesMKMapper;
 import es.gossan.kernel.app.mk.mapper.ComercialMKMapper;
@@ -1506,6 +1510,30 @@ public class SpringJDBCConfig {
     @RequestScope
     public VersionesMapper createVersionesDAO() {
         return getMapper(VersionesMapper.class);
+    }
+
+    @Bean(name = "settingsVFDAO")
+    @RequestScope
+    public SettingsVFMapper createSettingsVFDAO() {
+        return getMapper(SettingsVFMapper.class);
+    }
+
+    @Bean(name = "registrosVFDAO")
+    @RequestScope
+    public RegistrosVFMapper createRegistrosVFDAO() {
+        return getMapper(RegistrosVFMapper.class);
+    }
+
+    @Bean(name = "comunicacionesVFDAO")
+    @RequestScope
+    public ComunicacionesVFMapper createComunicacionesVFDAO() {
+        return getMapper(ComunicacionesVFMapper.class);
+    }
+
+    @Bean(name = "eventosVFDAO")
+    @RequestScope
+    public EventosVFMapper createEventosVFDAO() {
+        return getMapper(EventosVFMapper.class);
     }
 
     // ================================

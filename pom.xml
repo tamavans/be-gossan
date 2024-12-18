@@ -57,6 +57,7 @@
 		DEPENDENCIAS
 		===========================================================================================
 		-->
+		<aeat-verifactu-version>1.0.0</aeat-verifactu-version>
 		<httpcore-version>4.4.16</httpcore-version>
 		<json-patch-version>1.13</json-patch-version>
 		<mybatis-spring-version>3.0.3</mybatis-spring-version>
@@ -529,6 +530,11 @@
 			<groupId>org.apache.httpcomponents</groupId>
 			<artifactId>httpcore</artifactId>
 			<version>${httpcore-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>es.gossan.it</groupId>
+			<artifactId>aeat-verifactu</artifactId>
+			<version>${aeat-verifactu-version}</version>
 		</dependency>
 	</dependencies>
 	<build>
