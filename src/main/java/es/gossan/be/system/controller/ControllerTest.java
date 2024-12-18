@@ -88,6 +88,11 @@ public class ControllerTest {
         public String toString() {
             return code + ": " + message;
         }
+
+        @Override
+        public String getLanguageTag() {
+            return null;
+        }
     }
 
     private static Logger logger = LoggerFactory.getLogger(ControllerTest.class);
