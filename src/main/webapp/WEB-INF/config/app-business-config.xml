@@ -2645,4 +2645,26 @@
         <property name="gosLuceneBusiness"                
 				  ref="gosLuceneBusiness" />
     </bean>
+    
+	<bean id="changeSubscriberAteneaBusiness"
+	      class="es.gossan.kernel.app.it.avatel.atenea.ChangeSubscriberAteneaBusiness"
+	      scope="request" >
+
+		<property name="createAteneaFactory"					
+				  ref="createAteneaFactory" />
+		<property name="abonadosCCBusiness"						
+				  ref="abonadosCCBusiness" />
+		<property name="clienteCCBusiness"						
+				  ref="clienteCCBusiness" />
+		<property name="mailBusiness"							
+				  ref="mailBusiness" />
+		<property name="rollbackIndexChangeSubscriberAtenea"	
+				  ref="rollbackIndexChangeSubscriberAtenea" />
+		<property name="paramGSBusiness"						
+				  ref="paramGSBusiness" />
+		<property name="cambiarAbonadosCCBusiness"				
+				  ref="cambiarAbonadosCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+	</bean>
 </beans>

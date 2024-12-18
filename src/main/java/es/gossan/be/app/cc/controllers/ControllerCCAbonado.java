@@ -52,7 +52,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     @Autowired
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     @Autowired
-    private ICambiarAbonadosCCBusiness cambiaAbonadosCCBusiness;
+    private ICambiarAbonadosCCBusiness cambiarAbonadosCCBusiness;
     @Autowired
     private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
     @Autowired
@@ -227,7 +227,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     @PostMapping(path = "/cambiarAbonadoCliente")
     public void cambiarAbonadoCliente(@RequestBody AbonadosCCDTO dto) {
         try {
-            cambiaAbonadosCCBusiness.cambiarAbonadoCliente(dto);
+            cambiarAbonadosCCBusiness.cambiarAbonadoCliente(dto);
         } catch (Exception e) {
             managerException(e);
 
@@ -239,7 +239,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void cambiarAbonadoCliente(@RequestBody List<AbonadosCCDTO> listaCambios) {
         try {
             if (listaCambios != null && !listaCambios.isEmpty()) {
-                cambiaAbonadosCCBusiness.cambiarAbonadoCliente(listaCambios);
+                cambiarAbonadosCCBusiness.cambiarAbonadoCliente(listaCambios);
             }
         } catch (Exception e) {
             managerException(e);
