@@ -2635,4 +2635,14 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
 	</bean>
+	
+    <bean id="rollbackIndexChangeSubscriberAtenea" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.RollbackIndexChangeSubscriberAtenea" 
+    	  scope="request" > 
+    	  
+        <property name="provisionStatus"              
+				  ref="provisionStatus" />
+        <property name="gosLuceneBusiness"                
+				  ref="gosLuceneBusiness" />
+    </bean>
 </beans>

@@ -34,6 +34,7 @@ import es.gossan.kernel.app.cc.abonados.business.ICambiarAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.it.avatel.atenea.GetUpdateCustomerRequest;
 import es.gossan.kernel.app.it.avatel.atenea.ICreateAteneaFactory;
+import es.gossan.kernel.app.it.avatel.atenea.IRollbackIndexChangeSubscriberAtenea;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
@@ -61,7 +62,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     @Autowired
     private IAbonadosCCBusiness abonadosCCBusiness;
     @Autowired
-    private RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea;
+    private IRollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea;
     @Autowired
     private ICambiarAbonadosCCBusiness cambiaAbonadosCCBusiness;
     @Autowired
