@@ -2567,4 +2567,43 @@
         <property name="contextApp" 	 
 				  ref="contextApp" />
 	</bean>
+    
+    <bean id="queryGEBusiness" 
+		  class="es.gossan.kernel.app.ge.query.business.QueryGEBusiness" 
+		  scope="request" 
+		  init-method="init"> 
+		  
+        <property name="dao" 
+				  ref="queryGEDAO" />
+        <property name="gosSecurity" 
+				  ref="gosSecurity"/>
+        <property name="logReportingBusiness" 
+				  ref="logReportingBusiness"/>
+        <property name="contextApp" 
+				  ref="contextApp"/>
+        <property name="paramGSBusiness" 
+				  ref="paramGSBusiness"/>
+        <property name="reportingBusiness" 
+				  ref="reportingBusiness"/>
+        <property name="dataSource" 
+				  ref="dataSource"/>
+    </bean>
+
+	<bean id="systemInfoBusiness"
+	      class="es.gossan.kernel.system.business.SystemInfoBusiness"
+	      scope="request">
+	
+		<property name="periodosBIBusiness"
+		          ref="periodosBIBusiness" />
+		<property name="queryGEBusiness"
+		          ref="queryGEBusiness" />
+		<property name="sshBusiness"
+		          ref="sshBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+		<property name="dataSource"
+		          ref="dataSource" />
+	</bean>
 </beans>

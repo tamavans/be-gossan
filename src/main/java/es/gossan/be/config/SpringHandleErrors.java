@@ -12,8 +12,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
-import es.gossan.be.core.exceptions.http.NotFoundRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.kernel.core.exceptions.http.NotFoundRequestException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @ControllerAdvice

@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.system.business.ISystemInfoBusiness;
 import es.gossan.common.dto.system.SystemInfoDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.system.business.ISystemInfoBusiness;
 
 @RestController
 @Scope("prototype")

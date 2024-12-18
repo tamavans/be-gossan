@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.ge.query.business.IQueryGEBusiness;
-import es.gossan.be.app.ge.query.mapper.QueryGEMapper;
+import es.gossan.kernel.app.ge.query.business.IQueryGEBusiness;
+import es.gossan.kernel.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.excel.request.RequestInformesConsultas;
 import es.gossan.common.dto.app.ge.query.QueryGEDTO;

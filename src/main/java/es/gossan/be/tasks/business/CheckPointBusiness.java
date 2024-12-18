@@ -18,7 +18,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.system.business.ISystemInfoBusiness;
 import es.gossan.common.dto.app.bi.facturacion.PeriodosBIDTO;
 import es.gossan.common.dto.app.ge.query.ResultadosQuery;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
@@ -42,6 +41,7 @@ import es.gossan.kernel.app.re.informes.business.IReportingBusiness;
 import es.gossan.kernel.app.re.informes.business.ReportingParserFacade;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.system.business.ISystemInfoBusiness;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
@@ -129,8 +129,8 @@ public class CheckPointBusiness implements ITasksBusiness {
 
                     // La información del estado del disco y table space solo se muestra para el perfil de conexión DEFAULT
                     if (connectionProfile == ConnectionProfileEnum.DEFAULT) {
-                        imprimeDisk(stringBuild, systemInfoBusiness.diskData(), "Discos");
-                        imprimeDisk(stringBuild, systemInfoBusiness.tableSpaceData(), "TableSpace");
+                        imprimeDisk(stringBuild, systemInfoBusiness.loadDiskData(), "Discos");
+                        imprimeDisk(stringBuild, systemInfoBusiness.loadTableSpaceData(), "TableSpace");
                     }
 
                     List<ResultadosQuery> listResultadoQuery = systemInfoBusiness.querysInfoSystem();
