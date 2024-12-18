@@ -1,6 +1,5 @@
 package es.gossan.be.error.management;
 
-import es.gossan.be.core.mail.business.FacturaMailBusiness;
 import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.kernel.app.co.cobros.business.CollectionCOBusiness;
 import es.gossan.kernel.error.management.IClassIdEnum;
@@ -131,10 +130,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link MailBusiness}
     // */
     // CLASS_0030("0030", MailBusiness.class.getName()),
-    /**
-     * Class: {@link FacturaMailBusiness}
-     */
-    CLASS_0031("0031", FacturaMailBusiness.class.getName()),
+    // /**
+    // * Class: {@link FacturaMailBusiness}
+    // */
+    // CLASS_0031("0031", FacturaMailBusiness.class.getName()),
     // /**
     // * Class: {@link ComercialMKBusiness}
     // */

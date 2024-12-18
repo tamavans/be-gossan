@@ -26,7 +26,6 @@ import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.SystemConfig;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
-import es.gossan.be.core.mail.business.IFacturaMailBusiness;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
@@ -44,6 +43,7 @@ import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.mail.business.IFacturaMailBusiness;
 import es.gossan.kernel.security.GosSecurity;
 import springfox.documentation.annotations.ApiIgnore;
 

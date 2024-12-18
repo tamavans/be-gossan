@@ -2606,4 +2606,33 @@
 		<property name="dataSource"
 		          ref="dataSource" />
 	</bean>
+
+	<bean id="facturaMailBusiness"
+	      class="es.gossan.kernel.core.mail.business.FacturaMailBusiness"
+	      scope="request"
+	      init-method="init">
+	
+		<property name="mailBusiness"
+		          ref="mailBusiness" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="clienteAtributoCCBusiness"
+		          ref="clienteAtributoCCBusiness" />
+		<property name="clientesBIBusiness"
+		          ref="clientesBIBusiness" />
+		<property name="facturaBIBusiness"
+		          ref="facturaBIBusiness" />
+		<property name="facturaConceptoBIBusiness"
+		          ref="facturaConceptoBIBusiness" />
+		<property name="gosResourcesConn"
+		          ref="gosResourcesConn" />
+		<property name="dsManager"
+		          ref="txManager" />
+		<property name="configMailBusiness"
+		          ref="configMailBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+	</bean>
 </beans>
