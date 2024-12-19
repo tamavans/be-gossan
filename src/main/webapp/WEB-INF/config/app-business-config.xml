@@ -1925,16 +1925,6 @@
             		  ref="vigenciaImportesRABusiness" />
     </bean>
     
-    <bean id="createAteneaFactory" 
-    	  class="es.gossan.kernel.app.it.avatel.atenea.CreateAteneaFactory"  
-    	  scope="request">
-    	  
-        <property name="paramGSBusiness" 
-        		  ref="paramGSBusiness" />
-        <property name="timeOutNotification" 
-        		  ref="timeOutNotification"/>
-    </bean>
-    
      <bean id="externalFunctionsBusiness" 
      class="es.gossan.kernel.it.external.ExternalFunctionsBusiness" 
      scope="request" 
@@ -1944,6 +1934,187 @@
         		  ref="paramGSBusiness" /> 
         <property name="dsManager"                      
         		  ref="txManager"/>
+    </bean>
+    
+    <bean id="createAteneaFactory" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.CreateAteneaFactory"  
+    	  scope="request">
+    	  
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness" />
+        <property name="timeOutNotification" 
+        		  ref="timeOutNotification"/>
+    </bean>
+	
+    <bean id="rollbackIndexChangeSubscriberAtenea" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.RollbackIndexChangeSubscriberAtenea" 
+    	  scope="request" > 
+    	  
+        <property name="provisionStatus"              
+				  ref="provisionStatus" />
+        <property name="gosLuceneBusiness"                
+				  ref="gosLuceneBusiness" />
+    </bean>
+
+	<bean id="changeSubscriberAteneaBusiness"
+	      class="es.gossan.kernel.app.it.avatel.atenea.ChangeSubscriberAteneaBusiness"
+	      scope="request" >
+
+		<property name="createAteneaFactory"					
+				  ref="createAteneaFactory" />
+		<property name="abonadosCCBusiness"						
+				  ref="abonadosCCBusiness" />
+		<property name="clienteCCBusiness"						
+				  ref="clienteCCBusiness" />
+		<property name="mailBusiness"							
+				  ref="mailBusiness" />
+		<property name="rollbackIndexChangeSubscriberAtenea"	
+				  ref="rollbackIndexChangeSubscriberAtenea" />
+		<property name="paramGSBusiness"						
+				  ref="paramGSBusiness" />
+		<property name="cambiarAbonadosCCBusiness"				
+				  ref="cambiarAbonadosCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+	</bean>
+    
+    <bean id="changeSimAteneaBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.ChangeSimAteneaBusiness" 
+    	  scope="request" > 
+        <property name="createAteneaFactory"            
+				  ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             
+				  ref="abonadosCCBusiness" />
+        <property name="cargosBIBusiness"               
+				  ref="cargosBIBusiness" />
+        <property name="periodosBIBusiness"             
+				  ref="periodosBIBusiness" />
+        <property name="conceptosBIBusiness"            
+				  ref="conceptosBIBusiness" />
+        <property name="paramGSBusiness"                
+				  ref="paramGSBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="actionAteneaSubscriberBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.ActionAteneaSubscriberBusiness" 
+    	  scope="request" > 
+    	  
+        <property name="createAteneaFactory"            
+				  ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             
+				  ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"      
+				  ref="abonadoAtributoCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="updateSubscriberAteneaBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.UpdateSubscriberAteneaBusiness" 
+    	  scope="request" > 
+    	  
+        <property name="createAteneaFactory"            
+				  ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             
+				  ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"      
+				  ref="abonadoAtributoCCBusiness" />
+        <property name="retryCreateLineAteneaBusiness"  
+				  ref="retryCreateLineAteneaBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="retryCreateLineAteneaBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.RetryCreateLineAteneaBusiness" 
+    	  scope="request" > 
+    	  
+        <property name="clienteCCBusiness"            
+				  ref="clienteCCBusiness" />
+        <property name="abonadosCCBusiness"           
+				  ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"    
+				  ref="abonadoAtributoCCBusiness" />
+        <property name="paisGEBusiness"               
+				  ref="paisGEBusiness" />
+        <property name="serviciosAteneaPRBusiness"    
+				  ref="serviciosAteneaPRBusiness" />
+        <property name="paqueteServicioMKBusiness"    
+				  ref="paqueteServicioMKBusiness" />
+        <property name="doAteneaRetryRequest"         
+				  ref="doAteneaRetryRequest" />
+        <property name="abonadoServicioCCBusiness"    
+				  ref="abonadoServicioCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="contractAdditionalBonusBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.ContractAdditionalBonusBusiness" 
+    	  scope="request" > 
+    	  
+        <property name="createAteneaFactory"            
+				  ref="createAteneaFactory" />
+        <property name="clienteCCBusiness"              
+				  ref="clienteCCBusiness" />
+        <property name="abonadosCCBusiness"             
+				  ref="abonadosCCBusiness" />
+        <property name="periodosBIBusiness"             
+				  ref="periodosBIBusiness" />
+        <property name="cargosBIBusiness"               
+				  ref="cargosBIBusiness" />
+        <property name="conceptosBIBusiness"            
+				  ref="conceptosBIBusiness" />
+        <property name="conceptosAteneaPRBusiness"      
+				  ref="conceptosAteneaPRBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="createSubscriberAteneaBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.CreateSubscriberAteneaBusiness" 
+    	  scope="request" > 
+    	  
+        <property name="createAteneaFactory"            
+				  ref="createAteneaFactory" />
+        <property name="clienteCCBusiness"             
+				  ref="clienteCCBusiness" />
+        <property name="abonadosCCBusiness"             
+				  ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"      
+				  ref="abonadoAtributoCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="doAteneaRetryRequest" 
+	      class="es.gossan.kernel.app.it.avatel.atenea.DoAteneaRetryRequest" 
+	      scope="request" > 
+	      
+        <property name="createAteneaFactory"          
+				  ref="createAteneaFactory" />
+        <property name="clienteCCBusiness"            
+				  ref="clienteCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"    
+				  ref="abonadoAtributoCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
+    </bean>
+    
+    <bean id="deleteAteneaSubscriberBusiness" 
+    	  class="es.gossan.kernel.app.it.avatel.atenea.DeleteAteneaSubscriberBusiness" 
+    	  scope="request" > 
+    	  
+        <property name="createAteneaFactory"            
+				  ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             
+				  ref="abonadosCCBusiness" />
+        <property name="clienteCCBusiness"              
+				  ref="clienteCCBusiness" />
+		<property name="utilsMessages"				
+				  ref="utilsMessages" />
     </bean>
     
     <bean id="timeOutNotification" 
@@ -2634,37 +2805,5 @@
 		          ref="contextApp" />
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
-	</bean>
-	
-    <bean id="rollbackIndexChangeSubscriberAtenea" 
-    	  class="es.gossan.kernel.app.it.avatel.atenea.RollbackIndexChangeSubscriberAtenea" 
-    	  scope="request" > 
-    	  
-        <property name="provisionStatus"              
-				  ref="provisionStatus" />
-        <property name="gosLuceneBusiness"                
-				  ref="gosLuceneBusiness" />
-    </bean>
-    
-	<bean id="changeSubscriberAteneaBusiness"
-	      class="es.gossan.kernel.app.it.avatel.atenea.ChangeSubscriberAteneaBusiness"
-	      scope="request" >
-
-		<property name="createAteneaFactory"					
-				  ref="createAteneaFactory" />
-		<property name="abonadosCCBusiness"						
-				  ref="abonadosCCBusiness" />
-		<property name="clienteCCBusiness"						
-				  ref="clienteCCBusiness" />
-		<property name="mailBusiness"							
-				  ref="mailBusiness" />
-		<property name="rollbackIndexChangeSubscriberAtenea"	
-				  ref="rollbackIndexChangeSubscriberAtenea" />
-		<property name="paramGSBusiness"						
-				  ref="paramGSBusiness" />
-		<property name="cambiarAbonadosCCBusiness"				
-				  ref="cambiarAbonadosCCBusiness" />
-		<property name="utilsMessages"				
-				  ref="utilsMessages" />
 	</bean>
 </beans>

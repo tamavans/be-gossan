@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.it.avatel.atenea.RetryCreateLineAteneaBusiness;
 import es.gossan.be.core.BasicController;
+import es.gossan.kernel.app.it.avatel.atenea.IRetryCreateLineAteneaBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
@@ -21,7 +21,7 @@ public class ControllerRetryCreateSubscriberAtenea {
     private Logger logger = LoggerFactory.getLogger(ControllerRetryCreateSubscriberAtenea.class);
 
     @Autowired
-    private RetryCreateLineAteneaBusiness retryCreateLineAteneaBusiness;
+    private IRetryCreateLineAteneaBusiness retryCreateLineAteneaBusiness;
     @Autowired
     protected IUtilsMessages utilsMessages;
 

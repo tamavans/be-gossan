@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.it.avatel.atenea.ActionAteneaSubscriberBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
+import es.gossan.kernel.app.it.avatel.atenea.IActionAteneaSubscriberBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
@@ -23,7 +23,7 @@ public class ControllerActionsAtenea {
     private Logger logger = LoggerFactory.getLogger(ControllerActionsAtenea.class);
 
     @Autowired
-    private ActionAteneaSubscriberBusiness actionAteneaSubscriberBusiness;
+    private IActionAteneaSubscriberBusiness actionAteneaSubscriberBusiness;
     @Autowired
     protected IUtilsMessages utilsMessages;
 
