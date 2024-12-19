@@ -2806,4 +2806,33 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
 	</bean>
+    
+    <bean id="aeatSIIBusiness" 
+    	  class="es.gossan.kernel.app.bi.facturacion.exportar.business.AEATSIIBusiness" 
+          scope="request" 
+          init-method="init">
+          
+        <property name="paramGSBusiness"            
+	  			  ref="paramGSBusiness" />
+        <property name="facturaBIBusiness"          
+	  			  ref="facturaBIBusiness" />
+        <property name="aeatGenerarSII"             
+	  			  ref="aeatGenerarSII" />
+        <property name="siiLogManualPRBusiness"     
+	  			  ref="siiLogManualPRBusiness" />
+        <property name="empresaBIBusiness"          
+		  		  ref="empresaBIBusiness" />
+	  	<property name="utilsMessages"
+	          	  ref="utilsMessages" />
+    </bean>
+    
+     <bean id="aeatGenerarSII" 
+     	   class="es.gossan.kernel.app.bi.facturacion.exportar.business.AEATGenerarSII" 
+           scope="request">
+           
+        <constructor-arg index="0" 
+			     		 ref="facturaBIBusiness"/>
+        <constructor-arg index="1" 
+			 			 ref="facturaConceptoBIBusiness"/>
+    </bean>
 </beans>
