@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.sepa.business.IGenDebitoBusiness;
+import es.gossan.kernel.sepa.business.IGenDebitoBusiness;
 import es.gossan.common.dto.app.co.cobros.GenDebitoDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;

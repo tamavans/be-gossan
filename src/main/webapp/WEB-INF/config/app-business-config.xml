@@ -2835,4 +2835,56 @@
         <constructor-arg index="1" 
 			 			 ref="facturaConceptoBIBusiness"/>
     </bean>
+    
+    <bean id="genDebitoBusiness" 
+    	  class="es.gossan.kernel.sepa.business.GenDebitoBusiness" 
+    	  scope="request" 
+    	  init-method="init">
+    	  
+        <property name="paramGSBusiness"                    
+				  ref="paramGSBusiness" />
+        <property name="facturaBIBusiness"                  
+				  ref="facturaBIBusiness" />
+        <property name="carteraCOBusiness"                  
+				  ref="carteraCOBusiness" />
+        <property name="collectionCOBusiness"               
+				  ref="collectionCOBusiness" />
+        <property name="mailBusiness"                       
+				  ref="mailBusiness" />
+        <property name="formaPagoCOBusiness"                
+				  ref="formaPagoCOBusiness" />
+        <property name="bancosGEBusiness"                   
+				  ref="bancosGEBusiness" />
+        <property name="remesaCOBusiness"                   
+				  ref="remesaCOBusiness" />
+        <property name="referenciasRemesaCOBusiness"        
+				  ref="referenciasRemesaCOBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+    </bean>
+    
+    <bean id="genDebitoStripeBusiness" 
+    	  class="es.gossan.kernel.sepa.business.GenDebitoStripeBusiness" 
+    	  scope="request" 
+    	  init-method="init">
+    	  
+        <property name="paramGSBusiness"                    
+				  ref="paramGSBusiness" />
+        <property name="carteraCOBusiness"                  
+				  ref="carteraCOBusiness" />
+        <property name="collectionCOBusiness"               
+				  ref="collectionCOBusiness" />
+        <property name="remesaCOBusiness"                   
+				  ref="remesaCOBusiness" />
+        <property name="clienteCCBusiness"                    
+				  ref="clienteCCBusiness" />
+        <property name="mailBusiness"                        
+				  ref="mailBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="utilsMessages"
+		          ref="utilsMessages" />
+    </bean>
 </beans>
