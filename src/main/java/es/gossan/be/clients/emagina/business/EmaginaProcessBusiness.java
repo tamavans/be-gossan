@@ -18,7 +18,6 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
-import es.gossan.be.it.tvup.ITVPlusBusiness;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -53,6 +52,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.it.tvup.ITVPlusBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaProcessBusiness")

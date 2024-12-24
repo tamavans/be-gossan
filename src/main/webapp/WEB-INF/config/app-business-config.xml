@@ -2887,4 +2887,15 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
     </bean>
+    
+    <bean id="tvPlusBusiness" 
+    	  class="es.gossan.kernel.it.tvup.TVPlusBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="paramGSBusiness" 
+        		  ref="paramGSBusiness" />
+		<property name="contextApp"
+		          ref="contextApp" />
+    </bean>
 </beans>
