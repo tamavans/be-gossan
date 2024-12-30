@@ -12,11 +12,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cobros.business.IProcessDevolucionesBancariasBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
+import es.gossan.common.dto.app.co.cobros.DevolucionDTO;
+import es.gossan.kernel.app.co.cobros.business.IProcessDevolucionesBancariasBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
@@ -37,6 +38,7 @@ public class ControllerCODevoluciones {
         logger.info("Devolución SEPA [ {} ] Inicio", Thread.currentThread().getId());
         logger.info("List<GenCSBSEPADTO> size [ {} ]", (listaGenCSB != null) ? listaGenCSB.size() : 0);
 
+        List<DevolucionDTO> devoluciones = null;
         List<ErroresRecepcionCSBDTO> listadoErrores = null;
 
         try {
@@ -46,7 +48,8 @@ public class ControllerCODevoluciones {
 
             for (GenCSBSEPADTO dto : listaGenCSB) {
                 tracear(dto);
-                listadoErrores = iProcessDevolucionesBancariasBusiness.loadFromFile(dto);
+                devoluciones = iProcessDevolucionesBancariasBusiness.leerDevoucionesDesdeArchivo(dto);
+                listadoErrores = iProcessDevolucionesBancariasBusiness.validarDevoluciones(devoluciones, dto);
             }
 
         } catch (Exception e) {
@@ -58,7 +61,6 @@ public class ControllerCODevoluciones {
         logger.info("Devolución SEPA [ {} ] Fin", Thread.currentThread().getId());
 
         return listadoErrores;
-
     }
 
     private void tracear(GenCSBSEPADTO dto) {

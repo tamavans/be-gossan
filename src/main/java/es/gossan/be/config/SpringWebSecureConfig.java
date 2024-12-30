@@ -1755,6 +1755,14 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerCODevoluciones
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.CO.CONTROLLER_CO_DEVOLUCIONES + "/devolver"))
+                        .hasAuthority(GosPermisosEnum.GESTION_PARAMETROS.name())
+
+                )
+
                 // ControllerCOMotivosDev
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.GET, BEURI.API + BEURI.CO.CONTROLLER_CO_MOTIVOSDEV + "/**"))

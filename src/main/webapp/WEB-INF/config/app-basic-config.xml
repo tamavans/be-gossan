@@ -21,6 +21,6 @@
 	</bean>
 
 	<bean id="componenteDevoluciones"
-	      class="es.gossan.be.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
+	      class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
 	      scope="prototype" />
 </beans>
