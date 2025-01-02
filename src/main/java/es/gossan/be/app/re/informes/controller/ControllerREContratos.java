@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.re.informes.business.IContratoREBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.re.informes.ContratoREDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.re.informes.business.IContratoREBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController

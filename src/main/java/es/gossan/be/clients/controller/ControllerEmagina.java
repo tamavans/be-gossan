@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.be.app.co.cobros.business.IRedSysBusiness;
+import es.gossan.kernel.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaFinesDeSemanaBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaImpagadoBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaMigracionGDBusiness;

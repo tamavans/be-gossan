@@ -2900,142 +2900,202 @@
     </bean>
     
     <bean id="mqDevolucionDecorator"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.MqDevolucionDecorator" 
-              scope="request"
-              init-method="init"
-              parent="devolucionAbstractDecorator">
-              
-            <property name="messageMQBusiness" 
-            		  ref="messageMQBusiness"/>
-	        <property name="objectMapper"               
-					  ref="objectMapper"/>
-        </bean>
+          class="es.gossan.kernel.app.co.cobros.devoluciones.business.MqDevolucionDecorator" 
+          scope="request"
+          init-method="init"
+          parent="devolucionAbstractDecorator">
+           
+         <property name="messageMQBusiness" 
+         		   ref="messageMQBusiness"/>
+	     <property name="objectMapper"               
+			  	   ref="objectMapper"/>
+     </bean>
+     
+     <bean id="devolucionAbstractDecorator"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractDecorator" 
+           scope="request">
+           
+         <property name="paramGSBusiness"   
+		  		   ref="paramGSBusiness"/>
+         <property name="facturaBIBusiness" 
+		  		   ref="facturaBIBusiness"/>
+         <property name="clienteCCBusiness" 
+		  		   ref="clienteCCBusiness"/>
+      </bean>
+     
+     <bean id="incidenciaDevolucionDecorator"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.IncidenciaDevolucionDecorator" 
+           scope="request"
+           init-method="init"
+           parent="devolucionAbstractDecorator">
+           
+         <property name="introCarteraCOBusiness"     
+		  		   ref="introCarteraCOBusiness"/>
+         <property name="incidenciasPasosSPBusiness" 
+		  		   ref="incidenciasPasosSPBusiness"/>
+     </bean>
+     
+     <bean id="facturaInmediataDevolucionDecorator"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.FacturaInmediataDevolucionDecorator" 
+           scope="request"
+           init-method="init"
+           parent="devolucionAbstractDecorator">
+           
+         <property name="sshBusiness"              
+		  		   ref="sshBusiness"/>
+         <property name="datosGeneralesCOBusiness" 
+		  		   ref="datosGeneralesCOBusiness"/>
+         <property name="formaPagoCOBusiness"      
+		  		   ref="formaPagoCOBusiness"/>
+         <property name="clientesBIBusiness"       
+		  		   ref="clientesBIBusiness"/>
+		 <property name="utilsMessages"
+          		   ref="utilsMessages" />
+     </bean>
+     
+     <bean id="cargosExtrasDevolucionDecorator"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargosExtrasDevolucionDecorator"
+           scope="request"
+           init-method="init"
+           parent="devolucionAbstractDecorator">
+           
+         <property name="periodosBIBusiness" 
+		  		   ref="periodosBIBusiness"/>
+         <property name="cargosBIBusiness"   
+		  		   ref="cargosBIBusiness"/>
+		 <property name="utilsMessages"
+          		   ref="utilsMessages" />
+     </bean>
+     
+     <bean id="cargoDirectoDevolucionDecorator"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargoDirectoDevolucionDecorator"
+           scope="request"
+           init-method="init"
+           parent="devolucionAbstractDecorator">
+           
+         <property name="carteraCOBusiness"      
+		  		   ref="carteraCOBusiness"/>
+         <property name="introCarteraCOBusiness" 
+		  		   ref="introCarteraCOBusiness"/>
+		 <property name="utilsMessages"
+          		   ref="utilsMessages" />
+     </bean>
+     
+     <bean id="fixDescriptionsDevolucion"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.FixDescriptionsDevolucion" 
+           scope="request" >
+           
+         <property name="introCarteraCOBusiness" 
+         		   ref="introCarteraCOBusiness"/>
+		 <property name="utilsMessages"
+		           ref="utilsMessages" />
+     </bean>
+     
+     <bean id="componenteDevoluciones"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
+           scope="request" />
+     
+     <bean id="devolucion"
+           class="es.gossan.kernel.app.co.cobros.devoluciones.business.Devolucion" 
+           scope="request" >
+           
+         <property name="introCarteraCOBusiness" 
+		  		   ref="introCarteraCOBusiness"/>
+         <property name="collectionCOBusiness"   
+		  		   ref="collectionCOBusiness"/>
+         <property name="carteraCOBusiness"      
+		  		   ref="carteraCOBusiness"/>
+		 <property name="utilsMessages"
+          		   ref="utilsMessages" />
+     </bean>
+     
+     <bean id="lecturaDevolucionesFactoryMethod" 
+     	   class="es.gossan.kernel.app.co.cobros.devoluciones.business.LecturaDevolucionesFactoryMethodImpl" 
+           scope="request" >
+           
+         <property name="formaPagoCOBusiness" 
+		  		   ref="formaPagoCOBusiness"/>
+		 <property name="utilsMessages"
+          		   ref="utilsMessages" />
+     </bean>
+     
+     <bean id="devolucionesBancariasBusiness" 
+     	   class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionesBancariasBusiness"
+           scope="request">
+           
+         <property name="componenteDevoluciones"                          
+         		   ref="componenteDevoluciones" />
+     </bean>
         
-        <bean id="devolucionAbstractDecorator"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractDecorator" 
-              scope="request">
-              
-            <property name="paramGSBusiness"   
-					  ref="paramGSBusiness"/>
-            <property name="facturaBIBusiness" 
-					  ref="facturaBIBusiness"/>
-            <property name="clienteCCBusiness" 
-					  ref="clienteCCBusiness"/>
-         </bean>
+	<bean id="processDevolucionesBancariasBusiness" 
+      	  class="es.gossan.kernel.app.co.cobros.business.ProcessDevolucionesBancariasBusiness"
+          scope="request">
+            
+          <property name="lecturaDevolucionesFactoryMethod"                    
+			  		ref="lecturaDevolucionesFactoryMethod" />
+          <property name="devolucionesBancariasBusiness"                  
+			  		ref="devolucionesBancariasBusiness" />
+		  <property name="utilsMessages"
+			        ref="utilsMessages" />
+	</bean>
+	
+	<bean id="redSysBusiness" 
+    	  class="es.gossan.kernel.app.co.cobros.business.RedSysBusiness" 
+    	  scope="request">
         
-        <bean id="incidenciaDevolucionDecorator"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.IncidenciaDevolucionDecorator" 
-              scope="request"
-              init-method="init"
-              parent="devolucionAbstractDecorator">
-              
-            <property name="introCarteraCOBusiness"     
-					  ref="introCarteraCOBusiness"/>
-            <property name="incidenciasPasosSPBusiness" 
-					  ref="incidenciasPasosSPBusiness"/>
-        </bean>
+        <property name="payLogCOBusiness"          
+        		  ref="payLogCOBusiness"/>
+       	<property name="paramGSBusiness"          
+        		  ref="paramGSBusiness"/>
+       	<property name="carteraCOBusiness"          
+        		  ref="carteraCOBusiness"/>
+       	<property name="collectionCOBusiness"          
+        		  ref="collectionCOBusiness"/>
+       	<property name="facturaBIBusiness"          
+        		  ref="facturaBIBusiness"/>
+       	<property name="utilsMessages"          
+        		  ref="utilsMessages"/>
+       	<property name="clienteCCBusiness"          
+        		  ref="clienteCCBusiness"/>
+       	<property name="formaPagoCOBusiness"          
+        		  ref="formaPagoCOBusiness"/>
+    </bean>
+    
+    <bean id="cobrosCOBusiness" 
+    	  class="es.gossan.kernel.app.co.cobros.business.CobrosCOBusiness" 
+    	  scope="request">
         
-        <bean id="facturaInmediataDevolucionDecorator"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.FacturaInmediataDevolucionDecorator" 
-              scope="request"
-              init-method="init"
-              parent="devolucionAbstractDecorator">
-              
-            <property name="sshBusiness"              
-					  ref="sshBusiness"/>
-            <property name="datosGeneralesCOBusiness" 
-					  ref="datosGeneralesCOBusiness"/>
-            <property name="formaPagoCOBusiness"      
-					  ref="formaPagoCOBusiness"/>
-            <property name="clientesBIBusiness"       
-					  ref="clientesBIBusiness"/>
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
-        
-        <bean id="cargosExtrasDevolucionDecorator"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargosExtrasDevolucionDecorator"
-              scope="request"
-              init-method="init"
-              parent="devolucionAbstractDecorator">
-              
-            <property name="periodosBIBusiness" 
-					  ref="periodosBIBusiness"/>
-            <property name="cargosBIBusiness"   
-					  ref="cargosBIBusiness"/>
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
-        
-        <bean id="cargoDirectoDevolucionDecorator"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.CargoDirectoDevolucionDecorator"
-              scope="request"
-              init-method="init"
-              parent="devolucionAbstractDecorator">
-              
-            <property name="carteraCOBusiness"      
-					  ref="carteraCOBusiness"/>
-            <property name="introCarteraCOBusiness" 
-					  ref="introCarteraCOBusiness"/>
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
-        
-        <bean id="fixDescriptionsDevolucion"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.FixDescriptionsDevolucion" 
-              scope="request" >
-              
-            <property name="introCarteraCOBusiness" 
-            		  ref="introCarteraCOBusiness"/>
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
-        
-        <bean id="componenteDevoluciones"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
-              scope="request" />
-        
-        <bean id="devolucion"
-              class="es.gossan.kernel.app.co.cobros.devoluciones.business.Devolucion" 
-              scope="request" >
-              
-            <property name="introCarteraCOBusiness" 
-					  ref="introCarteraCOBusiness"/>
-            <property name="collectionCOBusiness"   
-					  ref="collectionCOBusiness"/>
-            <property name="carteraCOBusiness"      
-					  ref="carteraCOBusiness"/>
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
-        
-        <bean id="lecturaDevolucionesFactoryMethod" 
-        	  class="es.gossan.kernel.app.co.cobros.devoluciones.business.LecturaDevolucionesFactoryMethodImpl" 
-              scope="request" >
-              
-            <property name="formaPagoCOBusiness" 
-					  ref="formaPagoCOBusiness"/>
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
-        
-        <bean id="devolucionesBancariasBusiness" 
-        	  class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionesBancariasBusiness"
-              scope="request">
-              
-            <property name="componenteDevoluciones"                          
-            		  ref="componenteDevoluciones" />
-        </bean>
-        
-        <bean id="processDevolucionesBancariasBusiness" 
-        	  class="es.gossan.kernel.app.co.cobros.business.ProcessDevolucionesBancariasBusiness"
-              scope="request">
-              
-            <property name="lecturaDevolucionesFactoryMethod"                    
-					  ref="lecturaDevolucionesFactoryMethod" />
-            <property name="devolucionesBancariasBusiness"                  
-					  ref="devolucionesBancariasBusiness" />
-			<property name="utilsMessages"
-			          ref="utilsMessages" />
-        </bean>
+        <property name="utilsMessages"          
+        		  ref="utilsMessages"/>
+       	<property name="formaPagoCOBusiness"          
+        		  ref="formaPagoCOBusiness"/>
+       	<property name="carteraCOBusiness"          
+        		  ref="carteraCOBusiness"/>
+       	<property name="redSysBusiness"          
+        		  ref="redSysBusiness"/>
+       	<property name="collectionCOBusiness"          
+        		  ref="collectionCOBusiness"/>
+       	<property name="mailBusiness"          
+        		  ref="mailBusiness"/>
+    </bean>
+    
+    <bean id="contratoREBusiness"
+          class="es.gossan.kernel.app.re.informes.business.ContratoREBusiness" 
+          scope="request">
+           
+        <property name="contextApp"     		
+				  ref="contextApp" />
+        <property name="paramGSBusiness"     	
+				  ref="paramGSBusiness" />
+        <property name="clienteCCBusiness"     	
+				  ref="clienteCCBusiness" />
+        <property name="reportingBusiness"     	
+				  ref="reportingBusiness" />
+        <property name="gestionDocumentalCCBusiness"     	
+				  ref="gestionDocumentalCCBusiness" />
+        <property name="mailBusiness"     	
+				  ref="mailBusiness" />
+        <property name="utilsMessages"  	
+				  ref="utilsMessages"/>
+    </bean>
 </beans>

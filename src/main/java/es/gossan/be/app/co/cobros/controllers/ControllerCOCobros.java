@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.co.cobros.business.CobrosCOBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.CobroCODTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.co.cobros.business.ICobrosCOBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 
@@ -24,7 +24,7 @@ public class ControllerCOCobros {
     private static final Logger logger = LoggerFactory.getLogger(ControllerCOCobros.class);
 
     @Autowired
-    CobrosCOBusiness cobrosCOBusiness;
+    ICobrosCOBusiness cobrosCOBusiness;
     @Autowired
     protected IUtilsMessages utilsMessages;
 
