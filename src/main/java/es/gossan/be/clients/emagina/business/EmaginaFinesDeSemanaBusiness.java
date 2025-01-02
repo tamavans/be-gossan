@@ -29,7 +29,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.be.app.mk.business.IServicioProvisionMKBusiness;
+import es.gossan.kernel.app.mk.business.IServicioProvisionMKBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;

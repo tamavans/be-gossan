@@ -19,7 +19,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.kernel.app.ge.query.mapper.QueryGEMapper;
-import es.gossan.be.app.mk.mapper.ServicioProvisionMKMapper;
+import es.gossan.kernel.app.mk.mapper.ServicioProvisionMKMapper;
 import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
 import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;

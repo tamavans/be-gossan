@@ -3108,4 +3108,9 @@
           class="es.gossan.kernel.clients.parlem.business.ParlemPimServiciosPRBusiness" 
           scope="request">
     </bean>
+    
+    <bean id="servicioProvisionMKBusiness"
+          class="es.gossan.kernel.app.mk.business.ServicioProvisionMKBusiness" 
+          scope="request">
+    </bean>
 </beans>
