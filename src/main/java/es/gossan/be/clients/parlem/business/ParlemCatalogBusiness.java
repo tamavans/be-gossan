@@ -16,9 +16,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.be.clients.parlem.dto.catalog.CatalogDTO;
 import es.gossan.be.clients.parlem.dto.controller.CatalogConfigResponseDTO;
+import es.gossan.kernel.clients.parlem.business.IParlemCatalogPRBusiness;
+import es.gossan.kernel.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;

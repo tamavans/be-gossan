@@ -267,8 +267,8 @@
         <typeAlias type="es.gossan.common.dto.mq.QueueMQDTO"		alias="QueueMQDTO" />
         
         <!-- CLIENTES -->
-        <typeAlias type="es.gossan.be.clients.parlem.dto.ParlemPimServiciosPRDTO"							alias="ParlemPimServiciosPRDTO" />
-        <typeAlias type="es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO"								alias="ParlemCatalogPRDTO" />
+        <typeAlias type="es.gossan.kernel.clients.parlem.dto.ParlemPimServiciosPRDTO"							alias="ParlemPimServiciosPRDTO" />
+        <typeAlias type="es.gossan.kernel.clients.parlem.dto.ParlemCatalogPRDTO"								alias="ParlemCatalogPRDTO" />
                 
     </typeAliases>
 

@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.be.clients.parlem.dto.crm.Address;
 import es.gossan.be.clients.parlem.dto.crm.Contract;
 import es.gossan.be.clients.parlem.dto.crm.ContractProduct;
@@ -56,6 +55,8 @@ import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.ge.direccion.business.ILocalidadGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IPaisGEBusiness;
 import es.gossan.kernel.app.ge.direccion.business.IProvinciaGEBusiness;
+import es.gossan.kernel.clients.parlem.business.IParlemCatalogPRBusiness;
+import es.gossan.kernel.clients.parlem.dto.ParlemCatalogPRDTO;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;

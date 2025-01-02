@@ -3098,4 +3098,14 @@
         <property name="utilsMessages"  	
 				  ref="utilsMessages"/>
     </bean>
+    
+    <bean id="parlemCatalogPRBusiness"
+          class="es.gossan.kernel.clients.parlem.business.ParlemCatalogPRBusiness" 
+          scope="request">
+    </bean>
+    
+    <bean id="parlemPimServiciosPRBusiness"
+          class="es.gossan.kernel.clients.parlem.business.ParlemPimServiciosPRBusiness" 
+          scope="request">
+    </bean>
 </beans>
