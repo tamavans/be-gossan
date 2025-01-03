@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.pr.business.IServicioPTVZapiPRBusiness;
-import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
+import es.gossan.kernel.app.pr.business.IServicioPTVZapiPRBusiness;
+import es.gossan.kernel.app.pr.mapper.ServicioPTVZapiPRMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.pr.ServicioPTVZapiPRDTO;

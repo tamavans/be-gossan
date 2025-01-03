@@ -17,13 +17,13 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
-import es.gossan.be.app.cc.log.mapper.LogNotificacionCCMapper;
+import es.gossan.kernel.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.kernel.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.kernel.app.mk.mapper.ServicioProvisionMKMapper;
-import es.gossan.be.app.pr.mapper.IPDLogPRMapper;
-import es.gossan.be.app.pr.mapper.ServicioFinetworkPRMapper;
-import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
-import es.gossan.be.app.pr.mapper.ServicioPTVZapiPRMapper;
+import es.gossan.kernel.app.pr.mapper.IPDLogPRMapper;
+import es.gossan.kernel.app.pr.mapper.ServicioFinetworkPRMapper;
+import es.gossan.kernel.app.pr.mapper.ServicioOpencablePRMapper;
+import es.gossan.kernel.app.pr.mapper.ServicioPTVZapiPRMapper;
 import es.gossan.kernel.clients.parlem.mapper.ParlemCatalogPRMapper;
 import es.gossan.kernel.clients.parlem.mapper.ParlemPimServiciosPRMapper;
 import es.gossan.kernel.mq.mapper.MessageMQMapper;

@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.pr.business.IServicioOpencablePRBusiness;
-import es.gossan.be.app.pr.mapper.ServicioOpencablePRMapper;
+import es.gossan.kernel.app.pr.business.IServicioOpencablePRBusiness;
+import es.gossan.kernel.app.pr.mapper.ServicioOpencablePRMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.pr.ServicioOpencablePRDTO;

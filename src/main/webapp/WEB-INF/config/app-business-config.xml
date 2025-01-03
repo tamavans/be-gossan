@@ -3113,4 +3113,35 @@
           class="es.gossan.kernel.app.mk.business.ServicioProvisionMKBusiness" 
           scope="request">
     </bean>
+    
+    <bean id="logNotificacionCCBusiness"
+          class="es.gossan.kernel.app.cc.log.business.LogNotificacionCCBusiness" 
+          scope="request">
+          
+        <property name="contextApp"     		
+				  ref="contextApp" />
+    </bean>
+    
+    <bean id="servicioPTVZapiPRBusiness"
+          class="es.gossan.kernel.app.pr.business.ServicioPTVZapiPRBusiness" 
+          scope="request">
+          
+        <property name="utilsMessages"  	
+				  ref="utilsMessages"/>
+    </bean>
+    
+    <bean id="servicioOpencablePRBusiness"
+          class="es.gossan.kernel.app.pr.business.ServicioOpencablePRBusiness" 
+          scope="request">
+    </bean>
+    
+    <bean id="servicioFinetworkPRBusiness"
+          class="es.gossan.kernel.app.pr.business.ServicioFinetworkPRBusiness" 
+          scope="request">
+    </bean>
+    
+    <bean id="ipdLogPRBusiness"
+          class="es.gossan.kernel.app.pr.business.IPDLogPRBusiness" 
+          scope="request">
+    </bean>
 </beans>
