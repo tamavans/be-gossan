@@ -3144,4 +3144,13 @@
           class="es.gossan.kernel.app.pr.business.IPDLogPRBusiness" 
           scope="request">
     </bean>
+    
+    <bean id="versionesBusiness" 
+    	  class="es.gossan.kernel.versiones.business.VersionesBusiness" 
+          scope="request" 
+          init-method="init"> 
+          
+        <property name="dao" 
+        		  ref="versionesDAO" />
+    </bean>
 </beans>

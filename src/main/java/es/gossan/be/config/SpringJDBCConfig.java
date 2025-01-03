@@ -15,18 +15,6 @@ import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
-import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
-import es.gossan.kernel.app.cc.log.mapper.LogNotificacionCCMapper;
-import es.gossan.kernel.app.ge.query.mapper.QueryGEMapper;
-import es.gossan.kernel.app.mk.mapper.ServicioProvisionMKMapper;
-import es.gossan.kernel.app.pr.mapper.IPDLogPRMapper;
-import es.gossan.kernel.app.pr.mapper.ServicioFinetworkPRMapper;
-import es.gossan.kernel.app.pr.mapper.ServicioOpencablePRMapper;
-import es.gossan.kernel.app.pr.mapper.ServicioPTVZapiPRMapper;
-import es.gossan.kernel.clients.parlem.mapper.ParlemCatalogPRMapper;
-import es.gossan.kernel.clients.parlem.mapper.ParlemPimServiciosPRMapper;
-import es.gossan.kernel.mq.mapper.MessageMQMapper;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.app.bi.facturacion.mapper.AbonadosBIMapper;
@@ -40,6 +28,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.DatosGeneralesBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.EmpresaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.FacturaAbonadoBIMapper;
+import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.FacturaConceptoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ImpuestoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieBIMapper;
@@ -82,8 +71,10 @@ import es.gossan.kernel.app.cc.clientes.mapper.ClienteBloqueoCCMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.ClienteFacturasCCMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.DireccionClienteCCMapper;
+import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.kernel.app.cc.clientes.mapper.TipoIdentificadorCCMapper;
 import es.gossan.kernel.app.cc.log.mapper.LogCCMapper;
+import es.gossan.kernel.app.cc.log.mapper.LogNotificacionCCMapper;
 import es.gossan.kernel.app.cl.mapper.AccionAsignacionesCLMapper;
 import es.gossan.kernel.app.cl.mapper.AccionCLMapper;
 import es.gossan.kernel.app.cl.mapper.AsistenteAsignacionesCLMapper;
@@ -126,6 +117,7 @@ import es.gossan.kernel.app.ge.direccion.mapper.TipoCalleCCMapper;
 import es.gossan.kernel.app.ge.direccion.mapper.TipoDireccionCCMapper;
 import es.gossan.kernel.app.ge.query.mapper.ActionsGEMapper;
 import es.gossan.kernel.app.ge.query.mapper.QueryActionsGEMapper;
+import es.gossan.kernel.app.ge.query.mapper.QueryGEMapper;
 import es.gossan.kernel.app.ge.query.mapper.QueryProcessGEMapper;
 import es.gossan.kernel.app.ge.query.mapper.TipoQueryGEMapper;
 import es.gossan.kernel.app.it.seafile.mapper.ServicioSeafileMapper;
@@ -146,6 +138,7 @@ import es.gossan.kernel.app.mk.mapper.PaquetesMKMapper;
 import es.gossan.kernel.app.mk.mapper.PlanComisionesMKMapper;
 import es.gossan.kernel.app.mk.mapper.RangoComisionesMKMapper;
 import es.gossan.kernel.app.mk.mapper.RegCuadranteDescuentoMKMapper;
+import es.gossan.kernel.app.mk.mapper.ServicioProvisionMKMapper;
 import es.gossan.kernel.app.mk.mapper.ServiciosMKMapper;
 import es.gossan.kernel.app.pr.mapper.AccionesProgramadasPRMapper;
 import es.gossan.kernel.app.pr.mapper.CalixPRMapper;
@@ -153,17 +146,21 @@ import es.gossan.kernel.app.pr.mapper.ConceptosAteneaPRMapper;
 import es.gossan.kernel.app.pr.mapper.EjecucionesPRMapper;
 import es.gossan.kernel.app.pr.mapper.FelixPRMapper;
 import es.gossan.kernel.app.pr.mapper.FelixTemplatePRMapper;
+import es.gossan.kernel.app.pr.mapper.IPDLogPRMapper;
 import es.gossan.kernel.app.pr.mapper.IPTVPRMapper;
 import es.gossan.kernel.app.pr.mapper.Libro340PRMapper;
 import es.gossan.kernel.app.pr.mapper.MikrokitConnPRMapper;
 import es.gossan.kernel.app.pr.mapper.ProvisionPRMapper;
 import es.gossan.kernel.app.pr.mapper.SIILogManualPRMapper;
+import es.gossan.kernel.app.pr.mapper.ServicioFinetworkPRMapper;
 import es.gossan.kernel.app.pr.mapper.ServicioGolixPRMapper;
 import es.gossan.kernel.app.pr.mapper.ServicioMasMovilPRMapper;
 import es.gossan.kernel.app.pr.mapper.ServicioMasmovilExternalClientPRMapper;
+import es.gossan.kernel.app.pr.mapper.ServicioOpencablePRMapper;
 import es.gossan.kernel.app.pr.mapper.ServicioPTVFijoPRMapper;
 import es.gossan.kernel.app.pr.mapper.ServicioPTVFtthPRMapper;
 import es.gossan.kernel.app.pr.mapper.ServicioPTVMovilPRMapper;
+import es.gossan.kernel.app.pr.mapper.ServicioPTVZapiPRMapper;
 import es.gossan.kernel.app.pr.mapper.ServiciosAteneaPRMapper;
 import es.gossan.kernel.app.pr.mapper.SistemasProvisionPRMapper;
 import es.gossan.kernel.app.ra.alarmas.mapper.AlarmasRAMapper;
@@ -216,10 +213,14 @@ import es.gossan.kernel.app.sp.incidencias.mapper.PlantillaSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.ResultadoFinalSPMapper;
 import es.gossan.kernel.app.sp.incidencias.mapper.SubIncidenciaSPMapper;
 import es.gossan.kernel.app.sp.pda.mapper.GeoPositionPDASPMapper;
+import es.gossan.kernel.clients.parlem.mapper.ParlemCatalogPRMapper;
+import es.gossan.kernel.clients.parlem.mapper.ParlemPimServiciosPRMapper;
 import es.gossan.kernel.mq.mapper.ListenerMQMapper;
+import es.gossan.kernel.mq.mapper.MessageMQMapper;
 import es.gossan.kernel.mq.mapper.QueueMQMapper;
 import es.gossan.kernel.system.lucene.mapper.IndexClienteCCMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
+import es.gossan.kernel.versiones.mapper.VersionesMapper;
 
 @Configuration
 @ImportResource(value = "config/app-db-config.xml", reader = GossanXmlBeanDefinitionReader.class)
@@ -1499,6 +1500,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public ServicioProvisionMKMapper createServiciosProvisionMKDAO() {
         return getMapper(ServicioProvisionMKMapper.class);
+    }
+
+    @Bean(name = "versionesDAO")
+    @RequestScope
+    public VersionesMapper createVersionesDAO() {
+        return getMapper(VersionesMapper.class);
     }
 
     // ================================
