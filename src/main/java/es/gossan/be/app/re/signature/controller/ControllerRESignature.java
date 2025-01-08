@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.it.lleidaNet.business.LleidaNetBusiness;
-import es.gossan.be.app.it.lleidaNet.dto.NotificationDTO;
 import es.gossan.be.app.it.vidsigne.business.VIDsignerBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.it.lleidaNet.ConfigDTO;
 import es.gossan.common.dto.core.ItemDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.it.lleidaNet.business.IlleidaNetBusiness;
+import es.gossan.kernel.app.it.lleidaNet.dto.NotificationDTO;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
@@ -31,7 +31,7 @@ public class ControllerRESignature {
     private static final Logger logger = LoggerFactory.getLogger(ControllerRESignature.class);
 
     @Autowired
-    private LleidaNetBusiness lleidaNetBusiness;
+    private IlleidaNetBusiness lleidaNetBusiness;
     @Autowired
     private VIDsignerBusiness vIDsignerBusiness;
     @Autowired

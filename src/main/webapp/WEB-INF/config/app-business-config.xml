@@ -3153,4 +3153,35 @@
         <property name="dao" 
         		  ref="versionesDAO" />
     </bean>
+    
+    <bean id="lleidaNetConnectionFactory" 
+    	  class="es.gossan.kernel.config.factories.LleidaNetConnectionFactory"
+    	  scope="request" >
+        <property name="contextApp" 	 
+				  ref="contextApp" />
+    </bean>
+    
+    <bean id="lleidaNetConnector" 
+    	  class="es.gossan.kernel.app.it.lleidaNet.connector.LleidaNetConnector" 
+    	  factory-bean="lleidaNetConnectionFactory" 
+    	  factory-method="lleidaNetConnector" 
+          scope="request" />
+    
+    <bean id="lleidaNetBusiness"
+          class="es.gossan.kernel.app.it.lleidaNet.business.LleidaNetBusiness" 
+          scope="request">
+           
+        <property name="lleidaNetConnector"     		
+				  ref="lleidaNetConnector" />
+        <property name="gestionDocumentalCCBusiness"     	
+				  ref="gestionDocumentalCCBusiness" />
+        <property name="clienteCCBusiness"     	
+				  ref="clienteCCBusiness" />
+        <property name="paramGSBusiness"     	
+				  ref="paramGSBusiness" />
+        <property name="messageMQBusiness"     	
+				  ref="messageMQBusiness" />
+        <property name="utilsMessages"  	
+				  ref="utilsMessages"/>
+    </bean>
 </beans>
