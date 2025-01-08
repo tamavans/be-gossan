@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.be.app.it.vidsigne.business.VIDsignerBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
 import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
 import es.gossan.kernel.app.it.lleidaNet.business.IlleidaNetBusiness;
 import es.gossan.kernel.app.it.lleidaNet.dto.NotificationDTO;
+import es.gossan.kernel.app.it.vidsigner.business.IVIDsignerBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
@@ -32,7 +32,7 @@ public class ControllerPushSignContract {
     @Autowired
     private IlleidaNetBusiness lleidaNetBusiness;
     @Autowired
-    private VIDsignerBusiness vIDsignerBusiness;
+    private IVIDsignerBusiness vIDsignerBusiness;
     @Autowired
     private IUtilsMessages utilsMessages;
 

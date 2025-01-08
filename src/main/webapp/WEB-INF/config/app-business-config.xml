@@ -3157,6 +3157,7 @@
     <bean id="lleidaNetConnectionFactory" 
     	  class="es.gossan.kernel.config.factories.LleidaNetConnectionFactory"
     	  scope="request" >
+    	  
         <property name="contextApp" 	 
 				  ref="contextApp" />
     </bean>
@@ -3183,5 +3184,47 @@
 				  ref="messageMQBusiness" />
         <property name="utilsMessages"  	
 				  ref="utilsMessages"/>
+    </bean>
+    
+    <bean id="cachePool" 
+    	  class="es.gossan.kernel.core.utils.CachePool"
+    	  scope="request" >
+    
+        <property name="contextApp" 
+        		  ref="contextApp"/>
+    </bean>
+    
+    <bean id="vidSignerConnectionFactory" 
+    	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
+    	  scope="request" >
+    
+        <property name="cachePool" 
+        		  ref="cachePool"/>
+    </bean>
+    
+    <bean id="vidSignerConnector" 
+    	  class="es.gossan.kernel.app.it.vidsigner.connector.VIDsignerConnector" 
+    	  factory-bean="vidSignerConnectionFactory" 
+    	  factory-method="vIDsignerConnector" 
+          scope="request" />
+    
+    <bean id="vidSignerBusiness"
+          class="es.gossan.kernel.app.it.vidsigner.business.VIDsignerBusiness" 
+          scope="request">
+           
+        <property name="vIDsignerConnector"     		
+				  ref="vIDsignerConnector" />
+        <property name="gestionDocumentalCCBusiness"     	
+				  ref="gestionDocumentalCCBusiness" />
+        <property name="paramGSBusiness"     	
+				  ref="paramGSBusiness" />
+        <property name="clienteCCBusiness"     	
+				  ref="clienteCCBusiness" />
+        <property name="utilsMessages"     	
+				  ref="utilsMessages" />
+        <property name="numSerieBIBusiness"     	
+				  ref="numSerieBIBusiness" />
+        <property name="empresaBIBusiness"  	
+				  ref="empresaBIBusiness"/>
     </bean>
 </beans>
