@@ -68,6 +68,9 @@
 		          ref="logCCDAO" />
 	</bean>
 
+	<bean id="cacheGSParamFactory"
+	      class="es.gossan.kernel.config.factories.CacheGSParamFactory"/>
+
 	<bean id="cacheGSParamService"
 	      factory-bean="cacheGSParamFactory"
 	      factory-method="instanceCacheOfSession"
@@ -3190,17 +3193,25 @@
     	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
     	  scope="request" >
     
-        <property name="contextApp"
-		          ref="contextApp" />
+        <property name="contextApp" 
+        		  ref="contextApp"/>
     </bean>
     
-    <bean id="vidSignerConnector" 
+    <bean id="vIDsignerConnectionFactory" 
+    	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
+    	  scope="request" >
+    
+        <property name="cachePool" 
+        		  ref="cachePool"/>
+    </bean>
+    
+    <bean id="vIDsignerConnector" 
     	  class="es.gossan.kernel.app.it.vidsigner.connector.VIDsignerConnector" 
-    	  factory-bean="vidSignerConnectionFactory" 
+    	  factory-bean="vIDsignerConnectionFactory" 
     	  factory-method="vIDsignerConnector" 
           scope="request" />
     
-    <bean id="vidSignerBusiness"
+    <bean id="vIDsignerBusiness"
           class="es.gossan.kernel.app.it.vidsigner.business.VIDsignerBusiness" 
           scope="request">
            

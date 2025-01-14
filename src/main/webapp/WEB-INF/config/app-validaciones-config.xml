@@ -49,7 +49,7 @@
         <property name="factoriesAbonado">
             <map>
                 <entry key="OnlyCable">
-                    <ref bean="asignarValoresrAbonadoOnly" />
+                    <ref bean="asignarValoresAbonadoOnly" />
                 </entry>
             </map>
         </property>
@@ -95,7 +95,7 @@
     <!-- estrategias abonados -->
     
     <bean lazy-init="true" 
-    	  id="asignarValoresrAbonadoOnly" 
+    	  id="asignarValoresAbonadoOnly" 
           class="es.gossan.kernel.app.st.personalizacion.asignar.valores.abonado.AsignarValoresAbonadoOnly"
           scope="request" >
           
