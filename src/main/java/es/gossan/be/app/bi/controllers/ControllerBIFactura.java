@@ -20,8 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.SystemConfig;
@@ -40,6 +38,8 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
@@ -481,7 +481,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/imprime-factura-electronica/{id}", produces = MediaType.APPLICATION_XML_VALUE)
     public byte[] imprimeFacturaElectronica(@PathVariable Long id) {
         try {
-            return getBusiness().imprimeElectronica(new FacturaBIDTO(id));
+            return getBusiness().imprimeElectronica(getBusiness().findById(new FacturaBIDTO(id)));
         } catch (Exception e) {
             managerException(e);
 
