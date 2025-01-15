@@ -8,19 +8,20 @@
     <bean id="objectMapper" 
     	  factory-bean="gossanObjectMapperConfigFactory" 
     	  factory-method="create" />
-    
-    <bean id="gossanMQConnectionFactory" 
-    	  class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
-    	  scope="request" />
-    	  
+
+	<bean id="gossanMQConnectionFactory" 
+	      class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
+	      scope="request" />
+
     <bean id="gossanMQConnector" 
     	  factory-bean="gossanMQConnectionFactory" 
     	  factory-method="gossanMQConnector" 
     	  scope="request" />
-    	  
-   	<bean id="gossanIntranetConnectionFactory" 
-   		  class="es.gossan.kernel.config.factories.GossanIntranetConnectionFactory"/>
-   		  
+
+	<bean id="gossanIntranetConnectionFactory" 
+	      class="es.gossan.kernel.config.factories.GossanIntranetConnectionFactory"
+	      scope="request"/>
+
     <bean id="gossanIntranetConnector" 
     	  factory-bean="gossanIntranetConnectionFactory" 
     	  factory-method="gossanIntranetConnector" 
@@ -66,10 +67,13 @@
 	
 		<property name="dao"
 		          ref="logCCDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
 	</bean>
 
 	<bean id="cacheGSParamFactory"
-	      class="es.gossan.kernel.config.factories.CacheGSParamFactory"/>
+	      class="es.gossan.kernel.config.factories.CacheGSParamFactory"
+	      scope="request"/>
 
 	<bean id="cacheGSParamService"
 	      factory-bean="cacheGSParamFactory"
@@ -389,18 +393,20 @@
             <property name="dao" 
             		  ref="bkInformesREDAO" />
     </bean>
-    
-    <bean id="informesREBusiness" 
-    	  class="es.gossan.kernel.app.re.informes.business.InformesREBusiness" 
-          scope="request" 
-          init-method="init">
-          
-            <property name="dao" 
-            		  ref="informesREDAO" />
-            <property name="bkInformesREBusiness" 
-            		  ref="bkInformesREBusiness" />
-    </bean>
-    
+
+	<bean id="informesREBusiness" 
+	      class="es.gossan.kernel.app.re.informes.business.InformesREBusiness" 
+	      scope="request" 
+	      init-method="init">
+	
+		<property name="dao" 
+		          ref="informesREDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="bkInformesREBusiness" 
+		          ref="bkInformesREBusiness" />
+	</bean>
+
     <bean id="impuestoBIBusiness" 
     	  class="es.gossan.kernel.app.bi.facturacion.business.ImpuestoBIBusiness" 
           scope="request" 
@@ -585,18 +591,20 @@
             <property name="dao" 
             	      ref="tipoImpresionGEDAO" />
     </bean>
-    
-    <bean id="clienteAtributoCCBusiness" 
-    	  class="es.gossan.kernel.app.cc.clientes.business.ClienteAtributoCCBusiness" 
-          scope="request" 
-          init-method="init">
-          
-            <property name="dao"				
-            		  ref="clienteAtributoCCDAO" />
-            <property name="paramGSBusiness"	
-            		  ref="paramGSBusiness" />
-    </bean>
-    
+
+	<bean id="clienteAtributoCCBusiness" 
+	      class="es.gossan.kernel.app.cc.clientes.business.ClienteAtributoCCBusiness" 
+	      scope="request" 
+	      init-method="init">
+
+		<property name="dao"				
+		          ref="clienteAtributoCCDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="paramGSBusiness"	
+		          ref="paramGSBusiness" />
+	</bean>
+
     <bean id="tipPlanTarifRABusiness" 
     	  class="es.gossan.kernel.app.ra.tarificacion.business.TipPlanTarifRABusiness" 
           scope="request" 
@@ -685,15 +693,18 @@
             <property name="dao" 
             		  ref="motivosOperGEDAO" />
     </bean>
-    
-    <bean id="abonadoAtributoCCBusiness" 
-    	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoAtributoCCBusiness" 
-          scope="request" 
-          init-method="init">
-            <property name="dao" 
-            		  ref="abonadoAtributoCCDAO" />
-    </bean>
-    
+
+	<bean id="abonadoAtributoCCBusiness" 
+	      class="es.gossan.kernel.app.cc.abonados.business.AbonadoAtributoCCBusiness" 
+	      scope="request" 
+	      init-method="init">
+		
+		<property name="dao" 
+		          ref="abonadoAtributoCCDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+	</bean>
+
     <bean id="paqueteRelacionMKBusiness" 
     	  class="es.gossan.kernel.app.mk.business.PaqueteRelacionMKBusiness" 
           scope="request" 
@@ -853,6 +864,8 @@
 
 		<property name="dao"
 		          ref="introCarteraCODAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
 	</bean>
 
 	<bean id="canceladoCOBusiness"
@@ -880,6 +893,8 @@
 	
 		<property name="dao"
 		          ref="remesaCODAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
 	</bean>
 
 	<bean id="facturaConceptoBIBusiness"
@@ -924,6 +939,8 @@
 	
 		<property name="dao"
 		          ref="facturaSimulacionBIDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
 		<property name="facturaSimulacionAbonadoBIBusiness"
 		          ref="facturaSimulacionAbonadoBIBusiness" />
 		<property name="facturaSimulacionConceptoBIBusiness"
@@ -1788,26 +1805,28 @@
             <property name="serviciosMKBusiness" 
             		  ref="serviciosMKBusiness" />
     </bean>
-    
-    <bean id="paquetesMKBusiness" 
-    	  class="es.gossan.kernel.app.mk.business.PaquetesMKBusiness" 
-          scope="request" 
-          init-method="init">
-          
-            <property name="dao" 
-            		  ref="paquetesMKDAO" />
-            <property name="paqueteServicioMKBusiness"      
-					  ref="paqueteServicioMKBusiness" />
-            <property name="paqueteAgrupacionesMKBusiness"  
-					  ref="paqueteAgrupacionesMKBusiness" />
-            <property name="paqueteGRPImpresionMKBusiness"  
-					  ref="paqueteGRPImpresionMKBusiness" />
-            <property name="paqueteIncidenciaMKBusiness"    
-					  ref="paqueteIncidenciaMKBusiness" />
-            <property name="paqueteDominioMKBusiness"        
-					  ref="paqueteDominioMKBusiness" />
-    </bean>
-    
+
+	<bean id="paquetesMKBusiness" 
+	      class="es.gossan.kernel.app.mk.business.PaquetesMKBusiness" 
+	      scope="request" 
+	      init-method="init">
+	
+		<property name="dao" 
+		          ref="paquetesMKDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="paqueteServicioMKBusiness"
+		          ref="paqueteServicioMKBusiness" />
+		<property name="paqueteAgrupacionesMKBusiness"
+		          ref="paqueteAgrupacionesMKBusiness" />
+		<property name="paqueteGRPImpresionMKBusiness"
+		          ref="paqueteGRPImpresionMKBusiness" />
+		<property name="paqueteIncidenciaMKBusiness"
+		          ref="paqueteIncidenciaMKBusiness" />
+		<property name="paqueteDominioMKBusiness"
+		          ref="paqueteDominioMKBusiness" />
+	</bean>
+
     <bean id="abonadoServicioCalcularFecha" 
     	  class="es.gossan.kernel.app.cc.abonados.business.AbonadoServicioCalcularFecha" 
           scope="request">
@@ -2178,55 +2197,65 @@
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
     </bean>
-    
-    <bean id="gestionDocumentalCCBusiness" 
-    	  class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalCCBusiness" 
-          scope="request"
-          init-method="init"> 
-        <property name="dao" ref="gestionDocumentalCCDAO" />
-        <property name="logCCBusiness" ref="logCCBusiness" />
-        <property name="mailBusiness" ref="mailBusiness" />
-        <property name="paramGSBusiness" ref="paramGSBusiness" />
-        <property name="gestionDocumentalFactory" ref="gestionDocumentalFactory" />
-    </bean>
-    
-    <bean id="reportingBusiness" 
-    	  class="es.gossan.kernel.app.re.informes.business.ReportingBusiness" 
-          scope="request" 
-          init-method="init"> 
-        
-        <property name="periodosBIBusiness"     
-				  ref="periodosBIBusiness" />
-        <property name="dataSource"              
-				  ref="dataSource" />
-        <property name="logReportingBusiness"   
-				  ref="logReportingBusiness" />
-        <property name="paramGSBusiness"        
-				  ref="paramGSBusiness" />
-        <property name="informesREBusiness"             
-				  ref="informesREBusiness" />
-        <property name="catClienteBusiness"             
-				  ref="catClienteBusiness" />
-        <property name="formaPagoCOBusiness"            
-				  ref="formaPagoCOBusiness" />
-        <property name="grpImpresionBusiness"           
-				  ref="grpImpresionBusiness" />
-        <property name="cajasCOBusiness"                
-				  ref="cajasCOBusiness" />
-        <property name="localidadGEBusiness"            
-				  ref="localidadGEBusiness" />
-        <property name="provinciaGEBusiness"            
-				  ref="provinciaGEBusiness" />
-        <property name="tecnologiaGEBusiness"           
-				  ref="tecnologiaGEBusiness" />
-        <property name="planTarifRABusiness"            
-				  ref="planTarifRABusiness" />
-        <property name="externalFunctionsBusiness"      
-				  ref="externalFunctionsBusiness" />
+
+	<bean id="gestionDocumentalCCBusiness" 
+	      class="es.gossan.kernel.app.cc.clientes.business.GestionDocumentalCCBusiness" 
+	      scope="request"
+	      init-method="init">
+	
+		<property name="dao"
+		          ref="gestionDocumentalCCDAO" />
+		<property name="contextApp"
+		          ref="contextApp" />
+		<property name="logCCBusiness"
+		          ref="logCCBusiness" />
+		<property name="mailBusiness"
+		          ref="mailBusiness" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="gestionDocumentalFactory"
+		          ref="gestionDocumentalFactory" />
+	</bean>
+
+	<bean id="reportingBusiness" 
+	      class="es.gossan.kernel.app.re.informes.business.ReportingBusiness" 
+	      scope="request" 
+	      init-method="init"> 
+	
+		<property name="contextApp"
+		          ref="contextApp" />
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
-    </bean>
-    
+		<property name="dataSource"
+		          ref="dataSource" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="periodosBIBusiness"
+		          ref="periodosBIBusiness" />
+		<property name="logReportingBusiness"
+		          ref="logReportingBusiness" />
+		<property name="informesREBusiness"
+		          ref="informesREBusiness" />
+		<property name="catClienteBusiness"
+		          ref="catClienteBusiness" />
+		<property name="formaPagoCOBusiness"
+		          ref="formaPagoCOBusiness" />
+		<property name="grpImpresionBusiness"
+		          ref="grpImpresionBusiness" />
+		<property name="cajasCOBusiness"
+		          ref="cajasCOBusiness" />
+		<property name="localidadGEBusiness"
+		          ref="localidadGEBusiness" />
+		<property name="provinciaGEBusiness"
+		          ref="provinciaGEBusiness" />
+		<property name="tecnologiaGEBusiness"
+		          ref="tecnologiaGEBusiness" />
+		<property name="planTarifRABusiness"
+		          ref="planTarifRABusiness" />
+		<property name="externalFunctionsBusiness"
+		          ref="externalFunctionsBusiness" />
+	</bean>
+
     <bean id="smsFacade" 
     	  class="es.gossan.kernel.system.communication.sms.business.SMSFacade" 
    		  init-method="init" 
@@ -2411,6 +2440,8 @@
 		  scope="request" 
 		  init-method="init"> 
 		  
+		<property name="contextApp"
+		          ref="contextApp" />
         <property name="incidenciasPasosSPBusiness"     
 				  ref="incidenciasPasosSPBusiness" />
         <property name="introCarteraCOBusiness"         
@@ -3156,15 +3187,11 @@
         <property name="dao" 
         		  ref="versionesDAO" />
     </bean>
-    
-    <bean id="lleidaNetConnectionFactory" 
-    	  class="es.gossan.kernel.config.factories.LleidaNetConnectionFactory"
-    	  scope="request" >
-    	  
-        <property name="contextApp" 	 
-				  ref="contextApp" />
-    </bean>
-    
+
+	<bean id="lleidaNetConnectionFactory" 
+	      class="es.gossan.kernel.config.factories.LleidaNetConnectionFactory"
+	      scope="request" />
+
     <bean id="lleidaNetConnector" 
     	  class="es.gossan.kernel.app.it.lleidaNet.connector.LleidaNetConnector" 
     	  factory-bean="lleidaNetConnectionFactory" 
@@ -3199,14 +3226,9 @@
     
     <bean id="vIDsignerConnectionFactory" 
     	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
-    	  scope="request" >
-    
-        <property name="cachePool" 
-        		  ref="cachePool"/>
-    </bean>
+    	  scope="request" />
     
     <bean id="vIDsignerConnector" 
-    	  class="es.gossan.kernel.app.it.vidsigner.connector.VIDsignerConnector" 
     	  factory-bean="vIDsignerConnectionFactory" 
     	  factory-method="vIDsignerConnector" 
           scope="request" />
