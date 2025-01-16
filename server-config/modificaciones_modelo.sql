@@ -278,6 +278,10 @@ UPDATE GS_PARAM SET ID = 'MOSTAR_CAMPO_GRP_IMPRESION_EN_SERVICIOS_DEL_CLIENTE' W
 
 ALTER TABLE BI_NUM_SERIE ADD (COD_NUM_SERIE_REEMPLAZO  NUMBER(15,0) DEFAULT 0);
 
+Insert into GS_PARAM (ID,VALUE,TIPO,TOKEN,DESCRIPCION) values ('LLAMADAS_NUMEROS_ESPECIALES','017,016,900116016,900222100,024,065,116000,021,028,116111','1',',','Numeros especiales para que no aparezcan en facturas y que se filtraran en carga cdrs gosWF3');
+Insert into GS_PARAM (ID,VALUE,TIPO,TOKEN,DESCRIPCION) values ('CDRS_LISTA_NEGRA_DESTINOS','017,016,900116016,900222100,024,065,116000,021,028,116111','1',',','Numeros especiales que se filtraran en cargas de cdrs con clase gosWF3 (prevalece parámetro LLAMADAS_NUMEROS_ESPECIALES');
+
+
 -----------------
 -- Versión 2.1 --
 -----------------
