@@ -2166,17 +2166,19 @@
         <property name="queueMQBusiness"           
 				  ref="queueMQBusiness"/>
     </bean>
-    
-    <bean id="userIntranetBusiness" 
-    	  class="es.gossan.kernel.app.it.intranet.business.UserIntranetBusiness" 
-    	  init-method="init" 
-    	  scope="request">
-    	  
-        <property name="gossanIntranetConnector"          
-        		  ref="gossanIntranetConnector"/>
+
+	<bean id="userIntranetBusiness" 
+	      class="es.gossan.kernel.app.it.intranet.business.UserIntranetBusiness" 
+	      init-method="init" 
+	      scope="request">
+	
+		<property name="restTemplate"
+		          ref="restTemplate" />
+		<property name="gossanIntranetConnector"
+		          ref="gossanIntranetConnector"/>
 		<property name="utilsMessages"
 		          ref="utilsMessages" />
-    </bean>
+	</bean>
 
     <bean class="es.gossan.kernel.app.pr.ProvisionStatus" 
     	  id="provisionStatus" 
@@ -3197,25 +3199,27 @@
     	  factory-bean="lleidaNetConnectionFactory" 
     	  factory-method="lleidaNetConnector" 
           scope="request" />
-    
-    <bean id="lleidaNetBusiness"
-          class="es.gossan.kernel.app.it.lleidaNet.business.LleidaNetBusiness" 
-          scope="request">
-           
-        <property name="lleidaNetConnector"     		
-				  ref="lleidaNetConnector" />
-        <property name="gestionDocumentalCCBusiness"     	
-				  ref="gestionDocumentalCCBusiness" />
-        <property name="clienteCCBusiness"     	
-				  ref="clienteCCBusiness" />
-        <property name="paramGSBusiness"     	
-				  ref="paramGSBusiness" />
-        <property name="messageMQBusiness"     	
-				  ref="messageMQBusiness" />
-        <property name="utilsMessages"  	
-				  ref="utilsMessages"/>
-    </bean>
-    
+
+	<bean id="lleidaNetBusiness"
+	      class="es.gossan.kernel.app.it.lleidaNet.business.LleidaNetBusiness" 
+	      scope="request">
+
+		<property name="lleidaNetConnector"
+		          ref="lleidaNetConnector" />
+		<property name="restTemplate"
+		          ref="restTemplate" />
+		<property name="gestionDocumentalCCBusiness"
+		          ref="gestionDocumentalCCBusiness" />
+		<property name="clienteCCBusiness"
+		          ref="clienteCCBusiness" />
+		<property name="paramGSBusiness"
+		          ref="paramGSBusiness" />
+		<property name="messageMQBusiness"	
+		          ref="messageMQBusiness" />
+		<property name="utilsMessages"	
+		          ref="utilsMessages"/>
+	</bean>
+
     <bean id="vidSignerConnectionFactory" 
     	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
     	  scope="request" >
