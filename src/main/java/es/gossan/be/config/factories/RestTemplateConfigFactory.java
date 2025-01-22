@@ -41,7 +41,7 @@ public class RestTemplateConfigFactory {
      */
     private static final int TIMEOUT = 1000 * 60 * 10;
 
-    @Bean
+    @Bean(name = "restTemplate")
     public RestTemplate create() throws KeyManagementException, NoSuchAlgorithmException, KeyStoreException {
         // accept all....
         TrustStrategy trustStrategy = (cert, authType) -> true;
