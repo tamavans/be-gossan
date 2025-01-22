@@ -4,12 +4,99 @@
 	<artifactId>be-gossan</artifactId>
 	<version>3.1</version>
 	<packaging>war</packaging>
+	<properties>
+		<java.version>17</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		
+		<!--
+		===========================================================================================
+		PENDIENTE ADAPTACIÓN PARA GITHUB
+		===========================================================================================
+		-->
+		<gos.svn.revision>no_especificado</gos.svn.revision>
+		
+		<!--
+		===========================================================================================
+		MAVEN
+		===========================================================================================
+		-->
+		<maven.compiler.source>${java.version}</maven.compiler.source>
+		<maven.compiler.target>${java.version}</maven.compiler.target>
+		<maven-war-plugin-version>3.4.0</maven-war-plugin-version>
+		<maven-compiler-plugin-version>3.13.0</maven-compiler-plugin-version>
+		<maven-resources-plugin-version>3.3.1</maven-resources-plugin-version>
+		<maven-dependency-plugin-version>3.8.1</maven-dependency-plugin-version>
+		
+		<!--
+		===========================================================================================
+		MAVEN PLUGINS
+		===========================================================================================
+		-->
+		<goss.app.email.host>email-smtp.eu-west-1.amazonaws.com</goss.app.email.host>
+		<goss.app.email.usr>AKIAU2KIU7HN7NDESRXV</goss.app.email.usr>
+		<goss.app.email.pass>BNUUTTgz8VgEqduYIKuMSKc4/cABr83cC07MWIhf8uJg</goss.app.email.pass>
+		<goss.app.email.protocol>smtp</goss.app.email.protocol>
+		<goss.app.email.port>587</goss.app.email.port>
+		<goss.app.context.mail.from>checksystem@gossan.es</goss.app.context.mail.from>
+		<goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
+		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
+
+		<!--
+		===========================================================================================
+		LOG
+		===========================================================================================
+		-->
+		<goss.app.logger.url>/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>
+		<goss.app.logger.level>info, file</goss.app.logger.level>
+		<goss.app.logger.especifico>
+			log4j.logger.springfox=ERROR
+		</goss.app.logger.especifico>
+		
+		<!--
+		===========================================================================================
+		DEPENDENCIAS
+		===========================================================================================
+		-->
+		<httpcore-version>4.4.16</httpcore-version>
+		<json-patch-version>1.13</json-patch-version>
+		<mybatis-spring-version>3.0.3</mybatis-spring-version>
+		<mybatis-version>3.5.15</mybatis-version>
+		<jjwt-version>0.12.5</jjwt-version>
+		<slf4j-version>2.0.16</slf4j-version>
+		<barbecue-version>1.5-beta1</barbecue-version>
+		<jasperreports-version>6.8.1</jasperreports-version>
+		<GosSage-version>2.2.0</GosSage-version>
+		<gosAlea-version>2.2.0</gosAlea-version>
+		<vidsigner-client-version>2.1.0</vidsigner-client-version>
+		<junit-version>4.12</junit-version>
+		<assertj-core-version>3.16.1</assertj-core-version>
+		<mockito-core-version>3.3.3</mockito-core-version>
+		<jsr305-version>3.0.2</jsr305-version>
+		<guava-version>33.1.0-jre</guava-version>
+		<helpers-version>2.2.0</helpers-version>
+		<swagger-annotations-version>1.5.20</swagger-annotations-version>
+		<httpclient5-version>5.3.1</httpclient5-version>
+		<jakarta.annotation-api-version>2.0.0</jakarta.annotation-api-version>
+		<atenea-client-version>2.1.0</atenea-client-version>
+		<httpcore5-version>5.2.4</httpcore5-version>
+		<commons-io-version>2.15.0</commons-io-version>
+		<jackson-version>2.15.4</jackson-version>
+		<classmate-version>1.5.1</classmate-version>
+		<springfox-spring-version>1.1.2</springfox-spring-version>
+		<commons-lang3-version>3.13.0</commons-lang3-version>
+		<spring-security-version>6.2.1</spring-security-version>
+		<spring-version>6.1.2</spring-version>
+		<c3p0-version>0.10.0</c3p0-version>
+		<ojdbc8-version>21.1.0.0</ojdbc8-version>
+		<jakarta.servlet-api-version>6.0.0</jakarta.servlet-api-version>
+		<kernel-version>3.1</kernel-version>
+		<common-gossan-version>3.1</common-gossan-version>
+	</properties>
 	<dependencies>
-		<!-- gossan -->
 		<dependency>
 			<groupId>es.gossan</groupId>
 			<artifactId>common-gossan</artifactId>
-			<version>3.1</version>
+			<version>${common-gossan-version}</version>
 			<exclusions>
 				<!-- Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts -->
 				<exclusion>
@@ -21,93 +108,95 @@
 		<dependency>
 			<groupId>es.gossan</groupId>
 			<artifactId>kernel</artifactId>
-			<version>3.1</version>
+			<version>${kernel-version}</version>
 		</dependency>
-		<!-- java - servlet -->
 		<dependency>
 			<groupId>jakarta.servlet</groupId>
 			<artifactId>jakarta.servlet-api</artifactId>
-			<version>6.0.0</version>
+			<version>${jakarta.servlet-api-version}</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.oracle.database.jdbc</groupId>
 			<artifactId>ojdbc8</artifactId>
-			<version>21.1.0.0</version>
+			<version>${ojdbc8-version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.mchange</groupId>
 			<artifactId>c3p0</artifactId>
-			<version>0.10.0</version>
+			<version>${c3p0-version}</version>
 		</dependency>
-		<!-- spring libs -->
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-context</artifactId>
-			<version>6.1.2</version>
+			<version>${spring-version}</version>
 		</dependency>
+		<!-- for remove 3.1 2025-01-13
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-context-support</artifactId>
 			<version>6.1.2</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-webmvc</artifactId>
-			<version>6.1.2</version>
+			<version>${spring-version}</version>
 		</dependency>
+		<!-- for remove 3.1 2025-01-13
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-orm</artifactId>
 			<version>6.1.2</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-web</artifactId>
-			<version>6.2.1</version>
+			<version>${spring-security-version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-config</artifactId>
-			<version>6.2.1</version>
+			<version>${spring-security-version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-core</artifactId>
-			<version>6.2.1</version>
+			<version>${spring-security-version}</version>
 		</dependency>
+		<!-- for remove 3.1 2025-01-13
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-expression</artifactId>
 			<version>6.1.2</version>
 		</dependency>
-		<!-- mybatis -->
+		-->
 		<dependency>
 			<groupId>org.mybatis</groupId>
 			<artifactId>mybatis-spring</artifactId>
-			<version>3.0.3</version>
+			<version>${mybatis-spring-version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.mybatis</groupId>
 			<artifactId>mybatis</artifactId>
-			<version>3.5.15</version>
+			<version>${mybatis-version}</version>
 		</dependency>
-		<!-- jwt -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-api</artifactId>
-			<version>0.12.5</version>
+			<version>${jjwt-version}</version>
 		</dependency>
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-impl</artifactId>
-			<version>0.12.5</version>
+			<version>${jjwt-version}</version>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-jackson</artifactId>
-			<version>0.12.5</version>
+			<version>${jjwt-version}</version>
 			<scope>runtime</scope>
 			<exclusions>
 				<exclusion>
@@ -126,7 +215,7 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
-			<version>2.0.16</version>
+			<version>${slf4j-version}</version>
 		</dependency>
 		<!-- SLF4J: No SLF4J providers were found. -->
 		<!-- SLF4J: Defaulting to no-operation (NOP) logger implementation -->
@@ -134,9 +223,9 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-reload4j</artifactId>
-			<version>2.0.16</version>
+			<version>${slf4j-version}</version>
 		</dependency>
-		<!-- mail -->
+		<!-- for remove 3.1 2025-01-13
 		<dependency>
 			<groupId>org.apache.velocity</groupId>
 			<artifactId>spring-velocity-support</artifactId>
@@ -162,13 +251,12 @@
 			<artifactId>lucene-queryparser</artifactId>
 			<version>8.9.0</version>
 		</dependency>
-		<!-- google -->
 		<dependency>
 			<groupId>com.google.api-client</groupId>
 			<artifactId>google-api-client</artifactId>
 			<version>2.5.1</version>
 			<exclusions>
-				<!-- Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts -->
+				Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
 				<exclusion>
 					<groupId>commons-logging</groupId>
 					<artifactId>commons-logging</artifactId>
@@ -190,11 +278,11 @@
 			<artifactId>google-api-services-drive</artifactId>
 			<version>v3-rev197-1.25.0</version>
 		</dependency>
-		<!-- jasperreport -->
+		-->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports</artifactId>
-			<version>6.8.1</version>
+			<version>${jasperreports-version}</version>
 			<exclusions>
 				<exclusion>
 					<artifactId>bcmail-jdk14</artifactId>
@@ -224,47 +312,42 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-		<!-- librería para código de barra para jasperreport -->
 		<dependency>
 			<groupId>net.sourceforge.barbecue</groupId>
 			<artifactId>barbecue</artifactId>
-			<version>1.5-beta1</version>
+			<version>${barbecue-version}</version>
 		</dependency>
-		<!-- librería para estylos en las fuentes -->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports-fonts</artifactId>
-			<version>6.8.1</version>
+			<version>${jasperreports-version}</version>
 		</dependency>
-		<!-- SAGE -->
 		<dependency>
 			<groupId>es.gossan.sage</groupId>
 			<artifactId>GosSage</artifactId>
-			<version>2.1.0</version>
+			<version>${GosSage-version}</version>
 		</dependency>
-		<!-- alea Felix -->
 		<dependency>
 			<groupId>es.gossan</groupId>
 			<artifactId>gosAlea</artifactId>
-			<version>2.1.0</version>
+			<version>${gosAlea-version}</version>
 		</dependency>
-		<!-- aeat -->
+		<!-- for remove 3.1 2025-01-13
 		<dependency>
 			<groupId>es.gossan.it</groupId>
 			<artifactId>aeat-sii</artifactId>
-			<version>2.0.0</version>
+			<version>2.1.0</version>
 		</dependency>
-		<!-- Stripe -->
 		<dependency>
 			<groupId>com.stripe</groupId>
 			<artifactId>stripe-java</artifactId>
 			<version>20.109.0</version>
 		</dependency>
-		<!-- Swagger -->
+		-->
 		<dependency>
 			<groupId>cn.aradin</groupId>
 			<artifactId>springfox-swagger2</artifactId>
-			<version>1.1.2</version>
+			<version>${springfox-spring-version}</version>
 			<exclusions>
 				<exclusion>
 					<groupId>com.fasterxml.jackson.core</groupId>
@@ -276,36 +359,33 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-		<!-- vidsigner -->
 		<dependency>
 			<groupId>es.gossan.it</groupId>
 			<artifactId>vidsigner-client</artifactId>
-			<version>2.0.0</version>
+			<version>${vidsigner-client-version}</version>
 		</dependency>
-		<!-- TEST -->
 		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
-			<version>4.12</version>
+			<version>${junit-version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.assertj</groupId>
 			<artifactId>assertj-core</artifactId>
-			<version>3.16.1</version>
+			<version>${assertj-core-version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.mockito</groupId>
 			<artifactId>mockito-core</artifactId>
-			<version>3.3.3</version>
+			<version>${mockito-core-version}</version>
 			<scope>test</scope>
 		</dependency>
-		<!-- ini merge-patch+json -->
 		<dependency>
 			<groupId>com.github.java-json-tools</groupId>
 			<artifactId>json-patch</artifactId>
-			<version>1.13</version>
+			<version>${json-patch-version}</version>
 			<exclusions>
 				<exclusion>
 					<groupId>com.fasterxml.jackson.core</groupId>
@@ -313,7 +393,7 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-		<!-- fni merge-patch+json -->
+		<!-- for remove 3.1 2025-01-13
 		<dependency>
 			<groupId>org.iban4j</groupId>
 			<artifactId>iban4j</artifactId>
@@ -324,6 +404,132 @@
 			<artifactId>jakarta.xml.bind-api</artifactId>
 			<version>4.0.2</version>
 		</dependency>
+		-->
+		<dependency>
+			<groupId>com.google.code.findbugs</groupId>
+			<artifactId>jsr305</artifactId>
+			<version>${jsr305-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>${guava-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-tx</artifactId>
+			<version>${spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-core</artifactId>
+			<version>${jackson-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>es.gossan</groupId>
+			<artifactId>helpers</artifactId>
+			<version>${helpers-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>cn.aradin</groupId>
+			<artifactId>springfox-core</artifactId>
+			<version>${springfox-spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.swagger</groupId>
+			<artifactId>swagger-annotations</artifactId>
+			<version>${swagger-annotations-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jdbc</artifactId>
+			<version>${spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents.client5</groupId>
+			<artifactId>httpclient5</artifactId>
+			<version>${httpclient5-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.annotation</groupId>
+			<artifactId>jakarta.annotation-api</artifactId>
+			<version>${jakarta.annotation-api-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>cn.aradin</groupId>
+			<artifactId>springfox-spi</artifactId>
+			<version>${springfox-spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>es.gossan.it</groupId>
+			<artifactId>atenea-client</artifactId>
+			<version>${atenea-client-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-annotations</artifactId>
+			<version>${jackson-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents.core5</groupId>
+			<artifactId>httpcore5</artifactId>
+			<version>${httpcore5-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>${commons-io-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>${jackson-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-beans</artifactId>
+			<version>${spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml</groupId>
+			<artifactId>classmate</artifactId>
+			<version>${classmate-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>cn.aradin</groupId>
+			<artifactId>springfox-spring-web</artifactId>
+			<version>${springfox-spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-core</artifactId>
+			<version>${spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jcl</artifactId>
+			<version>${spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-lang3</artifactId>
+			<version>${commons-lang3-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+			<version>${spring-security-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-web</artifactId>
+			<version>${spring-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpcore</artifactId>
+			<version>${httpcore-version}</version>
+		</dependency>
 	</dependencies>
 	<build>
 		<finalName>be-gossan</finalName>
@@ -331,7 +537,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-resources-plugin</artifactId>
-				<version>2.5</version>
+				<version>${maven-resources-plugin-version}</version>
 				<configuration>
 					<encoding>${project.build.sourceEncoding}</encoding>
 				</configuration>
@@ -339,15 +545,15 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.8.0</version>
+				<version>${maven-compiler-plugin-version}</version>
 				<configuration>
-					<parameters>true</parameters>
+					<parameters>true</parameters> <!-- Al compilar se incluirán los nombres de los parámetros en los metadatos del archivo, necesario en los controllers -->
 				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-war-plugin</artifactId>
-				<version>3.3.1</version>
+				<version>${maven-war-plugin-version}</version>
 				<configuration>
 					<webResources>
 						<webResource>
@@ -399,33 +605,6 @@
 			</testResource>
 		</testResources>
 	</build>
-	<properties>
-		<java.version>17</java.version>
-		<maven.compiler.source>${java.version}</maven.compiler.source>
-		<maven.compiler.target>${java.version}</maven.compiler.target>
-		<maven.compiler.compilerVersion>${java.version}</maven.compiler.compilerVersion>
-		<maven.compiler.debug>true</maven.compiler.debug>
-		<maven.compiler.debuglevel>lines,vars,source</maven.compiler.debuglevel>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.compile.debug>false</project.compile.debug>
-		<!-- version -->
-		<gos.svn.revision>no_especificado</gos.svn.revision>
-		<!-- MAIL -->
-		<goss.app.email.host>email-smtp.eu-west-1.amazonaws.com</goss.app.email.host>
-		<goss.app.email.usr>AKIAU2KIU7HN7NDESRXV</goss.app.email.usr>
-		<goss.app.email.pass>BNUUTTgz8VgEqduYIKuMSKc4/cABr83cC07MWIhf8uJg</goss.app.email.pass>
-		<goss.app.email.protocol>smtp</goss.app.email.protocol>
-		<goss.app.email.port>587</goss.app.email.port>
-		<goss.app.context.mail.from>checksystem@gossan.es</goss.app.context.mail.from>
-		<goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
-		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
-		<!-- LOG -->
-		<goss.app.logger.url>/home/gossan/resources/log/be-gossan.log</goss.app.logger.url>
-		<goss.app.logger.level>info, file</goss.app.logger.level>
-		<goss.app.logger.especifico>
-			log4j.logger.springfox=ERROR
-		</goss.app.logger.especifico>
-	</properties>
 	<profiles>
 		<profile>
 			<id>server</id>
@@ -463,6 +642,40 @@
 				<!-- MAIL -->
 				<velocity.file.resource.loader.path>C:/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
 			</properties>
+		</profile>
+		<profile>
+			<id>develop</id>
+			<properties>
+				<maven.compiler.debuglevel>lines,vars,source</maven.compiler.debuglevel>
+			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-dependency-plugin</artifactId>
+						<version>${maven-dependency-plugin-version}</version>
+						<configuration>
+							<usedDependencies>
+								<dependency>org.slf4j:slf4j-reload4j</dependency> <!-- Log -->
+								<dependency>com.oracle.database.jdbc:ojdbc8</dependency> <!-- Conexión a la BD -->
+								<dependency>io.jsonwebtoken:jjwt-impl</dependency> <!-- Identificación -->
+								<dependency>io.jsonwebtoken:jjwt-jackson</dependency> <!-- Identificación -->
+								<dependency>net.sourceforge.barbecue:barbecue</dependency> <!-- Jasper código de barra -->
+								<dependency>net.sf.jasperreports:jasperreports-fonts</dependency> <!-- Jasper fuentes -->
+							</usedDependencies>
+						</configuration>
+						<executions>
+							<execution>
+								<id>analyze-dependencies</id>
+								<goals>
+									<goal>analyze</goal>
+								</goals>
+								<phase>package</phase>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
 		</profile>
 	</profiles>
 </project>
