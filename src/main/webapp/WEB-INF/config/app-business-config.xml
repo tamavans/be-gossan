@@ -3220,14 +3220,6 @@
 		          ref="utilsMessages"/>
 	</bean>
 
-    <bean id="vidSignerConnectionFactory" 
-    	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
-    	  scope="request" >
-    
-        <property name="contextApp" 
-        		  ref="contextApp"/>
-    </bean>
-    
     <bean id="vIDsignerConnectionFactory" 
     	  class="es.gossan.kernel.config.factories.VIDsignerConnectionFactory"
     	  scope="request" />
