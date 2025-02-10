@@ -28,7 +28,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 
-@Component("procesarRespuestaBusiness")
+@Component
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuestaBusiness {

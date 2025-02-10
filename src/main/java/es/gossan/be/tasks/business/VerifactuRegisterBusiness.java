@@ -17,6 +17,7 @@ import es.gossan.be.app.it.verifactu.IComunicarBusiness.Response;
 import es.gossan.be.app.it.verifactu.IProcesarRespuestaBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarBusiness;
 import es.gossan.be.app.it.verifactu.RemitirComunicacionBusiness;
+import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum;
@@ -24,15 +25,14 @@ import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
-import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
-import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -41,7 +41,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.util.FSync;
 
-@Component("verifactuRegisterBusiness")
+@Component
 @RequestScope
 public class VerifactuRegisterBusiness implements ITasksBusiness {
 
@@ -55,8 +55,6 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     @Autowired
     private IFacturaBIBusiness facturaBIBusiness;
     @Autowired
-    private ISettingsVFBusiness settingsVFBusiness;
-    @Autowired
     private IComunicarBusiness comunicarBusiness;
     @Autowired
     private IProcesarRespuestaBusiness procesarRespuestaBusiness;
@@ -68,6 +66,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private RemitirComunicacionBusiness remitirComunicacionBusiness;
     @Autowired
     private IComunicacionesVFBusiness comunicacionesVFBusiness;
+    @Autowired
+    private IEmpresaBIBusiness empresaBIBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
     private static Date proximaHoraEnvio;
@@ -278,12 +278,12 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     }
 
     private void generarComunicaciones() throws BusinessException, RuleException, ApiException {
-        List<SettingVFDTO> listSettingDistincIdEmisorFactura = settingsVFBusiness.getDistinctIdEmisorFactura();
+        List<EmpresaBIDTO> listEmpresaAll = empresaBIBusiness.findAll(null);
 
-        for (SettingVFDTO settingLoop : listSettingDistincIdEmisorFactura) {
-            generarComunicacionesBusiness.doAction(settingLoop.getIdEmisorFactura(), VerifactuProcesoEnum.REMISION);
+        for (EmpresaBIDTO empresaLoop : listEmpresaAll) {
+            generarComunicacionesBusiness.doAction(empresaLoop, VerifactuProcesoEnum.REMISION);
 
-            generarComunicacionesBusiness.doAction(settingLoop.getIdEmisorFactura(), VerifactuProcesoEnum.REQUERIMIENTO);
+            generarComunicacionesBusiness.doAction(empresaLoop, VerifactuProcesoEnum.REQUERIMIENTO);
         }
     }
 }

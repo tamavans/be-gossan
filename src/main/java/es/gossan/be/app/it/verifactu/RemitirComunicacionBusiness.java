@@ -15,10 +15,10 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.aeat.suministroinformacion.CabeceraType;
 import es.aeat.suministroinformacion.PersonaFisicaJuridicaESType;
 import es.aeat.suministrolr.RegistroFacturaType;
+import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
-import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.eaet.verifacu.ServiceVerifactu;
@@ -29,7 +29,6 @@ import es.gossan.it.eaet.verifacu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.it.eaet.verifacu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
-import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -37,7 +36,7 @@ import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import jakarta.xml.bind.JAXBException;
 
-@Component("remitirComunicacionBusiness")
+@Component
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class RemitirComunicacionBusiness implements IComunicarBusiness {
@@ -46,8 +45,6 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
     private IComunicacionesVFBusiness comunicacionesVFBusiness;
     @Autowired
     private IRegistrosVFBusiness registrosVFBusiness;
-    @Autowired
-    private ISettingsVFBusiness settingsVFBusiness;
 
     @Override
     @Nullable
@@ -57,15 +54,18 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                         String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion"));
 
+            if (comunicacion.getEmpresa() == null || comunicacion.getEmpresa().getId() == null)
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.id"));
+
             Response response = null;
 
             ServiceResquestDTO serviceResquest = generarServiceResquest(comunicacion);
 
-            // Obtenemos la última configuración para la empresa.
-            SettingVFDTO lastSetting = findLastSetting(comunicacion.getIdEmisorFactura());
+            // TODO Será necesario que se obtenga la empresa para obtener los datos del certificado
 
-            ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12", lastSetting.getCertificadoRuta(), lastSetting.getCertificadoPass(),
-                    test);
+            ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12", comunicacion.getEmpresa().getCertificadoRuta(),
+                    comunicacion.getEmpresa().getCertificadoPass(), test);
 
             response = new Response();
 
@@ -149,45 +149,35 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
             serviceResquest.getListRegistroFactura().add(registroFacturaType);
         }
 
-        String nombreRazonEmisorFactura = "";// TODO Pendiente
-
-        serviceResquest.setCabecera(generarCabecera(comunicacion.getIdEmisorFactura(), nombreRazonEmisorFactura));
+        serviceResquest.setCabecera(generarCabecera(comunicacion.getEmpresa()));
 
         return serviceResquest;
     }
 
-    private CabeceraType generarCabecera(String idEmisorFactura, String nombreRazonEmisor) {
+    private CabeceraType generarCabecera(EmpresaBIDTO empresa) {
         CabeceraType cabecera = new CabeceraType();
 
         cabecera.setObligadoEmision(new PersonaFisicaJuridicaESType());
-        cabecera.getObligadoEmision().setNombreRazon(nombreRazonEmisor);
-        cabecera.getObligadoEmision().setNIF(idEmisorFactura);
+        cabecera.getObligadoEmision().setNombreRazon(empresa.getName());
+        cabecera.getObligadoEmision().setNIF(getIdEmisorFacturaFromEmpresa(empresa));
 
         return cabecera;
     }
 
     /**
-     * Obtiene la ultima configuración en VeriFactu para el cif indicado.
+     * Obtiene el ID del emisor de una factura a partir del CIF de una empresa.
+     *
+     * Esta función asume que el CIF de una empresa española comienza con "ES". Si es así, se elimina el prefijo "ES" y se devuelve el resto del CIF
+     * como ID del emisor. En caso contrario, se devuelve el CIF completo.
+     *
+     * @param empresa
+     *            Empresa de la que se quiere obtener el IdEmisorFactura
+     * @return El ID del emisor de la factura.
      */
-    private SettingVFDTO findLastSetting(String cif) throws BusinessException, RuleException, ApiException {
-        if (StringUtils.isBlank(cif))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "cif"));
-
-        SettingVFDTO filterSettingVF = new SettingVFDTO();
-
-        if (StringUtils.startsWithIgnoreCase(cif, "ES"))
-            filterSettingVF.setIdEmisorFactura(StringUtils.substring(cif, 2));
+    private String getIdEmisorFacturaFromEmpresa(EmpresaBIDTO empresa) {
+        if (StringUtils.startsWithIgnoreCase(empresa.getCif(), "ES"))
+            return StringUtils.substring(empresa.getCif(), 2);
         else
-            filterSettingVF.setIdEmisorFactura(cif);
-
-        SettingVFDTO lastSettingVF = settingsVFBusiness.getLast(filterSettingVF);
-
-        if (lastSettingVF == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                    String.format("No existe configuración para el IdEmisorFactura %s", filterSettingVF.getIdEmisorFactura()));
-
-        return lastSettingVF;
+            return empresa.getCif();
     }
-
 }

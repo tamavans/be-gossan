@@ -13,7 +13,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.util.FSync;
 
-@Component("verifactuValidateBusiness")
+@Component
 @RequestScope
 public class VerifactuValidateBusiness implements ITasksBusiness {
 

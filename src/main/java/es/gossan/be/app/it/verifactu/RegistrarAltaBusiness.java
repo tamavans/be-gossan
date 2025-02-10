@@ -27,7 +27,6 @@ import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
-import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
@@ -38,7 +37,6 @@ import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IDetectarAnomaliasRegistroBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
-import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.TipoAnomaliaEnum;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -51,13 +49,11 @@ import es.gossan.kernel.versiones.dto.VersionesDTO;
 import jakarta.xml.bind.JAXBException;
 import xades4j.XAdES4jException;
 
-@Component("registrarAltaBusiness")
+@Component
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
-    @Autowired
-    private ISettingsVFBusiness settingsVFBusiness;
     @Autowired
     private IFacturaBIBusiness facturaBIBusiness;
     @Autowired
@@ -101,20 +97,18 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             throws BusinessException, RuleException, ApiException, IllegalAccessException, InvocationTargetException, TransformerException,
             XAdES4jException, JAXBException, ParserConfigurationException, SAXException, IOException, TrazabilidadException {
 
-        String idEmisorFactura = getIdEmisorFacturaFromCIFEmpresa(factura.getNumSerieBIDTO().getEmpresa().getCif());
-
         // Obtenemos el último registro del proceso para la empresa.
-        RegistroVFDTO lastRegistro = findLastRegistroVF(idEmisorFactura, proceso);
+        RegistroVFDTO lastRegistro = findLastRegistroVF(factura.getNumSerieBIDTO().getEmpresa(), proceso);
 
         RegistroVFDTO registro = new RegistroVFDTO();
 
         registro.setId(registrosVFBusiness.getNextSequenceValue());
-        registro.setIdEmisorFactura(idEmisorFactura);
+        registro.setEmpresa(factura.getNumSerieBIDTO().getEmpresa());
         registro.setFactura(factura);
         registro.setFecha(new Date());
         registro.setProceso(proceso);
         registro.setTipo(RegistroVFTipoEnum.ALTA);
-        registro.setXml(generarXml(factura, idEmisorFactura, proceso, registro.getId().toString(), lastRegistro));
+        registro.setXml(generarXml(factura, factura.getNumSerieBIDTO().getEmpresa(), proceso, registro.getId().toString(), lastRegistro));
         registro.setRegistroAnterior(lastRegistro);
 
         trazabilidadFechasFutura(registro);
@@ -221,12 +215,12 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * @return Úlimo registro para el idEmisorFactura y proceso o {@code null} si no encuentra ninguno.
      */
     @Nullable
-    private RegistroVFDTO findLastRegistroVF(String idEmisorFactura, VerifactuProcesoEnum proceso)
+    private RegistroVFDTO findLastRegistroVF(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
             throws BusinessException, RuleException, ApiException {
 
-        if (StringUtils.isBlank(idEmisorFactura))
+        if (empresa == null || empresa.getId() == null)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "idEmisorFactura"));
+                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "empresa"));
 
         if (proceso == null)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
@@ -234,7 +228,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
         RegistroVFDTO filterRegistro = new RegistroVFDTO();
 
-        filterRegistro.setIdEmisorFactura(idEmisorFactura);
+        filterRegistro.setEmpresa(empresa);
         filterRegistro.setProceso(proceso);
 
         return registrosVFBusiness.getLast(filterRegistro);
@@ -257,41 +251,6 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
         } else {
             return null;
         }
-    }
-
-    /**
-     * Obtiene el ID del emisor de una factura a partir del CIF de una empresa.
-     *
-     * Esta función asume que el CIF de una empresa española comienza con "ES". Si es así, se elimina el prefijo "ES" y se devuelve el resto del CIF
-     * como ID del emisor. En caso contrario, se devuelve el CIF completo.
-     *
-     * @param cif
-     *            El CIF de la empresa.
-     * @return El ID del emisor de la factura.
-     */
-    private String getIdEmisorFacturaFromCIFEmpresa(String cif) {
-        if (StringUtils.startsWithIgnoreCase(cif, "ES"))
-            return StringUtils.substring(cif, 2);
-        else
-            return cif;
-    }
-
-    /**
-     * Obtiene la ultima configuración en VeriFactu para el cif indicado.
-     */
-    private SettingVFDTO findLastSetting(String idEmisorFactura) throws BusinessException, RuleException, ApiException {
-
-        SettingVFDTO lastSetting = new SettingVFDTO();
-
-        lastSetting.setIdEmisorFactura(idEmisorFactura);
-
-        lastSetting = settingsVFBusiness.getLast(lastSetting);
-
-        if (lastSetting == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                    String.format("No existe configuración para el IdEmisorFactura %s", idEmisorFactura));
-
-        return lastSetting;
     }
 
     /**
@@ -395,20 +354,17 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      *            Proceso Verifactu para el que queremos obtner el XML del registro.
      * @return
      */
-    private String generarXml(FacturaBIDTO factura, String idEmisorFactura, VerifactuProcesoEnum proceso, String refExterna,
+    private String generarXml(FacturaBIDTO factura, EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, String refExterna,
             @Nullable RegistroVFDTO lastRegistro)
             throws BusinessException, RuleException, ApiException, IllegalAccessException, InvocationTargetException, TransformerException,
             XAdES4jException, JAXBException, ParserConfigurationException, SAXException, IOException {
-
-        // Obtenemos la última configuración para la empresa.
-        SettingVFDTO lastSetting = findLastSetting(idEmisorFactura);
 
         RegistroFacturacionAltaTypeWrapper registroFacturacionAltaTypeWrapper = generarRegistroFacturacionAltaTypeWrapper(factura, proceso,
                 refExterna, lastRegistro);
 
         switch (proceso) {
             case REGISTRO, REQUERIMIENTO:
-                Signature signature = new Signature("PKCS12", lastSetting.getCertificadoRuta(), lastSetting.getCertificadoPass());
+                Signature signature = new Signature("PKCS12", empresa.getCertificadoRuta(), empresa.getCertificadoPass());
                 return XMLUtils.convertDocumentToString(signature.signRegistroFacturacionAlta(registroFacturacionAltaTypeWrapper));
             case REMISION:
                 return XMLUtils.convertObjectToString(registroFacturacionAltaTypeWrapper);

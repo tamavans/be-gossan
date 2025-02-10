@@ -3,13 +3,13 @@ package es.gossan.be.app.it.verifactu;
 import java.util.Date;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
@@ -22,7 +22,7 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 
-@Component("generarComunicacionesBusiness")
+@Component
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class GenerarComunicacionesBusiness {
@@ -32,11 +32,11 @@ public class GenerarComunicacionesBusiness {
     @Autowired
     private IRegistrosVFBusiness registrosVFBusiness;
 
-    public void doAction(String idEmisorFactura, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException {
+    public void doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException {
 
-        if (StringUtils.isBlank(idEmisorFactura))
+        if (empresa == null || empresa.getId() == null)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "idEmisorFactura"));
+                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "empresa"));
 
         if (proceso == VerifactuProcesoEnum.REGISTRO)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
@@ -44,13 +44,13 @@ public class GenerarComunicacionesBusiness {
 
         RegistroVFDTO registroFilter = new RegistroVFDTO();
 
-        registroFilter.setIdEmisorFactura(idEmisorFactura);
+        registroFilter.setEmpresa(empresa);
         registroFilter.setProceso(proceso);
 
         List<RegistroVFDTO> listRegistroForComunicar = registrosVFBusiness.forComunicar(registroFilter);
 
         while (!listRegistroForComunicar.isEmpty()) {
-            ComunicacionVFDTO comunicacion = generarComunicacion(idEmisorFactura, proceso);
+            ComunicacionVFDTO comunicacion = generarComunicacion(empresa, proceso);
 
             for (RegistroVFDTO registroLoop : listRegistroForComunicar) {
                 registroLoop.setComunicacion(comunicacion);
@@ -62,12 +62,12 @@ public class GenerarComunicacionesBusiness {
         }
     }
 
-    private ComunicacionVFDTO generarComunicacion(String idEmisorFactura, VerifactuProcesoEnum proceso)
+    private ComunicacionVFDTO generarComunicacion(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
             throws BusinessException, RuleException, ApiException {
         ComunicacionVFDTO comunicacion = new ComunicacionVFDTO();
 
         comunicacion.setFecha(new Date());
-        comunicacion.setIdEmisorFactura(idEmisorFactura);
+        comunicacion.setEmpresa(empresa);
         comunicacion.setProceso(proceso);
 
         return comunicacionesVFBusiness.create(comunicacion);
