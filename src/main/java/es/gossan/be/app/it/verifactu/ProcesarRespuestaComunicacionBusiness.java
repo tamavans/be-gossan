@@ -197,8 +197,8 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
         if (registro.getEstado() != RegistroVFEstadoEnum.CORRECTO) {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
-            excepcion.setTipo(ExcepcionVFTipoEnum.ANOMALIA_COMUNICACION);
-            excepcion.setDescripcion(ExcepcionVFTipoEnum.ANOMALIA_COMUNICACION.getDescripcion());
+            excepcion.setTipo(ExcepcionVFTipoEnum.REGISTRO_INCORRECTO);
+            excepcion.setDescripcion(ExcepcionVFTipoEnum.REGISTRO_INCORRECTO.getDescripcion());
             excepcion.setRegistro(registro);
 
             excepcionesVFBusiness.create(excepcion);
@@ -209,7 +209,7 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
         try {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
-            excepcion.setTipo(ExcepcionVFTipoEnum.ERROR);
+            excepcion.setTipo(ExcepcionVFTipoEnum.DESCONOCIDA);
             excepcion.setDescripcion(e.getMessage());
             excepcion.setDetalle(e.toString());
 
