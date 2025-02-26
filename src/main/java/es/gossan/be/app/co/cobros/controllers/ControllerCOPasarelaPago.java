@@ -27,7 +27,6 @@ import es.gossan.common.dto.app.ge.query.ActionGERequestBodyDTO;
 import es.gossan.common.dto.app.ge.query.ActionGEResponseDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
@@ -35,6 +34,7 @@ import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @RestController

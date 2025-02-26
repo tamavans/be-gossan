@@ -36,7 +36,6 @@ import es.gossan.common.dto.app.it.tvup.UserTVPlusDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.validate.EmailValidator;
@@ -53,6 +52,7 @@ import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.it.tvup.ITVPlusBusiness;
+import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaProcessBusiness")

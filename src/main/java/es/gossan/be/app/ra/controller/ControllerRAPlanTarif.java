@@ -18,10 +18,10 @@ import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.app.re.informes.PlanTarifExportDTO;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.core.StreamDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.ra.tarificacion.business.IPlanTarifRABusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 
 @RestController
 @Scope("prototype")

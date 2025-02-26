@@ -32,7 +32,6 @@ import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ClientList;
@@ -44,6 +43,7 @@ import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.mail.business.IFacturaMailBusiness;
+import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.security.GosSecurity;
 import springfox.documentation.annotations.ApiIgnore;
 

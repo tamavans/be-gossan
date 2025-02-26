@@ -18,12 +18,12 @@ import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
 import es.gossan.common.dto.app.sp.pda.GeoPositionPDASPDTO;
-import es.gossan.common.lang.FinalKeyPropertiesEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.kernel.app.sp.pda.business.IGeoPositionPDASPBusiness;
 import es.gossan.kernel.app.sp.pda.mapper.GeoPositionPDASPMapper;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import springfox.documentation.annotations.ApiIgnore;
 
