@@ -669,6 +669,7 @@
 								<dependency>net.sourceforge.barbecue:barbecue</dependency> <!-- Jasper código de barra -->
 								<dependency>net.sf.jasperreports:jasperreports-fonts</dependency> <!-- Jasper fuentes -->
 							</usedDependencies>
+							<verbose>true</verbose>
 						</configuration>
 						<executions>
 							<execution>
