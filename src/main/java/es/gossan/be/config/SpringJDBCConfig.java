@@ -123,6 +123,7 @@ import es.gossan.kernel.app.ge.query.mapper.TipoQueryGEMapper;
 import es.gossan.kernel.app.it.seafile.mapper.ServicioSeafileMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.ComunicacionesVFMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.EventosVFMapper;
+import es.gossan.kernel.app.it.verifactu.mapper.ExcepcionesVFMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.RegistrosVFMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.SettingsVFMapper;
 import es.gossan.kernel.app.mk.mapper.AgrupacionesDescuentosMKMapper;
@@ -1534,6 +1535,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public EventosVFMapper createEventosVFDAO() {
         return getMapper(EventosVFMapper.class);
+    }
+
+    @Bean(name = "excepcionesVFDAO")
+    @RequestScope
+    public ExcepcionesVFMapper createExcepcionessVFDAO() {
+        return getMapper(ExcepcionesVFMapper.class);
     }
 
     // ================================

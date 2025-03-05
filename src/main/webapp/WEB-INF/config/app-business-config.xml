@@ -3298,5 +3298,8 @@
 	<bean id="excepcionesVFBusiness"
 	      class="es.gossan.kernel.app.it.verifactu.business.ExcepcionesVFBusiness" 
 	      scope="request">
+	      
+		<property name="dao" 
+		          ref="excepcionesVFDAO" />
 	</bean>
 </beans>
