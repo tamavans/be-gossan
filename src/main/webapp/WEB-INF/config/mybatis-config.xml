@@ -209,7 +209,7 @@
         
         <typeAlias type="es.gossan.common.dto.app.co.cajas.ArqueosCODTO"                    alias="ArqueosCODTO" />
         <typeAlias type="es.gossan.common.dto.app.co.cajas.CabecerasCajaCODTO"              alias="CabecerasCajaCODTO" />
-        <typeAlias type="es.gossan.common.dto.app.co.cajas.CajasCODTO"                      alias="CajasCODTO" />
+        <typeAlias type="es.gossan.common.dto.app.co.cajas.CajaCODTO"                       alias="CajaCODTO" />
         <typeAlias type="es.gossan.common.dto.app.co.cajas.CajasUsuariosCODTO"              alias="CajasUsuariosCODTO" />
         <typeAlias type="es.gossan.common.dto.app.co.cajas.ConceptosCajaCODTO"              alias="ConceptosCajaCODTO" />
         <typeAlias type="es.gossan.common.dto.app.co.cajas.MonedasCODTO"                    alias="MonedasCODTO" />

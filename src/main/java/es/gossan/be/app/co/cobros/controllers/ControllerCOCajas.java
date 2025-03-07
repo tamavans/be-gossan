@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.common.dto.app.co.cajas.CajasCODTO;
+import es.gossan.common.dto.app.co.cajas.CajaCODTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.co.cajas.business.ICajasCOBusiness;
 import es.gossan.kernel.app.co.cajas.mapper.CajasCOMapper;
@@ -21,7 +21,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CO.CONTROLLER_CO_CAJAS)
-public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper, ICajasCOBusiness> {
+public class ControllerCOCajas extends BasicController<CajaCODTO, CajasCOMapper, ICajasCOBusiness> {
 
     private static final Logger logger = LoggerFactory.getLogger(ControllerCOCajas.class);
 
@@ -32,8 +32,8 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     }
 
     @Override
-    protected CajasCODTO getObjectFor(Long id) {
-        return new CajasCODTO(id);
+    protected CajaCODTO getObjectFor(Long id) {
+        return new CajaCODTO(id);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     @GetMapping(path = "/operacionesEnCurso/{id}")
     public boolean operacionesEnCurso(@PathVariable Long id) {
         try {
-            return getBusiness().operacionesEnCurso(new CajasCODTO(id));
+            return getBusiness().operacionesEnCurso(new CajaCODTO(id));
         } catch (Exception e) {
             managerException(e);
 
@@ -53,7 +53,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     }
 
     @GetMapping(path = "/cajaActiva")
-    public CajasCODTO cajaActiva() {
+    public CajaCODTO cajaActiva() {
         try {
             return getBusiness().cajaActiva();
         } catch (Exception e) {
@@ -66,7 +66,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     @GetMapping(path = "/cajaActivaBloqueada")
     public boolean cajaActivaBloqueada() {
         try {
-            CajasCODTO caja = getBusiness().cajaActiva();
+            CajaCODTO caja = getBusiness().cajaActiva();
 
             if (caja == null) {
                 return false;
@@ -83,7 +83,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     @PostMapping(path = "/bloquearCajaActiva")
     public boolean bloquearCajaActiva() {
         try {
-            CajasCODTO caja = getBusiness().cajaActiva();
+            CajaCODTO caja = getBusiness().cajaActiva();
 
             if (caja == null) {
                 return false;
@@ -100,7 +100,7 @@ public class ControllerCOCajas extends BasicController<CajasCODTO, CajasCOMapper
     @PostMapping(path = "/liberarCajaActiva")
     public void liberarCajaActiva() {
         try {
-            CajasCODTO caja = getBusiness().cajaActiva();
+            CajaCODTO caja = getBusiness().cajaActiva();
 
             if (caja != null) {
                 getBusiness().liberarCaja(caja.getId());
