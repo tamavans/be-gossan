@@ -386,17 +386,17 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         if (user.getUsername().length() < 4)
             throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0006, USER_NAME, 4);
         if (user.getUsername().length() > 50)
-            throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0007, USER_NAME, 50);
+            throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0007, USER_NAME, user.getUsername().length(), 50);
         if (StringUtils.isBlank(user.getPassword()))
             throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0002, PASSWORD);
         if (!checkPasswordWithRegex(user.getPassword()))
             throw new ApiException(ClassIdEnum.CLASS_0013, ClassErrorEnum.ERROR_1002);
         if (user.getPassword().length() > 50)
-            throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0007, PASSWORD, 50);
+            throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0007, PASSWORD, user.getPassword().length(), 50);
         if (StringUtils.isBlank(user.getPersonalName()))
             throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0002, PERSONAL_NAME);
         if (user.getPersonalName().length() > 80)
-            throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0007, PERSONAL_NAME, 80);
+            throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0007, PERSONAL_NAME, user.getPersonalName().length(), 80);
         if (user.getConnectionProfile() == null)
             throw new ApiException(ClassIdEnum.CLASS_0013, GenericErrorEnum.ERROR_0002, CONNECTION_PROFILE);
         if (user.getConnectionProfile().equals(ConnectionProfileEnum.NOT_DEFINED))
