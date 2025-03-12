@@ -93,7 +93,7 @@ import es.gossan.kernel.app.co.cobros.mapper.CarteraCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.ConceptosCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.CtasPagosCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.DatosGeneralesCOMapper;
-import es.gossan.kernel.app.co.cobros.mapper.FormaPagoCOMapper;
+import es.gossan.kernel.app.co.cobros.mapper.FormasPagoCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.IntroCarteraCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.MotivosDevCOMapper;
 import es.gossan.kernel.app.co.cobros.mapper.PayLogCOMapper;
@@ -610,10 +610,10 @@ public class SpringJDBCConfig {
         return getMapper(DatosGeneralesCOMapper.class);
     }
 
-    @Bean(name = "formaPagoCODAO")
+    @Bean(name = "formasPagoCODAO")
     @RequestScope
-    public FormaPagoCOMapper createFormaPagoCODAO() {
-        return getMapper(FormaPagoCOMapper.class);
+    public FormasPagoCOMapper createFormaPagoCODAO() {
+        return getMapper(FormasPagoCOMapper.class);
     }
 
     @Bean(name = "introCarteraCODAO")

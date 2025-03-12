@@ -9,20 +9,20 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.co.cobros.FormaPagoCODTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.kernel.app.co.cobros.business.IFormaPagoCOBusiness;
-import es.gossan.kernel.app.co.cobros.mapper.FormaPagoCOMapper;
+import es.gossan.kernel.app.co.cobros.business.IFormasPagoCOBusiness;
+import es.gossan.kernel.app.co.cobros.mapper.FormasPagoCOMapper;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.CO.CONTROLLER_CO_FORMAPAGO)
-public class ControllerCOFormaPago extends BasicController<FormaPagoCODTO, FormaPagoCOMapper, IFormaPagoCOBusiness> {
+public class ControllerCOFormaPago extends BasicController<FormaPagoCODTO, FormasPagoCOMapper, IFormasPagoCOBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerCOFormaPago.class);
 
     @Override
     @Autowired
-    public void setBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
-        super.setBusiness(formaPagoCOBusiness);
+    public void setBusiness(IFormasPagoCOBusiness formasPagoCOBusiness) {
+        super.setBusiness(formasPagoCOBusiness);
     }
 
     @Override

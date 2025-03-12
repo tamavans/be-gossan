@@ -338,6 +338,14 @@
 		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum"
 					 jdbcType="NUMERIC"
 					 handler="es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnumTypeHandler" />
+					 
+		<typeHandler javaType="es.gossan.common.dto.app.co.cobros.FormaPagoEnum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.co.cobros.FormaPagoEnumTypeHandler" />
+					 
+		<typeHandler javaType="es.gossan.common.dto.app.co.cobros.FormaPagoCOCodN19Enum"
+					 jdbcType="NUMERIC"
+					 handler="es.gossan.common.dto.app.co.cobros.FormaPagoCOCodN19EnumTypeHandler" />
 	</typeHandlers>
 
 </configuration>

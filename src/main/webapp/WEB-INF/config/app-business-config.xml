@@ -559,12 +559,12 @@
             		  ref="tipoIdentificadorCCDAO" />
     </bean>
     
-    <bean id="formaPagoCOBusiness" 
-    	  class="es.gossan.kernel.app.co.cobros.business.FormaPagoCOBusiness" 
+    <bean id="formasPagoCOBusiness" 
+    	  class="es.gossan.kernel.app.co.cobros.business.FormasPagoCOBusiness" 
           scope="request" 
           init-method="init">
           
-            <property name="dao" ref="formaPagoCODAO" />
+            <property name="dao" ref="formasPagoCODAO" />
     </bean>
     
     <bean id="catImpositivaBIBusiness" 
@@ -2240,8 +2240,8 @@
 				  ref="informesREBusiness" />
         <property name="catClienteBusiness"             
 				  ref="catClienteBusiness" />
-        <property name="formaPagoCOBusiness"            
-				  ref="formaPagoCOBusiness" />
+        <property name="formasPagoCOBusiness"            
+				  ref="formasPagoCOBusiness" />
         <property name="grpImpresionBusiness"           
 				  ref="grpImpresionBusiness" />
         <property name="cajasCOBusiness"                
@@ -2349,8 +2349,8 @@
             		  ref="referenciasRemesaCOBusiness" />
             <property name="clienteCCBusiness" 				
 					  ref="clienteCCBusiness" />
-            <property name="formaPagoCOBusiness" 			
-					  ref="formaPagoCOBusiness" />
+            <property name="formasPagoCOBusiness" 			
+					  ref="formasPagoCOBusiness" />
             <property name="numSerieBIBusiness" 			
 					  ref="numSerieBIBusiness" />
     </bean>
@@ -2501,8 +2501,8 @@
 				  ref="comunicacionesBusiness"/>
         <property name="cajasCOBusiness"            
 				  ref="cajasCOBusiness"/>
-        <property name="formaPagoCOBusiness"        
-				  ref="formaPagoCOBusiness"/>
+        <property name="formasPagoCOBusiness"        
+				  ref="formasPagoCOBusiness"/>
         <property name="gosSecurity" 				
 				  ref="gosSecurity"/>
 		<property name="utilsMessages"
@@ -2536,8 +2536,8 @@
 				  ref="conceptosBIBusiness" />
         <property name="collectionCOBusiness"           
 				  ref="collectionCOBusiness" />
-        <property name="formaPagoCOBusiness"            
-				  ref="formaPagoCOBusiness" />
+        <property name="formasPagoCOBusiness"            
+				  ref="formasPagoCOBusiness" />
         <property name="datosGeneralesCOBusiness"       
 				  ref="datosGeneralesCOBusiness" />
         <property name="grpServicioConceptoBusiness"    
@@ -2669,8 +2669,8 @@
 				  ref="introCarteraCOBusiness" />
         <property name="incidenciasPasosSPBusiness" 	 
 				  ref="incidenciasPasosSPBusiness" />
-        <property name="formaPagoCOBusiness" 	 
-				  ref="formaPagoCOBusiness" />
+        <property name="formasPagoCOBusiness" 	 
+				  ref="formasPagoCOBusiness" />
         <property name="contextApp" 	 
 				  ref="contextApp" />
     </bean>
@@ -2887,8 +2887,8 @@
 				  ref="collectionCOBusiness" />
         <property name="mailBusiness"                       
 				  ref="mailBusiness" />
-        <property name="formaPagoCOBusiness"                
-				  ref="formaPagoCOBusiness" />
+        <property name="formasPagoCOBusiness"                
+				  ref="formasPagoCOBusiness" />
         <property name="bancosGEBusiness"                   
 				  ref="bancosGEBusiness" />
         <property name="remesaCOBusiness"                   
@@ -2981,8 +2981,8 @@
 					  ref="sshBusiness"/>
             <property name="datosGeneralesCOBusiness" 
 					  ref="datosGeneralesCOBusiness"/>
-            <property name="formaPagoCOBusiness"      
-					  ref="formaPagoCOBusiness"/>
+            <property name="formasPagoCOBusiness"      
+					  ref="formasPagoCOBusiness"/>
             <property name="clientesBIBusiness"       
 					  ref="clientesBIBusiness"/>
 			<property name="utilsMessages"
@@ -3049,8 +3049,8 @@
         	  class="es.gossan.kernel.app.co.cobros.devoluciones.business.LecturaDevolucionesFactoryMethodImpl" 
               scope="request" >
               
-            <property name="formaPagoCOBusiness" 
-					  ref="formaPagoCOBusiness"/>
+            <property name="formasPagoCOBusiness" 
+					  ref="formasPagoCOBusiness"/>
 			<property name="utilsMessages"
 			          ref="utilsMessages" />
         </bean>
@@ -3093,8 +3093,8 @@
         		  ref="utilsMessages"/>
        	<property name="clienteCCBusiness"          
         		  ref="clienteCCBusiness"/>
-       	<property name="formaPagoCOBusiness"          
-        		  ref="formaPagoCOBusiness"/>
+       	<property name="formasPagoCOBusiness"          
+        		  ref="formasPagoCOBusiness"/>
     </bean>
     
     <bean id="cobrosCOBusiness" 
@@ -3103,8 +3103,8 @@
         
         <property name="utilsMessages"          
         		  ref="utilsMessages"/>
-       	<property name="formaPagoCOBusiness"          
-        		  ref="formaPagoCOBusiness"/>
+       	<property name="formasPagoCOBusiness"          
+        		  ref="formasPagoCOBusiness"/>
        	<property name="carteraCOBusiness"          
         		  ref="carteraCOBusiness"/>
        	<property name="redSysBusiness"          
