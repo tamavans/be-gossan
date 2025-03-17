@@ -37,12 +37,20 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
 
     private static final String PENDIENTE_DESARROLLO = "Pendiente desarrollo.";
 
+    private final IRegistrosVFBusiness registrosVFBusiness;
+    private final IFacturaBIBusiness facturaBIBusiness;
+    private final IExcepcionesVFBusiness excepcionesVFBusiness;
+
     @Autowired
-    private IRegistrosVFBusiness registrosVFBusiness;
-    @Autowired
-    private IFacturaBIBusiness facturaBIBusiness;
-    @Autowired
-    private IExcepcionesVFBusiness excepcionesVFBusiness;
+    public ProcesarRespuestaComunicacionBusiness(//
+            IRegistrosVFBusiness registrosVFBusiness, //
+            IFacturaBIBusiness facturaBIBusiness, //
+            IExcepcionesVFBusiness excepcionesVFBusiness //
+    ) {
+        this.registrosVFBusiness = registrosVFBusiness;
+        this.facturaBIBusiness = facturaBIBusiness;
+        this.excepcionesVFBusiness = excepcionesVFBusiness;
+    }
 
     @Override
     public void doAction(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {

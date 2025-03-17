@@ -54,19 +54,29 @@ import xades4j.XAdES4jException;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
+    private final IFacturaBIBusiness facturaBIBusiness;
+    private final INumSerieBIBusiness numSerieBIBusiness;
+    private final IEmpresaBIBusiness empresaBIBusiness;
+    private final IRegistrosVFBusiness registrosVFBusiness;
+    private final IVersionesBusiness versionesBusiness;
+    private final IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness;
+
     @Autowired
-    private IFacturaBIBusiness facturaBIBusiness;
-    @Autowired
-    private INumSerieBIBusiness numSerieBIBusiness;
-    @Autowired
-    private IEmpresaBIBusiness empresaBIBusiness;
-    @Autowired
-    private IRegistrosVFBusiness registrosVFBusiness;
-    @Autowired
-    private IVersionesBusiness versionesBusiness;
-    @Autowired
-    @Qualifier("detectarAnomaliasRegistroFacturacionBusiness")
-    private IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness;
+    public RegistrarAltaBusiness(//
+            IFacturaBIBusiness facturaBIBusiness, //
+            INumSerieBIBusiness numSerieBIBusiness, //
+            IEmpresaBIBusiness empresaBIBusiness, //
+            IRegistrosVFBusiness registrosVFBusiness, //
+            IVersionesBusiness versionesBusiness, //
+            @Qualifier("detectarAnomaliasRegistroFacturacionBusiness") IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness //
+    ) {
+        this.facturaBIBusiness = facturaBIBusiness;
+        this.numSerieBIBusiness = numSerieBIBusiness;
+        this.empresaBIBusiness = empresaBIBusiness;
+        this.registrosVFBusiness = registrosVFBusiness;
+        this.versionesBusiness = versionesBusiness;
+        this.detectarAnomaliasRegistroFacturacionBusiness = detectarAnomaliasRegistroFacturacionBusiness;
+    }
 
     /**
      * @throws TrazabilidadException

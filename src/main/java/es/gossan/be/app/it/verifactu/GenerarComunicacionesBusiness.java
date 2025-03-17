@@ -27,10 +27,17 @@ import es.gossan.kernel.core.exceptions.RuleException;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class GenerarComunicacionesBusiness {
 
+    private final IComunicacionesVFBusiness comunicacionesVFBusiness;
+    private final IRegistrosVFBusiness registrosVFBusiness;
+
     @Autowired
-    private IComunicacionesVFBusiness comunicacionesVFBusiness;
-    @Autowired
-    private IRegistrosVFBusiness registrosVFBusiness;
+    public GenerarComunicacionesBusiness(//
+            IComunicacionesVFBusiness comunicacionesVFBusiness, //
+            IRegistrosVFBusiness registrosVFBusiness //
+    ) {
+        this.comunicacionesVFBusiness = comunicacionesVFBusiness;
+        this.registrosVFBusiness = registrosVFBusiness;
+    }
 
     public void doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException {
 

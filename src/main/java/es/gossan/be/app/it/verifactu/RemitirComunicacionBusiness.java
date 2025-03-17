@@ -41,10 +41,17 @@ import jakarta.xml.bind.JAXBException;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class RemitirComunicacionBusiness implements IComunicarBusiness {
 
+    private final IComunicacionesVFBusiness comunicacionesVFBusiness;
+    private final IRegistrosVFBusiness registrosVFBusiness;
+
     @Autowired
-    private IComunicacionesVFBusiness comunicacionesVFBusiness;
-    @Autowired
-    private IRegistrosVFBusiness registrosVFBusiness;
+    public RemitirComunicacionBusiness(//
+            IComunicacionesVFBusiness comunicacionesVFBusiness, //
+            IRegistrosVFBusiness registrosVFBusiness //
+    ) {
+        this.comunicacionesVFBusiness = comunicacionesVFBusiness;
+        this.registrosVFBusiness = registrosVFBusiness;
+    }
 
     @Override
     @Nullable
@@ -58,11 +65,17 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                         String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.id"));
 
+            if (StringUtils.isBlank(comunicacion.getEmpresa().getCertificadoRuta()))
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.certificadoRuta"));
+
+            if (StringUtils.isBlank(comunicacion.getEmpresa().getCertificadoPass()))
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.certificadoPass"));
+
             Response response = null;
 
             ServiceResquestDTO serviceResquest = generarServiceResquest(comunicacion);
-
-            // TODO Será necesario que se obtenga la empresa para obtener los datos del certificado
 
             ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12", comunicacion.getEmpresa().getCertificadoRuta(),
                     comunicacion.getEmpresa().getCertificadoPass(), test);
