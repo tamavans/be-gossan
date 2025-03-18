@@ -21,10 +21,10 @@
 	<bean id="velocityEngineResources" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
 		<property name="velocityProperties">
 			<value>
-				input.encoding=UTF-8
+				resource.default_encoding=UTF-8
 				output.encoding=UTF-8
-				resource.loader=class
-				class.resource.loader.class=org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader
+				resource.loaders=class
+				resource.loader.class.class=org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader
 			</value>
 		</property>
 	</bean>
@@ -32,11 +32,11 @@
 	<bean id="velocityEngineDisk" class="org.apache.velocity.spring.VelocityEngineFactoryBean">
 		<property name="velocityProperties">
 			<value>
-				input.encoding=UTF-8
+				resource.default_encoding=UTF-8
 				output.encoding=UTF-8
-				resource.loader=file
-				class.resource.loader.class=org.apache.velocity.runtime.resource.loader.FileResourceLoader
-				file.resource.loader.path=${velocity.file.resource.loader.path}
+				resource.loaders=file
+				resource.loader.class.class=org.apache.velocity.runtime.resource.loader.FileResourceLoader
+				resource.loader.file.path=${velocity.resource.loader.file.path}
 			</value>
 		</property>
 	</bean>

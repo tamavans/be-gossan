@@ -39,7 +39,7 @@
 		<goss.app.email.port>587</goss.app.email.port>
 		<goss.app.context.mail.from>checksystem@gossan.es</goss.app.context.mail.from>
 		<goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
-		<velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
+		<velocity.resource.loader.file.path>/home/gossan/resources/impresion/MAIL</velocity.resource.loader.file.path>
 
 		<!--
 		===========================================================================================
@@ -646,7 +646,7 @@
 					log4j.logger.springfox=ERROR
 				</goss.app.logger.especifico>
 				<!-- MAIL -->
-				<velocity.file.resource.loader.path>C:/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
+				<velocity.resource.loader.file.path>C:/home/gossan/resources/impresion/MAIL</velocity.resource.loader.file.path>
 			</properties>
 		</profile>
 		<profile>
