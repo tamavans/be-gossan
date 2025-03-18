@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -67,10 +69,10 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final INumSerieBIBusiness numSerieBIBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
-    private static Date proximaHoraEnvio;
+    private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
 
     static {
-        proximaHoraEnvio = Calendar.getInstance().getTime(); // TODO Tiene que ser por perfil.
+        mapProfileProximaHoraEnvio = new ConcurrentHashMap<>();
     }
 
     @Autowired
@@ -208,12 +210,12 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             comunicacionForComunicarLoop.setEmpresa(empresa);
 
-            esperarProximaHoraEnvio();
+            esperarProximaHoraEnvio(contextApp);
 
             Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, test);
 
             if (response.getComunicacion().getException() == null) {
-                actualizarProximaHoraEnvio(response.getTiempoEsperaEnvio());
+                actualizarProximaHoraEnvio(contextApp, response.getTiempoEsperaEnvio());
 
                 if (response.getComunicacion().getEstado() == ComunicacionVFEstadoEnum.INCORRECTO) {
                     generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA);
@@ -259,14 +261,16 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         excepcionesVFBusiness.create(excepcion);
     }
 
-    private static void actualizarProximaHoraEnvio(String tiempoEsperaEnvio) {
+    private static void actualizarProximaHoraEnvio(IContextApp contextApp, String tiempoEsperaEnvio) {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.SECOND, Integer.parseInt(tiempoEsperaEnvio));
-        proximaHoraEnvio = calendar.getTime();
+        mapProfileProximaHoraEnvio.put(contextApp.getProfile(), calendar.getTime());
     }
 
-    private static void esperarProximaHoraEnvio() {
+    private static void esperarProximaHoraEnvio(IContextApp contextApp) {
         Calendar calendar = Calendar.getInstance();
+
+        Date proximaHoraEnvio = mapProfileProximaHoraEnvio.computeIfAbsent(contextApp.getProfile(), key -> Calendar.getInstance().getTime());
 
         if (calendar.getTime().compareTo(proximaHoraEnvio) < 0)
             UtilsEnum.instance.sleep(proximaHoraEnvio.getTime() - calendar.getTimeInMillis());
