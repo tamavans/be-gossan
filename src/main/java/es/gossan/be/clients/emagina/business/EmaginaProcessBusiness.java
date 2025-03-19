@@ -5,18 +5,19 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadoServicioCCDTO;
@@ -44,6 +45,7 @@ import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteAtributoCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -96,7 +98,9 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
             if (CONF_CONTRATO_ESTADO.equalsIgnoreCase(dto.getEstado())) {
                 ClienteCCDTO cliente = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(documento.getCodCliente()));
-                String locale = clienteCCBusiness.obtenerLocale(cliente);
+                Locale locale = clienteCCBusiness.findLocale(cliente);
+
+                String localeStr = locale == null ? "" : "_" + locale.toString();
 
                 documento.setBinFichero(Base64.getDecoder().decode(dto.getCertificado()));
                 documento.setDescription("Estado: " + dto.getEstado());
@@ -139,7 +143,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                 if (list != null && !list.isEmpty()) {
                     documento = list.get(0);
 
-                    ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_GRANOLLERS_VENTAS_NOMBRE_ADJUNTO.getKey() + locale);
+                    ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_GRANOLLERS_VENTAS_NOMBRE_ADJUNTO.getKey() + localeStr);
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         documento.setName(param.getValor());
                     } else {

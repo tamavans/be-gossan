@@ -1,6 +1,7 @@
 package es.gossan.be.app.cc.controllers;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -359,7 +360,9 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
     @GetMapping(path = "/obtenerLocale/{codCliente}")
     public String obtenerLocale(@PathVariable Long codCliente) {
         try {
-            return getBusiness().obtenerLocale(new ClienteCCDTO(codCliente));
+            Locale locale = getBusiness().findLocale(new ClienteCCDTO(codCliente));
+
+            return locale == null ? "" : locale.toString();
         } catch (Exception e) {
             managerException(e);
 

@@ -10,6 +10,7 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -20,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.it.sage.ISageBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -41,6 +41,7 @@ import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
@@ -266,7 +267,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                 }
                                 if (notificar && (formasPago == null || formasPago != null && formasPago.contains(factura.getIndFormapago()))) {
                                     notificarPorCertificado(incidenciaFor, factura,
-                                            clienteCCBusiness.obtenerLocale(new ClienteCCDTO(factura.getCodCliente())));
+                                            clienteCCBusiness.findLocale(new ClienteCCDTO(factura.getCodCliente())));
                                     logger.info("[GESTION INCIDENCIAS]: Factura Notificada: " + factura.getNumFactura());
                                 }
                             }
@@ -299,9 +300,11 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
      * 
      * @param i
      */
-    private void notificarPorCertificado(IncidenciasPasosSPDTO i, FacturaBIDTO factura, String locale)
+    private void notificarPorCertificado(IncidenciasPasosSPDTO i, FacturaBIDTO factura, Locale locale)
             throws BusinessException, RuleException, ApiException {
-        // i.getIncidencia().getCliente()
+
+        String localeStr = locale == null ? "" : "_" + locale.toString();
+
         i.getIncidencia().setCliente(clienteCCBusiness.findById(i.getIncidencia().getCliente()));
         List<String> mails = new ArrayList<>();
         if (!StringUtils.isBlank(i.getIncidencia().getCliente().getTxtEmail())) {
@@ -335,12 +338,12 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 mdto.setSubject(notif.getAsunto());
             } else {
                 param = paramGSBusiness.obtenerParametro(
-                        FinalParamGSEnum.IMPAGO_NOTIF_MAIL_SUBJECT_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + locale);
+                        FinalParamGSEnum.IMPAGO_NOTIF_MAIL_SUBJECT_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + localeStr);
                 mdto.setSubject(param.getValor());
             }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()));
-            mdto.setTemplate(StringUtils.replace(param.getValor(), ".vm", locale + ".vm"));
+            mdto.setTemplate(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm"));
 
             mdto.setMails(mails);
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_ECERTIFICADO);
@@ -357,7 +360,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             attach = new AttachementDTO();
 
             param = paramGSBusiness
-                    .obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + locale);
+                    .obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + localeStr);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 attach.setName(param.getValor());
             } else {
@@ -400,7 +403,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             sms.setDestinatario(i.getIncidencia().getCliente().getTxtNumtelf1());
 
             param = paramGSBusiness
-                    .obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_SMS_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + locale);
+                    .obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_SMS_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + localeStr);
             sms.setMensaje(param.getValor());
 
             if (StringUtils.indexOf(sms.getMensaje(), "|mesanio|") >= 0) {

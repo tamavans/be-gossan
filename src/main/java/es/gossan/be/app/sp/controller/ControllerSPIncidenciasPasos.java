@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
@@ -354,7 +355,9 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             notif.setTrabajo(new TrabajosSPDTO(dto.getTrabajo().getId()));
             notif.setEstado(new EstadosSPDTO(dto.getEstado().getId()));
             notif = notificacionesSPBusiness.obtenerNotificacion(notif);
-            String locale = clienteCCBusiness.obtenerLocale(dto.getIncidencia().getCliente());
+            Locale locale = clienteCCBusiness.findLocale(dto.getIncidencia().getCliente());
+
+            String localeStr = locale == null ? "" : "_" + locale.toString();
 
             Map<String, String> map = new HashMap<>();
 
@@ -362,7 +365,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 mdto.setSubject(notif.getAsunto());
             } else {
                 param = paramGSBusiness.obtenerParametro(
-                        FinalParamGSEnum.IMPAGO_NOTIF_MAIL_SUBJECT_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + locale);
+                        FinalParamGSEnum.IMPAGO_NOTIF_MAIL_SUBJECT_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + localeStr);
                 if (param != null && !StringUtils.isBlank(param.getValor()))
                     mdto.setSubject(param.getValor());
                 else
@@ -371,7 +374,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()));
-            mdto.setTemplate(StringUtils.replace(param.getValor(), ".vm", locale + ".vm"));
+            mdto.setTemplate(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm"));
 
             mdto.setMails(new ArrayList<>());
             mdto.getMails().add(dto.getIncidencia().getCliente().getTxtEmail());
@@ -401,8 +404,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             AttachementDTO attach = null;
             attach = new AttachementDTO();
 
-            param = paramGSBusiness
-                    .obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + locale);
+            param = paramGSBusiness.obtenerParametro(
+                    FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + localeStr);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 attach.setName(param.getValor());
             } else {
