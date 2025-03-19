@@ -9,7 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -20,13 +21,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
-import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
-import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.common.dto.app.cc.abonados.AbonadoAtributoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.it.telefonia.masmovil.MMDataAttributes;
@@ -35,6 +29,13 @@ import es.gossan.common.dto.app.it.telefonia.movil.LineaTelefonicaDTO;
 import es.gossan.common.dto.app.pr.AccionesProgramadasPRDTO;
 import es.gossan.common.dto.app.pr.ProvisionEnum;
 import es.gossan.common.dto.app.pr.TipoAccionProgramada;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadoAtributoCCBusiness;
+import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
+import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 @Component("masMovilBusiness")
 @RequestScope
@@ -114,8 +115,8 @@ public class MasMovilBusiness implements IMasMovilBusiness, Serializable {
             AbonadosCCDTO abonado = null;
             SimpleDateFormat sdf = new SimpleDateFormat(MasMovilConstantes.Formatos.FECHA_PORTABILIDAD);
             for (AbonadoAtributoCCDTO item : list) {
-                if (!StringUtils.isBlank(item.getName())) {
-                    linea = masMovilClient.portabilityDetail(item.getName());
+                if (!StringUtils.isBlank(item.getValue())) {
+                    linea = masMovilClient.portabilityDetail(item.getValue());
                     if (MasMovilConstantes.Estados.Fase.S.name().equals(linea.getEstado())) {
                         abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(item.getAbonado().getId()));
                         try {

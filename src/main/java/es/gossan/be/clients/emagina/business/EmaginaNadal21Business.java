@@ -139,7 +139,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
             AbonadoAtributoCCDTO atributo = new AbonadoAtributoCCDTO(
                     new AbonadosCCDTO(abonado.getId()).setClienteObject(new ClienteCCDTO(cliente.getId())));
             atributo.setAtributo(new AtributosDTO(Constantes.Atributos.TV_PLUS_ID));
-            atributo.setName(userTvPlus.getId());
+            atributo.setValue(userTvPlus.getId());
             abonadoAtributoCCBusiness.create(atributo);
 
             enviarCorreo(abonado.getId(), "envio_contratarEmaginaTvNadal21.vm", "Tot a punt per gaudir de la teva TV Prèmium!");

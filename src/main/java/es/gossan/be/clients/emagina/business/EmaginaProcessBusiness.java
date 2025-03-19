@@ -10,8 +10,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -62,8 +60,6 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
-    private static final Logger logger = LoggerFactory.getLogger(EmaginaProcessBusiness.class);
-
     private static final String CONF_CONTRATO_CLAUSULA_ACEPTADA = "aceptada";
     private static final String CONF_CONTRATO_ESTADO = "firmada";
     private static final String ATR_SI = "Sí";
@@ -110,9 +106,9 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                 // Clausula Comercial
                 ClienteAtributoCCDTO atributo = new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.EMAGINA_CLAUSULA_COMERCIAL));
                 if (CONF_CONTRATO_CLAUSULA_ACEPTADA.equalsIgnoreCase(dto.getClausula_comercial())) {
-                    atributo.setName(ATR_SI);
+                    atributo.setValue(ATR_SI);
                 } else {
-                    atributo.setName(ATR_NO);
+                    atributo.setValue(ATR_NO);
                 }
                 atributo.setFecSistema(new Date());
                 clienteAtributoCCBusiness.persistir(atributo);
@@ -120,9 +116,9 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                 // calusula perfil
                 atributo = new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.EMAGINA_CLAUSULA_PERFIL));
                 if (CONF_CONTRATO_CLAUSULA_ACEPTADA.equalsIgnoreCase(dto.getClausula_perfil())) {
-                    atributo.setName(ATR_SI);
+                    atributo.setValue(ATR_SI);
                 } else {
-                    atributo.setName(ATR_NO);
+                    atributo.setValue(ATR_NO);
                 }
                 atributo.setFecSistema(new Date());
                 clienteAtributoCCBusiness.persistir(atributo);
@@ -130,9 +126,9 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                 // calusula grupo
                 atributo = new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.Atributos.EMAGINA_CLAUSULA_GRUPO));
                 if (CONF_CONTRATO_CLAUSULA_ACEPTADA.equalsIgnoreCase(dto.getClausula_grup())) {
-                    atributo.setName(ATR_SI);
+                    atributo.setValue(ATR_SI);
                 } else {
-                    atributo.setName(ATR_NO);
+                    atributo.setValue(ATR_NO);
                 }
                 atributo.setFecSistema(new Date());
                 clienteAtributoCCBusiness.persistir(atributo);
@@ -245,7 +241,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
             AbonadoAtributoCCDTO atributo = new AbonadoAtributoCCDTO(
                     new AbonadosCCDTO(abonado.getId()).setClienteObject(new ClienteCCDTO(basic.getId())));
             atributo.setAtributo(new AtributosDTO(Constantes.Atributos.TV_PLUS_ID));
-            atributo.setName(dto.getId());
+            atributo.setValue(dto.getId());
             abonadoAtributoCCBusiness.create(atributo);
 
         } else {

@@ -29,7 +29,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.kernel.app.mk.business.IServicioProvisionMKBusiness;
 import es.gossan.common.dto.app.bi.facturacion.CargosBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.ConceptosBIDTO;
@@ -61,6 +60,7 @@ import es.gossan.kernel.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
+import es.gossan.kernel.app.mk.business.IServicioProvisionMKBusiness;
 import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -210,7 +210,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                 Map<Long, String> cacheTemplate = new HashMap<>();
                 ServicioProvisionMKDTO fprov = new ServicioProvisionMKDTO();
-                fprov.setProvision(new SistemasProvisionPRDTO(new Long(AbonadoCodProvision.FELIX.getValue())));
+                fprov.setProvision(new SistemasProvisionPRDTO(Long.valueOf(AbonadoCodProvision.FELIX.getValue())));
                 fprov.setFiltroPaquetes(Arrays
                         .stream(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.PAQUETES_FINES_DE_SEMANA))).map(s -> {
                             try {
@@ -224,7 +224,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                 if (elist != null && !elist.isEmpty()) {
                     cacheTemplate = elist.parallelStream().collect(Collectors.toMap(k -> k.getServicio().getId(), v -> v.getTemplate()));
                 } else {
-                    throw new BusinessException("No hay plantillas definidas", "Falta configuración");
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No hay plantillas definidas");
                 }
                 AbonadosCCDTO ab = null;
 
@@ -446,7 +446,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                             Map<Long, String> cacheTemplate = new HashMap<>();
                             ServicioProvisionMKDTO fprov = new ServicioProvisionMKDTO();
-                            fprov.setProvision(new SistemasProvisionPRDTO(new Long(AbonadoCodProvision.FELIX.getValue())));
+                            fprov.setProvision(new SistemasProvisionPRDTO(Long.valueOf(AbonadoCodProvision.FELIX.getValue())));
                             fprov.setFiltroPaquetes(Arrays
                                     .stream(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.PAQUETES_FINES_DE_SEMANA)))
                                     .map(s -> {
@@ -461,7 +461,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                             if (elist != null && !elist.isEmpty()) {
                                 cacheTemplate = elist.stream().collect(Collectors.toMap(k -> k.getServicio().getId(), v -> v.getTemplate()));
                             } else {
-                                throw new BusinessException("No hay plantillas definidas", "Falta configuración");
+                                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No hay plantillas definidas");
                             }
 
                             AbonadosCCDTO ab = new AbonadosCCDTO();
@@ -545,7 +545,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                     }
                 }
             } catch (JsonProcessingException jpe) {
-                throw new BusinessException(jpe.getMessage(), jpe);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, jpe);
             }
         }
     }
