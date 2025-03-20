@@ -3249,13 +3249,13 @@
 				  ref="empresaBIBusiness"/>
     </bean>
 
-	<bean id="settingsVFBusiness" 
-	      class="es.gossan.kernel.app.it.verifactu.business.SettingsVFBusiness"
+	<bean id="modosTrabajoVFBusiness" 
+	      class="es.gossan.kernel.app.it.verifactu.business.ModosTrabajoVFBusiness"
 	      scope="request"
 	      init-method="init"> 
 
 		<property name="dao" 
-		          ref="settingsVFDAO" />
+		          ref="modosTrabajoVFDAO" />
 	</bean>
 
 	<bean id="registrosVFBusiness" 

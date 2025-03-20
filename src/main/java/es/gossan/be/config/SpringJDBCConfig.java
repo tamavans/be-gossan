@@ -124,8 +124,8 @@ import es.gossan.kernel.app.it.seafile.mapper.ServicioSeafileMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.ComunicacionesVFMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.EventosVFMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.ExcepcionesVFMapper;
+import es.gossan.kernel.app.it.verifactu.mapper.ModosTrabajoVFMapper;
 import es.gossan.kernel.app.it.verifactu.mapper.RegistrosVFMapper;
-import es.gossan.kernel.app.it.verifactu.mapper.SettingsVFMapper;
 import es.gossan.kernel.app.mk.mapper.AgrupacionesDescuentosMKMapper;
 import es.gossan.kernel.app.mk.mapper.AgrupacionesMKMapper;
 import es.gossan.kernel.app.mk.mapper.ComercialMKMapper;
@@ -1513,10 +1513,10 @@ public class SpringJDBCConfig {
         return getMapper(VersionesMapper.class);
     }
 
-    @Bean(name = "settingsVFDAO")
+    @Bean(name = "modosTrabajoVFDAO")
     @RequestScope
-    public SettingsVFMapper createSettingsVFDAO() {
-        return getMapper(SettingsVFMapper.class);
+    public ModosTrabajoVFMapper createModosTrabajoVFDAO() {
+        return getMapper(ModosTrabajoVFMapper.class);
     }
 
     @Bean(name = "registrosVFDAO")

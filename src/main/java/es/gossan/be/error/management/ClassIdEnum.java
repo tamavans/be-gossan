@@ -140,7 +140,7 @@ public enum ClassIdEnum implements IClassIdEnum {
     // /**
     // * Class: {@link SettingsBusiness}
     // */
-    // CLASS_0033("0033", SettingsVFBusiness.class.getName()),
+    // CLASS_0033("0033", ModosTrabajoVFBusiness.class.getName()),
     // /**
     // * Class: {@link RegistrosVFBusiness}
     // */

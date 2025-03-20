@@ -278,8 +278,8 @@
 		           alias="ComunicacionVFDTO" />
 		<typeAlias type="es.gossan.common.dto.app.it.verifactu.ComunicacionVFCriteriaDTO"
 		           alias="ComunicacionVFCriteriaDTO" />
-		<typeAlias type="es.gossan.common.dto.app.it.verifactu.SettingVFDTO"
-		           alias="SettingVFDTO" />
+		<typeAlias type="es.gossan.common.dto.app.it.verifactu.ModoTrabajoVFDTO"
+		           alias="ModoTrabajoVFDTO" />
 		<typeAlias type="es.gossan.common.dto.app.it.verifactu.EventoVFDTO"
 		           alias="EventoVFDTO" />
 		<typeAlias type="es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO"
@@ -323,9 +323,9 @@
 					 jdbcType="VARCHAR"
 					 handler="es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnumTypeHandler" />
 		
-		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.SettingVFModoTrabajoEnum"
+		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.ModoTrabajoVFEnum"
 					 jdbcType="NUMERIC"
-					 handler="es.gossan.common.dto.app.it.verifactu.SettingVFModoTrabajoEnumTypeHandler" />
+					 handler="es.gossan.common.dto.app.it.verifactu.ModoTrabajoVFEnumTypeHandler" />
 		
 		<typeHandler javaType="es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum"
 					 jdbcType="NUMERIC"
