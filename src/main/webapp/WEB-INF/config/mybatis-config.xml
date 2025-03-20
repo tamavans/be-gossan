@@ -113,6 +113,7 @@
         <typeAlias type="es.gossan.common.dto.app.ge.MotivosOperGEDTO"                  alias="MotivosOperGEDTO" />
         <typeAlias type="es.gossan.common.dto.app.ge.OperacionesLogGEDTO"               alias="OperacionesLogGEDTO" />
         
+        <typeAlias type="es.gossan.common.dto.app.us.UsuarioUSDTO"           alias="UsuarioUSDTO" />
         
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO"               alias="AgrupacionesMKDTO" />
         <typeAlias type="es.gossan.common.dto.app.mk.comercial.AgrupacionesDescuentosMKDTO"     alias="AgrupacionesDescuentosMKDTO" />
