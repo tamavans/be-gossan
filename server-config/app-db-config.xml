@@ -100,7 +100,7 @@
     <bean id="sqlSessionFactory0" class="org.mybatis.spring.SqlSessionFactoryBean">
         <property name="dataSource" ref="dataSource0" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml, classpath:es/gossan/kernel/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
     
     <!-- Conn 01 -->
@@ -117,7 +117,7 @@
     <bean id="sqlSessionFactory1" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource1" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                         
     <!-- Conn 02 -->
@@ -134,7 +134,7 @@
     <bean id="sqlSessionFactory2" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource2" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                    
     <!-- Conn 03 -->
@@ -151,7 +151,7 @@
     <bean id="sqlSessionFactory3" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource3" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                    
     <!-- Conn 04 -->
@@ -168,7 +168,7 @@
     <bean id="sqlSessionFactory4" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource4" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
           
     <!-- Conn 05 -->
@@ -185,7 +185,7 @@
     <bean id="sqlSessionFactory5" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource5" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
     
     <!-- Conn 06 -->
@@ -202,7 +202,7 @@
     <bean id="sqlSessionFactory6" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource6" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                         
     <!-- Conn 07 -->
@@ -219,7 +219,7 @@
     <bean id="sqlSessionFactory7" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource7" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                    
     <!-- Conn 08 -->
@@ -236,7 +236,7 @@
     <bean id="sqlSessionFactory08" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource8" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                    
     <!-- Conn 09 -->
@@ -253,7 +253,7 @@
     <bean id="sqlSessionFactory9" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource9" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
           
     <!-- Conn 10 -->
@@ -270,7 +270,7 @@
     <bean id="sqlSessionFactory10" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource10" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
     
     <!-- Conn 11 -->
@@ -287,7 +287,7 @@
     <bean id="sqlSessionFactory11" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource11" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
     
     <!-- Conn 12 -->
@@ -304,7 +304,7 @@
     <bean id="sqlSessionFactory12" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource12" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                         
     <!-- Conn 13 -->
@@ -321,7 +321,7 @@
     <bean id="sqlSessionFactory13" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource13" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                    
     <!-- Conn 14 -->
@@ -338,7 +338,7 @@
     <bean id="sqlSessionFactory14" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource14" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
                    
     <!-- Conn 15 -->
@@ -355,7 +355,7 @@
     <bean id="sqlSessionFactory15" class="org.mybatis.spring.SqlSessionFactoryBean">
     	<property name="dataSource" ref="def_dataSource15" />
         <property name="mapperLocations" value="classpath:es/gossan/be/sql/mappers/**/*.xml" />
-        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+        <property name="configLocation" value="classpath:es/gossan/kernel/sql/config/mybatis-config.xml" />
     </bean>
           
 </beans>
