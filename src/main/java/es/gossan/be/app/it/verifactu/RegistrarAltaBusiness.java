@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 import org.xml.sax.SAXException;
 
-import es.aeat.suministroinformacion.SistemaInformaticoType;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
@@ -30,8 +29,10 @@ import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
-import es.gossan.it.eaet.verifacu.Signature;
-import es.gossan.it.eaet.verifacu.wrapper.RegistroFacturacionAltaTypeWrapper;
+import es.gossan.helpers.xml.signature.XadesEpesEnvelopedSigner;
+import es.gossan.helpers.xml.signature.XadesEpesEnvelopedSigner.KeyStoreType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.SistemaInformaticoType;
+import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
@@ -365,17 +366,18 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * @return
      */
     private String generarXml(FacturaBIDTO factura, EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, String refExterna,
-            @Nullable RegistroVFDTO lastRegistro)
-            throws BusinessException, RuleException, ApiException, IllegalAccessException, InvocationTargetException, TransformerException,
-            XAdES4jException, JAXBException, ParserConfigurationException, SAXException, IOException {
+            @Nullable RegistroVFDTO lastRegistro) throws BusinessException, RuleException, ApiException, TransformerException, XAdES4jException,
+            JAXBException, ParserConfigurationException, SAXException, IOException {
 
         RegistroFacturacionAltaTypeWrapper registroFacturacionAltaTypeWrapper = generarRegistroFacturacionAltaTypeWrapper(factura, proceso,
                 refExterna, lastRegistro);
 
         switch (proceso) {
             case REGISTRO, REQUERIMIENTO:
-                Signature signature = new Signature("PKCS12", empresa.getCertificadoRuta(), empresa.getCertificadoPass());
-                return XMLUtils.convertDocumentToString(signature.signRegistroFacturacionAlta(registroFacturacionAltaTypeWrapper));
+                XadesEpesEnvelopedSigner xadesEpesEnvelopedSigner = new XadesEpesEnvelopedSigner(KeyStoreType.PKCS12, empresa.getCertificadoRuta(),
+                        empresa.getCertificadoPass(), null, null); // TODO Falta terminar de configurar
+                return XMLUtils
+                        .convertDocumentToString(xadesEpesEnvelopedSigner.sign(XMLUtils.convertObjecToDocument(registroFacturacionAltaTypeWrapper)));
             case REMISION:
                 return XMLUtils.convertObjectToString(registroFacturacionAltaTypeWrapper);
             default:

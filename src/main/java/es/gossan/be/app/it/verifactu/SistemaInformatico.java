@@ -1,7 +1,7 @@
 package es.gossan.be.app.it.verifactu;
 
-import es.aeat.suministroinformacion.SiNoType;
-import es.aeat.suministroinformacion.SistemaInformaticoType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.SiNoType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.SistemaInformaticoType;
 
 public class SistemaInformatico {
 

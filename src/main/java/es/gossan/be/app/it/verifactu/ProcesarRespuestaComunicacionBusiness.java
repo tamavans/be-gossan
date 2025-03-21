@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.aeat.respuestasuministro.RespuestaExpedidaType;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
@@ -18,7 +17,8 @@ import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
-import es.gossan.it.eaet.verifacu.wrapper.RespuestaRegFactuSistemaFacturacionTypeWrapper;
+import es.gossan.it.aeat.verifactu.respuestasuministro.RespuestaExpedidaType;
+import es.gossan.it.aeat.verifactu.wrapper.RespuestaRegFactuSistemaFacturacionTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
