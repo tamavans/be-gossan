@@ -598,6 +598,15 @@ CREATE SEQUENCE VF_EXCEPCIONES_SEQ START WITH 1 MAXVALUE 9999999999 MINVALUE 1 N
 ALTER TABLE BI_EMPRESA ADD (CERTIFICADO_RUTA VARCHAR2(256 CHAR));
 ALTER TABLE BI_EMPRESA ADD (CENTIFICADO_PASS VARCHAR2(256 CHAR));
 --
+-- Configuración VeriFactu
+--
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_ENTORNO_PRUEBAS', '1', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_PINTAR_QR', '1', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_NO_VERIFICABLES', 'https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_NO_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES', 'https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR', 1, ',');
+--
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 --
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
