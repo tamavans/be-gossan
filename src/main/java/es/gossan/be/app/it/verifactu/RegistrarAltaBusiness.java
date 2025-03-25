@@ -1,7 +1,6 @@
 package es.gossan.be.app.it.verifactu;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Date;
 import java.util.List;
 
@@ -11,7 +10,6 @@ import javax.xml.transform.TransformerException;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +29,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.helpers.xml.signature.XadesEpesEnvelopedSigner;
 import es.gossan.helpers.xml.signature.XadesEpesEnvelopedSigner.KeyStoreType;
+import es.gossan.it.aeat.verifactu.SignaturePolicy;
 import es.gossan.it.aeat.verifactu.suministroinformacion.SistemaInformaticoType;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
@@ -38,6 +37,7 @@ import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IDetectarAnomaliasRegistroBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.ISistemaInformaticoBusiness;
 import es.gossan.kernel.app.it.verifactu.business.TipoAnomaliaEnum;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -45,8 +45,6 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.versiones.business.IVersionesBusiness;
-import es.gossan.kernel.versiones.dto.VersionesDTO;
 import jakarta.xml.bind.JAXBException;
 import xades4j.XAdES4jException;
 
@@ -59,8 +57,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     private final INumSerieBIBusiness numSerieBIBusiness;
     private final IEmpresaBIBusiness empresaBIBusiness;
     private final IRegistrosVFBusiness registrosVFBusiness;
-    private final IVersionesBusiness versionesBusiness;
     private final IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness;
+    private final ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness;
 
     @Autowired
     public RegistrarAltaBusiness(//
@@ -68,15 +66,15 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             INumSerieBIBusiness numSerieBIBusiness, //
             IEmpresaBIBusiness empresaBIBusiness, //
             IRegistrosVFBusiness registrosVFBusiness, //
-            IVersionesBusiness versionesBusiness, //
-            @Qualifier("detectarAnomaliasRegistroFacturacionBusiness") IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness //
+            IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness, //
+            ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness//
     ) {
         this.facturaBIBusiness = facturaBIBusiness;
         this.numSerieBIBusiness = numSerieBIBusiness;
         this.empresaBIBusiness = empresaBIBusiness;
         this.registrosVFBusiness = registrosVFBusiness;
-        this.versionesBusiness = versionesBusiness;
         this.detectarAnomaliasRegistroFacturacionBusiness = detectarAnomaliasRegistroFacturacionBusiness;
+        this.sistemaInformaticoBusiness = sistemaInformaticoBusiness;
     }
 
     /**
@@ -94,8 +92,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             crearRegistro(factura, proceso);
 
             actualizarFactura(factura, proceso);
-        } catch (JAXBException | IllegalAccessException | InvocationTargetException | TransformerException | XAdES4jException
-                | ParserConfigurationException | SAXException | IOException e) {
+        } catch (JAXBException | TransformerException | XAdES4jException | ParserConfigurationException | SAXException | IOException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
@@ -104,9 +101,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * @throws TrazabilidadException
      *             Si FechaHoraHusoGenRegistro del registro a crear es posterior a la hora actual del sistema.
      */
-    private void crearRegistro(FacturaBIDTO factura, VerifactuProcesoEnum proceso)
-            throws BusinessException, RuleException, ApiException, IllegalAccessException, InvocationTargetException, TransformerException,
-            XAdES4jException, JAXBException, ParserConfigurationException, SAXException, IOException, TrazabilidadException {
+    private void crearRegistro(FacturaBIDTO factura, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException,
+            TransformerException, XAdES4jException, JAXBException, ParserConfigurationException, SAXException, IOException, TrazabilidadException {
 
         // Obtenemos el último registro del proceso para la empresa.
         RegistroVFDTO lastRegistro = findLastRegistroVF(factura.getNumSerieBIDTO().getEmpresa(), proceso);
@@ -340,9 +336,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
         // Obtenemos la factura rectificada.
         FacturaBIDTO facturaRectificada = findFacturaRectificada(factura.getNumFacturaRetificada());
 
-        VersionesDTO versiones = versionesBusiness.getLastVersion();
-
-        SistemaInformaticoType sistemaInformaticoType = SistemaInformatico.generar(versiones.getVersion()); // TODO Pendiente de revisar
+        SistemaInformaticoType sistemaInformaticoType = sistemaInformaticoBusiness.generar();
 
         RegistroVFDTO registroVFFilter = new RegistroVFDTO();
 
@@ -375,7 +369,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
         switch (proceso) {
             case REGISTRO, REQUERIMIENTO:
                 XadesEpesEnvelopedSigner xadesEpesEnvelopedSigner = new XadesEpesEnvelopedSigner(KeyStoreType.PKCS12, empresa.getCertificadoRuta(),
-                        empresa.getCertificadoPass(), null, null); // TODO Falta terminar de configurar
+                        empresa.getCertificadoPass(), SignaturePolicy.IDENTIFIER, SignaturePolicy.getDocumentStream(),
+                        SignaturePolicy.DOCUMENT_LOCATION_URL);
                 return XMLUtils
                         .convertDocumentToString(xadesEpesEnvelopedSigner.sign(XMLUtils.convertObjecToDocument(registroFacturacionAltaTypeWrapper)));
             case REMISION:
