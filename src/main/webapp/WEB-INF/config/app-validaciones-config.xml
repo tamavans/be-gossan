@@ -9,20 +9,8 @@
 
         <property name="factoriesCliente">
             <map>
-                <entry key="generico">
-                    <ref bean="genericoValidarCliente" />
-                </entry>
                 <entry key="OnlyCable">
                     <ref bean="validarClienteOnly" />
-                </entry>
-                <entry key="Solana">
-                    <ref bean="validarClienteSolana" />
-                </entry>
-                <entry key="Palenciana">
-                    <ref bean="validarClientePalenciana" />
-                </entry>
-                <entry key="Pilas">
-                    <ref bean="validarClientePilas" />
                 </entry>
                 <entry key="fiberplus">
                     <ref bean="validarClienteFiberPlus" />
@@ -45,7 +33,15 @@
     
     <bean id="contextoAsignarValores" class="es.gossan.kernel.app.st.personalizacion.asignar.valores.ContextoAsignarValores"
             lazy-init="true"  scope="request" >
-       
+        
+        <property name="factoriesCliente">
+            <map>
+                <entry key="Granollers">
+                    <ref bean="asignarValoresClienteGranollers" />
+                </entry>
+            </map>
+        </property>
+        
         <property name="factoriesAbonado">
             <map>
                 <entry key="OnlyCable">
@@ -56,39 +52,26 @@
     </bean>
 
     <!-- estrategias cliente -->
-    <bean lazy-init="true" id="genericoValidarCliente" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteImpl"
+    <bean lazy-init="true" id="validarClienteOnly" 
+                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteOnly"
                  scope="request" >
-                <property name="dao" ref="clienteCCDAO" />
+                <property name="clienteCCDAO" ref="clienteCCDAO" />
                 <property name="utilsMessages" ref="utilsMessages" />
                 <property name="paramGSBusiness" ref="paramGSBusiness" />
-                <property name="formasPagoCOBusiness" ref="formasPagoCOBusiness" />
-                <property name="blackListCLBusiness" ref="blackListCLBusiness" />
-    </bean>
-    <bean lazy-init="true" id="validarClienteOnly" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteOnly" parent="genericoValidarCliente"
-                 scope="request" >
     </bean>
     <bean lazy-init="true" id="validarClienteFiberPlus" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteFiberPlus" parent="genericoValidarCliente"
+                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteFiberPlus"
                  scope="request" >
+                <property name="utilsMessages" ref="utilsMessages" />
     </bean>
     <bean lazy-init="true" id="validarClienteGranollers" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteGranollers" parent="genericoValidarCliente"
+                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteGranollers"
                  scope="request" >
                  <property name="formasPagoCOBusiness" ref="formasPagoCOBusiness" />
                 <property name="utilsMessages" ref="utilsMessages" />
     </bean>
-    <bean lazy-init="true" id="validarClienteSolana" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteSolana" parent="genericoValidarCliente"
-                 scope="request" >
-    </bean>
-    <bean lazy-init="true" id="validarClientePalenciana" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClientePalenciana" parent="genericoValidarCliente"
-                 scope="request" >
-    </bean>
-    <bean lazy-init="true" id="validarClientePilas" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClientePilas" parent="genericoValidarCliente"
+    <bean lazy-init="true" id="asignarValoresClienteGranollers" 
+                class="es.gossan.kernel.app.st.personalizacion.asignar.valores.clientes.AsignarValoresClienteGranollers"
                  scope="request" >
     </bean>
     

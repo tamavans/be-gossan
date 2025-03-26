@@ -2289,8 +2289,6 @@
 	      
 		<property name="dao"							
 				  ref="clienteCCDAO" />
-		<property name="contextoValidacion"
-		          ref="contextoValidacion" />
 		<property name="systemConfig"
 		          ref="systemConfig" />
 		<property name="contextApp"
@@ -2327,6 +2325,10 @@
 				  ref="userIntranetBusiness" />
 		<property name="messageMQBusiness"				
 				  ref="messageMQBusiness" />
+		<property name="validarClienteCCBusiness"
+		          ref="validarClienteCCBusiness" />
+		<property name="configureClienteCCBusiness"
+		          ref="configureClienteCCBusiness" />
 	</bean>
 	
     <bean id="referenciasRemesaCOBusiness" 
@@ -3301,5 +3303,43 @@
 	      
 		<property name="dao" 
 		          ref="excepcionesVFDAO" />
+	</bean>
+
+	<bean id="configureClienteCCBusiness"
+	      class="es.gossan.kernel.app.cc.clientes.business.ConfigureClienteCCBusiness" 
+	      scope="request">
+	      
+		<property name="contextApp" 
+		          ref="contextApp" />
+		<property name="clienteCCDAO" 
+		          ref="clienteCCDAO" />
+		<property name="paramGSBusiness" 
+		          ref="paramGSBusiness" />
+		<property name="contextoAsignarValores" 
+		          ref="contextoAsignarValores" />
+	</bean>
+
+	<bean id="validarClienteCCBusiness"
+	      class="es.gossan.kernel.app.cc.clientes.business.ValidarClienteCCBusiness" 
+	      scope="request">
+	      
+		<property name="clienteCCDAO" 
+		          ref="clienteCCDAO" />
+		<property name="utilsMessages" 
+		          ref="utilsMessages" />
+		<property name="contextApp" 
+		          ref="contextApp" />
+		<property name="gosSecurity" 
+		          ref="gosSecurity" />
+		<property name="paramGSBusiness" 
+		          ref="paramGSBusiness" />
+		<property name="formasPagoCOBusiness" 
+		          ref="formasPagoCOBusiness" />
+		<property name="blackListCLBusiness" 
+		          ref="blackListCLBusiness" />
+		<property name="contextoValidacion" 
+		          ref="contextoValidacion" />
+		<property name="userIntranetBusiness" 
+		          ref="userIntranetBusiness" />
 	</bean>
 </beans>
