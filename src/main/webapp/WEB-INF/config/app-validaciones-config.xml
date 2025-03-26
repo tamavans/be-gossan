@@ -1,171 +1,219 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-
-
-    <bean id="contextoValidacion" class="es.gossan.kernel.app.st.personalizacion.validaciones.ContextoValidacion"
-            lazy-init="true"  scope="request" >
-
-        <property name="factoriesCliente">
-            <map>
-                <entry key="OnlyCable">
-                    <ref bean="validarClienteOnly" />
-                </entry>
-                <entry key="fiberplus">
-                    <ref bean="validarClienteFiberPlus" />
-                </entry>
-                <entry key="Granollers">
-                    <ref bean="validarClienteGranollers" />
-                </entry>
-            </map>
-        </property>
-        
-        <property name="factoriesAbonado">
-            <map>
-                <entry key="OnlyCable">
-                    <ref bean="validarAbonadoOnly" />
-                </entry>
-            </map>
-        </property>
-        
-    </bean>
-    
-    <bean id="contextoAsignarValores" class="es.gossan.kernel.app.st.personalizacion.asignar.valores.ContextoAsignarValores"
-            lazy-init="true"  scope="request" >
-        
-        <property name="factoriesCliente">
-            <map>
-                <entry key="Granollers">
-                    <ref bean="asignarValoresClienteGranollers" />
-                </entry>
-            </map>
-        </property>
-        
-        <property name="factoriesAbonado">
-            <map>
-                <entry key="OnlyCable">
-                    <ref bean="asignarValoresAbonadoOnly" />
-                </entry>
-            </map>
-        </property>
-    </bean>
-
-    <!-- estrategias cliente -->
-    <bean lazy-init="true" id="validarClienteOnly" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteOnly"
-                 scope="request" >
-                <property name="clienteCCDAO" ref="clienteCCDAO" />
-                <property name="utilsMessages" ref="utilsMessages" />
-                <property name="paramGSBusiness" ref="paramGSBusiness" />
-    </bean>
-    <bean lazy-init="true" id="validarClienteFiberPlus" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteFiberPlus"
-                 scope="request" >
-                <property name="utilsMessages" ref="utilsMessages" />
-    </bean>
-    <bean lazy-init="true" id="validarClienteGranollers" 
-                class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteGranollers"
-                 scope="request" >
-                 <property name="formasPagoCOBusiness" ref="formasPagoCOBusiness" />
-                <property name="utilsMessages" ref="utilsMessages" />
-    </bean>
-    <bean lazy-init="true" id="asignarValoresClienteGranollers" 
-                class="es.gossan.kernel.app.st.personalizacion.asignar.valores.clientes.AsignarValoresClienteGranollers"
-                 scope="request" >
-    </bean>
-    
-    <!-- estrategias abonados -->
-    
-    <bean lazy-init="true" 
-    	  id="asignarValoresAbonadoOnly" 
-          class="es.gossan.kernel.app.st.personalizacion.asignar.valores.abonado.AsignarValoresAbonadoOnly"
-          scope="request" >
-          
-          <property name="paramGSBusiness"      ref="paramGSBusiness" />
-          <property name="paquetesMKBusiness"   ref="paquetesMKBusiness" />
-    </bean>
-    
-    <bean lazy-init="true" 
-    	  id="validarAbonadoOnly" 
-          class="es.gossan.kernel.app.st.personalizacion.validaciones.abonado.ValidarAbonadoOnly"
-          scope="request" >
-                 
-          <property name="utilsMessages" ref="utilsMessages" />
-    </bean>
-    
-    <!-- acciones especificas por clientes-->
-    
-    <bean id="contextoAccion" class="es.gossan.kernel.instalacion.acciones.ContextoAccion"
-            lazy-init="true"  scope="request" >
-
-        <property name="factoriesAltaAbonado">
-            <map>
-                <entry key="generico">
-                    <ref bean="accionGenericaAbonado" />
-                </entry>
-                <entry key="promecom">
-                    <ref bean="promecomAccionAltaAbonado" />
-                </entry>
-                <entry key="Granollers">
-                    <ref bean="granollersAccionAltaAbonado" />
-                </entry>
-            </map>
-        </property>
-        
-        <property name="factoriesBajaAbonado">
-            <map>
-                <entry key="generico">
-                    <ref bean="accionGenericaAbonado" />
-                </entry>
-                <entry key="promecom">
-                    <ref bean="promecomAccionBajaAbonado" />
-                </entry>
-                <entry key="Granollers">
-                    <ref bean="granollersAccionBajaAbonado" />
-                </entry>
-            </map>
-        </property>
-        
-    </bean>
-    
-    <bean lazy-init="true" id="accionGenericaAbonado" 
-          class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.AccionGenericaAbonado"  scope="request" >
-    </bean>
-    
-    <bean lazy-init="true" id="promecomAccionAltaAbonado" 
-          class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.PromecomAccionAltaAbonado"
-           scope="request" >
-          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
-          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
-          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
-    </bean>
-    
-    
-    <bean lazy-init="true" id="granollersAccionAltaAbonado" 
-          class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.GranollersAccionAltaAbonado"
-           scope="request" >
-          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
-          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
-          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
-    </bean>
-    
-    
-    <bean lazy-init="true" id="promecomAccionBajaAbonado" 
-          class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.PromecomAccionBajaAbonado"
-           scope="request" >
-          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
-          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
-          <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
-          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
-    </bean>
-    
-    <bean lazy-init="true" id="granollersAccionBajaAbonado" 
-          class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.GranollersAccionBajaAbonado"
-           scope="request" >
-          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
-          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
-          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
-    </bean>
+<beans
+	xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+	<bean
+		id="contextoValidacion"
+		class="es.gossan.kernel.app.st.personalizacion.validaciones.ContextoValidacion"
+		lazy-init="true"
+		scope="request">
+		<property name="factoriesCliente">
+			<map>
+				<entry key="OnlyCable">
+					<ref bean="validarClienteOnly" />
+				</entry>
+				<entry key="fiberplus">
+					<ref bean="validarClienteFiberPlus" />
+				</entry>
+				<entry key="Granollers">
+					<ref bean="validarClienteGranollers" />
+				</entry>
+			</map>
+		</property>
+		<property name="factoriesAbonado">
+			<map>
+				<entry key="OnlyCable">
+					<ref bean="validarAbonadoOnly" />
+				</entry>
+			</map>
+		</property>
+	</bean>
+	<bean
+		id="contextoAsignarValores"
+		class="es.gossan.kernel.app.st.personalizacion.asignar.valores.ContextoAsignarValores"
+		lazy-init="true"
+		scope="request">
+		<property name="factoriesCliente">
+			<map>
+				<entry key="Granollers">
+					<ref bean="asignarValoresClienteGranollers" />
+				</entry>
+			</map>
+		</property>
+		<property name="factoriesAbonado">
+			<map>
+				<entry key="OnlyCable">
+					<ref bean="asignarValoresAbonadoOnly" />
+				</entry>
+			</map>
+		</property>
+	</bean>
+	<!-- estrategias cliente -->
+	<bean
+		lazy-init="true"
+		id="validarClienteOnly"
+		class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteOnly"
+		scope="request">
+		<property
+			name="clienteCCDAO"
+			ref="clienteCCDAO" />
+		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="validarClienteFiberPlus"
+		class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteFiberPlus"
+		scope="request">
+		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="validarClienteGranollers"
+		class="es.gossan.kernel.app.st.personalizacion.validaciones.clientes.ValidarClienteGranollers"
+		scope="request">
+		<property
+			name="formasPagoCOBusiness"
+			ref="formasPagoCOBusiness" />
+		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="asignarValoresClienteGranollers"
+		class="es.gossan.kernel.app.st.personalizacion.asignar.valores.clientes.AsignarValoresClienteGranollers"
+		scope="request">
+	</bean>
+	<!-- estrategias abonados -->
+	<bean
+		lazy-init="true"
+		id="asignarValoresAbonadoOnly"
+		class="es.gossan.kernel.app.st.personalizacion.asignar.valores.abonado.AsignarValoresAbonadoOnly"
+		scope="request">
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+		<property
+			name="paquetesMKBusiness"
+			ref="paquetesMKBusiness" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="validarAbonadoOnly"
+		class="es.gossan.kernel.app.st.personalizacion.validaciones.abonado.ValidarAbonadoOnly"
+		scope="request">
+		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
+	</bean>
+	<!-- acciones especificas por clientes -->
+	<bean
+		id="contextoAccion"
+		class="es.gossan.kernel.instalacion.acciones.ContextoAccion"
+		lazy-init="true"
+		scope="request">
+		<property name="factoriesAltaAbonado">
+			<map>
+				<entry key="generico">
+					<ref bean="accionGenericaAbonado" />
+				</entry>
+				<entry key="promecom">
+					<ref bean="promecomAccionAltaAbonado" />
+				</entry>
+				<entry key="Granollers">
+					<ref bean="granollersAccionAltaAbonado" />
+				</entry>
+			</map>
+		</property>
+		<property name="factoriesBajaAbonado">
+			<map>
+				<entry key="generico">
+					<ref bean="accionGenericaAbonado" />
+				</entry>
+				<entry key="promecom">
+					<ref bean="promecomAccionBajaAbonado" />
+				</entry>
+				<entry key="Granollers">
+					<ref bean="granollersAccionBajaAbonado" />
+				</entry>
+			</map>
+		</property>
+	</bean>
+	<bean
+		lazy-init="true"
+		id="accionGenericaAbonado"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.AccionGenericaAbonado"
+		scope="request">
+	</bean>
+	<bean
+		lazy-init="true"
+		id="promecomAccionAltaAbonado"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.PromecomAccionAltaAbonado"
+		scope="request">
+		<property
+			name="paqueteIncidenciaMKBusiness"
+			ref="paqueteIncidenciaMKBusiness" />
+		<property
+			name="incidenciasPasosSPBusiness"
+			ref="incidenciasPasosSPBusiness" />
+		<property
+			name="asignacionesSPBusiness"
+			ref="asignacionesSPBusiness" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="granollersAccionAltaAbonado"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.GranollersAccionAltaAbonado"
+		scope="request">
+		<property
+			name="paqueteIncidenciaMKBusiness"
+			ref="paqueteIncidenciaMKBusiness" />
+		<property
+			name="incidenciasPasosSPBusiness"
+			ref="incidenciasPasosSPBusiness" />
+		<property
+			name="asignacionesSPBusiness"
+			ref="asignacionesSPBusiness" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="promecomAccionBajaAbonado"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.PromecomAccionBajaAbonado"
+		scope="request">
+		<property
+			name="paqueteIncidenciaMKBusiness"
+			ref="paqueteIncidenciaMKBusiness" />
+		<property
+			name="incidenciasPasosSPBusiness"
+			ref="incidenciasPasosSPBusiness" />
+		<property
+			name="carteraCOBusiness"
+			ref="carteraCOBusiness" />
+		<property
+			name="asignacionesSPBusiness"
+			ref="asignacionesSPBusiness" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="granollersAccionBajaAbonado"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.abonados.GranollersAccionBajaAbonado"
+		scope="request">
+		<property
+			name="paqueteIncidenciaMKBusiness"
+			ref="paqueteIncidenciaMKBusiness" />
+		<property
+			name="incidenciasPasosSPBusiness"
+			ref="incidenciasPasosSPBusiness" />
+		<property
+			name="asignacionesSPBusiness"
+			ref="asignacionesSPBusiness" />
+	</bean>
 </beans>
-    
