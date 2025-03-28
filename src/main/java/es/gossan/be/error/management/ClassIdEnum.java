@@ -176,6 +176,10 @@ public enum ClassIdEnum implements IClassIdEnum {
     // * Class: {@link CajasCOBusiness}
     // */
     // CLASS_0042("0042", CajasCOBusiness.class.getName()),
+    // /**
+    // * Class: {@link VerificacionAnomaliasVFBusiness}
+    // */
+    // CLASS_0044("0044", VerificacionAnomaliasVFBusiness.class.getName()),
 
     // Importante!! Actualizar esta misma clase en el resto de proyectos (Gosbilling, be-gossan y kernel).
 

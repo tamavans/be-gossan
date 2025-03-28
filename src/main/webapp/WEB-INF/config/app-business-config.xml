@@ -3765,6 +3765,10 @@
 			name="dao"
 			ref="eventosVFDAO" />
 	</bean>
+	<bean id="verificacionAnomaliasVFBusiness"
+	      class="es.gossan.kernel.app.it.verifactu.business.VerificacionAnomaliasVFBusiness" 
+	      scope="request">
+	</bean>
 	<bean
 		id="detectarAnomaliasRegistroEventoBusiness"
 		class="es.gossan.kernel.app.it.verifactu.business.DetectarAnomaliasRegistroEventoBusiness"
