@@ -18,15 +18,15 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 
-public class ControllerManagedAsyncProcess<E> {
+public class ControllerManagedAsyncProcess<Q, I, F> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerManagedAsyncProcess.class);
 
-    private final ManagedAsyncProcess<E> managedAsyncProcess;
+    private final ManagedAsyncProcess<Q, I, F> managedAsyncProcess;
     private final IUtilsMessages utilsMessages;
 
     ControllerManagedAsyncProcess(//
-            ManagedAsyncProcess<E> managedAsyncProcess, //
+            ManagedAsyncProcess<Q, I, F> managedAsyncProcess, //
             IUtilsMessages utilsMessages//
     ) {
         this.managedAsyncProcess = managedAsyncProcess;
@@ -41,9 +41,9 @@ public class ControllerManagedAsyncProcess<E> {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PostMapping(path = MANAGED_ASYNC_PROCESS.START)
-    public void start(@RequestBody List<E> items) {
+    public void start(@RequestBody Q query) {
         try {
-            managedAsyncProcess.start(items);
+            managedAsyncProcess.start(query);
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -149,7 +149,7 @@ public class ControllerManagedAsyncProcess<E> {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @GetMapping(path = MANAGED_ASYNC_PROCESS.FAILED_ITEMS)
-    public List<E> getFailedItems() {
+    public List<F> getFailedItems() {
         try {
             return managedAsyncProcess.getFailedItems();
         } catch (Exception e) {

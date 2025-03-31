@@ -1,12 +1,14 @@
 package es.gossan.be.process.business;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import es.gossan.kernel.config.IContextApp;
 
 @Component
-public class ProcessVerifactuValidate extends ManagedAsyncProcess<Object> {
+public class ProcessVerifactuValidate extends ManagedAsyncProcess<Object, Object, Object> {
 
     @Autowired
     ProcessVerifactuValidate(IContextApp contextApp) {
@@ -17,6 +19,18 @@ public class ProcessVerifactuValidate extends ManagedAsyncProcess<Object> {
     public void processItem(Object item) {
         // TODO Auto-generated method stub
 
+    }
+
+    @Override
+    public List<Object> getItems(Object query) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Object getFailedItem(Object item, Exception e) {
+        // TODO Auto-generated method stub
+        return null;
     }
 
 }

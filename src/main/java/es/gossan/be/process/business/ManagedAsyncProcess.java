@@ -8,19 +8,27 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.google.common.util.concurrent.AtomicDouble;
 
 import es.gossan.kernel.core.exceptions.ApiException;
 
 /**
  * Clase abstracta para la ejecución de procesos asíncronos gestionados.<br>
- * Permite gestionar múltiples procesos concurrentes, almacenando su estado en {@code contextApp}, lo que permite a diferentes instancias del API REST
- * consultar su progreso y controlarlo.
- *
- * @param <E>
+ * Permite gestionar múltiples procesos concurrentes.
+ * 
+ * @param <Q>
+ *            Parámetros para obtener los datos a procesar.
+ * @param <I>
  *            Tipo de los elementos que serán procesados.
+ * @param <F>
+ *            Tipo de los elementos que han generado un fallo.
  */
-public abstract class ManagedAsyncProcess<E> {
+public abstract class ManagedAsyncProcess<Q, I, F> {
+
+    private static final Logger logger = LoggerFactory.getLogger(ManagedAsyncProcess.class);
 
     private static final ConcurrentHashMap<String, AtomicReference<ManagedAsyncProcessStatusEnum>> status = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, AtomicBoolean> stopRequest = new ConcurrentHashMap<>();
@@ -47,11 +55,11 @@ public abstract class ManagedAsyncProcess<E> {
     /**
      * Inicia el proceso en segundo plano, iterando sobre la lista de elementos proporcionada.
      *
-     * @param items
-     *            Lista de elementos a procesar.
+     * @param query
+     *            Parámetros para obtener los datos a procesar.
      * @throws ApiException
      */
-    public void start(List<E> items) throws ApiException {
+    public void start(Q query) throws ApiException {
         if (!canStart()) {
             throw new ApiException("El proceso ya está en ejecución");
         }
@@ -61,25 +69,40 @@ public abstract class ManagedAsyncProcess<E> {
 
             long processedItems = 0;
 
-            for (E item : items) {
+            List<I> items = getItems(query);
+
+            for (I item : items) {
                 if (isStopRequested()) {
                     break;
                 }
 
                 try {
+                    logger.info("ApplicationId[{}] procesando registro: {}", applicationId, item);
                     processItem(item);
-                } catch (Exception e) {
-                    addFailedItem(item);
+                } catch (Exception eItem) {
+                    addFailedItem(getFailedItem(item, eItem));
                 }
 
                 processedItems++;
 
                 setPercentageProcessed(((double) (processedItems * 100)) / items.size());
             }
-        } finally {
+
             markAsTerminate();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            markAsErr();
         }
     }
+
+    /**
+     * Obtiene los elementos a procesor a partir de los datos proporcionado en <code>query</code>.
+     * 
+     * @param query
+     *            Parámetros para obtener los datos a procesar.
+     * @return Lista con los datos a procesar.
+     */
+    public abstract List<I> getItems(Q query);
 
     /**
      * Método abstracto que debe ser implementado para definir cómo se procesa cada elemento.
@@ -87,7 +110,18 @@ public abstract class ManagedAsyncProcess<E> {
      * @param item
      *            Elemento a procesar.
      */
-    public abstract void processItem(E item);
+    public abstract void processItem(I item);
+
+    /**
+     * Obtiene la información el error producido al procesar un elemento.
+     * 
+     * @param item
+     *            Elemento que ha generado el error.
+     * @param e
+     *            Error producido.
+     * @return Objeto con la información del error.
+     */
+    public abstract F getFailedItem(I item, Exception e);
 
     /**
      * Detiene el proceso en segundo plano.
@@ -141,6 +175,13 @@ public abstract class ManagedAsyncProcess<E> {
     }
 
     /**
+     * Marca el proceso como finalizado con error.
+     */
+    private void markAsErr() {
+        status.get(applicationId).set(ManagedAsyncProcessStatusEnum.ERR);
+    }
+
+    /**
      * Establece el número de elementos procesados.
      *
      * @param value
@@ -165,7 +206,7 @@ public abstract class ManagedAsyncProcess<E> {
      * @param item
      *            Ítem que no pudo procesarse.
      */
-    private void addFailedItem(E item) {
+    private void addFailedItem(F item) {
         failedItems.get(applicationId).add(item);
     }
 
@@ -175,8 +216,8 @@ public abstract class ManagedAsyncProcess<E> {
      * @return Lista de ítems no procesados.
      */
     @SuppressWarnings("unchecked")
-    public List<E> getFailedItems() {
-        return Collections.unmodifiableList((List<E>) failedItems.get(applicationId));
+    public List<F> getFailedItems() {
+        return Collections.unmodifiableList((List<F>) failedItems.get(applicationId));
     }
 
     /**
@@ -195,11 +236,26 @@ public abstract class ManagedAsyncProcess<E> {
         clearFailedItems();
     }
 
+    /**
+     * Restablece el estado del proceso e inicializa los atributos del mismo.
+     */
     public void resetStatus() throws ApiException {
-        if (status.get(applicationId).compareAndSet(ManagedAsyncProcessStatusEnum.TERMINATED, ManagedAsyncProcessStatusEnum.STOPPED)) {
-            resetProcessState();
-        } else {
-            throw new ApiException(String.format("El proceso no está en estado %s", ManagedAsyncProcessStatusEnum.TERMINATED));
+        AtomicReference<ManagedAsyncProcessStatusEnum> statusRef = status.get(applicationId);
+
+        while (true) {
+            ManagedAsyncProcessStatusEnum currentStatus = statusRef.get();
+
+            if (currentStatus == ManagedAsyncProcessStatusEnum.RUNNING)
+                throw new ApiException("El proceso está en ejecución");
+
+            if (currentStatus == ManagedAsyncProcessStatusEnum.STOPPED)
+                return; // Ya está detenido
+
+            if (statusRef.compareAndSet(currentStatus, ManagedAsyncProcessStatusEnum.STOPPED)) {
+                resetProcessState();
+                return;
+            }
+            // Si la comparación falla, otro hilo ha cambiado el estado, se reintenta
         }
     }
 }

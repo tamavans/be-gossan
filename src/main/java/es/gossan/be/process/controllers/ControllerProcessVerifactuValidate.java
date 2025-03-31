@@ -12,11 +12,11 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.PROCESS_VERIFACTU_VALIDATE.BASE)
-public class ControllerProcessVerifactuValidate extends ControllerManagedAsyncProcess<Object> {
+public class ControllerProcessVerifactuValidate extends ControllerManagedAsyncProcess<Object, Object, Object> {
 
     @Autowired
     ControllerProcessVerifactuValidate(//
-            ManagedAsyncProcess<Object> managedAsyncProcess, //
+            ManagedAsyncProcess<Object, Object, Object> managedAsyncProcess, //
             IUtilsMessages utilsMessages//
     ) {
         super(managedAsyncProcess, utilsMessages);

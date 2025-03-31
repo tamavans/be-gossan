@@ -14,5 +14,10 @@ public enum ManagedAsyncProcessStatusEnum {
     /**
      * El proceso ha finalizado
      */
-    TERMINATED;
+    TERMINATED,
+
+    /**
+     * El proceso ha finalizado con error
+     */
+    ERR;
 }
