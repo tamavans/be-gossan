@@ -2881,6 +2881,12 @@
 		<property
 			name="contextApp"
 			ref="contextApp" />
+		<property
+			name="modosTrabajoVFBusiness"
+			ref="modosTrabajoVFBusiness" />
+		<property
+			name="excepcionesVFBusiness"
+			ref="excepcionesVFBusiness" />
 	</bean>
 	<bean
 		id="abonadosCCBusiness"
@@ -3786,6 +3792,9 @@
 		<property
 			name="dao"
 			ref="excepcionesVFDAO" />
+		<property
+			name="numSerieBIBusiness"
+			ref="numSerieBIBusiness" />
 	</bean>
 	<bean
 		id="configureClienteCCBusiness"
