@@ -1,15 +1,20 @@
 package es.gossan.be.tasks.business;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -25,6 +30,7 @@ import es.gossan.be.app.it.verifactu.IProcesarRespuestaBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarBusiness;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
@@ -33,6 +39,7 @@ import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
+import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
@@ -40,9 +47,11 @@ import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.helpers.cert.CertUtils;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -67,6 +76,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final IComunicacionesVFBusiness comunicacionesVFBusiness;
     private final IEmpresaBIBusiness empresaBIBusiness;
     private final INumSerieBIBusiness numSerieBIBusiness;
+    private final ISettingsVFBusiness settingsVFBusiness;
+    private final IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
     private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
@@ -86,8 +97,10 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             IComunicarBusiness remitirComunicacionBusiness, //
             IComunicacionesVFBusiness comunicacionesVFBusiness, //
             IEmpresaBIBusiness empresaBIBusiness, //
-            INumSerieBIBusiness numSerieBIBusiness) {
-
+            INumSerieBIBusiness numSerieBIBusiness, //
+            ISettingsVFBusiness settingsVFBusiness, //
+            IFacturaConceptoBIBusiness facturaConceptoBIBusiness //
+    ) {
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
         this.facturaBIBusiness = facturaBIBusiness;
@@ -98,6 +111,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
         this.empresaBIBusiness = empresaBIBusiness;
         this.numSerieBIBusiness = numSerieBIBusiness;
+        this.settingsVFBusiness = settingsVFBusiness;
+        this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
     }
 
     @Override
@@ -124,16 +139,19 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     }
 
     private void doAction() {
+        EmpresaBIDTO empresa = null;
+
         try {
             List<EmpresaBIDTO> listEmpresaAll = empresaBIBusiness.findAll(null);
 
             for (EmpresaBIDTO empresaLoop : listEmpresaAll) {
+                empresa = empresaLoop;
                 doActionEmpresa(empresaLoop);
             }
 
             // TODO Informamos a Soporte de la excepciones.
         } catch (Exception e) {
-            tratarException(e);
+            tratarException(e, empresa);
         }
     }
 
@@ -145,6 +163,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             excepcion.setTipo(ExcepcionVFTipoEnum.TRAZABILIDAD);
             excepcion.setDescripcion(trazabilidadException.getMessage());
             excepcion.setDetalle(trazabilidadException.getDetalle());
+            excepcion.setNotificarSoporte(true);
 
             excepcionesVFBusiness.create(excepcion);
         } catch (Exception e) {
@@ -187,11 +206,19 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             List<FacturaBIDTO> listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
 
-            for (FacturaBIDTO facturaLoop : listFacturaPedienteRegistrar) {
+            if (listFacturaPedienteRegistrar != null && !listFacturaPedienteRegistrar.isEmpty()) {
+                Iterator<FacturaBIDTO> iteratorFacturaPendienteRegistrar = listFacturaPedienteRegistrar.iterator();
 
-                facturaLoop.setNumSerieBIDTO(numSerieLoop);
+                while (iteratorFacturaPendienteRegistrar.hasNext()) {
+                    FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
 
-                registrarAltaBusiness.doAction(facturaLoop, proceso);
+                    facturaLoop.setNumSerieBIDTO(numSerieLoop);
+                    facturaLoop.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaLoop.getId())));
+
+                    registrarAltaBusiness.doAction(facturaLoop, proceso);
+
+                    iteratorFacturaPendienteRegistrar.remove();
+                }
             }
         }
     }
@@ -204,7 +231,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
         List<ComunicacionVFDTO> listComunicacionForComunicar = comunicacionesVFBusiness.forComunicar(comunicacionVFCriteria);
 
-        boolean test = true; // TODO Se tendrá que obtener consultando gs_param.
+        SettingVFDTO setting = settingsVFBusiness.recuperar();
 
         for (ComunicacionVFDTO comunicacionForComunicarLoop : listComunicacionForComunicar) {
 
@@ -212,7 +239,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             esperarProximaHoraEnvio(contextApp);
 
-            Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, test);
+            Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, setting.getEntornoPruebas());
 
             if (response.getComunicacion().getException() == null) {
                 actualizarProximaHoraEnvio(contextApp, response.getTiempoEsperaEnvio());
@@ -276,15 +303,27 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             UtilsEnum.instance.sleep(proximaHoraEnvio.getTime() - calendar.getTimeInMillis());
     }
 
-    private void tratarException(Exception e) {
+    private void tratarException(Exception e, @Nullable EmpresaBIDTO empresa) {
         try {
-            ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
+            if (empresa == null) {
+                logger.error(e.getMessage(), e);
+            } else {
+                // Convierte el stack trace a String
+                StringWriter sw = new StringWriter();
+                PrintWriter pw = new PrintWriter(sw);
 
-            excepcion.setTipo(ExcepcionVFTipoEnum.DESCONOCIDA);
-            excepcion.setDescripcion(e.getMessage());
-            excepcion.setDetalle(e.toString());
+                e.printStackTrace(pw);
 
-            excepcionesVFBusiness.create(excepcion);
+                ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
+
+                excepcion.setEmpresa(empresa);
+                excepcion.setTipo(ExcepcionVFTipoEnum.DESCONOCIDA);
+                excepcion.setDescripcion(e.getMessage());
+                excepcion.setDetalle(sw.toString());
+                excepcion.setNotificarSoporte(true);
+
+                excepcionesVFBusiness.create(excepcion);
+            }
         } catch (Exception e1) {
             logger.error(e.getMessage(), e);
             logger.error(e1.getMessage(), e1);
@@ -293,6 +332,9 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
     /**
      * Verifica si es posible ejecutar el proceso atendiendo a las excepciones que existen en el sistema si resolver.
+     * 
+     * @return <code>true</code> ejecución bloqueada.<br>
+     *         <code>false</code> ejecución no bloqueada.
      */
     private boolean ejecucionBloqueada(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
         ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
@@ -338,6 +380,14 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
     }
 
+    /**
+     * Realiza valicaciones sobre el certificado de una empresa
+     * 
+     * @param empresa
+     *            Empresa a validar el certificado.
+     * @return <code>true</code> validaciones superadas.<br>
+     *         <code>false</code> al menos una validación no ha sido superada.
+     */
     private boolean validarCertificados(EmpresaBIDTO empresa)
             throws BusinessException, RuleException, ApiException, KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException {
         boolean ok = true;
@@ -355,7 +405,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
 
         // Verificados si el certificado es válido.
-        if (ok && CertUtils.validatePKCS12(empresa.getCertificadoRuta(), empresa.getCertificadoPass())) {
+        if (ok && !CertUtils.validatePKCS12(empresa.getCertificadoRuta(), empresa.getCertificadoPass())) {
             ok = false;
 
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO);
@@ -417,7 +467,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             throws BusinessException, RuleException, ApiException, KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException {
         try {
             // Verificamos el estado del certificado de cada empresa
-            if (validarCertificados(empresa))
+            if (!validarCertificados(empresa))
                 return;
 
             if (ejecucionBloqueada(empresa))

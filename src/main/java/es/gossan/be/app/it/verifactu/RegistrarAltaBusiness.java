@@ -122,9 +122,12 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
         registrosVFBusiness.create(registro);
 
-        lastRegistro.setRegistroSiguiente(registro);
+        // El primer registro que se cree no puede registro anterior
+        if (lastRegistro != null) {
+            lastRegistro.setRegistroSiguiente(registro);
 
-        registrosVFBusiness.modify(lastRegistro);
+            registrosVFBusiness.modify(lastRegistro);
+        }
     }
 
     /**
@@ -176,15 +179,16 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                     String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.TipDocum"));
 
-        if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO //
-                && StringUtils.isBlank(factura.getNumFacturaRetificada()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.NumFacturaRetificada"));
-
-        if (!StringUtils.isNumeric(factura.getNumFacturaRetificada()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.NumFacturaRetificada",
-                            factura.getNumFacturaRetificada()));
+        if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO) {
+            if (StringUtils.isBlank(factura.getNumFacturaRetificada())) {
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.NumFacturaRetificada"));
+            } else if (!StringUtils.isNumeric(factura.getNumFacturaRetificada())) {
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                        String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.NumFacturaRetificada",
+                                factura.getNumFacturaRetificada()));
+            }
+        }
 
         switch (proceso) {
             case REGISTRO:
@@ -390,7 +394,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      *             Si FechaHoraHusoGenRegistro es posterior a la hora actual del sistema.
      */
     private void trazabilidadFechasFutura(RegistroVFDTO registro) throws BusinessException, RuleException, ApiException, TrazabilidadException {
-        if (detectarAnomaliasRegistroFacturacionBusiness.trazabilidadFechasFutura(registro))
+        if (!detectarAnomaliasRegistroFacturacionBusiness.trazabilidadFechasFutura(registro))
             throw new TrazabilidadException(TipoAnomaliaEnum.TRAZABILIDAD_FECHAS_FUTURA, registro.toString());
     }
 }
