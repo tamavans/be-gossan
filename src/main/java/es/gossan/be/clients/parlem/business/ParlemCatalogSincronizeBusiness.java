@@ -74,7 +74,7 @@ public class ParlemCatalogSincronizeBusiness implements IParlemCatalogSincronize
     @Override
     public void sincronize(ParlemCatalogPRDTO parlemCatalog) {
         try {
-            ParlemCatalogPRDTO parlemCatalogOld = parlemCatalogPRBusiness.findById(parlemCatalog);
+            ParlemCatalogPRDTO parlemCatalogOld = parlemCatalogPRBusiness.findById(parlemCatalog, false);
 
             if (parlemCatalogOld != null) {
                 parlemCatalog.setCodPaquete(parlemCatalogOld.getCodPaquete());

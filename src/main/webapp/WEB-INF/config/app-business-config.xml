@@ -8,7 +8,7 @@
 
 	<bean
 		id="gossanObjectMapperConfigFactory"
-		class="es.gossan.kernel.core.spring.factory.GossanObjectMapperConfigFactory" />
+		class="es.gossan.kernel.config.factories.GossanObjectMapperConfigFactory" />
 	<bean
 		id="objectMapper"
 		factory-bean="gossanObjectMapperConfigFactory"

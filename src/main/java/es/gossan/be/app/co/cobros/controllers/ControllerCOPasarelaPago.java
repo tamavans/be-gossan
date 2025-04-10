@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -29,6 +28,7 @@ import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IRedSysBusiness;
@@ -92,7 +92,7 @@ public class ControllerCOPasarelaPago {
     @PostMapping(path = "/send-pay-email-sms/{cartera}")
     public void sendPayEmailSms(@PathVariable Long cartera) {
         try {
-            CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(cartera));
+            CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(cartera), false);
             if (c != null && c.getId() != null) {
                 redSysBusiness.sendPayEmailSms(c);
             } else {
@@ -108,7 +108,7 @@ public class ControllerCOPasarelaPago {
     @PostMapping(path = "/send-charge/{cartera}")
     public void sendCharge(@PathVariable Long cartera) {
         try {
-            CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(cartera));
+            CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(cartera), false);
             if (c != null && c.getId() != null) {
                 redSysBusiness.sendCharge(c);
             } else {
@@ -139,7 +139,7 @@ public class ControllerCOPasarelaPago {
             }
 
             for (Map<String, String> row : requestBody.getData()) {
-                CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(Long.parseLong(row.get("CARTERA"))));
+                CarteraCODTO c = carteraCOBusiness.findById(new CarteraCODTO(Long.parseLong(row.get("CARTERA"))), false);
                 if (c != null && c.getId() != null) {
                     redSysBusiness.sendPayEmailSms(c);
                     response.addMessage(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS) + ": " + row.get("CARTERA"));

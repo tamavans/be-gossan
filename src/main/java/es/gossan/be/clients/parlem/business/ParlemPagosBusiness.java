@@ -5,7 +5,8 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -16,20 +17,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
-import es.gossan.kernel.app.co.cobros.business.ICollectionCOBusiness;
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
-import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
-import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.core.exceptions.BusinessErrorCode;
-import es.gossan.kernel.core.exceptions.BusinessException;
-import es.gossan.kernel.core.exceptions.BusinessInternalException;
-import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.core.utils.IUtilsMessages;
-import es.gossan.kernel.mq.business.IMessageMQBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -53,6 +41,19 @@ import es.gossan.common.dto.mq.ConstantesMQ;
 import es.gossan.common.dto.mq.MessageMQDTO;
 import es.gossan.common.dto.mq.QueueMQDTO;
 import es.gossan.common.dto.mq.messages.MessageDevolucionDTO;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.ICollectionCOBusiness;
+import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
+import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.mq.business.IMessageMQBusiness;
+import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("parlemPagosBusiness")
 @RequestScope
@@ -93,7 +94,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
     public void pagarDeudaFactura(Long id, CodigoProcesoPagoEnum modoPago) throws BusinessException, RuleException, ApiException {
         CarteraCODTO cartera = null;
 
-        cartera = carteraCOBusiness.findById(new CarteraCODTO(id));
+        cartera = carteraCOBusiness.findById(new CarteraCODTO(id), false);
         if (cartera != null) {
             pagarDeuda(cartera, modoPago);
         }
