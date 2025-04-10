@@ -76,11 +76,9 @@
 		<guava-version>33.1.0-jre</guava-version>
 		<helpers-version>2.2.0</helpers-version>
 		<swagger-annotations-version>1.5.20</swagger-annotations-version>
-		<httpclient5-version>5.3.1</httpclient5-version>
 		<jakarta.annotation-api-version>2.0.0</jakarta.annotation-api-version>
 		<atenea-client-version>2.1.0</atenea-client-version>
 		<httpcore5-version>5.2.4</httpcore5-version>
-		<commons-io-version>2.15.0</commons-io-version>
 		<jackson-version>2.15.4</jackson-version>
 		<classmate-version>1.5.1</classmate-version>
 		<springfox-spring-version>1.1.2</springfox-spring-version>
@@ -446,11 +444,13 @@
 			<artifactId>spring-jdbc</artifactId>
 			<version>${spring-version}</version>
 		</dependency>
+		<!-- for remove 3.1 2025-04-10
 		<dependency>
 			<groupId>org.apache.httpcomponents.client5</groupId>
 			<artifactId>httpclient5</artifactId>
-			<version>${httpclient5-version}</version>
+			<version>5.3.1</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>jakarta.annotation</groupId>
 			<artifactId>jakarta.annotation-api</artifactId>
@@ -476,11 +476,13 @@
 			<artifactId>httpcore5</artifactId>
 			<version>${httpcore5-version}</version>
 		</dependency>
+		<!-- for remove 3.1 2025-04-10
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
-			<version>${commons-io-version}</version>
+			<version>2.15.0</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
