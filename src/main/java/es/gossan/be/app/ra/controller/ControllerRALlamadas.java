@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.app.ra.alarmas.legacy.LlamadasLegRABusiness;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ra.llamadas.LlamadaRADTO;
@@ -25,6 +24,7 @@ import es.gossan.common.dto.app.ra.llamadas.TipLlamadaRADTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.ra.llamadas.business.ILlamadaRABusiness;
 import es.gossan.kernel.app.ra.llamadas.business.ITipLlamadaRABusiness;
+import es.gossan.kernel.app.ra.llamadas.business.LlamadaLegacyRABusiness;
 import es.gossan.kernel.app.ra.llamadas.mapper.LlamadaRAMapper;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
@@ -56,7 +56,7 @@ public class ControllerRALlamadas extends BasicController<LlamadaRADTO, LlamadaR
     @Autowired
     private ITipLlamadaRABusiness tipLlamadaRABusiness;
     @Autowired
-    private LlamadasLegRABusiness llamadasLegRABusiness;
+    private LlamadaLegacyRABusiness llamadaLegacyRABusiness;
 
     // === Ignores ===
 
@@ -135,7 +135,7 @@ public class ControllerRALlamadas extends BasicController<LlamadaRADTO, LlamadaR
             filtro.setCodPeriodo(codPeriodo);
             filtro.setCodCliente(codCliente);
             filtro.setCodAbonado(codAbonado);
-            list = llamadasLegRABusiness.obtenerLlamadas(filtro);
+            list = llamadaLegacyRABusiness.search(filtro);
             if (list != null && !list.isEmpty()) {
                 Map<Long, String> mtipo = new HashMap<>();
                 try {
@@ -170,7 +170,7 @@ public class ControllerRALlamadas extends BasicController<LlamadaRADTO, LlamadaR
             LlamadaRADTO filtro = new LlamadaRADTO();
             filtro.setCodPeriodo(codPeriodo);
             filtro.setCodCliente(codCliente);
-            return llamadasLegRABusiness.obtenerLlamadas(filtro);
+            return llamadaLegacyRABusiness.search(filtro);
         } catch (Exception e) {
             managerException(e);
 

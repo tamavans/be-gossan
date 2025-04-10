@@ -3845,7 +3845,18 @@
 			name="userIntranetBusiness"
 			ref="userIntranetBusiness" />
 	</bean>
-
+	<bean
+		id="llamadaLegacyRABusiness"
+		class="es.gossan.kernel.app.ra.llamadas.business.LlamadaLegacyRABusiness"
+		scope="request">
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+		<property
+			name="acumuladoRABusiness"
+			ref="acumuladoRABusiness" />
+	</bean>
+	
 	<!-- ESPECÍFICOS DE BE-GOSSAN -->
 
 	<bean
