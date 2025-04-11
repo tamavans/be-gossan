@@ -22,6 +22,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstad
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
@@ -342,7 +343,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
         SistemaInformaticoType sistemaInformaticoType = sistemaInformaticoBusiness.generar();
 
-        RegistroVFDTO registroVFFilter = new RegistroVFDTO();
+        RegistroVFCriteriaDTO registroVFFilter = new RegistroVFCriteriaDTO();
 
         registroVFFilter.setFactura(factura);
         registroVFFilter.setProceso(proceso);

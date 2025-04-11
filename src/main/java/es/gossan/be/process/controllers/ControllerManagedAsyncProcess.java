@@ -5,28 +5,32 @@ import java.util.List;
 import org.apache.hc.core5.http.HttpStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
 import es.gossan.be.process.business.ManagedAsyncProcess;
-import es.gossan.be.process.business.ManagedAsyncProcessStatusEnum;
+import es.gossan.common.process.business.ManagedAsyncProcessStatusEnum;
 import es.gossan.common.utils.BEURI.MANAGED_ASYNC_PROCESS;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 
-public class ControllerManagedAsyncProcess<Q, I, F> {
+@RestController
+@Scope("prototype")
+public class ControllerManagedAsyncProcess<D, I, F> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerManagedAsyncProcess.class);
 
-    private final ManagedAsyncProcess<Q, I, F> managedAsyncProcess;
+    private final ManagedAsyncProcess<D, I, F> managedAsyncProcess;
     private final IUtilsMessages utilsMessages;
 
     ControllerManagedAsyncProcess(//
-            ManagedAsyncProcess<Q, I, F> managedAsyncProcess, //
+            ManagedAsyncProcess<D, I, F> managedAsyncProcess, //
             IUtilsMessages utilsMessages//
     ) {
         this.managedAsyncProcess = managedAsyncProcess;
@@ -41,9 +45,9 @@ public class ControllerManagedAsyncProcess<Q, I, F> {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PostMapping(path = MANAGED_ASYNC_PROCESS.START)
-    public void start(@RequestBody Q query) {
+    public void start(@RequestBody D data) {
         try {
-            managedAsyncProcess.start(query);
+            managedAsyncProcess.start(data);
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -87,7 +91,7 @@ public class ControllerManagedAsyncProcess<Q, I, F> {
         }
     }
 
-    @ApiOperation(value = "Devuelve el estado del proceso")
+    @ApiOperation(value = "Resetea el estado del proceso")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
             @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //

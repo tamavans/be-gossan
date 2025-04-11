@@ -15,6 +15,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
@@ -126,7 +127,7 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
     private ServiceResquestDTO generarServiceResquest(ComunicacionVFDTO comunicacion)
             throws BusinessException, RuleException, ApiException, JAXBException {
 
-        RegistroVFDTO registroFilter = new RegistroVFDTO();
+        RegistroVFCriteriaDTO registroFilter = new RegistroVFCriteriaDTO();
 
         registroFilter.setComunicacion(comunicacion);
 

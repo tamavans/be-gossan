@@ -13,20 +13,22 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.util.concurrent.AtomicDouble;
 
+import es.gossan.common.process.business.ManagedAsyncProcessStatusEnum;
 import es.gossan.kernel.core.exceptions.ApiException;
 
 /**
  * Clase abstracta para la ejecución de procesos asíncronos gestionados.<br>
  * Permite gestionar múltiples procesos concurrentes.
  * 
- * @param <Q>
+ * @param <D>
  *            Parámetros para obtener los datos a procesar.
  * @param <I>
  *            Tipo de los elementos que serán procesados.
  * @param <F>
  *            Tipo de los elementos que han generado un fallo.
  */
-public abstract class ManagedAsyncProcess<Q, I, F> {
+
+public abstract class ManagedAsyncProcess<D, I, F> {
 
     private static final Logger logger = LoggerFactory.getLogger(ManagedAsyncProcess.class);
 
@@ -55,11 +57,11 @@ public abstract class ManagedAsyncProcess<Q, I, F> {
     /**
      * Inicia el proceso en segundo plano, iterando sobre la lista de elementos proporcionada.
      *
-     * @param query
+     * @param data
      *            Parámetros para obtener los datos a procesar.
      * @throws ApiException
      */
-    public void start(Q query) throws ApiException {
+    public void start(D data) throws ApiException {
         if (!canStart()) {
             throw new ApiException("El proceso ya está en ejecución");
         }
@@ -69,7 +71,7 @@ public abstract class ManagedAsyncProcess<Q, I, F> {
 
             long processedItems = 0;
 
-            List<I> items = getItems(query);
+            List<I> items = getItems(data);
 
             for (I item : items) {
                 if (isStopRequested()) {
@@ -88,29 +90,35 @@ public abstract class ManagedAsyncProcess<Q, I, F> {
                 setPercentageProcessed(((double) (processedItems * 100)) / items.size());
             }
 
-            markAsTerminate();
+            if (getFailedItems().isEmpty()) {
+                markAsTerminate();
+            } else {
+                markAsErr();
+            }
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            markAsErr();
+            markAsGeneralErr();
         }
     }
 
     /**
-     * Obtiene los elementos a procesor a partir de los datos proporcionado en <code>query</code>.
+     * Obtiene los elementos a procesor a partir de los datos proporcionado en <code>data</code>.
      * 
-     * @param query
+     * @param data
      *            Parámetros para obtener los datos a procesar.
      * @return Lista con los datos a procesar.
+     * @throws Exception
      */
-    public abstract List<I> getItems(Q query);
+    public abstract List<I> getItems(D data) throws Exception;
 
     /**
      * Método abstracto que debe ser implementado para definir cómo se procesa cada elemento.
      *
      * @param item
      *            Elemento a procesar.
+     * @throws Exception
      */
-    public abstract void processItem(I item);
+    public abstract void processItem(I item) throws Exception;
 
     /**
      * Obtiene la información el error producido al procesar un elemento.
@@ -179,6 +187,13 @@ public abstract class ManagedAsyncProcess<Q, I, F> {
      */
     private void markAsErr() {
         status.get(applicationId).set(ManagedAsyncProcessStatusEnum.ERR);
+    }
+
+    /**
+     * Marca el proceso como finalizado con error.
+     */
+    private void markAsGeneralErr() {
+        status.get(applicationId).set(ManagedAsyncProcessStatusEnum.ERR_GENERAL);
     }
 
     /**
