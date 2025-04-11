@@ -3,7 +3,7 @@ package es.gossan.be.core;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.springframework.lang.Nullable;
 
 import org.apache.hc.core5.http.HttpStatus;
 import org.slf4j.Logger;
