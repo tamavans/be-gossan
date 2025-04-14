@@ -2,7 +2,6 @@ package es.gossan.be.app.co.cobros.controllers;
 
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,14 +19,10 @@ import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
-import es.gossan.common.dto.app.co.cobros.CambiarSistemaPagoDTO;
 import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.kernel.app.co.cobros.mapper.CarteraCOMapper;
-import es.gossan.kernel.core.exceptions.ApiException;
-import es.gossan.kernel.error.management.ClassIdEnum;
-import es.gossan.kernel.error.management.GenericErrorEnum;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
@@ -154,39 +149,13 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     }
 
     @PutMapping(path = "/cambiarSistemaPago")
-    public void cambiarSistemaPago(@RequestBody CambiarSistemaPagoDTO dto) {
+    public void cambiarSistemaPago(@RequestBody CarteraCODTO dto) {
         try {
-            validate(dto);
-
-            if (dto.getCartera() != null && !dto.getCartera().isEmpty()) {
-                for (CarteraCODTO item : dto.getCartera()) {
-                    item.setIndFormapago(dto.getIndFormaPago());
-                    item.setTxtNumformatopago(dto.getTxtNumFormatoPago());
-                    item.setCodCliente(dto.getCodCliente());
-                    item.setTxtTitular(dto.getTitular());
-
-                    getBusiness().cambiarSistemaPago(item);
-                }
-            }
+            getBusiness().cambiarSistemaPago(dto);
         } catch (Exception e) {
             managerException(e);
 
             throw new IllegalStateException();
-        }
-    }
-
-    private void validate(CambiarSistemaPagoDTO dto) throws ApiException {
-        if (dto == null) {
-            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0001);
-        }
-        if (dto.getIndFormaPago() == null) {
-            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, "indFormaPago");
-        }
-        if (dto.getCodCliente() == null) {
-            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, "codCliente");
-        }
-        if (StringUtils.isBlank(dto.getTitular())) {
-            throw new ApiException(ClassIdEnum.CLASS_0016, GenericErrorEnum.ERROR_0002, "titular");
         }
     }
 }
