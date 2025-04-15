@@ -107,6 +107,13 @@
 			<groupId>es.gossan</groupId>
 			<artifactId>kernel</artifactId>
 			<version>${kernel-version}</version>
+			<exclusions>
+				<!-- Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts -->
+				<exclusion>
+					<groupId>commons-logging</groupId>
+					<artifactId>commons-logging</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.servlet</groupId>
