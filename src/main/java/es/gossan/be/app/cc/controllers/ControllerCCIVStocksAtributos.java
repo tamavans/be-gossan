@@ -120,11 +120,12 @@ public class ControllerCCIVStocksAtributos extends BasicController<IVStocksAtrib
     public IVStocksAtributosCCDTO updateAlmacenArticuloCodSecCodAtributo(@PathVariable Long articulo, @PathVariable Long almacen,
             @PathVariable Long codSec, @PathVariable Long codAtributo, @RequestBody IVStocksAtributosUpdateTxtAtributoDTO txtAtributoDTO) {
         try {
-            IVStocksAtributosCCDTO filtro = new IVStocksAtributosCCDTO();
-            filtro.setStock(new IVStocksCCDTO(almacen, articulo));
-            filtro.setCodSeq(codSec);
-            filtro.setCodAtributo(codAtributo);
-            return getBusiness().updateTxtAtributo(filtro, txtAtributoDTO.getTxtAtributo());
+            IVStocksAtributosCCDTO stockAtributos = new IVStocksAtributosCCDTO();
+            stockAtributos.setStock(new IVStocksCCDTO(almacen, articulo));
+            stockAtributos.setCodSeq(codSec);
+            stockAtributos.setCodAtributo(codAtributo);
+            stockAtributos.setTxtAtributo(txtAtributoDTO.getTxtAtributo());
+            return getBusiness().updateTxtAtributo(stockAtributos);
         } catch (Exception e) {
             managerException(e);
 
