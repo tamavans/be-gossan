@@ -2,8 +2,6 @@ package es.gossan.be.security;
 
 import java.io.IOException;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,8 +17,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 public class AuthenticationTokenFilter extends OncePerRequestFilter {
-
-    private static final Log logger = LogFactory.getLog(AuthenticationTokenFilter.class);
 
     @Autowired
     private UserDetailsService gossanUserDetailsManager;
