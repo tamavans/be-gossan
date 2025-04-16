@@ -12,7 +12,12 @@
 	<bean
 		id="objectMapper"
 		factory-bean="gossanObjectMapperConfigFactory"
-		factory-method="create" />
+		factory-method="create" 
+		primary="true" />
+	<bean
+		id="objectMapperYaml"
+		factory-bean="gossanObjectMapperConfigFactory"
+		factory-method="createYamlMapper" />
 	<bean
 		id="gossanMQConnectionFactory"
 		class="es.gossan.kernel.config.factories.GossanMQConnectionFactory"
