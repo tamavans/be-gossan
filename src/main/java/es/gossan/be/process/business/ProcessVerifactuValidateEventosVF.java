@@ -1,16 +1,10 @@
 package es.gossan.be.process.business;
 
-import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
-
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.transform.TransformerException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
-import org.xml.sax.SAXException;
 
 import es.gossan.common.dto.app.it.verifactu.EventoVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.EventoVFDTO;
@@ -19,10 +13,11 @@ import es.gossan.kernel.app.it.verifactu.business.IEventosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IVerificacionAnomaliasVFBusiness;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import jakarta.xml.bind.JAXBException;
-import xades4j.XAdES4jException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 
 @Component
 @RequestScope
@@ -30,34 +25,56 @@ public class ProcessVerifactuValidateEventosVF extends ManagedAsyncProcess<Event
 
     private final IEventosVFBusiness eventosVFBusiness;
     private final IVerificacionAnomaliasVFBusiness verificarAnomaliasVF;
+    protected IUtilsMessages utilsMessages;
 
     @Autowired
     ProcessVerifactuValidateEventosVF( //
             IContextApp contextApp, //
             IEventosVFBusiness eventosVFBusiness, //
-            IVerificacionAnomaliasVFBusiness verificarAnomaliasVF //
+            IVerificacionAnomaliasVFBusiness verificarAnomaliasVF, //
+            IUtilsMessages utilsMessages //
     ) {
         super(ProcessVerifactuValidateEventosVF.class.getName() + "." + contextApp.getProfile().name());
         this.eventosVFBusiness = eventosVFBusiness;
         this.verificarAnomaliasVF = verificarAnomaliasVF;
+        this.utilsMessages = utilsMessages;
     }
 
     @Override
-    public void processItem(EventoVFDTO eventoVF) throws Exception {
+    public void processItem(EventoVFDTO eventoVF) throws BusinessException, ApiException {
         try {
             verificarAnomaliasVF.verificar(eventoVF);
-        } catch (JAXBException | ParserConfigurationException | SAXException | IOException | XAdES4jException | TransformerException
-                | BusinessException | RuleException | ApiException e) {
-            throw new Exception(e.getMessage());
+        } catch (RuleException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
-    public List<EventoVFDTO> getItems(EventoVFCriteriaDTO filter) throws Exception {
+    public List<EventoVFDTO> getItems(EventoVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
+
+        if (filter == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "dto"));
+        }
+
+        if (filter.getFecDesde() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
+        }
+
+        if (filter.getFecHasta() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecHasta"));
+        }
+
+        if (filter.getEmpresa() == null || filter.getEmpresa().getId() == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "empresa"));
+        }
+
         try {
-            return eventosVFBusiness.find(filter);
-        } catch (BusinessException | RuleException | ApiException e) {
-            return Collections.emptyList();
+            List<EventoVFDTO> list = eventosVFBusiness.find(filter);
+            EventoVFDTO[] array = list.toArray(new EventoVFDTO[0]);
+            verificarAnomaliasVF.generarEventoInicial(array);
+            return list;
+        } catch (RuleException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -65,7 +82,12 @@ public class ProcessVerifactuValidateEventosVF extends ManagedAsyncProcess<Event
     public FailedItemDTO<EventoVFDTO> getFailedItem(EventoVFDTO eventoVF, Exception excepcion) {
         FailedItemDTO<EventoVFDTO> eventoVFFailedDTO = new FailedItemDTO<>();
         eventoVFFailedDTO.setObject(eventoVF);
-        eventoVFFailedDTO.setException(excepcion.getMessage());
+
+        String causa = (excepcion.getCause() != null) ? excepcion.getCause().toString() : "Sin causa";
+        String mensaje = excepcion.getMessage() != null ? excepcion.getMessage() : "Mensaje no disponible";
+        String error = "Causa: " + causa + " | Mensaje: " + mensaje;
+
+        eventoVFFailedDTO.setException(error);
         return eventoVFFailedDTO;
     }
 }

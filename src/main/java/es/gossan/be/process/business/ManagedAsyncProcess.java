@@ -15,6 +15,9 @@ import com.google.common.util.concurrent.AtomicDouble;
 
 import es.gossan.common.process.business.ManagedAsyncProcessStatusEnum;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
 
 /**
  * Clase abstracta para la ejecución de procesos asíncronos gestionados.<br>
@@ -59,9 +62,8 @@ public abstract class ManagedAsyncProcess<D, I, F> {
      *
      * @param data
      *            Parámetros para obtener los datos a procesar.
-     * @throws ApiException
      */
-    public void start(D data) throws ApiException {
+    public void start(D data) throws ApiException, BusinessException, RuleException {
         if (!canStart()) {
             throw new ApiException("El proceso ya está en ejecución");
         }
@@ -95,9 +97,12 @@ public abstract class ManagedAsyncProcess<D, I, F> {
             } else {
                 markAsErr();
             }
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
+        } catch (RuleException | ApiException e) {
             markAsGeneralErr();
+            throw new RuleException(e.getMessage());
+        } catch (Exception e) {
+            markAsGeneralErr();
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -107,18 +112,16 @@ public abstract class ManagedAsyncProcess<D, I, F> {
      * @param data
      *            Parámetros para obtener los datos a procesar.
      * @return Lista con los datos a procesar.
-     * @throws Exception
      */
-    public abstract List<I> getItems(D data) throws Exception;
+    public abstract List<I> getItems(D data) throws BusinessException, ApiException, RuleException;
 
     /**
      * Método abstracto que debe ser implementado para definir cómo se procesa cada elemento.
      *
      * @param item
      *            Elemento a procesar.
-     * @throws Exception
      */
-    public abstract void processItem(I item) throws Exception;
+    public abstract void processItem(I item) throws BusinessException, ApiException;
 
     /**
      * Obtiene la información el error producido al procesar un elemento.

@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Set;
 
 import org.assertj.core.api.Assertions;
+import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
+import org.mockito.MockitoAnnotations;
 
 import es.gossan.be.excel.parser.ParserInformesConsultas;
 import es.gossan.be.excel.request.RequestInformesConsultas;
@@ -21,6 +23,11 @@ public class ParserResultadosQueryTest {
 
     @InjectMocks
     ParserInformesConsultas parserInformesConsultas;
+
+    @Before
+    public void setUp() {
+        MockitoAnnotations.initMocks(this);
+    }
 
     @Test
     public void should_be_LibroExcelDTO_from_InformesConsultas() throws ParserExcelException {
