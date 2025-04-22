@@ -2757,6 +2757,9 @@
 		<property
 			name="smsFacade"
 			ref="smsFacade" />
+		<property
+			name="abonadosCCBusiness"
+			ref="abonadosCCBusiness" />
 	</bean>
 	<bean
 		id="collectionCOBusiness"
@@ -2797,8 +2800,8 @@
 			name="messageMQBusiness"
 			ref="messageMQBusiness" />
 		<property
-			name="comunicacionesBusiness"
-			ref="comunicacionesBusiness" />
+			name="mailBusiness"
+			ref="mailBusiness" />
 		<property
 			name="cajasCOBusiness"
 			ref="cajasCOBusiness" />
