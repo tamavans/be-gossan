@@ -36,6 +36,7 @@ import es.gossan.common.dto.app.it.tvup.UserTVPlusReadDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteServicioMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.ServiciosMKDTO;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
@@ -296,7 +297,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                 MailDTO mail = new MailDTO();
                 mail.setSubject(subject);
                 mail.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(abonado.getCliente().getTxtEmail())));
-                mail.setTemplate(template);
+                mail.setTemplate(new FileDTO(template));
                 mail.setParamsTemplate(params);
 
                 mailBusiness.config();

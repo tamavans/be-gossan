@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.kernel.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaFinesDeSemanaBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaImpagadoBusiness;
 import es.gossan.be.clients.emagina.business.IEmaginaMigracionGDBusiness;
@@ -37,9 +35,12 @@ import es.gossan.common.dto.app.co.cobros.PayDTO;
 import es.gossan.common.dto.app.co.cobros.RedSysResponseDTO;
 import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
 import es.gossan.common.dto.clients.emagina.InfoContratacion;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.co.cobros.business.IRedSysBusiness;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
@@ -185,7 +186,7 @@ public class ControllerEmagina {
                 mdto.setMails(
                         Arrays.asList(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_PAGO_FACTURA))));
                 mdto.setSubject("Error Pago Factura: " + factura);
-                mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY);
+                mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
 
                 Map<String, Object> params = new HashMap<>();
                 StringBuilder message = new StringBuilder("Factura: <br /> ").append(factura).append(" ");

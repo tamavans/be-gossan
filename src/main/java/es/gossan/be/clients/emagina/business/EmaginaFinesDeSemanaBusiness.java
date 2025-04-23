@@ -47,6 +47,7 @@ import es.gossan.common.dto.app.pr.TipoAccionProgramada;
 import es.gossan.common.dto.app.pr.aeat.SistemasProvisionPRDTO;
 import es.gossan.common.dto.clients.emagina.ContratacionDiaria;
 import es.gossan.common.dto.clients.emagina.InfoContratacion;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
@@ -305,7 +306,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             mdto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_FINSEMANA))));
             mdto.setSubject("Errores Fines de Semana");
-            mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY);
+            mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
 
             Map<String, Object> params = new HashMap<>();
             StringBuilder sbuild = new StringBuilder();

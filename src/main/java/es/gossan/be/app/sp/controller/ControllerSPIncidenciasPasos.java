@@ -48,7 +48,7 @@ import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
-import es.gossan.common.dto.mail.AttachementDTO;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
@@ -374,7 +374,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()));
-            mdto.setTemplate(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm"));
+            mdto.setTemplate(new FileDTO(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm")));
 
             mdto.setMails(new ArrayList<>());
             mdto.getMails().add(dto.getIncidencia().getCliente().getTxtEmail());
@@ -401,8 +401,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
             map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getName());
 
-            AttachementDTO attach = null;
-            attach = new AttachementDTO();
+            FileDTO attach = null;
+            attach = new FileDTO();
 
             param = paramGSBusiness.obtenerParametro(
                     FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + localeStr);

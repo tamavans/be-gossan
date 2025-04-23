@@ -36,7 +36,7 @@ import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.PrioridadesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
-import es.gossan.common.dto.mail.AttachementDTO;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.formatters.GosFormatter;
@@ -343,7 +343,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()));
-            mdto.setTemplate(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm"));
+            mdto.setTemplate(new FileDTO(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm")));
 
             mdto.setMails(mails);
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_ECERTIFICADO);
@@ -356,8 +356,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
             map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, i.getIncidencia().getCliente().getName());
 
-            AttachementDTO attach = null;
-            attach = new AttachementDTO();
+            FileDTO attach = null;
+            attach = new FileDTO();
 
             param = paramGSBusiness
                     .obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(i.getTrabajo().getId()) + localeStr);
@@ -619,7 +619,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 MailDTO mdto = new MailDTO();
                 mdto.setSubject("Error [PROCESO IMPAGADOS] - Procesado de incidencias");
-                mdto.setTemplate(TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO);
+                mdto.setTemplate(new FileDTO(TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO));
 
                 mdto.setMails(Arrays.asList(notificacionError));
 
@@ -653,7 +653,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 MailDTO mdto = new MailDTO();
                 mdto.setSubject("Error [PROCESO IMPAGADOS]");
-                mdto.setTemplate(TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO);
+                mdto.setTemplate(new FileDTO(TEMPLATE_ENVIO_ERROR_PROCESO_IMPAGADO));
 
                 mdto.setMails(Arrays.asList(notificacionError));
 

@@ -28,7 +28,7 @@ import es.gossan.common.dto.app.re.informes.ReportingDTO;
 import es.gossan.common.dto.app.re.informes.TipoInformeREDTO;
 import es.gossan.common.dto.app.re.informes.TipoReportingEnum;
 import es.gossan.common.dto.core.StreamDTO;
-import es.gossan.common.dto.mail.AttachementDTO;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.dto.system.ColumnModel;
 import es.gossan.common.dto.system.DiskDTO;
@@ -123,7 +123,7 @@ public class CheckPointBusiness implements ITasksBusiness {
                     logger.info("Parámetro {}: {}.", FinalParamGSEnum.CHECK_POINT_MAIL, checkPointMail);
 
                     StringBuilder stringBuild = new StringBuilder();
-                    List<AttachementDTO> adjuntos = new ArrayList<>();
+                    List<FileDTO> adjuntos = new ArrayList<>();
 
                     stringBuild.append(ETIQUETA_HTML_H2_INICIAL).append("PERFIL: ").append(connectionProfile.name()).append(ETIQUETA_HTML_H2_FINAL);
 
@@ -178,7 +178,7 @@ public class CheckPointBusiness implements ITasksBusiness {
                                 StreamDTO stream = reportingBusiness.generarInforme(reporting);
 
                                 if (stream != null) {
-                                    AttachementDTO attachement = new AttachementDTO();
+                                    FileDTO attachement = new FileDTO();
                                     attachement.setName(connectionProfile.name() + "_P" + periodoLoop.getId() + "_"
                                             + StringUtils.split(informesLoop.getFichero(), ".")[0] + ".pdf");
                                     attachement.setData(stream.getStream());
@@ -196,7 +196,7 @@ public class CheckPointBusiness implements ITasksBusiness {
                     paramsTemplate.put("datos", stringBuild.toString());
                     paramsTemplate.put("fecha", new SimpleDateFormat(Constantes.DateFormat.SHORT).format(new Date()));
 
-                    mailDto.setTemplate(MailBusiness.TEMPLATE_DISK_CHECKPOINT);
+                    mailDto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_CHECKPOINT));
                     mailDto.setSubject("CheckPoint");
                     mailDto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(checkPointMail)));
                     mailDto.setParamsTemplate(paramsTemplate);

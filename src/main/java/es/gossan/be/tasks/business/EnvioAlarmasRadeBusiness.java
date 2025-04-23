@@ -23,6 +23,7 @@ import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.ra.alarmas.AlarmaBoolEjecutadoEnum;
 import es.gossan.common.dto.app.ra.alarmas.AlarmasRADTO;
 import es.gossan.common.dto.app.ra.alarmas.TiposAlarmasEnum;
+import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
@@ -189,13 +190,13 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
                     map.put(e.getKey(), e.getValue());
                 }
                 if (jsonMap.containsKey(Constantes.Mail.Config.TEMPLATE))
-                    mdto.setTemplate(jsonMap.get(Constantes.Mail.Config.TEMPLATE));
+                    mdto.setTemplate(new FileDTO(jsonMap.get(Constantes.Mail.Config.TEMPLATE)));
             } else {
-                mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO);
+                mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO));
                 map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
             }
         } catch (Exception ex) {
-            mdto.setTemplate(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO);
+            mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO));
             map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
         }
     }
