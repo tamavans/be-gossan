@@ -28,7 +28,7 @@ import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.ra.tarificacion.PlanTarifRADTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.common.utils.Constantes;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoArticuloCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadoServicioCCBusiness;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
@@ -317,7 +317,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Long consultaAbonadoVigenteFecBaja(@PathVariable long codAbonado, @PathVariable String fecbaja) {
         try {
             AbonadosCCDTO dto = new AbonadosCCDTO(codAbonado);
-            dto.setFecBaja(new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecbaja));
+            dto.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecbaja));
             return getBusiness().consultaAbonadoVigenteFecBaja(dto);
         } catch (Exception e) {
             managerException(e);
@@ -330,7 +330,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public Long consultaVersionesAbonadoPostFecBaja(@PathVariable long codAbonado, @PathVariable String fecbaja) {
         try {
             AbonadosCCDTO dto = new AbonadosCCDTO(codAbonado);
-            dto.setFecBaja(new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecbaja));
+            dto.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecbaja));
             return getBusiness().consultaVersionesAbonadoPostFecBaja(dto);
         } catch (Exception e) {
             managerException(e);

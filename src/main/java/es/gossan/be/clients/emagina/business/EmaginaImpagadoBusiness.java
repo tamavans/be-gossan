@@ -39,7 +39,6 @@ import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
 import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
@@ -317,8 +316,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         }
 
         ParamGSDTO param = null;
-        SimpleDateFormat ffecha = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
-        SimpleDateFormat fmesanio = new SimpleDateFormat(GosFormatter.Date.MYEAR_FORMAT);
+        SimpleDateFormat ffecha = new SimpleDateFormat(Constantes.DateFormat.EU_DATE);
+        SimpleDateFormat fmesanio = new SimpleDateFormat(Constantes.DateFormat.MONTH_YEAR);
         GregorianCalendar gc = new GregorianCalendar();
         gc.setTime(new Date());
         gc.add(Calendar.DAY_OF_YEAR, 15);

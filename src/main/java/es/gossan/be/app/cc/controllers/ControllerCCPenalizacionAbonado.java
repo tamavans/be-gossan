@@ -26,7 +26,7 @@ import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionCCDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.formatters.GosFormatter;
+import es.gossan.common.utils.Constantes;
 import es.gossan.kernel.app.cc.abonados.business.IPenalizacionAbonadoCCBusiness;
 import es.gossan.kernel.app.cc.abonados.mapper.PenalizacionAbonadoCCMapper;
 import springfox.documentation.annotations.ApiIgnore;
@@ -118,7 +118,7 @@ public class ControllerCCPenalizacionAbonado
             AbonadosCCDTO abonado = new AbonadosCCDTO(codAbonado);
             abonado.setCliente(new ClienteCCDTO(codCliente));
             try {
-                abonado.setFecBaja(new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecha));
+                abonado.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
             } catch (Exception ex) {
                 throw new BadRequestException();
             }
@@ -149,7 +149,7 @@ public class ControllerCCPenalizacionAbonado
     @PostMapping(path = "/calcular-importe-penalizacion/{fecha}")
     Double calcularImportePenalizacion(@RequestBody PenalizacionAbonadoCCDTO dto, @PathVariable String fecha) {
         try {
-            return getBusiness().calcularImportePenalizacion(dto, new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecha));
+            return getBusiness().calcularImportePenalizacion(dto, new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
         } catch (Exception e) {
             managerException(e);
 
@@ -160,7 +160,7 @@ public class ControllerCCPenalizacionAbonado
     @PostMapping(path = "/calcular-importe-penalizacion-sin-impuestos/{fecha}")
     Double calcularImportePenalizacionSinImpuestos(@RequestBody PenalizacionAbonadoCCDTO dto, @PathVariable String fecha) {
         try {
-            return getBusiness().calcularImportePenalizacionSinImpuestos(dto, new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecha));
+            return getBusiness().calcularImportePenalizacionSinImpuestos(dto, new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
         } catch (Exception e) {
             managerException(e);
 
@@ -182,7 +182,7 @@ public class ControllerCCPenalizacionAbonado
     @PostMapping(path = "/dias-restante-penalizacion/{fecha}")
     Long diasRestantePenalizacion(@RequestBody PenalizacionAbonadoCCDTO dto, @PathVariable String fecha) {
         try {
-            return getBusiness().diasRestantePenalizacion(dto, new SimpleDateFormat(GosFormatter.Date.URL_FORMAT).parse(fecha));
+            return getBusiness().diasRestantePenalizacion(dto, new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
         } catch (Exception e) {
             managerException(e);
 

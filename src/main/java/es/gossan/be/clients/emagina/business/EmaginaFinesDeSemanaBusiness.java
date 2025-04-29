@@ -51,7 +51,6 @@ import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
-import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IConceptosBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IPeriodosBIBusiness;
@@ -398,7 +397,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
     @Override
     public void contratacionServicioDiario(InfoContratacion info) throws RuleException, BusinessException, ApiException {
-        SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.EU_DATE);
 
         if (info.getDias() != null && !info.getDias().isEmpty()) {
             Date hoy = UtilsEnum.instance.limpiarFecha(new Date());
@@ -561,7 +560,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan datos");
         }
 
-        SimpleDateFormat sdf = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.EU_DATE);
 
         Map<String, AccionesProgramadasPRDTO> map = null;
 
@@ -630,7 +629,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                 clienteCCBusiness.obtenerZonaImpostiva(cliente));
         if (impuesto != null) {
             importe += importe * (impuesto / 100);
-            importe = (double) Math.round(importe * 100) / 100;
+            importe = UtilsEnum.instance.redondear(importe, 2);
         }
 
         final List<Long> pfindesemana = Arrays

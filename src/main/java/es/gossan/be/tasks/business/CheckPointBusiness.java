@@ -194,7 +194,7 @@ public class CheckPointBusiness implements ITasksBusiness {
                     Map<String, String> paramsTemplate = new HashMap<>();
 
                     paramsTemplate.put("datos", stringBuild.toString());
-                    paramsTemplate.put("fecha", new SimpleDateFormat(Constantes.DateFormat.SHORT).format(new Date()));
+                    paramsTemplate.put("fecha", new SimpleDateFormat(Constantes.DateFormat.EU_DATE).format(new Date()));
 
                     mailDto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_CHECKPOINT));
                     mailDto.setSubject("CheckPoint");

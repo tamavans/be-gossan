@@ -52,7 +52,6 @@ import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.formatters.GosFormatter;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
@@ -341,10 +340,10 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
         try {
             ParamGSDTO param = null;
-            DecimalFormat fdc = new DecimalFormat(GosFormatter.Numerics.DEF_DECIMAL_FORMATO);
+            DecimalFormat fdc = new DecimalFormat(Constantes.DecimalFormat.DECIMAL_TWO_PLACES);
 
-            SimpleDateFormat ffecha = new SimpleDateFormat(GosFormatter.Date.DATE_FORMAT);
-            SimpleDateFormat fmesanio = new SimpleDateFormat(GosFormatter.Date.MYEAR_FORMAT);
+            SimpleDateFormat ffecha = new SimpleDateFormat(Constantes.DateFormat.EU_DATE);
+            SimpleDateFormat fmesanio = new SimpleDateFormat(Constantes.DateFormat.MONTH_YEAR);
             GregorianCalendar gc = new GregorianCalendar();
             gc.setTime(new Date());
             gc.add(Calendar.DAY_OF_YEAR, 15);
@@ -451,7 +450,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
             item.setBinFichero(file);
             item.setFecFichero(new Date());
             item.setName(StringUtils.isBlank(dto.getName())
-                    ? ("PTF" + (new SimpleDateFormat(GosFormatter.Date.FILE_FORMAT).format(item.getFecFichero())) + ".PDF")
+                    ? ("PTF" + (new SimpleDateFormat(Constantes.DateFormat.ISO_COMPACT_DATE).format(item.getFecFichero())) + ".PDF")
                     : dto.getName());
             item.setTipo(Constantes.ContentType.APPLICATION_PDF);
             // #{tipo, javaType=String,jdbcType=VARCHAR},
