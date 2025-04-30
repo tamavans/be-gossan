@@ -3878,6 +3878,13 @@ public class SpringWebSecureConfig {
 
                 )
 
+                // ControllerProcessVerifactuRequerimientosVF
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.PROCESS_VERIFACTU_REQUERIMIENTOS.BASE + "/**"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
+                )
+
                 // Custom JWT based security filter
                 .addFilterBefore(authenticationTokenFilterBean(), UsernamePasswordAuthenticationFilter.class)
 
