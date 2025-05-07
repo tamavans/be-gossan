@@ -85,7 +85,7 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/deudaTotalCliente/{codCliente}")
     public Double deudaTotalCliente(@PathVariable long codCliente) {
         try {
-            return getBusiness().deudaTotalCliente(new CarteraCODTO().setCodClienteObject(codCliente));
+            return getBusiness().deudaTotalCliente(CarteraCODTO.builder().codCliente(codCliente).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -96,7 +96,7 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/obtenerImporteClienteCartera/{codCliente}")
     public Double obtenerImporteClienteCartera(@PathVariable long codCliente) {
         try {
-            return getBusiness().obtenerImporteClienteCartera(new CarteraCODTO().setCodClienteObject(codCliente));
+            return getBusiness().obtenerImporteClienteCartera(CarteraCODTO.builder().codCliente(codCliente).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -107,7 +107,7 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/existeEnCarteraPorNumFactInterno/{numFactInterno}")
     public Long existeEnCarteraPorNumFactInterno(@PathVariable long numFactInterno) {
         try {
-            return getBusiness().existeEnCarteraPorNumFactInterno(new CarteraCODTO(new FacturaBIDTO(numFactInterno)));
+            return getBusiness().existeEnCarteraPorNumFactInterno(CarteraCODTO.builder().factura(new FacturaBIDTO(numFactInterno)).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -129,7 +129,7 @@ public class ControllerCOCartera extends BasicController<CarteraCODTO, CarteraCO
     @GetMapping(path = "/obtenerDatosPago/{numfactura}")
     public List<CarteraCODTO> obtenerDatosPago(@PathVariable long numfactura) {
         try {
-            return getBusiness().obtenerDatosPago(new CarteraCODTO(new FacturaBIDTO(numfactura)));
+            return getBusiness().obtenerDatosPago(CarteraCODTO.builder().factura(new FacturaBIDTO(numfactura)).build());
         } catch (Exception e) {
             managerException(e);
 
