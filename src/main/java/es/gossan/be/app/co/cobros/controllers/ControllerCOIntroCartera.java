@@ -15,6 +15,7 @@ import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
@@ -36,7 +37,7 @@ public class ControllerCOIntroCartera extends BasicController<IntroCarteraCODTO,
 
     @Override
     protected IntroCarteraCODTO getObjectFor(Long id) {
-        return new IntroCarteraCODTO().setCodIntroCarteraObject(id);
+        return IntroCarteraCODTO.builder().codIntroCartera(id).build();
     }
 
     @Override
@@ -81,7 +82,7 @@ public class ControllerCOIntroCartera extends BasicController<IntroCarteraCODTO,
     @GetMapping(path = "/obtenerDatosDesaplicarPago/{idFactura}")
     public List<IntroCarteraCODTO> obtenerDatosDesaplicarPago(@PathVariable Long idFactura) {
         try {
-            return getBusiness().obtenerDatosDesaplicarPago(new IntroCarteraCODTO(idFactura));
+            return getBusiness().obtenerDatosDesaplicarPago(IntroCarteraCODTO.builder().factura(new FacturaBIDTO(idFactura)).build());
         } catch (Exception e) {
             managerException(e);
 
