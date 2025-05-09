@@ -656,6 +656,11 @@ Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FAC
 Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR', 1, ',');
 
 --
+-- Se mueve al kernel y cambia de paquete la clase DummySSLSocketFactory
+--
+UPDATE GS_PARAM SET VALUE = 'es.gossan.kernel.system.communication.mail.utils.DummySSLSocketFactory' WHERE VALUE = 'es.gossan.core.mail.utils.DummySSLSocketFactory';
+
+--
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 --
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
