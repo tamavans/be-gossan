@@ -1,12 +1,16 @@
 package es.gossan.be.app.it.verifactu;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.io.IOException;
+
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
+import org.xml.sax.SAXException;
 
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
@@ -20,6 +24,7 @@ import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.respuestasuministro.RespuestaExpedidaType;
 import es.gossan.it.aeat.verifactu.wrapper.RespuestaRegFactuSistemaFacturacionTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -27,52 +32,58 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import jakarta.xml.bind.JAXBException;
 
 @Component
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuestaBusiness {
 
-    private static final Logger logger = LoggerFactory.getLogger(ProcesarRespuestaComunicacionBusiness.class);
-
     private static final String PENDIENTE_DESARROLLO = "Pendiente desarrollo.";
 
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IFacturaBIBusiness facturaBIBusiness;
     private final IExcepcionesVFBusiness excepcionesVFBusiness;
+    private final IComunicacionesVFBusiness comunicacionesVFBusiness;
 
     @Autowired
     public ProcesarRespuestaComunicacionBusiness(//
             IRegistrosVFBusiness registrosVFBusiness, //
             IFacturaBIBusiness facturaBIBusiness, //
-            IExcepcionesVFBusiness excepcionesVFBusiness //
+            IExcepcionesVFBusiness excepcionesVFBusiness, //
+            IComunicacionesVFBusiness comunicacionesVFBusiness//
     ) {
         this.registrosVFBusiness = registrosVFBusiness;
         this.facturaBIBusiness = facturaBIBusiness;
         this.excepcionesVFBusiness = excepcionesVFBusiness;
+        this.comunicacionesVFBusiness = comunicacionesVFBusiness;
     }
 
     @Override
     public void doAction(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {
         try {
             RespuestaRegFactuSistemaFacturacionTypeWrapper respuestaRegFactuSistemaFacturacionTypeWrapper = XMLUtils
-                    .convertStringToObject(comunicacion.getResponse(), RespuestaRegFactuSistemaFacturacionTypeWrapper.class);
+                    .extractAndUnmarshalBody(comunicacion.getResponse(), RespuestaRegFactuSistemaFacturacionTypeWrapper.class);
 
             for (RespuestaExpedidaType respuestaExpedidaTypeLoop : respuestaRegFactuSistemaFacturacionTypeWrapper.getRespuestaLinea()) {
                 RegistroVFDTO registro = actualizarRegistro(respuestaExpedidaTypeLoop);
 
                 actualizarFactura(registro);
 
-                generarExcepcionVFAnomaliaComunicacion(registro);
+                generarExcepcionVFAnomaliaComunicacion(registro, respuestaExpedidaTypeLoop);
             }
-        } catch (Exception e) {
-            tratarException(e);
+
+            comunicacion.setRespuestaProcesada(true);
+            comunicacionesVFBusiness.modify(comunicacion);
+        } catch (JAXBException | ParserConfigurationException | SAXException | IOException | TransformerException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     private RegistroVFDTO actualizarRegistro(RespuestaExpedidaType respuestaExpedidaType) throws BusinessException, RuleException, ApiException {
 
-        RegistroVFDTO registro = registrosVFBusiness.findById(new RegistroVFDTO(Long.parseLong(respuestaExpedidaType.getRefExterna())));
+        RegistroVFDTO registro = registrosVFBusiness
+                .findById(RegistroVFDTO.builder().id(Long.parseLong(respuestaExpedidaType.getRefExterna())).build());
 
         switch (respuestaExpedidaType.getEstadoRegistro()) {
             case CORRECTO:
@@ -88,6 +99,10 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                         String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, respuestaExpedidaType.getEstadoRegistro()));
         }
+
+        registro.setCodigoError(
+                respuestaExpedidaType.getCodigoErrorRegistro() == null ? null : respuestaExpedidaType.getCodigoErrorRegistro().intValue());
+        registro.setDescripcionError(respuestaExpedidaType.getDescripcionErrorRegistro());
 
         return registrosVFBusiness.modify(registro);
     }
@@ -201,30 +216,20 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
     /**
      * Genera una excepcion por anomalia de comunicación si el registro no tiene de estado CORRECTO.
      */
-    private void generarExcepcionVFAnomaliaComunicacion(RegistroVFDTO registro) throws BusinessException, RuleException, ApiException {
+    private void generarExcepcionVFAnomaliaComunicacion(RegistroVFDTO registro, RespuestaExpedidaType respuestaExpedidaType)
+            throws BusinessException, RuleException, ApiException {
         if (registro.getEstado() != RegistroVFEstadoEnum.CORRECTO) {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
             excepcion.setTipo(ExcepcionVFTipoEnum.REGISTRO_INCORRECTO);
             excepcion.setDescripcion(ExcepcionVFTipoEnum.REGISTRO_INCORRECTO.getDescripcion());
+            excepcion.setDetalle(String.format("VeriFactu-%s: %s", respuestaExpedidaType.getCodigoErrorRegistro(),
+                    respuestaExpedidaType.getDescripcionErrorRegistro()));
             excepcion.setRegistro(registro);
+            excepcion.setEmpresa(registro.getEmpresa());
+            excepcion.setNotificarSoporte(true);
 
-            excepcionesVFBusiness.create(excepcion);
-        }
-    }
-
-    private void tratarException(Exception e) {
-        try {
-            ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
-
-            excepcion.setTipo(ExcepcionVFTipoEnum.DESCONOCIDA);
-            excepcion.setDescripcion(e.getMessage());
-            excepcion.setDetalle(e.toString());
-
-            excepcionesVFBusiness.create(excepcion);
-        } catch (Exception e1) {
-            logger.error(e.getMessage(), e);
-            logger.error(e1.getMessage(), e1);
+            excepcionesVFBusiness.persistir(excepcion);
         }
     }
 

@@ -4,13 +4,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.lang.Nullable;
-
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.lang.Nullable;
 
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
-import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.helpers.xml.XMLUtils;
@@ -21,10 +20,10 @@ import es.gossan.it.aeat.verifactu.suministroinformacion.IDFacturaExpedidaBajaTy
 import es.gossan.it.aeat.verifactu.suministroinformacion.PrimerRegistroCadenaType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.RechazoPrevioAnulacionType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.RegistroFacturacionAnulacionType.Encadenamiento;
-import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
-import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.it.aeat.verifactu.suministroinformacion.SinRegistroPrevioType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.SistemaInformaticoType;
+import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
+import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import io.jsonwebtoken.lang.Collections;
@@ -172,6 +171,7 @@ public class RegistroFacturacionAnulacion {
     }
 
     private static SinRegistroPrevioType generarSinRegistroPrevio(List<RegistroVFDTO> listRegistroFactura) {
+        // La factura NO tiene registro previo en el SIF
         if (listRegistroFactura.isEmpty()) {
             return SinRegistroPrevioType.S;
         } else {
@@ -180,20 +180,20 @@ public class RegistroFacturacionAnulacion {
     }
 
     private static RechazoPrevioAnulacionType generarRechazoPrevio(List<RegistroVFDTO> listRegistroFactura) {
-        // Ordeno los registros por id, necesitamos tener acceso al último registro.
-        listRegistroFactura.sort((a, b) -> Long.compare(a.getId(), b.getId()));
+        RegistroVFDTO lastRegistroAnulacionEnSIF = null;
 
-        RegistroVFDTO lastRegistro = null;
-
+        // Buscamos el último registro asociado a la factura que esté en el SIF
         for (RegistroVFDTO registroLoop : listRegistroFactura) {
-            lastRegistro = registroLoop;
+            if (registroLoop.getTipo() == RegistroVFTipoEnum.ANULACION //
+                    && (lastRegistroAnulacionEnSIF == null //
+                            || registroLoop.getId() > lastRegistroAnulacionEnSIF.getId())) {
+
+                lastRegistroAnulacionEnSIF = registroLoop;
+            }
         }
 
-        if (lastRegistro == null //
-                || lastRegistro.getEstado() == null //
-                || lastRegistro.getEstado() == RegistroVFEstadoEnum.CORRECTO //
-                || lastRegistro.getEstado() == RegistroVFEstadoEnum.ACEPTADO_CON_ERRORES) {
-
+        // La factura tiene registro previo en el SIF y NO en la AET
+        if (lastRegistroAnulacionEnSIF == null) {
             return RechazoPrevioAnulacionType.N;
         } else {
             return RechazoPrevioAnulacionType.S;

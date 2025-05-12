@@ -14,12 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.springframework.lang.Nullable;
-
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
@@ -58,6 +57,7 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.util.FSync;
 
 @Component
@@ -78,6 +78,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final INumSerieBIBusiness numSerieBIBusiness;
     private final ISettingsVFBusiness settingsVFBusiness;
     private final IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
+    private final IUtilsMessages utilsMessages;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
     private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
@@ -99,7 +100,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             IEmpresaBIBusiness empresaBIBusiness, //
             INumSerieBIBusiness numSerieBIBusiness, //
             ISettingsVFBusiness settingsVFBusiness, //
-            IFacturaConceptoBIBusiness facturaConceptoBIBusiness //
+            IFacturaConceptoBIBusiness facturaConceptoBIBusiness, //
+            IUtilsMessages utilsMessages //
     ) {
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
@@ -113,6 +115,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.numSerieBIBusiness = numSerieBIBusiness;
         this.settingsVFBusiness = settingsVFBusiness;
         this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
+        this.utilsMessages = utilsMessages;
     }
 
     @Override
@@ -165,7 +168,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             excepcion.setDetalle(trazabilidadException.getDetalle());
             excepcion.setNotificarSoporte(true);
 
-            excepcionesVFBusiness.create(excepcion);
+            excepcionesVFBusiness.persistir(excepcion);
         } catch (Exception e) {
             logger.error(trazabilidadException.getMessage(), trazabilidadException);
             logger.error(e.getMessage(), e);
@@ -239,13 +242,13 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             esperarProximaHoraEnvio(contextApp);
 
-            Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, setting.getEntornoPruebas());
+            Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, setting.isEntornoPruebas());
 
             if (response.getComunicacion().getException() == null) {
                 actualizarProximaHoraEnvio(contextApp, response.getTiempoEsperaEnvio());
 
                 if (response.getComunicacion().getEstado() == ComunicacionVFEstadoEnum.INCORRECTO) {
-                    generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA);
+                    generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA, empresa);
 
                     // Detenemos el proceso de remisión.
                     break;
@@ -253,7 +256,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
                     resolverExcepcionForComunicacion(comunicacionForComunicarLoop);
                 }
             } else {
-                generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.CONEXION);
+                generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.CONEXION, empresa);
 
                 // Detenemos el proceso de remisión.
                 break;
@@ -276,7 +279,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
     }
 
-    private void generarExcepcionForComunicacion(ComunicacionVFDTO comunicacion, ExcepcionVFTipoEnum tipo)
+    private void generarExcepcionForComunicacion(ComunicacionVFDTO comunicacion, ExcepcionVFTipoEnum tipo, EmpresaBIDTO empresa)
             throws BusinessException, RuleException, ApiException {
         ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
@@ -284,8 +287,10 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         excepcion.setDescripcion(tipo.getDescripcion());
         excepcion.setComunicacion(comunicacion);
         excepcion.setDetalle(comunicacion.getException());
+        excepcion.setEmpresa(empresa);
+        excepcion.setNotificarSoporte(true);
 
-        excepcionesVFBusiness.create(excepcion);
+        excepcionesVFBusiness.persistir(excepcion);
     }
 
     private static void actualizarProximaHoraEnvio(IContextApp contextApp, String tiempoEsperaEnvio) {
@@ -318,11 +323,11 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
                 excepcion.setEmpresa(empresa);
                 excepcion.setTipo(ExcepcionVFTipoEnum.DESCONOCIDA);
-                excepcion.setDescripcion(e.getMessage());
+                excepcion.setDescripcion(utilsMessages.getError(BusinessErrorCode.ERROR_FATAL.getCode()));
                 excepcion.setDetalle(sw.toString());
                 excepcion.setNotificarSoporte(true);
 
-                excepcionesVFBusiness.create(excepcion);
+                excepcionesVFBusiness.persistir(excepcion);
             }
         } catch (Exception e1) {
             logger.error(e.getMessage(), e);
@@ -371,7 +376,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         comunicacionCriteria.getEstados().add(ComunicacionVFEstadoEnum.PARCIALMENTE_CORRECTO);
         comunicacionCriteria.getEstados().add(ComunicacionVFEstadoEnum.CORRECTO);
 
-        List<ComunicacionVFDTO> listComunicacionForProcesar = comunicacionesVFBusiness.forProcesarRespuesta(comunicacionCriteria);
+        List<ComunicacionVFDTO> listComunicacionForProcesar = comunicacionesVFBusiness.find(comunicacionCriteria);
 
         listComunicacionForProcesar.sort((item1, item2) -> item1.getId().compareTo(item2.getId()));
 
@@ -396,7 +401,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         if (StringUtils.isBlank(empresa.getCertificadoRuta()) || StringUtils.isBlank(empresa.getCertificadoPass())) {
             ok = false;
 
-            ExcepcionVFDTO excepcion = new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO);
+            ExcepcionVFDTO excepcion = ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO).build();
 
             excepcion.setDescripcion(String.format("La empresa %s no tiene certificado", empresa.getName()));
             excepcion.setNotificarSoporte(true);
@@ -408,7 +413,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         if (ok && !CertUtils.validatePKCS12(empresa.getCertificadoRuta(), empresa.getCertificadoPass())) {
             ok = false;
 
-            ExcepcionVFDTO excepcion = new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO);
+            ExcepcionVFDTO excepcion = ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO).build();
 
             excepcion.setDescripcion(String.format("El certificado de la empresa %s no es válido", empresa.getName()));
             excepcion.setNotificarSoporte(true);
@@ -418,7 +423,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
         if (ok) {
             // Damos por resuelta la excepción si hubiese alguna activa en el sistema.
-            excepcionesVFBusiness.rosolver(new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO));
+            excepcionesVFBusiness.rosolver(ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO).build());
 
             // Verificaciones sobre la fecha del certificado.
             Date fechaExpiracion = CertUtils.getExpiryDatePKCS12(empresa.getCertificadoRuta(), empresa.getCertificadoPass());
@@ -434,7 +439,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             Calendar calendarNow = Calendar.getInstance();
             if (calendarFechaExpiracion.compareTo(calendarNow) <= 0) {
-                ExcepcionVFDTO excepcion = new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_15);
+                ExcepcionVFDTO excepcion = ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_15).build();
 
                 excepcion.setDescripcion(String.format("El certificado de la empresa %s caduca en 15 días", empresa.getName()));
                 excepcion.setNotificarSoporte(true);
@@ -442,20 +447,22 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
                 excepcionesVFBusiness.persistir(excepcion);
             } else {
                 // Damos por resuelta la excepción si hubiese alguna activa en el sistema.
-                excepcionesVFBusiness.rosolver(new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_15));
+                excepcionesVFBusiness
+                        .rosolver(ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_15).build());
 
                 // Verificamos si el certificado expira en 45 o menos días.
                 calendarFechaExpiracion.add(Calendar.DAY_OF_MONTH, -45);
 
                 if (calendarFechaExpiracion.compareTo(calendarNow) <= 0) {
-                    ExcepcionVFDTO excepcion = new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_45);
+                    ExcepcionVFDTO excepcion = ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_45).build();
 
                     excepcion.setDescripcion(String.format("El certificado de la empresa %s caduca en 60 días", empresa.getName()));
 
                     excepcionesVFBusiness.persistir(excepcion);
                 } else {
                     // Damos por resuelta la excepción si hubiese alguna activa en el sistema.
-                    excepcionesVFBusiness.rosolver(new ExcepcionVFDTO(empresa, ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_45));
+                    excepcionesVFBusiness
+                            .rosolver(ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO_EXPIRY_DATE_45).build());
                 }
             }
         }

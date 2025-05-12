@@ -6,15 +6,15 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.lang.Nullable;
-
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.lang.Nullable;
 
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
@@ -37,10 +37,10 @@ import es.gossan.it.aeat.verifactu.suministroinformacion.RechazoPrevioType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.RegistroFacturacionAltaType.Destinatarios;
 import es.gossan.it.aeat.verifactu.suministroinformacion.RegistroFacturacionAltaType.Encadenamiento;
 import es.gossan.it.aeat.verifactu.suministroinformacion.RegistroFacturacionAltaType.FacturasRectificadas;
-import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
-import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.it.aeat.verifactu.suministroinformacion.SistemaInformaticoType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.SubsanacionType;
+import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
+import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import io.jsonwebtoken.lang.Collections;
@@ -343,7 +343,8 @@ public class RegistroFacturacionAlta {
 
         // En este punto ya tenemos calculadas las bases asociadas a los conceptos de tipo IMPUESTO, por tanto, la diferencia entre el total neto de
         // la factura y el sumatorio de las bases tiene que ser el importe excepto de impuesto.
-        BigDecimal baseSinTipoImpositivo = BigDecimal.valueOf(factura.getTotNeto()).add(sumatorioBaseTipoImpositivo.negate());
+        BigDecimal baseSinTipoImpositivo = BigDecimal.valueOf(factura.getTotNeto())
+                .add(sumatorioBaseTipoImpositivo.setScale(2, RoundingMode.HALF_UP).negate());
 
         if (baseSinTipoImpositivo.compareTo(BigDecimal.ZERO) > 0) {
             detalleType = new DetalleType();
@@ -419,7 +420,7 @@ public class RegistroFacturacionAlta {
         BigDecimal sumatorio = new BigDecimal(0);
 
         for (DetalleType detalleType : listDetalleDesglose)
-            sumatorio = sumatorio.add(new BigDecimal(detalleType.getCuotaRepercutida()))
+            sumatorio = sumatorio.add(new BigDecimal(detalleType.getCuotaRepercutida() != null ? detalleType.getCuotaRepercutida() : "0"))
                     .add(new BigDecimal(detalleType.getCuotaRecargoEquivalencia() != null ? detalleType.getCuotaRecargoEquivalencia() : "0"));
 
         return sumatorio.setScale(2, RoundingMode.HALF_UP).toPlainString();
@@ -526,6 +527,7 @@ public class RegistroFacturacionAlta {
     }
 
     private static SubsanacionType generarSubsanacion(List<RegistroVFDTO> listRegistroFactura) {
+        // La factura NO tiene registro previo en el SIF
         if (listRegistroFactura.isEmpty()) {
             return SubsanacionType.N;
         } else {
@@ -533,35 +535,48 @@ public class RegistroFacturacionAlta {
         }
     }
 
-    private static RechazoPrevioType generarRechazoPrevio(List<RegistroVFDTO> listRegistroFactura) {
-        // Ordeno los registros por id, necesitamos tener acceso al último registro.
-        listRegistroFactura.sort((a, b) -> Long.compare(a.getId(), b.getId()));
-
-        boolean enAET = false;
-        RegistroVFDTO lastRegistro = null;
-
-        for (RegistroVFDTO registroLoop : listRegistroFactura) {
-            if (!enAET //
-                    && registroLoop.getEstado() != null //
-                    && (registroLoop.getEstado() == RegistroVFEstadoEnum.CORRECTO //
-                            || registroLoop.getEstado() == RegistroVFEstadoEnum.ACEPTADO_CON_ERRORES)) {
-                enAET = true;
-            }
-
-            lastRegistro = registroLoop;
-        }
-
-        if (enAET) {
-            if (lastRegistro.getEstado() == null //
-                    || lastRegistro.getEstado() == RegistroVFEstadoEnum.CORRECTO //
-                    || lastRegistro.getEstado() == RegistroVFEstadoEnum.ACEPTADO_CON_ERRORES) {
-
-                return RechazoPrevioType.N;
-            } else {
-                return RechazoPrevioType.S;
-            }
+    private static RechazoPrevioType generarRechazoPrevio(List<RegistroVFDTO> listRegistroFactura) throws BusinessException, JAXBException {
+        // La factura NO tiene registro previo en el SIF
+        if (listRegistroFactura.isEmpty()) {
+            return RechazoPrevioType.N;
         } else {
-            return RechazoPrevioType.X;
+            RegistroVFDTO lastRegistroAltaEnAET = null;
+
+            // Buscamos el último registro asociado a la factura que esté en la AET
+            for (RegistroVFDTO registroLoop : listRegistroFactura) {
+                if (registroLoop.getEstado() != null //
+                        && registroLoop.getTipo() == RegistroVFTipoEnum.ALTA //
+                        && registroLoop.getEstado() != RegistroVFEstadoEnum.INCORRECTO //
+                        && (lastRegistroAltaEnAET == null //
+                                || registroLoop.getId() > lastRegistroAltaEnAET.getId())) {
+
+                    lastRegistroAltaEnAET = registroLoop;
+                }
+            }
+
+            // La factura tiene registro previo en el SIF y NO en la AET
+            if (lastRegistroAltaEnAET == null) {
+                return RechazoPrevioType.X;
+            } else {
+                if (lastRegistroAltaEnAET.getEstado() == RegistroVFEstadoEnum.CORRECTO)
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                            String.format("Existe un registro correcto en AET: %s", lastRegistroAltaEnAET));
+
+                if (lastRegistroAltaEnAET.getTipo() == RegistroVFTipoEnum.ALTA) {
+                    RegistroFacturacionAltaTypeWrapper registroFacturacionAltaType = XMLUtils.convertStringToObject(lastRegistroAltaEnAET.getXml(),
+                            RegistroFacturacionAltaTypeWrapper.class);
+
+                    if (registroFacturacionAltaType.getRechazoPrevio() == RechazoPrevioType.N
+                            && registroFacturacionAltaType.getSubsanacion() == SubsanacionType.S) {
+                        return RechazoPrevioType.S;
+                    } else {
+                        return RechazoPrevioType.N;
+                    }
+                } else {
+                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, String.format(
+                            Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO_PARA_X, lastRegistroAltaEnAET.getTipo(), RegistroVFTipoEnum.class));
+                }
+            }
         }
     }
 

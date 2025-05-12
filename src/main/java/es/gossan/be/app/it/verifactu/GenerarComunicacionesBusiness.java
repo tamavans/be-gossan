@@ -76,6 +76,7 @@ public class GenerarComunicacionesBusiness {
         comunicacion.setFecha(new Date());
         comunicacion.setEmpresa(empresa);
         comunicacion.setProceso(proceso);
+        comunicacion.setRespuestaProcesada(false);
 
         return comunicacionesVFBusiness.create(comunicacion);
     }

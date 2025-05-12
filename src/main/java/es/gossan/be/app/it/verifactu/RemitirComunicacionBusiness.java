@@ -3,10 +3,9 @@ package es.gossan.be.app.it.verifactu;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.lang.Nullable;
-
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -107,8 +106,8 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
                 response.setRespuestaLinea(serviceResponse.getRespuestaLinea());
                 response.setTiempoEsperaEnvio(serviceResponse.getTiempoEsperaEnvio());
             } catch (ServiceException e) {
-                comunicacion.setRequest(e.getLogEventOutSender().getPayload());
-                comunicacion.setResponse(e.getLogEventInSender().getPayload());
+                comunicacion.setRequest(e.getLogEventOutSender() != null ? e.getLogEventOutSender().getPayload() : null);
+                comunicacion.setResponse(e.getLogEventInSender() != null ? e.getLogEventInSender().getPayload() : null);
                 comunicacion.setException(e.toString());
             } catch (Exception e) {
                 comunicacion.setException(e.toString());
