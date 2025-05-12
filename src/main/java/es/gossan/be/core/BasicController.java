@@ -3,7 +3,6 @@ package es.gossan.be.core;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.HttpStatus;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -230,29 +229,10 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
                 if (utilsMessages == null) {
                     message = re.getMessage();
                 } else {
-
-                    Object[] args = null;
-
-                    if (re.getMessageArgs() != null) {
-                        args = new Object[re.getMessageArgs().length];
-
-                        for (int index = 0; index < re.getMessageArgs().length; index++) {
-                            if (re.getMessageArgs()[index] instanceof String string) {
-                                if (StringUtils.startsWith(string, "es.gossan")) {
-                                    args[index] = utilsMessages.getMessage(string);
-                                } else {
-                                    args[index] = re.getMessageArgs()[index];
-                                }
-                            } else {
-                                args[index] = re.getMessageArgs()[index];
-                            }
-                        }
-                    }
-
-                    message = utilsMessages.getMessage(re.getMessage(), args);
+                    message = re.getMessageLocale(utilsMessages);
                 }
 
-                logger.warn(message, re);
+                logger.debug(message, re);
 
                 throw new UnprocessableEntity(message, re.getCode(), re.getClass().getSimpleName(), re);
             }
