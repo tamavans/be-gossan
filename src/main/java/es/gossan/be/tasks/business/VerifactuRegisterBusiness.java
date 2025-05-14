@@ -58,6 +58,7 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.util.FSync;
 
 @Component
@@ -79,9 +80,13 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final ISettingsVFBusiness settingsVFBusiness;
     private final IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
     private final IUtilsMessages utilsMessages;
+    private final IMailBusiness mailBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
     private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
+
+    private static final Integer NUMERO_OCURRENCIAS = 10;
+    private static final Integer PLAZO_DIAS_REENVIO_NOTIFICACION = -7;
 
     static {
         mapProfileProximaHoraEnvio = new ConcurrentHashMap<>();
@@ -101,7 +106,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             INumSerieBIBusiness numSerieBIBusiness, //
             ISettingsVFBusiness settingsVFBusiness, //
             IFacturaConceptoBIBusiness facturaConceptoBIBusiness, //
-            IUtilsMessages utilsMessages //
+            IUtilsMessages utilsMessages, //
+            IMailBusiness mailBusiness //
     ) {
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
@@ -116,6 +122,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.settingsVFBusiness = settingsVFBusiness;
         this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
         this.utilsMessages = utilsMessages;
+        this.mailBusiness = mailBusiness;
     }
 
     @Override
@@ -131,6 +138,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
                 logger.info("Inicio perfil {}.", connectionProfile.name());
 
                 doAction();
+                notificarExcepciones();
 
                 logger.info("Fin perfil {}.", connectionProfile.name());
 
@@ -149,10 +157,9 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             for (EmpresaBIDTO empresaLoop : listEmpresaAll) {
                 empresa = empresaLoop;
-                doActionEmpresa(empresaLoop);
+                doActionEmpresa(empresa);
             }
 
-            // TODO Informamos a Soporte de la excepciones.
         } catch (Exception e) {
             tratarException(e, empresa);
         }
@@ -502,5 +509,56 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         } catch (TrazabilidadException e) {
             generarExcepcionVFAnomaliaTrazabilidad(empresa, e);
         }
+    }
+
+    private void notificarExcepciones() throws BusinessException {
+        try {
+            ExcepcionVFDTO filter = new ExcepcionVFDTO();
+            filter.setResuelta(false);
+            filter.setNotificarSoporte(true);
+
+            List<ExcepcionVFDTO> lista = excepcionesVFBusiness.find(filter);
+
+            if (lista == null || lista.isEmpty()) {
+                logger.info("No hay excepciones para notificar.");
+                return;
+            }
+
+            lista = filtrarExcepcionesParaNotificar(lista);
+
+            logger.info("Se han encontrado {} excepciones para notificar.", lista.size());
+
+            mailBusiness.config();
+            mailBusiness.sendMail(excepcionesVFBusiness.prepararEnvioEmail(lista));
+            logger.info("Correo enviado");
+
+            for (ExcepcionVFDTO e : lista) {
+                e.setUltimaNotificacion(new Date());
+                excepcionesVFBusiness.modify(e);
+            }
+            logger.info("Excepciones actualizadas.");
+
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
+    }
+
+    private List<ExcepcionVFDTO> filtrarExcepcionesParaNotificar(List<ExcepcionVFDTO> listaOriginal) {
+
+        return listaOriginal.stream() //
+                .filter(e -> e.getTipo() != ExcepcionVFTipoEnum.CONEXION
+                        || (e.getNumeroOcurrencias() != null && e.getNumeroOcurrencias() >= NUMERO_OCURRENCIAS)) //
+                .filter(e -> checkFechaUltimaNotificacion(e.getUltimaNotificacion())).toList();
+    }
+
+    private static boolean checkFechaUltimaNotificacion(Date ultimaNotificacion) {
+        if (ultimaNotificacion == null) {
+            return true;
+        }
+
+        Calendar fechaPlazoReenvioNotificacion = Calendar.getInstance();
+        fechaPlazoReenvioNotificacion.add(Calendar.DAY_OF_YEAR, PLAZO_DIAS_REENVIO_NOTIFICACION);
+
+        return ultimaNotificacion.before(fechaPlazoReenvioNotificacion.getTime());
     }
 }
