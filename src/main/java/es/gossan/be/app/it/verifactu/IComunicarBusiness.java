@@ -4,6 +4,7 @@ import java.util.List;
 
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.it.aeat.verifactu.respuestasuministro.RespuestaExpedidaType;
+import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
@@ -40,6 +41,6 @@ public interface IComunicarBusiness {
         }
     }
 
-    public Response doAction(ComunicacionVFDTO comunicacion, boolean test) throws BusinessException, RuleException, ApiException;
+    public Response doAction(ComunicacionVFDTO comunicacion, boolean test) throws BusinessException, RuleException, ApiException, ServiceException;
 
 }
