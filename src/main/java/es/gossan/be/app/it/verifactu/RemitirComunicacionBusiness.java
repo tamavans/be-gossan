@@ -55,7 +55,7 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
 
     @Override
     @Nullable
-    public Response doAction(ComunicacionVFDTO comunicacion, boolean test) throws BusinessException, RuleException, ApiException {
+    public Response doAction(ComunicacionVFDTO comunicacion, boolean test) throws BusinessException, RuleException, ApiException, ServiceException {
         try {
             if (comunicacion == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
@@ -82,36 +82,28 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
 
             response = new Response();
 
-            try {
-                ServiceResponseDTO serviceResponse;
+            ServiceResponseDTO serviceResponse;
 
-                switch (comunicacion.getProceso()) {
-                    case REMISION:
-                        serviceResponse = serviceVerifactu.remision(serviceResquest);
-                        break;
-                    case REQUERIMIENTO:
-                        serviceResponse = serviceVerifactu.requerimiento(serviceResquest);
-                        break;
-                    default:
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, comunicacion.getProceso()));
-                }
-
-                comunicacion.setAddress(serviceResponse.getLogEventInSender().getAddress());
-                comunicacion.setCsv(serviceResponse.getCsv());
-                comunicacion.setEstado(ComunicacionVFEstadoEnum.fromValue(serviceResponse.getEstadoEnvio().value()));
-                comunicacion.setRequest(serviceResponse.getLogEventOutSender().getPayload());
-                comunicacion.setResponse(serviceResponse.getLogEventInSender().getPayload());
-
-                response.setRespuestaLinea(serviceResponse.getRespuestaLinea());
-                response.setTiempoEsperaEnvio(serviceResponse.getTiempoEsperaEnvio());
-            } catch (ServiceException e) {
-                comunicacion.setRequest(e.getLogEventOutSender() != null ? e.getLogEventOutSender().getPayload() : null);
-                comunicacion.setResponse(e.getLogEventInSender() != null ? e.getLogEventInSender().getPayload() : null);
-                comunicacion.setException(e.toString());
-            } catch (Exception e) {
-                comunicacion.setException(e.toString());
+            switch (comunicacion.getProceso()) {
+                case REMISION:
+                    serviceResponse = serviceVerifactu.remision(serviceResquest);
+                    break;
+                case REQUERIMIENTO:
+                    serviceResponse = serviceVerifactu.requerimiento(serviceResquest);
+                    break;
+                default:
+                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                            String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, comunicacion.getProceso()));
             }
+
+            comunicacion.setAddress(serviceResponse.getLogEventInSender().getAddress());
+            comunicacion.setCsv(serviceResponse.getCsv());
+            comunicacion.setEstado(ComunicacionVFEstadoEnum.fromValue(serviceResponse.getEstadoEnvio().value()));
+            comunicacion.setRequest(serviceResponse.getLogEventOutSender().getPayload());
+            comunicacion.setResponse(serviceResponse.getLogEventInSender().getPayload());
+
+            response.setRespuestaLinea(serviceResponse.getRespuestaLinea());
+            response.setTiempoEsperaEnvio(serviceResponse.getTiempoEsperaEnvio());
 
             comunicacionesVFBusiness.modify(comunicacion);
 

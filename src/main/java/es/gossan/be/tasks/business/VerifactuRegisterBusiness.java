@@ -1,8 +1,6 @@
 package es.gossan.be.tasks.business;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
@@ -44,6 +42,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.helpers.cert.CertUtils;
+import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
@@ -158,7 +157,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
     }
 
-    private void generarExcepcionVFAnomaliaTrazabilidad(EmpresaBIDTO empresa, TrazabilidadException trazabilidadException) {
+    private void generarExcepcionVFTrazabilidad(EmpresaBIDTO empresa, TrazabilidadException trazabilidadException) {
         try {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
@@ -226,8 +225,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
     }
 
-    private void remitirComunicaciones(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
-
+    private void remitirComunicaciones(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException, ServiceException {
         ComunicacionVFCriteriaDTO comunicacionVFCriteria = new ComunicacionVFCriteriaDTO();
 
         comunicacionVFCriteria.setEmpresa(empresa);
@@ -244,28 +242,20 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, setting.isEntornoPruebas());
 
-            if (response.getComunicacion().getException() == null) {
-                actualizarProximaHoraEnvio(contextApp, response.getTiempoEsperaEnvio());
+            actualizarProximaHoraEnvio(contextApp, response.getTiempoEsperaEnvio());
 
-                if (response.getComunicacion().getEstado() == ComunicacionVFEstadoEnum.INCORRECTO) {
-                    generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA, empresa);
-
-                    // Detenemos el proceso de remisión.
-                    break;
-                } else {
-                    resolverExcepcionForComunicacion(comunicacionForComunicarLoop);
-                }
-            } else {
-                generarExcepcionForComunicacion(response.getComunicacion(), ExcepcionVFTipoEnum.CONEXION, empresa);
+            if (response.getComunicacion().getEstado() == ComunicacionVFEstadoEnum.INCORRECTO) {
+                generarExcepcionVFComunicacionIncorrecta(empresa, response.getComunicacion());
 
                 // Detenemos el proceso de remisión.
                 break;
+            } else {
+                resolverExcepcionVFComunicacion(comunicacionForComunicarLoop);
             }
         }
     }
 
-    private void resolverExcepcionForComunicacion(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {
-
+    private void resolverExcepcionVFComunicacion(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {
         ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
 
         excepcionFilter.setComunicacion(comunicacion);
@@ -275,18 +265,48 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         for (ExcepcionVFDTO excepcionLoop : listExcepcion) {
             excepcionLoop.setResuelta(true);
 
-            excepcionesVFBusiness.modify(excepcionFilter);
+            excepcionesVFBusiness.modify(excepcionLoop);
         }
     }
 
-    private void generarExcepcionForComunicacion(ComunicacionVFDTO comunicacion, ExcepcionVFTipoEnum tipo, EmpresaBIDTO empresa)
+    private void generarExcepcionVFConexion(EmpresaBIDTO empresa, ServiceException e) throws BusinessException, RuleException, ApiException {
+        ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
+
+        excepcion.setTipo(ExcepcionVFTipoEnum.CONEXION);
+        excepcion.setDescripcion(ExcepcionVFTipoEnum.CONEXION.getDescripcion());
+        excepcion.setDetalle(String.format("StackTrace: %s%n%nRequest: %s%n%nResponse: %s", //
+                UtilsEnum.instance.stackTraceToString(e), //
+                e.getLogEventOutSender() != null ? e.getLogEventOutSender().getPayload() : null, //
+                e.getLogEventInSender() != null ? e.getLogEventInSender().getPayload() : null));
+        excepcion.setEmpresa(empresa);
+        excepcion.setNotificarSoporte(true);
+
+        excepcionesVFBusiness.persistir(excepcion);
+    }
+
+    private void resolverExcepcionVFConexion(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
+        ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
+
+        excepcionFilter.setEmpresa(empresa);
+        excepcionFilter.setTipo(ExcepcionVFTipoEnum.CONEXION);
+        excepcionFilter.setResuelta(false);
+
+        List<ExcepcionVFDTO> listExcepcion = excepcionesVFBusiness.find(excepcionFilter);
+
+        for (ExcepcionVFDTO excepcionLoop : listExcepcion) {
+            excepcionLoop.setResuelta(true);
+
+            excepcionesVFBusiness.modify(excepcionLoop);
+        }
+    }
+
+    private void generarExcepcionVFComunicacionIncorrecta(EmpresaBIDTO empresa, ComunicacionVFDTO comunicacion)
             throws BusinessException, RuleException, ApiException {
         ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
-        excepcion.setTipo(tipo);
-        excepcion.setDescripcion(tipo.getDescripcion());
+        excepcion.setTipo(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA);
+        excepcion.setDescripcion(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA.getDescripcion());
         excepcion.setComunicacion(comunicacion);
-        excepcion.setDetalle(comunicacion.getException());
         excepcion.setEmpresa(empresa);
         excepcion.setNotificarSoporte(true);
 
@@ -313,18 +333,12 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             if (empresa == null) {
                 logger.error(e.getMessage(), e);
             } else {
-                // Convierte el stack trace a String
-                StringWriter sw = new StringWriter();
-                PrintWriter pw = new PrintWriter(sw);
-
-                e.printStackTrace(pw);
-
                 ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
                 excepcion.setEmpresa(empresa);
                 excepcion.setTipo(ExcepcionVFTipoEnum.DESCONOCIDA);
                 excepcion.setDescripcion(utilsMessages.getError(BusinessErrorCode.ERROR_FATAL.getCode()));
-                excepcion.setDetalle(sw.toString());
+                excepcion.setDetalle(UtilsEnum.instance.stackTraceToString(e));
                 excepcion.setNotificarSoporte(true);
 
                 excepcionesVFBusiness.persistir(excepcion);
@@ -499,8 +513,12 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             // Procesamos las respuestas de las nuevas comunicaciones generadas.
             procesarRespuestasComunicaciones(empresa);
+
+            resolverExcepcionVFConexion(empresa);
         } catch (TrazabilidadException e) {
-            generarExcepcionVFAnomaliaTrazabilidad(empresa, e);
+            generarExcepcionVFTrazabilidad(empresa, e);
+        } catch (ServiceException e) {
+            generarExcepcionVFConexion(empresa, e);
         }
     }
 }
