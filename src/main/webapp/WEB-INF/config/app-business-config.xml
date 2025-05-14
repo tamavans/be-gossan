@@ -3794,6 +3794,20 @@
 		scope="request">
 	</bean>
 	<bean
+		id="excepcionesVFBusiness"
+		class="es.gossan.kernel.app.it.verifactu.business.ExcepcionesVFBusiness"
+		scope="request">
+		<property
+			name="dao"
+			ref="excepcionesVFDAO" />
+		<property
+			name="numSerieBIBusiness"
+			ref="numSerieBIBusiness" />
+		<property
+			name="settingsVFBusiness"
+			ref="settingsVFBusiness" />
+	</bean>
+	<bean
 		id="configureClienteCCBusiness"
 		class="es.gossan.kernel.app.cc.clientes.business.ConfigureClienteCCBusiness"
 		scope="request">
