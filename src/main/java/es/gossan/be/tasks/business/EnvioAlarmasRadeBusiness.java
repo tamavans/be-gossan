@@ -35,7 +35,6 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.communication.sms.business.ISMSFacade;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.kernel.system.util.FSync;
@@ -143,11 +142,11 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
                         Map<String, String> map = new HashMap<>();
 
                         mdto.setSubject(alarma.getTxtSubject());
-                        map.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL, alarma.getTxtSubject());
+                        map.put(Constantes.Mail.Templates.Alarmas.BODY_KEY_SUBJECT_MAIL, alarma.getTxtSubject());
 
                         setMailBody(alarma, mdto, map);
 
-                        map.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
+                        map.put(Constantes.Mail.Templates.Alarmas.BODY_KEY_EMPRESA, empresa);
 
                         mdto.setMails(new ArrayList<>());
 
@@ -192,12 +191,12 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
                 if (jsonMap.containsKey(Constantes.Mail.Config.TEMPLATE))
                     mdto.setTemplate(new FileDTO(jsonMap.get(Constantes.Mail.Config.TEMPLATE)));
             } else {
-                mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO));
-                map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
+                mdto.setTemplate(new FileDTO(Constantes.Mail.Templates.Alarmas.FILE));
+                map.put(Constantes.Mail.Templates.Alarmas.BODY_KEY_BODY_MAIL, a.getTxtTexto());
             }
         } catch (Exception ex) {
-            mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_ALARMA_GENERICO));
-            map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
+            mdto.setTemplate(new FileDTO(Constantes.Mail.Templates.Alarmas.FILE));
+            map.put(Constantes.Mail.Templates.Alarmas.BODY_KEY_BODY_MAIL, a.getTxtTexto());
         }
     }
 }

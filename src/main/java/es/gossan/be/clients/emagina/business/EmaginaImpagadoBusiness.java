@@ -350,10 +350,10 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 mdto.setBccmails(Arrays.asList(StringUtils.trim(param.getValor())));
             }
 
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.SUBJECT, mdto.getSubject());
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.MES_ANIO, fmesanio.format(factura.getFecEmision())); // fec emision
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, i.getIncidencia().getCliente().getName());
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_SUBJECT, mdto.getSubject());
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_MES_ANIO, fmesanio.format(factura.getFecEmision())); // fec emision
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_NOMBRE_CLIENTE, i.getIncidencia().getCliente().getName());
 
             FileDTO attach = null;
             attach = new FileDTO();

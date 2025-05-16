@@ -43,7 +43,6 @@ import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.business.ISystemInfoBusiness;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.kernel.system.util.FSync;
 
@@ -196,7 +195,7 @@ public class CheckPointBusiness implements ITasksBusiness {
                     paramsTemplate.put("datos", stringBuild.toString());
                     paramsTemplate.put("fecha", new SimpleDateFormat(Constantes.DateFormat.EU_DATE).format(new Date()));
 
-                    mailDto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_CHECKPOINT));
+                    mailDto.setTemplate(new FileDTO(Constantes.Mail.Templates.TEMPLATE_DISK_CHECKPOINT));
                     mailDto.setSubject("CheckPoint");
                     mailDto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(checkPointMail)));
                     mailDto.setParamsTemplate(paramsTemplate);

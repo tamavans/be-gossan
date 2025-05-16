@@ -38,6 +38,7 @@ import es.gossan.common.dto.clients.emagina.InfoContratacion;
 import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.co.cobros.business.IRedSysBusiness;
@@ -46,7 +47,6 @@ import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import springfox.documentation.annotations.ApiIgnore;
 
@@ -186,7 +186,7 @@ public class ControllerEmagina {
                 mdto.setMails(
                         Arrays.asList(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_PAGO_FACTURA))));
                 mdto.setSubject("Error Pago Factura: " + factura);
-                mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
+                mdto.setTemplate(new FileDTO(Constantes.Mail.Templates.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
 
                 Map<String, Object> params = new HashMap<>();
                 StringBuilder message = new StringBuilder("Factura: <br /> ").append(factura).append(" ");

@@ -68,7 +68,6 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
@@ -305,7 +304,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             mdto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_FINSEMANA))));
             mdto.setSubject("Errores Fines de Semana");
-            mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
+            mdto.setTemplate(new FileDTO(Constantes.Mail.Templates.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
 
             Map<String, Object> params = new HashMap<>();
             StringBuilder sbuild = new StringBuilder();

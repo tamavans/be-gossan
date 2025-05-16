@@ -24,9 +24,9 @@ import es.gossan.alea.felix.rest.request.RequestCustomer;
 import es.gossan.alea.felix.rest.request.RequestPackage;
 import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.system.communication.mail.business.IMailSender;
-import es.gossan.kernel.system.communication.mail.business.MailBusiness;
 import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 
 public class FinesSemanaEmaginaProcess implements Runnable {
@@ -122,7 +122,7 @@ public class FinesSemanaEmaginaProcess implements Runnable {
 
             mdto.setMails(Arrays.asList(UtilsEnum.instance.tokenizer(mailTo)));
             mdto.setSubject("Errores Provisión Fines de Semana");
-            mdto.setTemplate(new FileDTO(MailBusiness.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
+            mdto.setTemplate(new FileDTO(Constantes.Mail.Templates.TEMPLATE_DISK_ENVIO_MAIL_EMPTY));
 
             Map<String, Object> params = new HashMap<>();
             StringBuilder sbuild = new StringBuilder();

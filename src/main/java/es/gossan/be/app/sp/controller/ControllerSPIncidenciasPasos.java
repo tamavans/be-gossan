@@ -382,23 +382,23 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 mdto.setBccmails(Arrays.asList(StringUtils.trim(param.getValor())));
             }
 
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.SUBJECT, mdto.getSubject());
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.MES_ANIO, fmesanio.format(dto.getIncidencia().getFactura().getFecEmision())); // fec
-                                                                                                                                               // emision
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_SUBJECT, mdto.getSubject());
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_MES_ANIO, fmesanio.format(dto.getIncidencia().getFactura().getFecEmision())); // fec
+                                                                                                                                        // emision
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
 
             CarteraCODTO co = new CarteraCODTO();
             co.setCodCliente(dto.getIncidencia().getCliente().getId());
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_ACUMULADA, fdc.format(carteraCOBusiness.obtenerImporteClienteCartera(co)));
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_DEUDA_ACUMULADA, fdc.format(carteraCOBusiness.obtenerImporteClienteCartera(co)));
 
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
             intro.setCodIncidencia(dto.getIncidencia().getId());
             List<Double> valorDeuda = introCarteraCOBusiness.obtenerImporteIncidencia(intro);
             if (valorDeuda != null && !valorDeuda.isEmpty()) {
-                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_DEVUELTA, fdc.format(valorDeuda.get(0)));
+                map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_DEUDA_DEVUELTA, fdc.format(valorDeuda.get(0)));
             }
 
-            map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getName());
+            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getName());
 
             FileDTO attach = null;
             attach = new FileDTO();
