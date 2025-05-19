@@ -18,13 +18,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.clients.parlem.business.IParlemPagosBusiness;
-import es.gossan.be.core.BasicController;
 import es.gossan.be.core.SystemConfig;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.be.core.v2.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaInmediataBIDTO;
@@ -38,11 +40,11 @@ import es.gossan.common.utils.conn.ClientList;
 import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.log.business.ILogCCBusiness;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.mail.business.IFacturaMailBusiness;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.security.GosSecurity;
 import springfox.documentation.annotations.ApiIgnore;
@@ -50,27 +52,36 @@ import springfox.documentation.annotations.ApiIgnore;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.BI.CONTROLLER_BI_FACTURA)
-public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBIMapper, IFacturaBIBusiness> {
+public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBICriterialDTO, IFacturaBIBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerBIFactura.class);
 
-    @Autowired
-    private GosSecurity gosSecurity;
-    @Autowired
-    private IClienteCCBusiness clienteCCBusiness;
-    @Autowired
-    private IClientesBIBusiness clientesBIBusiness;
-    @Autowired
-    private IParlemPagosBusiness parlemPagosBusiness;
-    @Autowired
-    private IFacturaMailBusiness facturaMailBusiness;
-    @Autowired
-    private SystemConfig systemConfig;
+    private final GosSecurity gosSecurity;
+    private final IClienteCCBusiness clienteCCBusiness;
+    private final IClientesBIBusiness clientesBIBusiness;
+    private final IParlemPagosBusiness parlemPagosBusiness;
+    private final IFacturaMailBusiness facturaMailBusiness;
+    private final SystemConfig systemConfig;
 
     @Autowired
-    @Override
-    protected void setBusiness(IFacturaBIBusiness facturaBIBusiness) {
-        super.setBusiness(facturaBIBusiness);
+    public ControllerBIFactura(//
+            IFacturaBIBusiness business, //
+            ObjectMapper objectMapper, //
+            IUtilsMessages utilsMessages, //
+            GosSecurity gosSecurity, //
+            IClienteCCBusiness clienteCCBusiness, //
+            IClientesBIBusiness clientesBIBusiness, //
+            IParlemPagosBusiness parlemPagosBusiness, //
+            IFacturaMailBusiness facturaMailBusiness, //
+            SystemConfig systemConfig//
+    ) {
+        super(business, objectMapper, utilsMessages);
+        this.gosSecurity = gosSecurity;
+        this.clienteCCBusiness = clienteCCBusiness;
+        this.clientesBIBusiness = clientesBIBusiness;
+        this.parlemPagosBusiness = parlemPagosBusiness;
+        this.facturaMailBusiness = facturaMailBusiness;
+        this.systemConfig = systemConfig;
     }
 
     @Override
@@ -192,7 +203,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
                 getBusiness().deshacerPasoACobro(dto);
             } else {
                 if (dto.getCodPeriodo() != null) {
-                    FacturaBIDTO f = new FacturaBIDTO();
+                    FacturaBICriterialDTO f = new FacturaBICriterialDTO();
                     f.setCodPeriodo(dto.getCodPeriodo());
                     f.setIndFormapago(dto.getIndFormapago());
                     List<FacturaBIDTO> list = getBusiness().find(f);

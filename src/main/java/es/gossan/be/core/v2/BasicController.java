@@ -1,0 +1,276 @@
+package es.gossan.be.core.v2;
+
+import java.lang.reflect.ParameterizedType;
+import java.util.List;
+
+import org.apache.hc.core5.http.HttpStatus;
+import org.slf4j.Logger;
+import org.springframework.lang.Nullable;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.fge.jsonpatch.JsonPatchException;
+import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
+
+import es.gossan.be.core.exceptions.UnprocessableEntity;
+import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.RuleException;
+import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.core.v2.IBasicBusiness;
+import es.gossan.kernel.system.communication.mail.exception.MailGosException;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
+import lombok.Getter;
+
+public abstract class BasicController<E extends BasicDTO, F extends BasicDTO, B extends IBasicBusiness<E, F>> {
+
+    @Getter
+    private final B business;
+    private final ObjectMapper objectMapper;
+    protected final IUtilsMessages utilsMessages;
+
+    protected BasicController(//
+            B business, //
+            ObjectMapper objectMapper, //
+            IUtilsMessages utilsMessages//
+    ) {
+        super();
+        this.business = business;
+        this.objectMapper = objectMapper;
+        this.utilsMessages = utilsMessages;
+    }
+
+    @ApiOperation(value = "Devuelve un listado con todas las entidades")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @GetMapping(path = "/")
+    public List<E> obtenerTodos() {
+        try {
+            return business.findAll();
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiOperation(value = "Devuelve una entidad correspondiente al ID indicado")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @GetMapping(path = "/{id}")
+    public E obtenerPorID(@PathVariable Long id) {
+        try {
+            return business.findById(getObjectFor(id));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiOperation(value = "Devuelve un listado de entidades según un criterio de búsqueda")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @PostMapping(path = "/search")
+    public List<E> search(@RequestBody F dto) {
+        try {
+            return business.find(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiOperation(value = "Crea una nueva entidad")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @PostMapping(path = "/")
+    public E create(@RequestBody E newParam) {
+        try {
+            beforeCreateBusiness(newParam);
+            return business.create(newParam);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiOperation(value = "Actualiza una entidad", notes = "Actualizará la entidad completa, por lo que requiere de todos los campos obligatorios")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @PutMapping(path = "/")
+    public E update(@RequestBody E modifyParam) {
+        try {
+            beforeUpdateBusiness(modifyParam);
+            return business.modify(modifyParam);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiOperation(value = "Elimina la entidad correspondiente al ID indicado")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @DeleteMapping(path = "/{id}")
+    public void delete(@PathVariable Long id) {
+        try {
+            business.delete(getObjectFor(id));
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    protected abstract E getObjectFor(Long id);
+
+    protected abstract Logger getLogger();
+
+    @ApiOperation(value = "Aplica modificaciones parciales a la entidad correspondiente al ID indicado", notes = "En las modificaciones de miembros se tendrá en cuenta las siguientes consideraciones:<br />- Si la entidad contiene el miembro, el valor se reemplaza<br />- Los valores nulos indican que los valores existentes en la entidad deben eliminarse<br />- El valor de los miembros no informados de la entidad no se modificarán")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_NOT_FOUND, message = "Recurso no encontrado"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @PatchMapping(path = "/{id}", consumes = "application/merge-patch+json")
+    public E updatePatch(//
+            @ApiParam(value = "Identificador de la entidad a modificar", example = "1") @PathVariable Long id, //
+            @ApiParam(value = "JSON con los miembros a modificar", name = "body") @RequestBody JsonMergePatch jsonMerge) {
+        try {
+            E dto = business.findById(getObjectFor(id));
+
+            @SuppressWarnings("unchecked")
+            Class<E> persistentClass = (Class<E>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[0];
+            beforeUpdateBusiness(dto);
+            dto = mergePatch(jsonMerge, dto, persistentClass);
+
+            return business.modify(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    protected void beforeCreateBusiness(E dto) throws BusinessException, RuleException, ApiException {
+
+    }
+
+    protected void beforeUpdateBusiness(E dto) throws BusinessException, RuleException, ApiException {
+
+    }
+
+    protected E mergePatch(JsonMergePatch mergePatch, E dto, Class<E> persistentClass)
+            throws JsonProcessingException, IllegalArgumentException, JsonPatchException {
+        JsonNode patched = mergePatch.apply(objectMapper.convertValue(dto, JsonNode.class));
+
+        return objectMapper.treeToValue(patched, persistentClass);
+    }
+
+    public static void managerException(Throwable th, Logger logger) {
+        managerException(th, logger, null);
+    }
+
+    public static void managerException(Throwable th, Logger logger, @Nullable IUtilsMessages utilsMessages)
+            throws UnprocessableEntity, InternalErrorException {
+        if (th instanceof RuleException re) {
+            if (re.getCode() == null) {
+                logger.warn(re.getMessage(), re);
+
+                throw new UnprocessableEntity(re.getMessage(), re);
+            } else {
+                String message;
+
+                if (utilsMessages == null) {
+                    message = re.getMessage();
+                } else {
+                    message = re.getMessageLocale(utilsMessages);
+                }
+
+                logger.debug(message, re);
+
+                throw new UnprocessableEntity(message, re.getCode(), re.getClass().getSimpleName(), re);
+            }
+        } else if (th instanceof ApiException ae) {
+            String message = String.format(ae.getMessage(), ae.getMessageArgs());
+
+            logger.warn(message, ae);
+
+            if (ae.getCode() == null) {
+                throw new UnprocessableEntity(message, ae);
+            } else {
+                throw new UnprocessableEntity(message, ae.getCode(), ae.getClass().getSimpleName(), ae);
+            }
+        } else if (th instanceof MailGosException me) {
+            if (me.getCode() == null) {
+                logger.warn(me.getMessage(), me);
+            } else {
+                String message;
+
+                if (utilsMessages == null) {
+                    message = me.getMessage();
+                } else {
+                    message = utilsMessages.getMessage(me.getMessage(), me.getMessageArgs());
+                }
+
+                logger.warn(message, me);
+            }
+
+            throw new InternalErrorException();
+        } else {
+            logger.error(th.getMessage(), th);
+
+            throw new InternalErrorException();
+        }
+    }
+
+    protected void managerException(Throwable th) throws UnprocessableEntity, InternalErrorException {
+        managerException(th, getLogger(), utilsMessages);
+    }
+}

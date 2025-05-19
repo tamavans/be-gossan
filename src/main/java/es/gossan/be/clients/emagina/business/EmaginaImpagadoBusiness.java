@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.it.sage.ISageBusiness;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -162,7 +163,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             Set<String> enCartera = new HashSet<>();
             try {
 
-                FacturaBIDTO filtro = new FacturaBIDTO();
+                FacturaBICriterialDTO filtro = new FacturaBICriterialDTO();
                 filtro.setIndPacobros(1);
                 List<FacturaBIDTO> cobros = facturaBIBusiness.find(filtro);
 
@@ -194,7 +195,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 logger.info("[GESTION PASO A COBROS]: inicio");
                 for (String impagoNumRef : impagosNumRefList) {
-                    FacturaBIDTO dto = new FacturaBIDTO();
+                    FacturaBICriterialDTO dto = new FacturaBICriterialDTO();
                     dto.setNumFactura(impagoNumRef);
 
                     List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
@@ -472,7 +473,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                             ipasos.getIncidencia().setCliente(new ClienteCCDTO(0l));
 
                             logger.info("#### [SAGE]: buscando factura - " + i.getNumFactura());
-                            lf = facturaBIBusiness.find(FacturaBIDTO.builder().numFactura(i.getNumFactura()).build());
+                            lf = facturaBIBusiness.find(FacturaBICriterialDTO.builder().numFactura(i.getNumFactura()).build());
                             if (lf != null && !lf.isEmpty()) {
                                 factura = lf.get(0);
 
