@@ -472,7 +472,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                             ipasos.getIncidencia().setCliente(new ClienteCCDTO(0l));
 
                             logger.info("#### [SAGE]: buscando factura - " + i.getNumFactura());
-                            lf = facturaBIBusiness.find(new FacturaBIDTO().setNumFacturaObject(i.getNumFactura()));
+                            lf = facturaBIBusiness.find(FacturaBIDTO.builder().numFactura(i.getNumFactura()).build());
                             if (lf != null && !lf.isEmpty()) {
                                 factura = lf.get(0);
 
