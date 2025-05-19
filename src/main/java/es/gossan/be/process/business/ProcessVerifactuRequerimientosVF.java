@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
@@ -77,7 +78,7 @@ public class ProcessVerifactuRequerimientosVF extends ManagedAsyncProcess<Requer
             NumSerieBIDTO numSerieCriteria = new NumSerieBIDTO();
             numSerieCriteria.setEmpresa(filter.getEmpresa());
 
-            FacturaBIDTO facturaCriteria = new FacturaBIDTO();
+            FacturaBICriterialDTO facturaCriteria = new FacturaBICriterialDTO();
             facturaCriteria.setIndPacobros(1);
             facturaCriteria.setFecEmisionDesde(filter.getFecDesde());
             facturaCriteria.setFecEmisionHasta(filter.getFecHasta());

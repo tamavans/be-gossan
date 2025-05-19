@@ -26,6 +26,7 @@ import es.gossan.be.app.it.verifactu.IComunicarBusiness.Response;
 import es.gossan.be.app.it.verifactu.IProcesarRespuestaBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarBusiness;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
@@ -194,7 +195,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             numSerieLoop.setEmpresa(empresa);
 
-            FacturaBIDTO facturaFilter = new FacturaBIDTO();
+            FacturaBICriterialDTO facturaFilter = new FacturaBICriterialDTO();
 
             facturaFilter.setNumSerieBIDTO(numSerieLoop);
 
