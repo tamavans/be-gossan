@@ -1,15 +1,17 @@
 package es.gossan.be.app.it.verifactu;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 
-import org.springframework.lang.Nullable;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +19,9 @@ import org.springframework.web.context.annotation.RequestScope;
 import org.xml.sax.SAXException;
 
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
@@ -35,6 +39,7 @@ import es.gossan.it.aeat.verifactu.suministroinformacion.SistemaInformaticoType;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
+import es.gossan.kernel.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IDetectarAnomaliasRegistroBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
@@ -51,7 +56,7 @@ import xades4j.XAdES4jException;
 
 @Component
 @RequestScope
-@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
+@Transactional(rollbackFor = { BusinessInternalException.class, TrazabilidadException.class }, propagation = Propagation.REQUIRED)
 public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
     private final IFacturaBIBusiness facturaBIBusiness;
@@ -60,6 +65,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness;
     private final ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness;
+    private final IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
 
     @Autowired
     public RegistrarAltaBusiness(//
@@ -68,7 +74,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             IEmpresaBIBusiness empresaBIBusiness, //
             IRegistrosVFBusiness registrosVFBusiness, //
             IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness, //
-            ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness//
+            ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness, //
+            IFacturaConceptoBIBusiness facturaConceptoBIBusiness //
     ) {
         this.facturaBIBusiness = facturaBIBusiness;
         this.numSerieBIBusiness = numSerieBIBusiness;
@@ -76,23 +83,77 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
         this.registrosVFBusiness = registrosVFBusiness;
         this.detectarAnomaliasRegistroFacturacionBusiness = detectarAnomaliasRegistroFacturacionBusiness;
         this.sistemaInformaticoBusiness = sistemaInformaticoBusiness;
+        this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
     }
 
     /**
+     * Genera el registro para VeriFactua de hasta 1000 facturas.
+     * 
+     * @return Lista de registros generados.
      * @throws TrazabilidadException
      *             Si FechaHoraHusoGenRegistro del registro a crear es posterior a la hora actual del sistema.
      */
     @Override
-    public void doAction(FacturaBIDTO factura, VerifactuProcesoEnum proceso)
+    public List<RegistroVFDTO> doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
             throws BusinessException, RuleException, ApiException, TrazabilidadException {
         try {
-            validarFactura(factura, proceso);
+            List<RegistroVFDTO> listRegistrosGenerados = new ArrayList<>();
 
-            configFactura(factura);
+            NumSerieBIDTO numSerieFilter = new NumSerieBIDTO();
 
-            crearRegistro(factura, proceso);
+            numSerieFilter.setEmpresa(empresa);
 
-            actualizarFactura(factura, proceso);
+            List<NumSerieBIDTO> listNumSerie = numSerieBIBusiness.find(numSerieFilter);
+
+            for (NumSerieBIDTO numSerieLoop : listNumSerie) {
+
+                numSerieLoop.setEmpresa(empresa);
+
+                FacturaBICriterialDTO facturaFilter = new FacturaBICriterialDTO();
+
+                facturaFilter.setNumSerieBIDTO(numSerieLoop);
+                facturaFilter.setLimit(1000l);
+
+                switch (proceso) {
+                    case REGISTRO:
+                        facturaFilter.setVerifactuRegistroEstado(FacturaVerifactuRegistroEstadoEnum.PENDIENTE_REGISTRAR);
+                        break;
+                    case REQUERIMIENTO:
+                        facturaFilter.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
+                        break;
+                    case REMISION:
+                        facturaFilter.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
+                        break;
+                    default:
+                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                                String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, proceso));
+                }
+
+                List<FacturaBIDTO> listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
+
+                if (listFacturaPedienteRegistrar != null && !listFacturaPedienteRegistrar.isEmpty()) {
+                    Iterator<FacturaBIDTO> iteratorFacturaPendienteRegistrar = listFacturaPedienteRegistrar.iterator();
+
+                    while (iteratorFacturaPendienteRegistrar.hasNext()) {
+                        FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
+
+                        facturaLoop.setNumSerieBIDTO(numSerieLoop);
+                        facturaLoop.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaLoop.getId())));
+
+                        validarFactura(facturaLoop, proceso);
+
+                        configFactura(facturaLoop);
+
+                        listRegistrosGenerados.add(crearRegistro(facturaLoop, proceso, listRegistrosGenerados));
+
+                        actualizarFactura(facturaLoop, proceso);
+
+                        iteratorFacturaPendienteRegistrar.remove();
+                    }
+                }
+            }
+
+            return listRegistrosGenerados;
         } catch (JAXBException | TransformerException | XAdES4jException | ParserConfigurationException | SAXException | IOException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
@@ -102,11 +163,18 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * @throws TrazabilidadException
      *             Si FechaHoraHusoGenRegistro del registro a crear es posterior a la hora actual del sistema.
      */
-    private void crearRegistro(FacturaBIDTO factura, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException,
-            TransformerException, XAdES4jException, JAXBException, ParserConfigurationException, SAXException, IOException, TrazabilidadException {
+    private RegistroVFDTO crearRegistro(FacturaBIDTO factura, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistrosGenerados)
+            throws BusinessException, RuleException, ApiException, TransformerException, XAdES4jException, JAXBException,
+            ParserConfigurationException, SAXException, IOException, TrazabilidadException {
 
         // Obtenemos el último registro del proceso para la empresa.
-        RegistroVFDTO lastRegistro = findLastRegistroVF(factura.getNumSerieBIDTO().getEmpresa(), proceso);
+
+        RegistroVFDTO lastRegistro;
+
+        if (listRegistrosGenerados.isEmpty())
+            lastRegistro = findLastRegistroVF(factura.getNumSerieBIDTO().getEmpresa(), proceso);
+        else
+            lastRegistro = listRegistrosGenerados.get(listRegistrosGenerados.size() - 1);
 
         RegistroVFDTO registro = new RegistroVFDTO();
 
@@ -129,6 +197,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
             registrosVFBusiness.modify(lastRegistro);
         }
+
+        return registro;
     }
 
     /**
