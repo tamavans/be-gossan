@@ -25,13 +25,13 @@ import es.gossan.kernel.core.exceptions.RuleException;
 @Component
 @RequestScope
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
-public class GenerarComunicacionesBusiness {
+public class GenerarComunicacionBusiness implements IGenerarComunicacionBusiness {
 
     private final IComunicacionesVFBusiness comunicacionesVFBusiness;
     private final IRegistrosVFBusiness registrosVFBusiness;
 
     @Autowired
-    public GenerarComunicacionesBusiness(//
+    public GenerarComunicacionBusiness(//
             IComunicacionesVFBusiness comunicacionesVFBusiness, //
             IRegistrosVFBusiness registrosVFBusiness //
     ) {
@@ -39,7 +39,8 @@ public class GenerarComunicacionesBusiness {
         this.registrosVFBusiness = registrosVFBusiness;
     }
 
-    public void doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException {
+    public ComunicacionVFDTO doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistroForComunicar)
+            throws BusinessException, RuleException, ApiException {
 
         if (empresa == null || empresa.getId() == null)
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
@@ -49,24 +50,28 @@ public class GenerarComunicacionesBusiness {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                     String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "proceso", proceso.name()));
 
-        RegistroVFDTO registroFilter = new RegistroVFDTO();
+        if (listRegistroForComunicar == null)
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
+                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "listRegistroForComunicar"));
 
-        registroFilter.setEmpresa(empresa);
-        registroFilter.setProceso(proceso);
+        // Verificamos que los registros a comunicar corresponde al proceso y empresa indicada
+        for (RegistroVFDTO registroLoop : listRegistroForComunicar) {
+            if (registroLoop.getProceso() != proceso)
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Registro con proceso no válido");
 
-        List<RegistroVFDTO> listRegistroForComunicar = registrosVFBusiness.forComunicar(registroFilter);
-
-        while (!listRegistroForComunicar.isEmpty()) {
-            ComunicacionVFDTO comunicacion = generarComunicacion(empresa, proceso);
-
-            for (RegistroVFDTO registroLoop : listRegistroForComunicar) {
-                registroLoop.setComunicacion(comunicacion);
-
-                registrosVFBusiness.modify(registroLoop);
-            }
-
-            listRegistroForComunicar = registrosVFBusiness.forComunicar(registroFilter);
+            if (registroLoop.getEmpresa().compareTo(empresa) != 0)
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "Registro con empresa no válido");
         }
+
+        ComunicacionVFDTO comunicacion = generarComunicacion(empresa, proceso);
+
+        for (RegistroVFDTO registroLoop : listRegistroForComunicar) {
+            registroLoop.setComunicacion(comunicacion);
+
+            registrosVFBusiness.modify(registroLoop);
+        }
+
+        return comunicacion;
     }
 
     private ComunicacionVFDTO generarComunicacion(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)

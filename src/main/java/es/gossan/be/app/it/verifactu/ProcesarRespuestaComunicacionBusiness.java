@@ -70,7 +70,7 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
 
                 actualizarFactura(registro);
 
-                generarExcepcionVFAnomaliaComunicacion(registro, respuestaExpedidaTypeLoop);
+                generarExcepcionRegistroIncorrecto(registro, respuestaExpedidaTypeLoop);
             }
 
             comunicacion.setRespuestaProcesada(true);
@@ -214,9 +214,9 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
     }
 
     /**
-     * Genera una excepcion por anomalia de comunicación si el registro no tiene de estado CORRECTO.
+     * Genera una excepción de tipo <code>ExcepcionVFTipoEnum.REGISTRO_INCORRECTO</code> si el registro no es correcto.
      */
-    private void generarExcepcionVFAnomaliaComunicacion(RegistroVFDTO registro, RespuestaExpedidaType respuestaExpedidaType)
+    private void generarExcepcionRegistroIncorrecto(RegistroVFDTO registro, RespuestaExpedidaType respuestaExpedidaType)
             throws BusinessException, RuleException, ApiException {
         if (registro.getEstado() != RegistroVFEstadoEnum.CORRECTO) {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();

@@ -1,7 +1,11 @@
 package es.gossan.be.app.it.verifactu;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,9 +18,14 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
+import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
+import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
+import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
 import es.gossan.common.utils.Constantes;
+import es.gossan.common.utils.UtilsEnum;
+import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.ServiceVerifactu;
 import es.gossan.it.aeat.verifactu.service.ServiceException;
@@ -28,7 +37,10 @@ import es.gossan.it.aeat.verifactu.suministrolr.RegistroFacturaType;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
+import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -38,24 +50,39 @@ import jakarta.xml.bind.JAXBException;
 
 @Component
 @RequestScope
-@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
-public class RemitirComunicacionBusiness implements IComunicarBusiness {
+@Transactional(rollbackFor = { BusinessInternalException.class, ServiceException.class }, propagation = Propagation.REQUIRED)
+public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness {
 
     private final IComunicacionesVFBusiness comunicacionesVFBusiness;
     private final IRegistrosVFBusiness registrosVFBusiness;
+    private final ISettingsVFBusiness settingsVFBusiness;
+    private final IContextApp contextApp;
+    private final IExcepcionesVFBusiness excepcionesVFBusiness;
+
+    private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
+
+    static {
+        mapProfileProximaHoraEnvio = new ConcurrentHashMap<>();
+    }
 
     @Autowired
     public RemitirComunicacionBusiness(//
             IComunicacionesVFBusiness comunicacionesVFBusiness, //
-            IRegistrosVFBusiness registrosVFBusiness //
+            IRegistrosVFBusiness registrosVFBusiness, //
+            ISettingsVFBusiness settingsVFBusiness, //
+            IContextApp contextApp, //
+            IExcepcionesVFBusiness excepcionesVFBusiness //
     ) {
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
         this.registrosVFBusiness = registrosVFBusiness;
+        this.settingsVFBusiness = settingsVFBusiness;
+        this.contextApp = contextApp;
+        this.excepcionesVFBusiness = excepcionesVFBusiness;
     }
 
     @Override
     @Nullable
-    public Response doAction(ComunicacionVFDTO comunicacion, boolean test) throws BusinessException, RuleException, ApiException, ServiceException {
+    public Response doAction(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException, ServiceException {
         try {
             if (comunicacion == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
@@ -73,14 +100,17 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                         String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.certificadoPass"));
 
-            Response response = null;
+            if (existeExcepcionVFComunicacionIncorrectaSinResolver(comunicacion.getEmpresa()))
+                return null;
+
+            esperarProximaHoraEnvio(contextApp);
 
             ServiceResquestDTO serviceResquest = generarServiceResquest(comunicacion);
 
-            ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12", comunicacion.getEmpresa().getCertificadoRuta(),
-                    comunicacion.getEmpresa().getCertificadoPass(), test);
+            SettingVFDTO setting = settingsVFBusiness.recuperar();
 
-            response = new Response();
+            ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12", comunicacion.getEmpresa().getCertificadoRuta(),
+                    comunicacion.getEmpresa().getCertificadoPass(), setting.isEntornoPruebas());
 
             ServiceResponseDTO serviceResponse;
 
@@ -102,14 +132,14 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
             comunicacion.setRequest(serviceResponse.getLogEventOutSender().getPayload());
             comunicacion.setResponse(serviceResponse.getLogEventInSender().getPayload());
 
-            response.setRespuestaLinea(serviceResponse.getRespuestaLinea());
-            response.setTiempoEsperaEnvio(serviceResponse.getTiempoEsperaEnvio());
-
             comunicacionesVFBusiness.modify(comunicacion);
 
-            response.setComunicacion(comunicacion);
+            actualizarProximaHoraEnvio(contextApp, serviceResponse.getTiempoEsperaEnvio());
 
-            return response;
+            if (comunicacion.getEstado() == ComunicacionVFEstadoEnum.INCORRECTO)
+                generarExcepcionVFComunicacionIncorrecta(comunicacion.getEmpresa(), comunicacion);
+
+            return Response.builder().comunicacion(comunicacion).respuestaLinea(serviceResponse.getRespuestaLinea()).build();
         } catch (JAXBException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
@@ -184,5 +214,53 @@ public class RemitirComunicacionBusiness implements IComunicarBusiness {
             return StringUtils.substring(empresa.getCif(), 2);
         else
             return empresa.getCif();
+    }
+
+    private static void esperarProximaHoraEnvio(IContextApp contextApp) {
+        Calendar calendar = Calendar.getInstance();
+
+        Date proximaHoraEnvio = mapProfileProximaHoraEnvio.computeIfAbsent(contextApp.getProfile(), key -> Calendar.getInstance().getTime());
+
+        if (calendar.getTime().compareTo(proximaHoraEnvio) < 0)
+            UtilsEnum.instance.sleep(proximaHoraEnvio.getTime() - calendar.getTimeInMillis());
+    }
+
+    private static void actualizarProximaHoraEnvio(IContextApp contextApp, String tiempoEsperaEnvio) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.SECOND, Integer.parseInt(tiempoEsperaEnvio));
+        mapProfileProximaHoraEnvio.put(contextApp.getProfile(), calendar.getTime());
+    }
+
+    private void generarExcepcionVFComunicacionIncorrecta(EmpresaBIDTO empresa, ComunicacionVFDTO comunicacion)
+            throws BusinessException, RuleException, ApiException {
+        ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
+
+        excepcion.setTipo(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA);
+        excepcion.setDescripcion(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA.getDescripcion());
+        excepcion.setComunicacion(comunicacion);
+        excepcion.setEmpresa(empresa);
+        excepcion.setNotificarSoporte(true);
+
+        excepcionesVFBusiness.persistir(excepcion);
+    }
+
+    /**
+     * @return <code>true</code> si existe una excepción por comunicación incorrecta sin resolver.<br>
+     *         <code>false</code> en caso contrario.
+     */
+    private boolean existeExcepcionVFComunicacionIncorrectaSinResolver(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
+        ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
+
+        excepcionFilter.setEmpresa(empresa);
+        excepcionFilter.setResuelta(false);
+
+        List<ExcepcionVFDTO> listExcepcion = excepcionesVFBusiness.find(excepcionFilter);
+
+        for (ExcepcionVFDTO excepcionLoop : listExcepcion) {
+            if (excepcionLoop.getTipo() == ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA)
+                return true;
+        }
+
+        return false;
     }
 }

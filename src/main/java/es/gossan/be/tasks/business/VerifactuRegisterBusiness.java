@@ -7,10 +7,7 @@ import java.security.cert.CertificateException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -20,37 +17,24 @@ import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.app.it.verifactu.GenerarComunicacionesBusiness;
-import es.gossan.be.app.it.verifactu.IComunicarBusiness;
-import es.gossan.be.app.it.verifactu.IComunicarBusiness.Response;
 import es.gossan.be.app.it.verifactu.IProcesarRespuestaBusiness;
+import es.gossan.be.app.it.verifactu.IRegistrarAltaRemitirComunicacionesBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarBusiness;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
-import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum;
-import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
-import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
-import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.helpers.cert.CertUtils;
 import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
-import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -69,60 +53,40 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
     private final IContextApp contextApp;
     private final IRegistrarBusiness registrarAltaBusiness;
-    private final IFacturaBIBusiness facturaBIBusiness;
     private final IProcesarRespuestaBusiness procesarRespuestaBusiness;
     private final IExcepcionesVFBusiness excepcionesVFBusiness;
-    private final GenerarComunicacionesBusiness generarComunicacionesBusiness;
-    private final IComunicarBusiness remitirComunicacionBusiness;
     private final IComunicacionesVFBusiness comunicacionesVFBusiness;
     private final IEmpresaBIBusiness empresaBIBusiness;
-    private final INumSerieBIBusiness numSerieBIBusiness;
-    private final ISettingsVFBusiness settingsVFBusiness;
-    private final IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
     private final IUtilsMessages utilsMessages;
     private final IMailBusiness mailBusiness;
+    private final IRegistrarAltaRemitirComunicacionesBusiness verifactuRegisterRemitirComunicacionesBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
-    private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
 
     private static final Integer NUMERO_OCURRENCIAS = 10;
     private static final Integer PLAZO_DIAS_REENVIO_NOTIFICACION = -7;
-
-    static {
-        mapProfileProximaHoraEnvio = new ConcurrentHashMap<>();
-    }
 
     @Autowired
     public VerifactuRegisterBusiness(//
             IContextApp contextApp, //
             IRegistrarBusiness registrarAltaBusiness, //
-            IFacturaBIBusiness facturaBIBusiness, //
             IProcesarRespuestaBusiness procesarRespuestaBusiness, //
             IExcepcionesVFBusiness excepcionesVFBusiness, //
-            GenerarComunicacionesBusiness generarComunicacionesBusiness, //
-            IComunicarBusiness remitirComunicacionBusiness, //
             IComunicacionesVFBusiness comunicacionesVFBusiness, //
-            IEmpresaBIBusiness empresaBIBusiness, //
-            INumSerieBIBusiness numSerieBIBusiness, //
-            ISettingsVFBusiness settingsVFBusiness, //
-            IFacturaConceptoBIBusiness facturaConceptoBIBusiness, //
+            IEmpresaBIBusiness empresaBIBusiness, ////
             IUtilsMessages utilsMessages, //
-            IMailBusiness mailBusiness //
+            IMailBusiness mailBusiness, //
+            IRegistrarAltaRemitirComunicacionesBusiness registrarAltaRemitirComunicacionesBusiness //
     ) {
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
-        this.facturaBIBusiness = facturaBIBusiness;
         this.procesarRespuestaBusiness = procesarRespuestaBusiness;
         this.excepcionesVFBusiness = excepcionesVFBusiness;
-        this.generarComunicacionesBusiness = generarComunicacionesBusiness;
-        this.remitirComunicacionBusiness = remitirComunicacionBusiness;
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
         this.empresaBIBusiness = empresaBIBusiness;
-        this.numSerieBIBusiness = numSerieBIBusiness;
-        this.settingsVFBusiness = settingsVFBusiness;
-        this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
         this.utilsMessages = utilsMessages;
         this.mailBusiness = mailBusiness;
+        this.verifactuRegisterRemitirComunicacionesBusiness = registrarAltaRemitirComunicacionesBusiness;
     }
 
     @Override
@@ -165,7 +129,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
     }
 
-    private void generarExcepcionVFTrazabilidad(EmpresaBIDTO empresa, TrazabilidadException trazabilidadException) {
+    private void generarExcepcionTrazabilidad(EmpresaBIDTO empresa, TrazabilidadException trazabilidadException) {
         try {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
@@ -182,102 +146,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
     }
 
-    private void registrarFacturacionAltas(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
-            throws BusinessException, RuleException, ApiException, TrazabilidadException {
-
-        NumSerieBIDTO numSerieFilter = new NumSerieBIDTO();
-
-        numSerieFilter.setEmpresa(empresa);
-
-        List<NumSerieBIDTO> listNumSerie = numSerieBIBusiness.find(numSerieFilter);
-
-        for (NumSerieBIDTO numSerieLoop : listNumSerie) {
-
-            numSerieLoop.setEmpresa(empresa);
-
-            FacturaBICriterialDTO facturaFilter = new FacturaBICriterialDTO();
-
-            facturaFilter.setNumSerieBIDTO(numSerieLoop);
-
-            switch (proceso) {
-                case REGISTRO:
-                    facturaFilter.setVerifactuRegistroEstado(FacturaVerifactuRegistroEstadoEnum.PENDIENTE_REGISTRAR);
-                    break;
-                case REQUERIMIENTO:
-                    facturaFilter.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
-                    break;
-                case REMISION:
-                    facturaFilter.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
-                    break;
-                default:
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                            String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, proceso));
-            }
-
-            List<FacturaBIDTO> listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
-
-            if (listFacturaPedienteRegistrar != null && !listFacturaPedienteRegistrar.isEmpty()) {
-                Iterator<FacturaBIDTO> iteratorFacturaPendienteRegistrar = listFacturaPedienteRegistrar.iterator();
-
-                while (iteratorFacturaPendienteRegistrar.hasNext()) {
-                    FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
-
-                    facturaLoop.setNumSerieBIDTO(numSerieLoop);
-                    facturaLoop.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaLoop.getId())));
-
-                    registrarAltaBusiness.doAction(facturaLoop, proceso);
-
-                    iteratorFacturaPendienteRegistrar.remove();
-                }
-            }
-        }
-    }
-
-    private void remitirComunicaciones(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException, ServiceException {
-        ComunicacionVFCriteriaDTO comunicacionVFCriteria = new ComunicacionVFCriteriaDTO();
-
-        comunicacionVFCriteria.setEmpresa(empresa);
-
-        List<ComunicacionVFDTO> listComunicacionForComunicar = comunicacionesVFBusiness.forComunicar(comunicacionVFCriteria);
-
-        SettingVFDTO setting = settingsVFBusiness.recuperar();
-
-        for (ComunicacionVFDTO comunicacionForComunicarLoop : listComunicacionForComunicar) {
-
-            comunicacionForComunicarLoop.setEmpresa(empresa);
-
-            esperarProximaHoraEnvio(contextApp);
-
-            Response response = remitirComunicacionBusiness.doAction(comunicacionForComunicarLoop, setting.isEntornoPruebas());
-
-            actualizarProximaHoraEnvio(contextApp, response.getTiempoEsperaEnvio());
-
-            if (response.getComunicacion().getEstado() == ComunicacionVFEstadoEnum.INCORRECTO) {
-                generarExcepcionVFComunicacionIncorrecta(empresa, response.getComunicacion());
-
-                // Detenemos el proceso de remisión.
-                break;
-            } else {
-                resolverExcepcionVFComunicacion(comunicacionForComunicarLoop);
-            }
-        }
-    }
-
-    private void resolverExcepcionVFComunicacion(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {
-        ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
-
-        excepcionFilter.setComunicacion(comunicacion);
-
-        List<ExcepcionVFDTO> listExcepcion = excepcionesVFBusiness.find(excepcionFilter);
-
-        for (ExcepcionVFDTO excepcionLoop : listExcepcion) {
-            excepcionLoop.setResuelta(true);
-
-            excepcionesVFBusiness.modify(excepcionLoop);
-        }
-    }
-
-    private void generarExcepcionVFConexion(EmpresaBIDTO empresa, ServiceException e) throws BusinessException, RuleException, ApiException {
+    private void generarExcepcionConexion(EmpresaBIDTO empresa, ServiceException e) throws BusinessException, RuleException, ApiException {
         ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
         excepcion.setTipo(ExcepcionVFTipoEnum.CONEXION);
@@ -306,34 +175,6 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             excepcionesVFBusiness.modify(excepcionLoop);
         }
-    }
-
-    private void generarExcepcionVFComunicacionIncorrecta(EmpresaBIDTO empresa, ComunicacionVFDTO comunicacion)
-            throws BusinessException, RuleException, ApiException {
-        ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
-
-        excepcion.setTipo(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA);
-        excepcion.setDescripcion(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA.getDescripcion());
-        excepcion.setComunicacion(comunicacion);
-        excepcion.setEmpresa(empresa);
-        excepcion.setNotificarSoporte(true);
-
-        excepcionesVFBusiness.persistir(excepcion);
-    }
-
-    private static void actualizarProximaHoraEnvio(IContextApp contextApp, String tiempoEsperaEnvio) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.SECOND, Integer.parseInt(tiempoEsperaEnvio));
-        mapProfileProximaHoraEnvio.put(contextApp.getProfile(), calendar.getTime());
-    }
-
-    private static void esperarProximaHoraEnvio(IContextApp contextApp) {
-        Calendar calendar = Calendar.getInstance();
-
-        Date proximaHoraEnvio = mapProfileProximaHoraEnvio.computeIfAbsent(contextApp.getProfile(), key -> Calendar.getInstance().getTime());
-
-        if (calendar.getTime().compareTo(proximaHoraEnvio) < 0)
-            UtilsEnum.instance.sleep(proximaHoraEnvio.getTime() - calendar.getTimeInMillis());
     }
 
     private void tratarException(Exception e, @Nullable EmpresaBIDTO empresa) {
@@ -382,12 +223,6 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
 
         return false;
-    }
-
-    private void generarComunicaciones(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
-        generarComunicacionesBusiness.doAction(empresa, VerifactuProcesoEnum.REMISION);
-
-        generarComunicacionesBusiness.doAction(empresa, VerifactuProcesoEnum.REQUERIMIENTO);
     }
 
     private void procesarRespuestasComunicaciones(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
@@ -503,31 +338,23 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             if (ejecucionBloqueada(empresa))
                 return;
 
-            // Remitimos las comunicaciones que no se hubieran podido comunicar por un error de comunicación con Verifactu.
-            remitirComunicaciones(empresa);
+            List<RegistroVFDTO> listRegistroGenerados = registrarAltaBusiness.doAction(empresa, VerifactuProcesoEnum.REGISTRO);
 
-            // Procesamos las respuestas de las comunicaciones que no se hubieran podido comunicar por un error de comunicación con Verifactu.
-            procesarRespuestasComunicaciones(empresa);
+            while (!listRegistroGenerados.isEmpty())
+                listRegistroGenerados = registrarAltaBusiness.doAction(empresa, VerifactuProcesoEnum.REGISTRO);
 
-            registrarFacturacionAltas(empresa, VerifactuProcesoEnum.REGISTRO);
+            verifactuRegisterRemitirComunicacionesBusiness.doAction(empresa, VerifactuProcesoEnum.REMISION);
 
-            registrarFacturacionAltas(empresa, VerifactuProcesoEnum.REMISION);
+            verifactuRegisterRemitirComunicacionesBusiness.doAction(empresa, VerifactuProcesoEnum.REQUERIMIENTO);
 
-            registrarFacturacionAltas(empresa, VerifactuProcesoEnum.REQUERIMIENTO);
-
-            generarComunicaciones(empresa);
-
-            // Remitimos las nuevas comunicaciones generadas.
-            remitirComunicaciones(empresa);
-
-            // Procesamos las respuestas de las nuevas comunicaciones generadas.
+            // Procesamos las respuestas de las comunicaciones sin procesar.
             procesarRespuestasComunicaciones(empresa);
 
             resolverExcepcionVFConexion(empresa);
         } catch (TrazabilidadException e) {
-            generarExcepcionVFTrazabilidad(empresa, e);
+            generarExcepcionTrazabilidad(empresa, e);
         } catch (ServiceException e) {
-            generarExcepcionVFConexion(empresa, e);
+            generarExcepcionConexion(empresa, e);
         }
     }
 
