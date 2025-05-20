@@ -35,7 +35,7 @@ public class ControllerTasks {
     private ITasksBusiness verifactuRegisterBusiness;
     @Autowired
     @Lazy
-    private ITasksBusiness verifactuValidateBusiness;
+    private ITasksBusiness verifactuResumenEventosBusiness;
     @Autowired
     @Lazy
     private ITasksBusiness verifactuSummaryBusiness;
@@ -88,13 +88,13 @@ public class ControllerTasks {
         }
     }
 
-    @PostMapping(value = BEURI.TASKS.VERIFACTU_VALIDATE)
-    public void verifactuValidate() {
+    @PostMapping(value = BEURI.TASKS.VERIFACTU_RESUMEN_EVENTOS)
+    public void verifactuResumenEventos() {
         try {
             if (!isValidConnectionProfile())
                 return;
 
-            verifactuValidateBusiness.run();
+            verifactuResumenEventosBusiness.run();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
