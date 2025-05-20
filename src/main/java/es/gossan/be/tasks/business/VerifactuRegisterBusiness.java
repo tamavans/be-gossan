@@ -374,7 +374,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             if (excepcionLoop.getTipo() == ExcepcionVFTipoEnum.DESCONOCIDA //
                     || excepcionLoop.getTipo() == ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA //
                     || excepcionLoop.getTipo() == ExcepcionVFTipoEnum.TRAZABILIDAD //
-                    || excepcionLoop.getTipo() == ExcepcionVFTipoEnum.CERTIFICADO) {
+                    || excepcionLoop.getTipo() == ExcepcionVFTipoEnum.CERTIFICADO //
+                    || excepcionLoop.getTipo() == ExcepcionVFTipoEnum.ERROR_RESUMEN_EVENTOS) {
                 return true;
             }
         }
