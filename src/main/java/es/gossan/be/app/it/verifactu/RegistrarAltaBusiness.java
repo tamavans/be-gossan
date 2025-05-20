@@ -5,11 +5,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
@@ -30,7 +32,7 @@ import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
-import es.gossan.common.utils.Constantes;
+import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.helpers.xml.signature.XadesEpesEnvelopedSigner;
 import es.gossan.helpers.xml.signature.XadesEpesEnvelopedSigner.KeyStoreType;
@@ -58,6 +60,11 @@ import xades4j.XAdES4jException;
 @RequestScope
 @Transactional(rollbackFor = { BusinessInternalException.class, TrazabilidadException.class }, propagation = Propagation.REQUIRED)
 public class RegistrarAltaBusiness implements IRegistrarBusiness {
+
+    private static final String KEY_VALUE = "%s=%s";
+    private static final String FACTURA = "factura";
+    private static final String PROCESO = "proceso";
+    private static final String EMPRESA = "empresa";
 
     private final IFacturaBIBusiness facturaBIBusiness;
     private final INumSerieBIBusiness numSerieBIBusiness;
@@ -87,16 +94,17 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     }
 
     /**
-     * Genera el registro para VeriFactua de hasta 1000 facturas.
+     * Genera el registro para VeriFactu de hasta 1000 facturas.
      * 
      * @return Lista de registros generados.
-     * @throws TrazabilidadException
-     *             Si FechaHoraHusoGenRegistro del registro a crear es posterior a la hora actual del sistema.
      */
     @Override
     public List<RegistroVFDTO> doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
             throws BusinessException, RuleException, ApiException, TrazabilidadException {
         try {
+            Objects.requireNonNull(empresa, EMPRESA);
+            Objects.requireNonNull(proceso, PROCESO);
+
             List<RegistroVFDTO> listRegistrosGenerados = new ArrayList<>();
 
             NumSerieBIDTO numSerieFilter = new NumSerieBIDTO();
@@ -105,13 +113,16 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
             List<NumSerieBIDTO> listNumSerie = numSerieBIBusiness.find(numSerieFilter);
 
-            for (NumSerieBIDTO numSerieLoop : listNumSerie) {
+            if (listNumSerie != null && !listNumSerie.isEmpty()) {
 
-                numSerieLoop.setEmpresa(empresa);
+                Map<Long, NumSerieBIDTO> mapNumSerie = listNumSerie.stream().collect(Collectors.toMap(NumSerieBIDTO::getId, s -> {
+                    s.setEmpresa(empresa);
+                    return s;
+                }));
 
                 FacturaBICriterialDTO facturaFilter = new FacturaBICriterialDTO();
 
-                facturaFilter.setNumSerieBIDTO(numSerieLoop);
+                facturaFilter.setNumSeries(listNumSerie);
                 facturaFilter.setLimit(1000l);
 
                 switch (proceso) {
@@ -125,8 +136,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                         facturaFilter.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
                         break;
                     default:
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, proceso));
+                        throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, proceso));
                 }
 
                 List<FacturaBIDTO> listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
@@ -137,7 +147,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                     while (iteratorFacturaPendienteRegistrar.hasNext()) {
                         FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
 
-                        facturaLoop.setNumSerieBIDTO(numSerieLoop);
+                        facturaLoop.setNumSerieBIDTO(mapNumSerie.get(facturaLoop.getNumSerieBIDTO().getId()));
                         facturaLoop.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaLoop.getId())));
 
                         validarFactura(facturaLoop, proceso);
@@ -160,15 +170,19 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     }
 
     /**
-     * @throws TrazabilidadException
-     *             Si FechaHoraHusoGenRegistro del registro a crear es posterior a la hora actual del sistema.
+     * Crear un registro VeriFactu a partir de una factura y un proceso.
      */
     private RegistroVFDTO crearRegistro(FacturaBIDTO factura, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistrosGenerados)
             throws BusinessException, RuleException, ApiException, TransformerException, XAdES4jException, JAXBException,
             ParserConfigurationException, SAXException, IOException, TrazabilidadException {
 
-        // Obtenemos el último registro del proceso para la empresa.
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getNumSerieBIDTO(), "factura.numSerieBIDTO");
+        Objects.requireNonNull(factura.getNumSerieBIDTO().getEmpresa(), "factura.numSerieBIDTO.empresa");
+        Objects.requireNonNull(proceso, PROCESO);
+        Objects.requireNonNull(listRegistrosGenerados, "listRegistrosGenerados");
 
+        // Obtenemos el último registro del proceso para la empresa.
         RegistroVFDTO lastRegistro;
 
         if (listRegistrosGenerados.isEmpty())
@@ -208,8 +222,15 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      *            Factura a actualizar.
      * @param proceso
      *            Proceso Verifactu.
+     * @param factura
+     *            Factura a validar.
+     * @param proceso
+     *            Proceso Verifactu.
      */
     private void actualizarFactura(FacturaBIDTO factura, VerifactuProcesoEnum proceso) throws BusinessException, RuleException, ApiException {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(proceso, PROCESO);
+
         switch (proceso) {
             case REGISTRO:
                 factura.setVerifactuRegistroEstado(FacturaVerifactuRegistroEstadoEnum.REGISTRADA);
@@ -221,8 +242,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                 factura.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_COMUNICAR);
                 break;
             default:
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, proceso));
+                throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, proceso));
         }
 
         facturaBIBusiness.modify(factura);
@@ -236,29 +256,13 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * @param proceso
      *            Proceso Verifactu.
      */
-    private void validarFactura(FacturaBIDTO factura, VerifactuProcesoEnum proceso) throws BusinessException {
-        if (factura == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura"));
-
-        if (factura.getNumSerieBIDTO() == null //
-                || factura.getNumSerieBIDTO().getId() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numSerieBIDTO.id"));
-
-        if (factura.getTipDocum() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.TipDocum"));
+    private void validarFactura(FacturaBIDTO factura, VerifactuProcesoEnum proceso) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getTipDocum(), "factura.tipDocum");
+        Objects.requireNonNull(proceso, PROCESO);
 
         if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO) {
-            if (StringUtils.isBlank(factura.getNumFacturaRetificada())) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.NumFacturaRetificada"));
-            } else if (!StringUtils.isNumeric(factura.getNumFacturaRetificada())) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.NumFacturaRetificada",
-                                factura.getNumFacturaRetificada()));
-            }
+            Objects.requireNonNull(factura.getNumFactref(), "factura.numFactref");
         }
 
         switch (proceso) {
@@ -272,23 +276,19 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                 validarFacturaProcesoRemision(factura);
                 break;
             default:
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, proceso));
+                throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, proceso));
         }
     }
 
     /**
      * Realizada todas las validaciones específicas del método remisionAlta sobre el objeto factura.
      */
-    private void validarFacturaProcesoRemision(FacturaBIDTO factura) throws BusinessException {
-        if (factura.getVerifactuRemisionEstado() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.verifactuRemisionEstado"));
+    private void validarFacturaProcesoRemision(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getVerifactuRemisionEstado(), "factura.verifactuRemisionEstado");
 
         if (factura.getVerifactuRemisionEstado() != FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.verifactuRemisionEstado",
-                            factura.getVerifactuRemisionEstado()));
+            throw new IllegalArgumentException(String.format("factura.verifactuRemisionEstado=%s", factura.getVerifactuRemisionEstado()));
     }
 
     /**
@@ -300,13 +300,9 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     private RegistroVFDTO findLastRegistroVF(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
             throws BusinessException, RuleException, ApiException {
 
-        if (empresa == null || empresa.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "empresa"));
-
-        if (proceso == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "proceso"));
+        Objects.requireNonNull(empresa, EMPRESA);
+        Objects.requireNonNull(empresa.getId(), "empresa.id");
+        Objects.requireNonNull(proceso, PROCESO);
 
         RegistroVFDTO filterRegistro = new RegistroVFDTO();
 
@@ -321,14 +317,13 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * 
      * @return Factura anulada o null si numFacturaRectificada es nulo.
      */
-    private FacturaBIDTO findFacturaRectificada(@Nullable String numFacturaRectificada)
+    private FacturaBIDTO findFacturaRectificada(@Nullable Long numFacturaRectificada)
             throws NumberFormatException, BusinessException, RuleException, ApiException {
-        if (StringUtils.isNoneBlank(numFacturaRectificada)) {
-            FacturaBIDTO facturaRectificada = facturaBIBusiness.findById(new FacturaBIDTO(Long.parseLong(numFacturaRectificada)));
 
-            if (facturaRectificada == null)
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, String.format("Factura %s no encontrada", numFacturaRectificada));
-
+        if (numFacturaRectificada != null) {
+            FacturaBIDTO facturaRectificada = facturaBIBusiness.findById(new FacturaBIDTO(numFacturaRectificada));
+            facturaRectificada.setNumSerieBIDTO(numSerieBIBusiness.findById(facturaRectificada.getNumSerieBIDTO()));
+            facturaRectificada.getNumSerieBIDTO().setEmpresa(empresaBIBusiness.findById(facturaRectificada.getNumSerieBIDTO().getEmpresa()));
             return facturaRectificada;
         } else {
             return null;
@@ -336,80 +331,50 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     }
 
     /**
-     * Obtiene la empresa indicada en el parámetro empresa.
-     */
-    private EmpresaBIDTO findEmpresa(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
-        if (empresa == null //
-                || empresa.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "empresa.id"));
-
-        EmpresaBIDTO empresaBuscada = empresaBIBusiness.findById(empresa);
-
-        if (empresaBuscada == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, String.format("Empresa %s encontrada", empresa.getId()));
-
-        return empresaBuscada;
-    }
-
-    /**
-     * Obtiene la serie indicada en el parámetro serie
-     */
-    private NumSerieBIDTO findSerie(NumSerieBIDTO serie) throws BusinessException, RuleException, ApiException {
-        if (serie == null //
-                || serie.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "serie.id"));
-
-        NumSerieBIDTO serieBuscada = numSerieBIBusiness.findById(serie);
-
-        if (serieBuscada == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, String.format("Serie %s encontrada", serie.getId()));
-
-        return serieBuscada;
-    }
-
-    /**
      * Realizada todas las validaciones específicas del método remisionAlta sobre el objeto factura.
      */
-    private void validarFacturaProcesoRegistro(FacturaBIDTO factura) throws BusinessException {
-        if (factura.getVerifactuRegistroEstado() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.verifactuRegistroEstado"));
+    private void validarFacturaProcesoRegistro(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getVerifactuRegistroEstado(), "factura.verifactuRegistroEstado");
 
         if (factura.getVerifactuRegistroEstado() != FacturaVerifactuRegistroEstadoEnum.PENDIENTE_REGISTRAR)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.verifactuRegistroEstado",
-                            factura.getVerifactuRegistroEstado()));
+            throw new IllegalArgumentException(String.format("factura.getVerifactuRegistroEstado=%s", factura.getVerifactuRegistroEstado()));
     }
 
     /**
      * Realizada todas las validaciones específicas del método remisionAlta sobre el objeto factura.
      */
-    private void validarFacturaProcesoRequerimiento(FacturaBIDTO factura) throws BusinessException {
-        if (factura.getVerifactuRequerimientoEstado() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.verifactuRequerimientoEstado"));
+    private void validarFacturaProcesoRequerimiento(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getVerifactuRequerimientoEstado(), "factura.verifactuRequerimientoEstado");
 
         if (factura.getVerifactuRequerimientoEstado() != FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.verifactuRequerimientoEstado",
-                            factura.getVerifactuRequerimientoEstado()));
+            throw new IllegalArgumentException(String.format("factura.verifactuRequerimientoEstado=%s", factura.getVerifactuRequerimientoEstado()));
     }
 
+    /**
+     * Establece propiedades necesarias para la operativa de la clase y que no están disponibles en el DTO.
+     */
     private void configFactura(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getNumSerieBIDTO(), "factura.numSerieBIDTO");
+
         // Obtenemos la información de la serie.
-        factura.setNumSerieBIDTO(findSerie(factura.getNumSerieBIDTO()));
+        factura.setNumSerieBIDTO(numSerieBIBusiness.findById(factura.getNumSerieBIDTO()));
 
         // Obtenemos la información de la empresa.
-        factura.getNumSerieBIDTO().setEmpresa(findEmpresa(factura.getNumSerieBIDTO().getEmpresa()));
+        factura.getNumSerieBIDTO().setEmpresa(empresaBIBusiness.findById(factura.getNumSerieBIDTO().getEmpresa()));
     }
 
     private RegistroFacturacionAltaTypeWrapper generarRegistroFacturacionAltaTypeWrapper(FacturaBIDTO factura, VerifactuProcesoEnum proceso,
             String refExterna, @Nullable RegistroVFDTO lastRegistro) throws BusinessException, RuleException, ApiException {
 
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(proceso, PROCESO);
+        ValidationUtils.requireNonBlank(refExterna, "refExterna");
+
         // Obtenemos la factura rectificada.
-        FacturaBIDTO facturaRectificada = findFacturaRectificada(factura.getNumFacturaRetificada());
+        FacturaBIDTO facturaRectificada = findFacturaRectificada(factura.getNumFactref());
 
         SistemaInformaticoType sistemaInformaticoType = sistemaInformaticoBusiness.generar();
 
@@ -432,11 +397,18 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      *            Identificador emisor de la factura.
      * @param proceso
      *            Proceso Verifactu para el que queremos obtner el XML del registro.
-     * @return
+     * @return Cadena con el XML del registro correspondiente a la factura y proceso
      */
     private String generarXml(FacturaBIDTO factura, EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, String refExterna,
             @Nullable RegistroVFDTO lastRegistro) throws BusinessException, RuleException, ApiException, TransformerException, XAdES4jException,
             JAXBException, ParserConfigurationException, SAXException, IOException {
+
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(empresa, EMPRESA);
+        Objects.requireNonNull(empresa.getCertificadoRuta(), "empresa.certificadoRuta");
+        Objects.requireNonNull(empresa.getCertificadoPass(), "empresa.certificadoPass");
+        Objects.requireNonNull(proceso, PROCESO);
+        ValidationUtils.requireNonBlank(refExterna, "refExterna");
 
         RegistroFacturacionAltaTypeWrapper registroFacturacionAltaTypeWrapper = generarRegistroFacturacionAltaTypeWrapper(factura, proceso,
                 refExterna, lastRegistro);
@@ -451,8 +423,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             case REMISION:
                 return XMLUtils.convertObjectToString(registroFacturacionAltaTypeWrapper);
             default:
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, proceso));
+                throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, proceso));
         }
     }
 
@@ -465,6 +436,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      *             Si FechaHoraHusoGenRegistro es posterior a la hora actual del sistema.
      */
     private void trazabilidadFechasFutura(RegistroVFDTO registro) throws BusinessException, RuleException, ApiException, TrazabilidadException {
+        Objects.requireNonNull(registro, "registro");
+
         if (!detectarAnomaliasRegistroFacturacionBusiness.trazabilidadFechasFutura(registro))
             throw new TrazabilidadException(TipoAnomaliaEnum.TRAZABILIDAD_FECHAS_FUTURA, registro.toString());
     }

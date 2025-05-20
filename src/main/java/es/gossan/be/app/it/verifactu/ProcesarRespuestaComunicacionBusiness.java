@@ -1,10 +1,12 @@
 package es.gossan.be.app.it.verifactu;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -19,8 +21,11 @@ import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
-import es.gossan.common.utils.Constantes;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
+import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
+import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
+import es.gossan.it.aeat.verifactu.respuestasuministro.EstadoRegistroType;
 import es.gossan.it.aeat.verifactu.respuestasuministro.RespuestaExpedidaType;
 import es.gossan.it.aeat.verifactu.wrapper.RespuestaRegFactuSistemaFacturacionTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
@@ -39,7 +44,7 @@ import jakarta.xml.bind.JAXBException;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuestaBusiness {
 
-    private static final String PENDIENTE_DESARROLLO = "Pendiente desarrollo.";
+    private static final String KEY_VALUE = "%s=%s";
 
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IFacturaBIBusiness facturaBIBusiness;
@@ -59,9 +64,15 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
     }
 
+    /**
+     * Procesa la respuesta de AET de una comunicación.
+     */
     @Override
     public void doAction(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {
         try {
+            Objects.requireNonNull(comunicacion, "comunicacion");
+            Objects.requireNonNull(comunicacion.getResponse(), "comunicacion.response");
+
             RespuestaRegFactuSistemaFacturacionTypeWrapper respuestaRegFactuSistemaFacturacionTypeWrapper = XMLUtils
                     .extractAndUnmarshalBody(comunicacion.getResponse(), RespuestaRegFactuSistemaFacturacionTypeWrapper.class);
 
@@ -80,7 +91,16 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
         }
     }
 
+    /**
+     * Actualiza el estado, codigo de error y descripción de error de un registro.
+     */
     private RegistroVFDTO actualizarRegistro(RespuestaExpedidaType respuestaExpedidaType) throws BusinessException, RuleException, ApiException {
+        Objects.requireNonNull(respuestaExpedidaType, "respuestaExpedidaType");
+        Objects.requireNonNull(respuestaExpedidaType.getRefExterna(), "respuestaExpedidaType.refExterna");
+        Objects.requireNonNull(respuestaExpedidaType.getEstadoRegistro(), "respuestaExpedidaType.estadoRegistro");
+        ValidationUtils.requireNumeric(respuestaExpedidaType.getRefExterna(), "respuestaExpedidaType.refExterna={}");
+        // No tenemos garantizado que respuestaExpedidaType.getCodigoErrorRegistro deba de tener valor
+        // No tenemos garantizado que respuestaExpedidaType.descripcionErrorRegistro deba de tener valor
 
         RegistroVFDTO registro = registrosVFBusiness
                 .findById(RegistroVFDTO.builder().id(Long.parseLong(respuestaExpedidaType.getRefExterna())).build());
@@ -96,8 +116,7 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                 registro.setEstado(RegistroVFEstadoEnum.INCORRECTO);
                 break;
             default:
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, respuestaExpedidaType.getEstadoRegistro()));
+                throw new IllegalArgumentException(String.format(KEY_VALUE, EstadoRegistroType.class, respuestaExpedidaType.getEstadoRegistro()));
         }
 
         registro.setCodigoError(
@@ -107,7 +126,14 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
         return registrosVFBusiness.modify(registro);
     }
 
+    /**
+     * Actualizar el estado de una factura en VeriFactu.
+     */
     private void actualizarFactura(RegistroVFDTO registro) throws BusinessException, RuleException, ApiException {
+        Objects.requireNonNull(registro, "registro");
+        Objects.requireNonNull(registro.getEstado(), "registro.estado");
+        Objects.requireNonNull(registro.getProceso(), "registro.proceso");
+        Objects.requireNonNull(registro.getTipo(), "registro.tipo");
 
         FacturaBIDTO factura = facturaBIBusiness.findById(new FacturaBIDTO(registro.getFactura().getId()));
 
@@ -120,10 +146,9 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                                 factura.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.COMUNICADA);
                                 break;
                             case ANULACION:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, PENDIENTE_DESARROLLO);
+                                throw new NotImplementedException();
                             default:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getTipo()));
+                                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registro.getTipo()));
                         }
                         break;
                     case REQUERIMIENTO:
@@ -132,15 +157,13 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                                 factura.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.COMUNICADA);
                                 break;
                             case ANULACION:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, PENDIENTE_DESARROLLO);
+                                throw new NotImplementedException();
                             default:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getTipo()));
+                                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registro.getTipo()));
                         }
                         break;
                     default:
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getProceso()));
+                        throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, registro.getProceso()));
                 }
                 break;
             case ACEPTADO_CON_ERRORES:
@@ -151,10 +174,9 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                                 factura.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.COMUNICADA_CON_INCIDENCIA);
                                 break;
                             case ANULACION:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, PENDIENTE_DESARROLLO);
+                                throw new NotImplementedException();
                             default:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getTipo()));
+                                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registro.getTipo()));
                         }
                         break;
                     case REQUERIMIENTO:
@@ -163,15 +185,13 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                                 factura.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.COMUNICADA_CON_INCIDENCIA);
                                 break;
                             case ANULACION:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, PENDIENTE_DESARROLLO);
+                                throw new NotImplementedException();
                             default:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getTipo()));
+                                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registro.getTipo()));
                         }
                         break;
                     default:
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getProceso()));
+                        throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, registro.getProceso()));
                 }
                 break;
             case INCORRECTO:
@@ -182,10 +202,9 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                                 factura.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.RECHAZADA);
                                 break;
                             case ANULACION:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, PENDIENTE_DESARROLLO);
+                                throw new NotImplementedException();
                             default:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getTipo()));
+                                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registro.getTipo()));
                         }
                         break;
                     case REQUERIMIENTO:
@@ -194,30 +213,35 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
                                 factura.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.RECHAZADA);
                                 break;
                             case ANULACION:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, PENDIENTE_DESARROLLO);
+                                throw new NotImplementedException();
                             default:
-                                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getTipo()));
+                                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registro.getTipo()));
                         }
                         break;
                     default:
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                                String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getProceso()));
+                        throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, registro.getProceso()));
                 }
                 break;
             default:
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registro.getEstado()));
+                throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFEstadoEnum.class, registro.getEstado()));
         }
 
         facturaBIBusiness.modify(factura);
     }
 
     /**
-     * Genera una excepción de tipo <code>ExcepcionVFTipoEnum.REGISTRO_INCORRECTO</code> si el registro no es correcto.
+     * Crea una excepción de tipo {@link ExcepcionVFTipoEnum#REGISTRO_INCORRECTO} si el estado del registro es {@link RegistroVFEstadoEnum#CORRECTO}.
      */
     private void generarExcepcionRegistroIncorrecto(RegistroVFDTO registro, RespuestaExpedidaType respuestaExpedidaType)
             throws BusinessException, RuleException, ApiException {
+
+        Objects.requireNonNull(registro, "registro");
+        Objects.requireNonNull(registro.getEstado(), "registro.estado");
+        Objects.requireNonNull(registro.getEmpresa(), "registro.empresa");
+        Objects.requireNonNull(respuestaExpedidaType, "respuestaExpedidaType");
+        // No tenemos garantizado que respuestaExpedidaType.getCodigoErrorRegistro deba de tener valor
+        // No tenemos garantizado que respuestaExpedidaType.descripcionErrorRegistro deba de tener valor
+
         if (registro.getEstado() != RegistroVFEstadoEnum.CORRECTO) {
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
