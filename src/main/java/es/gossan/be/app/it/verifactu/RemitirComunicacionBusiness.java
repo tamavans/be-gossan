@@ -5,6 +5,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
@@ -22,10 +23,12 @@ import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
+import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
-import es.gossan.common.utils.Constantes;
+import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
+import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.ServiceVerifactu;
 import es.gossan.it.aeat.verifactu.service.ServiceException;
@@ -52,6 +55,10 @@ import jakarta.xml.bind.JAXBException;
 @RequestScope
 @Transactional(rollbackFor = { BusinessInternalException.class, ServiceException.class }, propagation = Propagation.REQUIRED)
 public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness {
+
+    private static final String KEY_VALUE = "%s=%s";
+    private static final String EMPRESA = "empresa";
+    private static final String COMUNICACION = "comunicacion";
 
     private final IComunicacionesVFBusiness comunicacionesVFBusiness;
     private final IRegistrosVFBusiness registrosVFBusiness;
@@ -80,25 +87,17 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
         this.excepcionesVFBusiness = excepcionesVFBusiness;
     }
 
+    /**
+     * Remite una comunicación VeriFactu a AET.
+     */
     @Override
     @Nullable
     public Response doAction(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException, ServiceException {
         try {
-            if (comunicacion == null)
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion"));
-
-            if (comunicacion.getEmpresa() == null || comunicacion.getEmpresa().getId() == null)
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.id"));
-
-            if (StringUtils.isBlank(comunicacion.getEmpresa().getCertificadoRuta()))
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.certificadoRuta"));
-
-            if (StringUtils.isBlank(comunicacion.getEmpresa().getCertificadoPass()))
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                        String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "comunicacion.empresa.certificadoPass"));
+            Objects.requireNonNull(comunicacion, COMUNICACION);
+            Objects.requireNonNull(comunicacion.getEmpresa(), "comunicacion.empresa");
+            Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoRuta(), "comunicacion.empresa.certificadoRuta");
+            Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoPass(), "comunicacion.empresa.certificadoPass");
 
             if (existeExcepcionVFComunicacionIncorrectaSinResolver(comunicacion.getEmpresa()))
                 return null;
@@ -122,8 +121,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
                     serviceResponse = serviceVerifactu.requerimiento(serviceResquest);
                     break;
                 default:
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                            String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, comunicacion.getProceso()));
+                    throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, comunicacion.getProceso()));
             }
 
             comunicacion.setAddress(serviceResponse.getLogEventInSender().getAddress());
@@ -148,6 +146,9 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     private ServiceResquestDTO generarServiceResquest(ComunicacionVFDTO comunicacion)
             throws BusinessException, RuleException, ApiException, JAXBException {
 
+        Objects.requireNonNull(comunicacion, COMUNICACION);
+        Objects.requireNonNull(comunicacion.getId(), "comunicacion.id");
+
         RegistroVFCriteriaDTO registroFilter = new RegistroVFCriteriaDTO();
 
         registroFilter.setComunicacion(comunicacion);
@@ -157,8 +158,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
         ServiceResquestDTO serviceResquest = null;
 
         if (listRegistroComunicacion.isEmpty())
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                    String.format("No existen registros asociados a la comunicacón %s", comunicacion.getId()));
+            throw new IllegalStateException(String.format("No existen registros asociados a la comunicacón %s", comunicacion.getId()));
 
         serviceResquest = new ServiceResquestDTO();
 
@@ -177,8 +177,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
                             XMLUtils.convertStringToObject(registroLoop.getXml(), RegistroFacturacionAnulacionTypeWrapper.class));
                     break;
                 default:
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                            String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO, registroLoop.getTipo()));
+                    throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, registroLoop.getTipo()));
             }
 
             serviceResquest.getListRegistroFactura().add(registroFacturaType);
@@ -190,6 +189,9 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     }
 
     private CabeceraType generarCabecera(EmpresaBIDTO empresa) {
+        Objects.requireNonNull(empresa, EMPRESA);
+        Objects.requireNonNull(empresa.getName(), "empresa.name");
+
         CabeceraType cabecera = new CabeceraType();
 
         cabecera.setObligadoEmision(new PersonaFisicaJuridicaESType());
@@ -210,6 +212,9 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
      * @return El ID del emisor de la factura.
      */
     private String getIdEmisorFacturaFromEmpresa(EmpresaBIDTO empresa) {
+        Objects.requireNonNull(empresa, EMPRESA);
+        Objects.requireNonNull(empresa.getCif(), "empresa.cif");
+
         if (StringUtils.startsWithIgnoreCase(empresa.getCif(), "ES"))
             return StringUtils.substring(empresa.getCif(), 2);
         else
@@ -217,6 +222,8 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     }
 
     private static void esperarProximaHoraEnvio(IContextApp contextApp) {
+        Objects.requireNonNull(contextApp, "contextApp");
+
         Calendar calendar = Calendar.getInstance();
 
         Date proximaHoraEnvio = mapProfileProximaHoraEnvio.computeIfAbsent(contextApp.getProfile(), key -> Calendar.getInstance().getTime());
@@ -226,6 +233,9 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     }
 
     private static void actualizarProximaHoraEnvio(IContextApp contextApp, String tiempoEsperaEnvio) {
+        Objects.requireNonNull(contextApp, "contextApp");
+        ValidationUtils.requireNumeric(tiempoEsperaEnvio, "tiempoEsperaEnvio");
+
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.SECOND, Integer.parseInt(tiempoEsperaEnvio));
         mapProfileProximaHoraEnvio.put(contextApp.getProfile(), calendar.getTime());
@@ -233,6 +243,12 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
 
     private void generarExcepcionVFComunicacionIncorrecta(EmpresaBIDTO empresa, ComunicacionVFDTO comunicacion)
             throws BusinessException, RuleException, ApiException {
+
+        Objects.requireNonNull(empresa, EMPRESA);
+        Objects.requireNonNull(empresa.getId(), "empresa.id");
+        Objects.requireNonNull(comunicacion, COMUNICACION);
+        Objects.requireNonNull(comunicacion.getId(), "comunicacion.id");
+
         ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
         excepcion.setTipo(ExcepcionVFTipoEnum.COMUNICACION_INCORRECTA);
@@ -249,6 +265,9 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
      *         <code>false</code> en caso contrario.
      */
     private boolean existeExcepcionVFComunicacionIncorrectaSinResolver(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
+        Objects.requireNonNull(empresa, EMPRESA);
+        Objects.requireNonNull(empresa.getId(), "empresa.id");
+
         ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
 
         excepcionFilter.setEmpresa(empresa);

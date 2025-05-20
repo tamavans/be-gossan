@@ -3,6 +3,7 @@ package es.gossan.be.app.it.verifactu;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.lang.Nullable;
@@ -11,7 +12,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
-import es.gossan.common.utils.Constantes;
+import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.GeneradorHuella;
 import es.gossan.it.aeat.verifactu.format.DateTimeFormat;
@@ -30,6 +31,9 @@ import io.jsonwebtoken.lang.Collections;
 import jakarta.xml.bind.JAXBException;
 
 public class RegistroFacturacionAnulacion {
+
+    private static final String FACTURA = "factura";
+    private static final String KEY_VALUE = "%s=%s";
 
     private RegistroFacturacionAnulacion() {
         // Constructor privado para evitar instanciación.
@@ -57,7 +61,8 @@ public class RegistroFacturacionAnulacion {
             @Nullable RegistroVFDTO lastRegistro, //
             @Nullable List<RegistroVFDTO> listRegistroFactura) throws BusinessException {
         try {
-            validarFactura(factura);
+            Objects.requireNonNull(factura, FACTURA);
+            Objects.requireNonNull(sistemaInformaticoType, "sistemaInformaticoType");
 
             if (listRegistroFactura == null)
                 listRegistroFactura = Collections.emptyList();
@@ -80,62 +85,40 @@ public class RegistroFacturacionAnulacion {
             registroFacturacionAnulacionTypeWrapper.setHuella(GeneradorHuella.calcularHuellaAnulacion(registroFacturacionAnulacionTypeWrapper));
 
             return registroFacturacionAnulacionTypeWrapper;
-        } catch (BusinessException | JAXBException e) {
+        } catch (JAXBException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
-    /**
-     * Realizada todas las validaciones requeridadas por los diferentes métodos sobre el objeto factura.
-     */
-    private static void validarFactura(FacturaBIDTO factura) throws BusinessException {
-        if (factura == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura"));
-
-        if (factura.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.id"));
-
-        if (factura.getNumSerieBIDTO() == null //
-                || factura.getNumSerieBIDTO().getEmpresa() == null //
-                || StringUtils.isBlank(factura.getNumSerieBIDTO().getEmpresa().getCif()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numSerieBIDTO.empresa.cif"));
-
-        if (factura.getNumSerieBIDTO() == null //
-                || factura.getNumSerieBIDTO().getEmpresa() == null //
-                || StringUtils.isBlank(factura.getNumSerieBIDTO().getEmpresa().getName()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numSerieBIDTO.empresa.name"));
-
-        if (StringUtils.isBlank(factura.getNumFactura()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numFactura"));
-
-        if (factura.getFecEmision() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.fecEmision"));
-    }
-
     private static String generarFechaExpedicionFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getFecEmision(), "factura.fecEmision");
+
         return new SimpleDateFormat("dd-MM-yyyy").format(factura.getFecEmision());
     }
 
     private static String generarIDEmisorFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getNumSerieBIDTO(), "factura.numSerieBIDTO");
+        Objects.requireNonNull(factura.getNumSerieBIDTO().getEmpresa(), "factura.numSerieBIDTO.empresa");
+        Objects.requireNonNull(factura.getNumSerieBIDTO().getEmpresa().getCif(), "factura.numSerieBIDTO.empresa.cif");
+
         if (StringUtils.startsWithIgnoreCase(factura.getNumSerieBIDTO().getEmpresa().getCif(), "ES"))
             return StringUtils.substring(factura.getNumSerieBIDTO().getEmpresa().getCif(), 2);
         else
             return factura.getNumSerieBIDTO().getEmpresa().getCif();
     }
 
-    private static Encadenamiento generarEncadenamiento(@Nullable RegistroVFDTO lastRegistro) throws JAXBException, BusinessException {
+    private static Encadenamiento generarEncadenamiento(@Nullable RegistroVFDTO lastRegistro) throws JAXBException {
         Encadenamiento encadenamiento = new Encadenamiento();
 
         if (lastRegistro == null) {
             encadenamiento.setPrimerRegistro(PrimerRegistroCadenaType.S);
             encadenamiento.setRegistroAnterior(null);
         } else {
+            Objects.requireNonNull(lastRegistro.getTipo(), "lastRegistro.tipo");
+            ValidationUtils.requireNonBlank(lastRegistro.getXml(), "lastRegistro.xml");
+
             encadenamiento.setPrimerRegistro(null);
             encadenamiento.setRegistroAnterior(new EncadenamientoFacturaAnteriorType());
 
@@ -163,7 +146,7 @@ public class RegistroFacturacionAnulacion {
                     encadenamiento.getRegistroAnterior().setHuella(registroFacturacionAnulacionType.getHuella());
                     break;
                 default:
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "RegistroVFTipoEnum no válido");
+                    throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, lastRegistro.getTipo()));
             }
         }
 
@@ -171,6 +154,8 @@ public class RegistroFacturacionAnulacion {
     }
 
     private static SinRegistroPrevioType generarSinRegistroPrevio(List<RegistroVFDTO> listRegistroFactura) {
+        Objects.requireNonNull(listRegistroFactura, "listRegistroFactura");
+
         // La factura NO tiene registro previo en el SIF
         if (listRegistroFactura.isEmpty()) {
             return SinRegistroPrevioType.S;
@@ -180,6 +165,8 @@ public class RegistroFacturacionAnulacion {
     }
 
     private static RechazoPrevioAnulacionType generarRechazoPrevio(List<RegistroVFDTO> listRegistroFactura) {
+        Objects.requireNonNull(listRegistroFactura, "listRegistroFactura");
+
         RegistroVFDTO lastRegistroAnulacionEnSIF = null;
 
         // Buscamos el último registro asociado a la factura que esté en el SIF
@@ -201,6 +188,9 @@ public class RegistroFacturacionAnulacion {
     }
 
     private static IDFacturaExpedidaBajaType generarIDFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        ValidationUtils.requireNonBlank(factura.getNumFactura(), "factura.numFactura");
+
         IDFacturaExpedidaBajaType iDFacturaExpedidaBajaType = new IDFacturaExpedidaBajaType();
 
         iDFacturaExpedidaBajaType.setIDEmisorFacturaAnulada(generarIDEmisorFactura(factura));

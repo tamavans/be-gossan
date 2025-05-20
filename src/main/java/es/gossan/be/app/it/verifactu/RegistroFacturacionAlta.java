@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.lang.Nullable;
@@ -16,8 +17,8 @@ import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
-import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
+import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.GeneradorHuella;
 import es.gossan.it.aeat.verifactu.format.DateTimeFormat;
@@ -48,6 +49,12 @@ import jakarta.xml.bind.JAXBException;
 
 public class RegistroFacturacionAlta {
 
+    private static final String FACTURA_RECTIFICADA_TIP_DOCUM = "facturaRectificada.tipDocum";
+    private static final String FACTURA_RECTIFICADA = "facturaRectificada";
+    private static final String FACTURA_TIP_DOCUM = "factura.tipDocum";
+    private static final String FACTURA = "factura";
+    private static final String KEY_VALUE = "%s=%s";
+
     private RegistroFacturacionAlta() {
         // Constructor privado para evitar instanciación.
     }
@@ -65,7 +72,7 @@ public class RegistroFacturacionAlta {
      *            Último registro existente asociado al proceso, {@link VerifactuProcesoEnum}
      * @param listRegistroFactura
      *            Lista de registros generados previamente asociados a la factura para el proceso.
-     * @param facturaRetificada
+     * @param facturaRectificada
      *            Factura rectificada si factura es un abono.
      * @return Registro de facturación de alta asociado a la factura.
      */
@@ -75,19 +82,32 @@ public class RegistroFacturacionAlta {
             String refExterna, //
             @Nullable List<RegistroVFDTO> listRegistroFactura, //
             @Nullable RegistroVFDTO lastRegistro, //
-            @Nullable FacturaBIDTO facturaRetificada) throws BusinessException {
+            @Nullable FacturaBIDTO facturaRectificada) throws BusinessException {
         try {
-            validarFactura(factura);
+            Objects.requireNonNull(factura, FACTURA);
+            Objects.requireNonNull(factura.getTipDocum(), FACTURA_TIP_DOCUM);
+
+            // Solo registramos en VeriFactu facturas inmediatas, cíclicas y abonos
+            if (TipoDocumentoEnum.inverse(factura.getTipDocum()) != TipoDocumentoEnum.INSTANTANEA
+                    && TipoDocumentoEnum.inverse(factura.getTipDocum()) != TipoDocumentoEnum.CICLICA
+                    && TipoDocumentoEnum.inverse(factura.getTipDocum()) != TipoDocumentoEnum.ABONO)
+                throw new IllegalArgumentException(String.format(KEY_VALUE, FACTURA_TIP_DOCUM, factura.getTipDocum()));
+
+            if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO) {
+                Objects.requireNonNull(facturaRectificada, FACTURA_RECTIFICADA);
+                Objects.requireNonNull(facturaRectificada.getTipDocum(), FACTURA_RECTIFICADA_TIP_DOCUM);
+
+                // Una factura rectificativa (abono) solo puede rectificar una factura inmediata o cíclica
+                if (TipoDocumentoEnum.inverse(facturaRectificada.getTipDocum()) != TipoDocumentoEnum.INSTANTANEA
+                        && TipoDocumentoEnum.inverse(facturaRectificada.getTipDocum()) != TipoDocumentoEnum.CICLICA)
+                    throw new IllegalArgumentException(String.format(KEY_VALUE, FACTURA_RECTIFICADA_TIP_DOCUM, facturaRectificada.getTipDocum()));
+            }
+
+            Objects.requireNonNull(sistemaInformaticoType, "sistemaInformaticoType");
+            ValidationUtils.requireNonBlank(refExterna, "refExterna");
 
             if (listRegistroFactura == null)
                 listRegistroFactura = Collections.emptyList();
-
-            if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO)
-                validarFacturaRectificada(facturaRetificada);
-
-            // TODO En el caso de remisión y requerimiento, la factura rectificada deberá tener un registro válido o no tener registro
-            // para generar el registro del abono.
-            // No tiene sentido informar de un abono antes de la factura que rectifica.
 
             RegistroFacturacionAltaTypeWrapper registroFacturacionAltaTypeWrapper = new RegistroFacturacionAltaTypeWrapper();
 
@@ -99,8 +119,9 @@ public class RegistroFacturacionAlta {
             registroFacturacionAltaTypeWrapper.setRechazoPrevio(generarRechazoPrevio(listRegistroFactura));
             registroFacturacionAltaTypeWrapper.setTipoFactura(generarTipoFactura(factura));
             registroFacturacionAltaTypeWrapper.setTipoRectificativa(generarTipoRectificativa(factura));
-            registroFacturacionAltaTypeWrapper.setFacturasRectificadas(generarFacturasRectificadas(facturaRetificada));
-            registroFacturacionAltaTypeWrapper.setImporteRectificacion(generarImporteRectificacion(facturaRetificada));
+            registroFacturacionAltaTypeWrapper.setFacturasRectificadas(generarFacturasRectificadas(facturaRectificada));
+            registroFacturacionAltaTypeWrapper.setImporteRectificacion(
+                    generarImporteRectificacion(facturaRectificada, registroFacturacionAltaTypeWrapper.getTipoRectificativa()));
             registroFacturacionAltaTypeWrapper.setDescripcionOperacion("Alta factura " + factura.getNumFactura());
             registroFacturacionAltaTypeWrapper.setDesglose(generarDesglose(factura));
             registroFacturacionAltaTypeWrapper
@@ -121,40 +142,60 @@ public class RegistroFacturacionAlta {
     }
 
     private static String generarFechaExpedicionFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getFecEmision(), "factura.fecEmision");
+
         return new SimpleDateFormat("dd-MM-yyyy").format(factura.getFecEmision());
     }
 
     private static String generarIDEmisorFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getNumSerieBIDTO(), "factura.numSerieBIDTO");
+        Objects.requireNonNull(factura.getNumSerieBIDTO().getEmpresa(), "factura.numSerieBIDTO.empresa");
+        Objects.requireNonNull(factura.getNumSerieBIDTO().getEmpresa().getCif(), "factura.numSerieBIDTO.empresa.cif");
+
         if (StringUtils.startsWithIgnoreCase(factura.getNumSerieBIDTO().getEmpresa().getCif(), "ES"))
             return StringUtils.substring(factura.getNumSerieBIDTO().getEmpresa().getCif(), 2);
         else
             return factura.getNumSerieBIDTO().getEmpresa().getCif();
     }
 
-    private static DesgloseRectificacionType generarImporteRectificacion(@Nullable FacturaBIDTO facturaRetificada) {
-        if (facturaRetificada != null) {
-            DesgloseRectificacionType desgloseRectificacionType = new DesgloseRectificacionType();
+    private static DesgloseRectificacionType generarImporteRectificacion(@Nullable FacturaBIDTO facturaRectificada,
+            @Nullable ClaveTipoRectificativaType claveTipoRectificativaType) {
 
-            desgloseRectificacionType
-                    .setBaseRectificada(BigDecimal.valueOf(facturaRetificada.getTotNeto()).setScale(2, RoundingMode.HALF_UP).toPlainString());
-            desgloseRectificacionType
-                    .setCuotaRecargoRectificado(BigDecimal.valueOf(facturaRetificada.getAcumIva()).setScale(2, RoundingMode.HALF_UP).toPlainString());
+        if (facturaRectificada != null) {
+            Objects.requireNonNull(claveTipoRectificativaType, "claveTipoRectificativaType");
 
-            return desgloseRectificacionType;
-        } else {
-            return null;
+            if (claveTipoRectificativaType == ClaveTipoRectificativaType.S) {
+
+                Objects.requireNonNull(facturaRectificada.getTotNeto(), "facturaRectificada.totNeto");
+                Objects.requireNonNull(facturaRectificada.getAcumIva(), "facturaRectificada.acumIva");
+
+                DesgloseRectificacionType desgloseRectificacionType = new DesgloseRectificacionType();
+
+                desgloseRectificacionType
+                        .setBaseRectificada(BigDecimal.valueOf(facturaRectificada.getTotNeto()).setScale(2, RoundingMode.HALF_UP).toPlainString());
+                desgloseRectificacionType
+                        .setCuotaRectificada(BigDecimal.valueOf(facturaRectificada.getAcumIva()).setScale(2, RoundingMode.HALF_UP).toPlainString());
+
+                return desgloseRectificacionType;
+            }
         }
+
+        return null;
     }
 
-    private static FacturasRectificadas generarFacturasRectificadas(@Nullable FacturaBIDTO facturaRetificada) {
-        if (facturaRetificada != null) {
+    private static FacturasRectificadas generarFacturasRectificadas(@Nullable FacturaBIDTO facturaRectificada) {
+        if (facturaRectificada != null) {
+            ValidationUtils.requireNonBlank(facturaRectificada.getNumFactura(), "facturaRectificada.numFactura");
+
             FacturasRectificadas facturasRectificadas = new FacturasRectificadas();
 
             IDFacturaARType idFacturaARType = new IDFacturaARType();
 
-            idFacturaARType.setIDEmisorFactura(facturaRetificada.getNumSerieBIDTO().getEmpresa().getCif());
-            idFacturaARType.setNumSerieFactura(facturaRetificada.getNumFactura());
-            idFacturaARType.setFechaExpedicionFactura(generarFechaExpedicionFactura(facturaRetificada));
+            idFacturaARType.setIDEmisorFactura(generarIDEmisorFactura(facturaRectificada));
+            idFacturaARType.setNumSerieFactura(facturaRectificada.getNumFactura());
+            idFacturaARType.setFechaExpedicionFactura(generarFechaExpedicionFactura(facturaRectificada));
 
             facturasRectificadas.getIDFacturaRectificada().add(idFacturaARType);
 
@@ -164,109 +205,10 @@ public class RegistroFacturacionAlta {
         }
     }
 
-    /**
-     * Realizada todas las validaciones requeridadas por los diferentes métodos sobre el objeto factura.
-     */
-    private static void validarFactura(FacturaBIDTO factura) throws BusinessException {
-        if (factura == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura"));
+    private static ClaveTipoFacturaType generarTipoFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getTipDocum(), FACTURA_TIP_DOCUM);
 
-        if (factura.getId() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.id"));
-
-        if (factura.getNumSerieBIDTO() == null //
-                || factura.getNumSerieBIDTO().getEmpresa() == null //
-                || StringUtils.isBlank(factura.getNumSerieBIDTO().getEmpresa().getCif()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numSerieBIDTO.empresa.cif"));
-
-        if (factura.getNumSerieBIDTO() == null //
-                || factura.getNumSerieBIDTO().getEmpresa() == null //
-                || StringUtils.isBlank(factura.getNumSerieBIDTO().getEmpresa().getName()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numSerieBIDTO.empresa.name"));
-
-        if (StringUtils.isBlank(factura.getNumFactura()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.numFactura"));
-
-        if (factura.getFecEmision() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.fecEmision"));
-
-        if (factura.getConceptos() == null || factura.getConceptos().isEmpty())
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.conceptos"));
-
-        if (factura.getTipDocum() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.tipDocum"));
-
-        if (TipoDocumentoEnum.inverse(factura.getTipDocum()) != TipoDocumentoEnum.INSTANTANEA
-                && TipoDocumentoEnum.inverse(factura.getTipDocum()) != TipoDocumentoEnum.CICLICA
-                && TipoDocumentoEnum.inverse(factura.getTipDocum()) != TipoDocumentoEnum.ABONO)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "factura.tipDocum", factura.getTipDocum()));
-
-        if (StringUtils.isBlank(factura.getTxtNombre()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.txtNombre"));
-
-        if (StringUtils.isBlank(factura.getTxtIndfiscal()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.txtIndfiscal"));
-
-        if (factura.getTotNeto() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "factura.totNeto"));
-    }
-
-    /**
-     * Realizada todas las validaciones requeridadas por los diferentes métodos sobre el objeto facturaRectificativa.
-     */
-    private static void validarFacturaRectificada(FacturaBIDTO facturaRectificada) throws BusinessException {
-        if (facturaRectificada == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada"));
-
-        if (facturaRectificada.getNumSerieBIDTO() == null //
-                || facturaRectificada.getNumSerieBIDTO().getEmpresa() == null //
-                || StringUtils.isBlank(facturaRectificada.getNumSerieBIDTO().getEmpresa().getCif()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada.numSerieBIDTO.empresa.cif"));
-
-        if (facturaRectificada.getNumSerieBIDTO() == null //
-                || facturaRectificada.getNumSerieBIDTO().getEmpresa() == null //
-                || StringUtils.isBlank(facturaRectificada.getNumSerieBIDTO().getEmpresa().getName()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada.numSerieBIDTO.empresa.name"));
-
-        if (StringUtils.isBlank(facturaRectificada.getNumFactura()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada.numFactura"));
-
-        if (facturaRectificada.getFecEmision() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada.fecEmision"));
-
-        if (facturaRectificada.getTotNeto() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada.totNeto"));
-
-        if (facturaRectificada.getAcumIva() == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaRectificada.acumIva"));
-
-        if (TipoDocumentoEnum.inverse(facturaRectificada.getTipDocum()) != TipoDocumentoEnum.INSTANTANEA
-                && TipoDocumentoEnum.inverse(facturaRectificada.getTipDocum()) != TipoDocumentoEnum.CICLICA)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "facturaRectificada.tipDocum",
-                            facturaRectificada.getTipDocum()));
-    }
-
-    private static ClaveTipoFacturaType generarTipoFactura(FacturaBIDTO factura) throws BusinessException {
         switch (TipoDocumentoEnum.inverse(factura.getTipDocum())) {
             case INSTANTANEA, CICLICA:
                 return ClaveTipoFacturaType.F_1;
@@ -276,11 +218,15 @@ public class RegistroFacturacionAlta {
                 // Se debería de preparar el sistema para que el usuario elija una de las opciones desde la pantalla de creación de abonos.
                 return ClaveTipoFacturaType.R_1;
             default:
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "TipoDocumentoEnum no válido");
+                throw new IllegalArgumentException(
+                        String.format(KEY_VALUE, TipoDocumentoEnum.class, TipoDocumentoEnum.inverse(factura.getTipDocum())));
         }
     }
 
     private static ClaveTipoRectificativaType generarTipoRectificativa(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        Objects.requireNonNull(factura.getTipDocum(), FACTURA_TIP_DOCUM);
+
         if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO) {
             // TODO Los posible valores son I=Diferencia o S=Sustitución, en
             // https://support.fiskaly.com/hc/es/articles/15384213305500-SIGN-ES-Factura-rectificativa-Cu%C3%A1l-es-la-diferencia-entre-los-m%C3%A9todos-por-SUSTITUCI%C3%93N-y-por-DIFERENCIAS
@@ -293,6 +239,10 @@ public class RegistroFacturacionAlta {
     }
 
     private static Destinatarios generarDestinatarios(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        ValidationUtils.requireNonBlank(factura.getTxtNombre(), "factura.txtNombre");
+        ValidationUtils.requireNonBlank(factura.getTxtIndfiscal(), "factura.txtIndfiscal");
+
         Destinatarios destinatarios = new Destinatarios();
 
         PersonaFisicaJuridicaType personaFisicaJuridicaType = new PersonaFisicaJuridicaType();
@@ -313,7 +263,12 @@ public class RegistroFacturacionAlta {
      *            Factura de la que se obtendrá el desglose.
      * @return Desglose de la factura con cada tipo impositivo aplicado y los importes exceptos.
      */
-    private static DesgloseType generarDesglose(FacturaBIDTO factura) throws BusinessException {
+    private static DesgloseType generarDesglose(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        ValidationUtils.requireNotEmpty(factura.getConceptos(), "factura.conceptos");
+        Objects.requireNonNull(factura.getTipDocum(), FACTURA_TIP_DOCUM);
+        Objects.requireNonNull(factura.getTotNeto(), "factura.totNeto");
+
         DesgloseType desgloseType = new DesgloseType();
         DetalleType detalleType;
         BigDecimal baseTipoImpositivo;
@@ -370,19 +325,17 @@ public class RegistroFacturacionAlta {
      *            Factura con el listados de conceptos asociados.
      * @return Base impositiva asociada al concepto de tipo impositivo.
      */
-    private static BigDecimal calcularBaseTipoImpositivo(FacturaConceptoBIDTO conceptoTipoImpositivo, FacturaBIDTO factura) throws BusinessException {
-        if (conceptoTipoImpositivo == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "conceptoTipoImpositivo"));
+    private static BigDecimal calcularBaseTipoImpositivo(FacturaConceptoBIDTO conceptoTipoImpositivo, FacturaBIDTO factura) {
+        Objects.requireNonNull(conceptoTipoImpositivo, "conceptoTipoImpositivo");
+        Objects.requireNonNull(conceptoTipoImpositivo.getTipConcepto(), "conceptoTipoImpositivo.tipConcepto");
 
         if (TipoConceptoEnum.fromValue(conceptoTipoImpositivo.getTipConcepto().intValue()) != TipoConceptoEnum.IMPUESTO)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.PARAMETRO_X_CON_VALOR_X_NO_VALIDO, "conceptoTipoImpositivo.tipConcepto",
-                            conceptoTipoImpositivo.getTipConcepto()));
+            throw new IllegalArgumentException(String.format("conceptoTipoImpositivo.tipConcepto=%s", conceptoTipoImpositivo.getTipConcepto()));
 
-        if (StringUtils.isBlank(conceptoTipoImpositivo.getTxtRelacion()))
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "conceptoTipoImpositivo.txtRelacion"));
+        ValidationUtils.requireNonBlank(conceptoTipoImpositivo.getTxtRelacion(), "conceptoTipoImpositivo.txtRelacion");
+
+        Objects.requireNonNull(factura, FACTURA);
+        ValidationUtils.requireNotEmpty(factura.getConceptos(), "factura.conceptos");
 
         BigDecimal sumatorio = new BigDecimal(0);
 
@@ -402,7 +355,7 @@ public class RegistroFacturacionAlta {
             }
 
             if (!indOrdenEncontrado)
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, String.format("indOrden %s no encontrado", indOrden));
+                throw new IllegalStateException(String.format("indOrden %s no encontrado", indOrden));
         }
 
         return sumatorio;
@@ -411,11 +364,8 @@ public class RegistroFacturacionAlta {
     /**
      * Ʃ (CuotaRepercutida + CuotaRecargoEquivalencia)
      */
-    private static String generarCuotaTotal(List<DetalleType> listDetalleDesglose) throws BusinessException {
-        if (listDetalleDesglose == null //
-                || listDetalleDesglose.isEmpty())
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "listDetalleDesglose"));
+    private static String generarCuotaTotal(List<DetalleType> listDetalleDesglose) {
+        ValidationUtils.requireNotEmpty(listDetalleDesglose, "listDetalleDesglose");
 
         BigDecimal sumatorio = new BigDecimal(0);
 
@@ -429,11 +379,8 @@ public class RegistroFacturacionAlta {
     /**
      * Ʃ (BaseImponibleOimporteNoSujeto + CuotaRepercutida + CuotaRecargoEquivalencia)
      */
-    private static String generarImporteTotal(List<DetalleType> listDetalleDesglose) throws BusinessException {
-        if (listDetalleDesglose == null //
-                || listDetalleDesglose.isEmpty())
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "listDetalleDesglose"));
+    private static String generarImporteTotal(List<DetalleType> listDetalleDesglose) {
+        ValidationUtils.requireNotEmpty(listDetalleDesglose, "listDetalleDesglose");
 
         BigDecimal sumatorio = new BigDecimal(0);
 
@@ -445,13 +392,16 @@ public class RegistroFacturacionAlta {
         return sumatorio.setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 
-    private static Encadenamiento generarEncadenamiento(@Nullable RegistroVFDTO lastRegistro) throws JAXBException, BusinessException {
+    private static Encadenamiento generarEncadenamiento(@Nullable RegistroVFDTO lastRegistro) throws JAXBException {
         Encadenamiento encadenamiento = new Encadenamiento();
 
         if (lastRegistro == null) {
             encadenamiento.setPrimerRegistro(PrimerRegistroCadenaType.S);
             encadenamiento.setRegistroAnterior(null);
         } else {
+            Objects.requireNonNull(lastRegistro.getTipo(), "lastRegistro.tipo");
+            ValidationUtils.requireNonBlank(lastRegistro.getXml(), "lastRegistro.xml");
+
             encadenamiento.setPrimerRegistro(null);
             encadenamiento.setRegistroAnterior(new EncadenamientoFacturaAnteriorType());
 
@@ -479,7 +429,7 @@ public class RegistroFacturacionAlta {
                     encadenamiento.getRegistroAnterior().setHuella(registroFacturacionAnulacionType.getHuella());
                     break;
                 default:
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "RegistroVFTipoEnum no válido");
+                    throw new IllegalArgumentException(String.format(KEY_VALUE, RegistroVFTipoEnum.class, lastRegistro.getTipo()));
             }
         }
 
@@ -494,14 +444,9 @@ public class RegistroFacturacionAlta {
      *            Para valor 0 el importe devuelto será negativo y en otro caso será positivo.
      * @return Valor del importe como positivo o negativo.
      */
-    private static BigDecimal aplicarConceptoIndDebeAImporte(BigDecimal importe, Integer conceptoIndDebe) throws BusinessException {
-        if (importe == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "importe"));
-
-        if (conceptoIndDebe == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "conceptoIndDebe"));
+    private static BigDecimal aplicarConceptoIndDebeAImporte(BigDecimal importe, Integer conceptoIndDebe) {
+        Objects.requireNonNull(importe, "importe");
+        Objects.requireNonNull(conceptoIndDebe, "conceptoIndDebe");
 
         return conceptoIndDebe == 0 ? importe.negate() : importe;
     }
@@ -514,19 +459,16 @@ public class RegistroFacturacionAlta {
      *            Para valor {@link TipoDocumentoEnum.ABONO} el importe devuelto será negativo y en otro caso será positivo.
      * @return Valor del importe como positivo o negativo.
      */
-    private static BigDecimal aplicarFacturaTipDocumAImporte(BigDecimal importe, TipoDocumentoEnum facturaTipDocum) throws BusinessException {
-        if (importe == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "importe"));
-
-        if (facturaTipDocum == null)
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
-                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "facturaTipDocum"));
+    private static BigDecimal aplicarFacturaTipDocumAImporte(BigDecimal importe, TipoDocumentoEnum facturaTipDocum) {
+        Objects.requireNonNull(importe, "importe");
+        Objects.requireNonNull(facturaTipDocum, "facturaTipDocum");
 
         return facturaTipDocum == TipoDocumentoEnum.ABONO ? importe.negate() : importe;
     }
 
     private static SubsanacionType generarSubsanacion(List<RegistroVFDTO> listRegistroFactura) {
+        Objects.requireNonNull(listRegistroFactura, "listRegistroFactura");
+
         // La factura NO tiene registro previo en el SIF
         if (listRegistroFactura.isEmpty()) {
             return SubsanacionType.N;
@@ -535,7 +477,9 @@ public class RegistroFacturacionAlta {
         }
     }
 
-    private static RechazoPrevioType generarRechazoPrevio(List<RegistroVFDTO> listRegistroFactura) throws BusinessException, JAXBException {
+    private static RechazoPrevioType generarRechazoPrevio(List<RegistroVFDTO> listRegistroFactura) throws JAXBException {
+        Objects.requireNonNull(listRegistroFactura, "listRegistroFactura");
+
         // La factura NO tiene registro previo en el SIF
         if (listRegistroFactura.isEmpty()) {
             return RechazoPrevioType.N;
@@ -559,8 +503,7 @@ public class RegistroFacturacionAlta {
                 return RechazoPrevioType.X;
             } else {
                 if (lastRegistroAltaEnAET.getEstado() == RegistroVFEstadoEnum.CORRECTO)
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                            String.format("Existe un registro correcto en AET: %s", lastRegistroAltaEnAET));
+                    throw new IllegalStateException(String.format("Existe un registro correcto en AET: %s", lastRegistroAltaEnAET));
 
                 if (lastRegistroAltaEnAET.getTipo() == RegistroVFTipoEnum.ALTA) {
                     RegistroFacturacionAltaTypeWrapper registroFacturacionAltaType = XMLUtils.convertStringToObject(lastRegistroAltaEnAET.getXml(),
@@ -573,14 +516,17 @@ public class RegistroFacturacionAlta {
                         return RechazoPrevioType.N;
                     }
                 } else {
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, String.format(
-                            Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO_PARA_X, lastRegistroAltaEnAET.getTipo(), RegistroVFTipoEnum.class));
+                    throw new IllegalStateException(String.format("Se esperada un registro de tipo %s y se ha encontrado: %s",
+                            RegistroVFTipoEnum.ALTA, lastRegistroAltaEnAET));
                 }
             }
         }
     }
 
     private static IDFacturaExpedidaType generarIDFactura(FacturaBIDTO factura) {
+        Objects.requireNonNull(factura, FACTURA);
+        ValidationUtils.requireNonBlank(factura.getNumFactura(), "factura.numFactura");
+
         IDFacturaExpedidaType iDFacturaExpedidaType = new IDFacturaExpedidaType();
 
         iDFacturaExpedidaType.setIDEmisorFactura(generarIDEmisorFactura(factura));
