@@ -360,7 +360,7 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
     private DatosPropiosEventoType crearDatosPropiosEvento(List<EventoVFDTO> listEventos, List<RegistroVFDTO> listRegistros)
             throws BusinessException {
         ResumenEventosType resumenEventos = new ResumenEventosType();
-        resumenEventos.setTipoEvento(setDatosResumenEventos(listEventos));
+        resumenEventos.getTipoEvento().addAll(setDatosResumenEventos(listEventos));
         setDatosResumenRegistros(resumenEventos, listRegistros);
 
         DatosPropiosEventoType datosPropiosEventoResumen = new DatosPropiosEventoType();
