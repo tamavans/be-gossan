@@ -30,14 +30,12 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaInmediataBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.conn.ClientList;
-import es.gossan.common.utils.security.GosPermisosEnum;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
@@ -123,20 +121,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @DeleteMapping(path = "/{id}")
     public void delete(@PathVariable Long id) {
         try {
-            FacturaBIDTO dto = getBusiness().findHeader(new FacturaBIDTO(id));
-
-            if (dto.getIndPacobros() != null && dto.getIndPacobros().intValue() > 0 && !gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CO))
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-            if (dto.getIndPacontable() != null && dto.getIndPacontable().intValue() > 0
-                    && !gosSecurity.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CONTABILIDAD))
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
-
-            if (dto.getTipDocum().intValue() == TipoDocumentoEnum.ABONO.getId()) {
-                getBusiness().deleteAbono(dto);
-            } else {
-                getBusiness().delete(dto);
-            }
+            getBusiness().delete(FacturaBIDTO.builder().id(id).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -189,31 +174,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     public void pasoACobros(@RequestBody FacturaBIDTO dto) {
         try {
             getBusiness().pasoACobros(dto);
-        } catch (Exception e) {
-            managerException(e);
-
-            throw new IllegalStateException();
-        }
-    }
-
-    @PostMapping(path = "/deshacer-paso-a-cobros")
-    public void deshacerPasoACobros(@RequestBody FacturaBIDTO dto) {
-        try {
-            if (dto.getId() != null) {
-                getBusiness().deshacerPasoACobro(dto);
-            } else {
-                if (dto.getCodPeriodo() != null) {
-                    FacturaBICriterialDTO f = new FacturaBICriterialDTO();
-                    f.setCodPeriodo(dto.getCodPeriodo());
-                    f.setIndFormapago(dto.getIndFormapago());
-                    List<FacturaBIDTO> list = getBusiness().find(f);
-                    if (list != null && !list.isEmpty()) {
-                        for (FacturaBIDTO fact : list) {
-                            getBusiness().deshacerPasoACobro(fact);
-                        }
-                    }
-                }
-            }
         } catch (Exception e) {
             managerException(e);
 

@@ -46,6 +46,7 @@ import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
@@ -172,7 +173,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                     if (!impagosNumRefList.contains(factura.getNumFactura())) {
                         logger.info(factura.getNumFactura());
                         try {
-                            facturaBIBusiness.deshacerPasoACobro(factura, false);
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                    "En sistema VeriFactu no está permitido deshacer un paso a cobros.");
                         } catch (Exception e) {
 
                             // Se captura la excepcion para analizar casos de cancelacion manual sin afectar a la ejecucion completa
@@ -545,17 +547,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                     }
 
                                     try {
-                                        facturaBIBusiness.deshacerPasoACobro(factura, false);
-
-                                        logger.info("#### [SAGE - PAGO]: Deshace paso cobros ");
-                                        if (ipasos != null && ipasos.getIncidencia() != null && ipasos.getIncidencia().getId() != null)
-                                            i.setNumIncidencia(String.valueOf(ipasos.getIncidencia().getId()));
-                                        else
-                                            i.setNumIncidencia("");
-                                        i.setEstado("7");
-                                        sageBusiness.actualizarImpagos(i);
-                                        logger.info("#### [SAGE - PAGO]: Notificado SAGE ");
-
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                                "En sistema VeriFactu no está permitido deshacer un paso a cobros.");
                                     } catch (BusinessException e) {
                                         logger.error(e.getMessage(), e);
                                         if (ipasos != null && ipasos.getIncidencia() != null && ipasos.getIncidencia().getId() != null) {
