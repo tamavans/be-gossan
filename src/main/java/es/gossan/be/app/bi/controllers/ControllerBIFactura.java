@@ -30,6 +30,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaInmediataBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
@@ -44,7 +45,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.mail.business.IFacturaMailBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
-import es.gossan.kernel.security.GosSecurity;
+import io.swagger.annotations.ApiOperation;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
@@ -54,7 +55,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
 
     private static Logger logger = LoggerFactory.getLogger(ControllerBIFactura.class);
 
-    private final GosSecurity gosSecurity;
     private final IClienteCCBusiness clienteCCBusiness;
     private final IClientesBIBusiness clientesBIBusiness;
     private final IParlemPagosBusiness parlemPagosBusiness;
@@ -66,7 +66,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             IFacturaBIBusiness business, //
             ObjectMapper objectMapper, //
             IUtilsMessages utilsMessages, //
-            GosSecurity gosSecurity, //
             IClienteCCBusiness clienteCCBusiness, //
             IClientesBIBusiness clientesBIBusiness, //
             IParlemPagosBusiness parlemPagosBusiness, //
@@ -74,7 +73,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             SystemConfig systemConfig//
     ) {
         super(business, objectMapper, utilsMessages);
-        this.gosSecurity = gosSecurity;
         this.clienteCCBusiness = clienteCCBusiness;
         this.clientesBIBusiness = clientesBIBusiness;
         this.parlemPagosBusiness = parlemPagosBusiness;
@@ -238,12 +236,11 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
+    @ApiOperation(value = "Devuelve un listado con los abonos asociados a una factura")
     @GetMapping(path = "/obtenerAbonos/{id}")
     public List<FacturaBIDTO> obtenerAbonos(@PathVariable long id) {
         try {
-            FacturaBIDTO f = new FacturaBIDTO();
-            f.setNumFactref(id);
-            return getBusiness().obtenerAbonos(f);
+            return getBusiness().find(FacturaBICriterialDTO.builder().numFactref(id).tipDocum(TipoDocumentoEnum.ABONO.getId()).build());
         } catch (Exception e) {
             managerException(e);
 
