@@ -220,21 +220,19 @@ public abstract class BasicController<E extends BasicDTO, F extends BasicDTO, B 
     public static void managerException(Throwable th, Logger logger, @Nullable IUtilsMessages utilsMessages)
             throws UnprocessableEntity, InternalErrorException {
         if (th instanceof RuleException re) {
-            if (re.getCode() == null) {
-                logger.warn(re.getMessage(), re);
+            String message;
 
-                throw new UnprocessableEntity(re.getMessage(), re);
+            if (utilsMessages == null) {
+                message = re.getMessage();
             } else {
-                String message;
+                message = re.getMessageLocale(utilsMessages);
+            }
 
-                if (utilsMessages == null) {
-                    message = re.getMessage();
-                } else {
-                    message = re.getMessageLocale(utilsMessages);
-                }
+            logger.debug(message, re);
 
-                logger.debug(message, re);
-
+            if (re.getCode() == null) {
+                throw new UnprocessableEntity(message, re);
+            } else {
                 throw new UnprocessableEntity(message, re.getCode(), re.getClass().getSimpleName(), re);
             }
         } else if (th instanceof ApiException ae) {

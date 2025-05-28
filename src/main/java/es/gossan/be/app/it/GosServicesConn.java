@@ -8,7 +8,8 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.Method;
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -64,7 +65,7 @@ public class GosServicesConn {
         } catch (GosConnectionException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (GosRuleConnectionException e) {
-            throw new RuleException(e.getMessage(), e);
+            throw new RuleException(e, e.getMessage());
         }
     }
 
@@ -75,7 +76,7 @@ public class GosServicesConn {
         } catch (GosConnectionException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (GosRuleConnectionException e) {
-            throw new RuleException(e.getMessage(), e);
+            throw new RuleException(e, e.getMessage());
         }
     }
 
