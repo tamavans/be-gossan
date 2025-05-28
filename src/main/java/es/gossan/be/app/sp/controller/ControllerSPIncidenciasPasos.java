@@ -427,7 +427,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 mdto.setFrom(param.getValor());
             }
 
-            mailBusiness.config();
+            mailBusiness.configGsParam();
             mailBusiness.sendMail(mdto);
         } catch (Exception e) {
             managerException(e);

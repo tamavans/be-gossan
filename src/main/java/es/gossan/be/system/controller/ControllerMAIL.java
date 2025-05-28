@@ -31,7 +31,7 @@ public class ControllerMAIL {
     @PostMapping(path = "/enviar")
     public void enviar(@RequestBody MailDTO dto) {
         try {
-            mailBusiness.config();
+            mailBusiness.configGsParam();
             mailBusiness.sendMail(dto);
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
@@ -43,7 +43,7 @@ public class ControllerMAIL {
     @PostMapping(path = "/enviar/{codCliente}")
     public void enviarCliente(@PathVariable(required = true) Long codCliente, @RequestBody MailDTO dto) {
         try {
-            mailBusiness.config(codCliente);
+            mailBusiness.configCliente(codCliente);
             mailBusiness.sendMail(dto);
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
