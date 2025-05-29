@@ -409,7 +409,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             logger.info("Se han encontrado {} excepciones para notificar.", lista.size());
 
-            mailBusiness.configGsParam();
+            mailBusiness.configFromSystem();
             mailBusiness.sendMail(excepcionesVFBusiness.prepararEnvioEmail(lista));
             logger.info("Correo enviado");
 

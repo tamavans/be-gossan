@@ -391,7 +391,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             }
 
             try {
-                mailBusiness.configGsParam();
+                mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
                 loggerMails(mdto);
             } catch (MailGosException mge) {
@@ -631,7 +631,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 mdto.setParamsTemplate(map);
 
-                mailBusiness.configGsParam();
+                mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
@@ -665,7 +665,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 mdto.setParamsTemplate(map);
 
-                mailBusiness.configGsParam();
+                mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);

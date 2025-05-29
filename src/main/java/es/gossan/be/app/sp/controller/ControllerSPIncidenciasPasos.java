@@ -384,7 +384,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
             map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_SUBJECT, mdto.getSubject());
             map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_MES_ANIO, fmesanio.format(dto.getIncidencia().getFactura().getFecEmision())); // fec
-                                                                                                                                        // emision
+            // emision
             map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
 
             CarteraCODTO co = new CarteraCODTO();
@@ -427,7 +427,7 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
                 mdto.setFrom(param.getValor());
             }
 
-            mailBusiness.configGsParam();
+            mailBusiness.configFromCliente(dto.getIncidencia().getCliente().getId());
             mailBusiness.sendMail(mdto);
         } catch (Exception e) {
             managerException(e);

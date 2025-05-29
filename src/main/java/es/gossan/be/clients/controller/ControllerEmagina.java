@@ -199,7 +199,7 @@ public class ControllerEmagina {
 
                 mdto.setParamsTemplate(params);
 
-                mailBusiness.configGsParam();
+                mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
             } catch (Exception ex) {
                 BasicController.managerException(ex, logger, utilsMessages);

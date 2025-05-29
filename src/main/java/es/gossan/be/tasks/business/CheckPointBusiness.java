@@ -203,7 +203,7 @@ public class CheckPointBusiness implements ITasksBusiness {
 
                     logger.info("Enviando email...");
 
-                    mailBusiness.configGsParam();
+                    mailBusiness.configFromSystem();
                     mailBusiness.sendMail(mailDto);
 
                     logger.info("Email enviado con éxito.");

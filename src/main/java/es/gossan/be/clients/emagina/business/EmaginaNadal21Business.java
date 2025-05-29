@@ -300,7 +300,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
                 mail.setTemplate(new FileDTO(template));
                 mail.setParamsTemplate(params);
 
-                mailBusiness.configGsParam();
+                mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mail);
             }
         } catch (MailGosException e) {

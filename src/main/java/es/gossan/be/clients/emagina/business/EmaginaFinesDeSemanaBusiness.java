@@ -144,7 +144,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                     !StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_SHARE)),
                     paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_PERFIL));
 
-            mailBusiness.configGsParam();
+            mailBusiness.configFromGsParam();
             process.mailSender(mailBusiness.getMailSender()).mailTo(paramGSBusiness.obtenerValor(FinalParamGSEnum.EMAGINA_MAIL_ERROR_FINSEMANA));
 
             ObjectMapper omap = new ObjectMapper();
@@ -314,7 +314,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             mdto.setParamsTemplate(params);
 
             try {
-                mailBusiness.configGsParam();
+                mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
             } catch (MailGosException mge) {
                 logger.error(mge.getMessage(), mge);

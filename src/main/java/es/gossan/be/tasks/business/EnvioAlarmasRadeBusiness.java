@@ -159,7 +159,12 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
                         mdto.setParamsTemplate(map);
 
                         if (!mdto.getMails().isEmpty()) {
-                            mailBusiness.configGsParam();
+                            if (alarma.getCliente() != null && alarma.getCliente().getId() != null) {
+                                mailBusiness.configFromCliente(alarma.getCliente().getId());
+                            } else {
+                                mailBusiness.configFromGsParam();
+                            }
+
                             mailBusiness.sendMail(mdto);
                             alarmaProcesada = true;
                         }
