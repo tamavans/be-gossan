@@ -8,6 +8,9 @@
 		class="es.gossan.kernel.app.st.personalizacion.validaciones.ContextoValidacion"
 		lazy-init="true"
 		scope="request">
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
 		<property name="factoriesCliente">
 			<map>
 				<entry key="OnlyCable">
@@ -34,6 +37,9 @@
 		class="es.gossan.kernel.app.st.personalizacion.asignar.valores.ContextoAsignarValores"
 		lazy-init="true"
 		scope="request">
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
 		<property name="factoriesCliente">
 			<map>
 				<entry key="Granollers">
@@ -120,6 +126,9 @@
 		class="es.gossan.kernel.instalacion.acciones.ContextoAccion"
 		lazy-init="true"
 		scope="request">
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
 		<property name="factoriesAltaAbonado">
 			<map>
 				<entry key="generico">
