@@ -14,12 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.kernel.system.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
-import es.gossan.common.dto.lucene.IndexAllStatusDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import es.gossan.kernel.system.lucene.business.ILuceneIncidenceBusiness;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
@@ -32,28 +31,20 @@ public class ControllerLuceneIncidenceBusinessIndex {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerLuceneIncidenceBusinessIndex.class);
 
-    @Autowired
-    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
-    @Autowired
-    private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-    @Autowired
-    private IUtilsMessages utilsMessages;
+    private final ILuceneIncidenceBusiness luceneIncidenceBusiness;
+    private final IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
+    private final IUtilsMessages utilsMessages;
 
-    @ApiOperation(value = "Crea el índice con todas las incidencias", notes = "Si ya existe un índice, la operación eliminará el índice actual. Es posible seguir operando en el sistema mientras se crea el índice, aunque no estarán disponibles el total de las incidencias")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @PostMapping(path = "/all")
-    public void all() {
-        try {
-            luceneIncidenceBusiness.indexAll();
-        } catch (Exception e) {
-            BasicController.managerException(e, logger, utilsMessages);
-
-            throw new IllegalStateException();
-        }
+    @Autowired
+    public ControllerLuceneIncidenceBusinessIndex(//
+            ILuceneIncidenceBusiness luceneIncidenceBusiness, //
+            IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness, //
+            IUtilsMessages utilsMessages //
+    ) {
+        super();
+        this.luceneIncidenceBusiness = luceneIncidenceBusiness;
+        this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
+        this.utilsMessages = utilsMessages;
     }
 
     @ApiOperation(value = "Añade al índice la incidencia indicada")
@@ -100,38 +91,6 @@ public class ControllerLuceneIncidenceBusinessIndex {
     public void delete(@ApiParam(value = "Identificador de la incidencia a eliminar del índice") @PathVariable Long codIncidencia) {
         try {
             luceneIncidenceBusiness.deleteDocument(codIncidencia);
-        } catch (Exception e) {
-            BasicController.managerException(e, logger, utilsMessages);
-
-            throw new IllegalStateException();
-        }
-    }
-
-    @ApiOperation(value = "Devuelve el estado del proceso de indexación total")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @GetMapping(path = "/all/status")
-    public IndexAllStatusDTO allStatus() {
-        try {
-            return luceneIncidenceBusiness.getIndexAllStatus();
-        } catch (Exception e) {
-            BasicController.managerException(e, logger, utilsMessages);
-
-            throw new IllegalStateException();
-        }
-    }
-
-    @ApiOperation(value = "Detiene el proceso de indexación total")
-    @ApiResponses(value = { //
-            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
-            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
-            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
-    @PostMapping(path = "/all/stop")
-    public void allStop() {
-        try {
-            luceneIncidenceBusiness.indexAllStop();
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 

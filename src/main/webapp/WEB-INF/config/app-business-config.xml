@@ -1048,6 +1048,9 @@
 		<property
 			name="paramGSBusiness"
 			ref="paramGSBusiness" />
+		<property
+			name="contextApp"
+			ref="contextApp" />
 	</bean>
 	<bean
 		id="incidenciasAtributosMastSPBusiness"
@@ -3878,9 +3881,6 @@
 		<property
 			name="paramGSBusiness"
 			ref="paramGSBusiness" />
-		<property
-			name="utilsMessages"
-			ref="utilsMessages" />
 		<property
 			name="contextApp"
 			ref="contextApp" />

@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.util.concurrent.AtomicDouble;
 
 import es.gossan.common.process.business.ManagedAsyncProcessStatusEnum;
+import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -40,7 +41,10 @@ public abstract class ManagedAsyncProcess<D, I, F> {
     private static final ConcurrentHashMap<String, AtomicDouble> percentageProcessed = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, List<Object>> failedItems = new ConcurrentHashMap<>();
 
+    private static final int DEFAULT_DELAY = 1000;
+
     private final String applicationId;
+    private final Integer delay;
 
     /**
      * Constructor de la clase.
@@ -49,7 +53,20 @@ public abstract class ManagedAsyncProcess<D, I, F> {
      *            Identificador único del proceso.
      */
     ManagedAsyncProcess(String applicationId) {
+        this(applicationId, DEFAULT_DELAY);
+    }
+
+    /**
+     * Constructor de la clase.
+     *
+     * @param applicationId
+     *            Identificador único del proceso.
+     * @param delay
+     *            Pausa entre cada interación en milisegundos.
+     */
+    ManagedAsyncProcess(String applicationId, Integer delay) {
         this.applicationId = Objects.requireNonNull(applicationId, "applicationId no puede ser nulo");
+        this.delay = Objects.requireNonNull(delay, "delay no puede ser nulo");
 
         status.computeIfAbsent(applicationId, k -> new AtomicReference<>(ManagedAsyncProcessStatusEnum.STOPPED));
         stopRequest.computeIfAbsent(applicationId, k -> new AtomicBoolean(false));
@@ -90,6 +107,8 @@ public abstract class ManagedAsyncProcess<D, I, F> {
                 processedItems++;
 
                 setPercentageProcessed(((double) (processedItems * 100)) / items.size());
+
+                UtilsEnum.instance.sleep(delay);
             }
 
             if (getFailedItems().isEmpty()) {
