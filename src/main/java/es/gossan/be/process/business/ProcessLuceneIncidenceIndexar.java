@@ -40,9 +40,9 @@ public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO,
     }
 
     @Override
-    public List<Date> getItems(BasicDTO data) throws BusinessException, ApiException, RuleException {
+    protected List<Date> getItems(BasicDTO data) throws BusinessException, ApiException, RuleException {
         if (!luceneIncidenceBusiness.isActiveLucene())
-            throw new RuleException(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE);
+            throw new RuleException(FinalKeyPropertiesEnum.LUCENE_MSG_FUNCTIONALITY_NOT_ACTIVE);
 
         List<Date> fechas = new ArrayList<>();
 
@@ -68,7 +68,7 @@ public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO,
     }
 
     @Override
-    public void processItem(Date item) throws BusinessException, ApiException {
+    protected void processItem(Date item) throws BusinessException, ApiException {
         try {
             IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
 
@@ -93,7 +93,7 @@ public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO,
     }
 
     @Override
-    public FailedItemDTO<Date> getFailedItem(Date item, Exception e) {
+    protected FailedItemDTO<Date> getFailedItem(Date item, Exception e) {
         FailedItemDTO<Date> failedItem = new FailedItemDTO<>();
         failedItem.setObject(item);
         failedItem.setException(e.getMessage());

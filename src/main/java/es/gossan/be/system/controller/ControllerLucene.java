@@ -18,7 +18,7 @@ import es.gossan.common.dto.lucene.GosLuceneDataDTO;
 import es.gossan.common.dto.lucene.GosLuceneQueryDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;
-import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
+import es.gossan.kernel.system.lucene.business.ILuceneClientBusiness;
 
 @RestController
 @Scope("prototype")
@@ -27,15 +27,23 @@ public class ControllerLucene {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerLucene.class);
 
-    @Autowired(required = true)
-    private IGosLuceneBusiness gosLuceneBusiness;
+    private final ILuceneClientBusiness luceneClientBusiness;
+    private final IUtilsMessages utilsMessages;
+
     @Autowired
-    private IUtilsMessages utilsMessages;
+    public ControllerLucene( //
+            ILuceneClientBusiness luceneClientBusiness, //
+            IUtilsMessages utilsMessages //
+    ) {
+        super();
+        this.luceneClientBusiness = luceneClientBusiness;
+        this.utilsMessages = utilsMessages;
+    }
 
     @GetMapping(path = "/search/{queryString}")
     public List<GosLuceneDataDTO> search(@PathVariable String queryString) {
         try {
-            return gosLuceneBusiness.search(new GosLuceneQueryDTO(queryString));
+            return luceneClientBusiness.search(new GosLuceneQueryDTO(queryString));
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -47,20 +55,9 @@ public class ControllerLucene {
     public List<GosLuceneDataDTO> search(@RequestBody GosLuceneQueryDTO query) {
         try {
             if (query.getFields() != null && query.getFields().length > 0)
-                return gosLuceneBusiness.search(query, query.getFields());
+                return luceneClientBusiness.search(query, query.getFields());
             else
-                return gosLuceneBusiness.search(query);
-        } catch (Exception e) {
-            BasicController.managerException(e, logger, utilsMessages);
-
-            throw new IllegalStateException();
-        }
-    }
-
-    @PostMapping(path = "/index/all")
-    public void indexAll() {
-        try {
-            gosLuceneBusiness.indexar();
+                return luceneClientBusiness.search(query);
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 

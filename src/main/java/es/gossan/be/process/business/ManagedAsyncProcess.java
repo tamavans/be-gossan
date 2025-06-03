@@ -132,7 +132,7 @@ public abstract class ManagedAsyncProcess<D, I, F> {
      *            Parámetros para obtener los datos a procesar.
      * @return Lista con los datos a procesar.
      */
-    public abstract List<I> getItems(D data) throws BusinessException, ApiException, RuleException;
+    protected abstract List<I> getItems(D data) throws BusinessException, ApiException, RuleException;
 
     /**
      * Método abstracto que debe ser implementado para definir cómo se procesa cada elemento.
@@ -140,7 +140,7 @@ public abstract class ManagedAsyncProcess<D, I, F> {
      * @param item
      *            Elemento a procesar.
      */
-    public abstract void processItem(I item) throws BusinessException, ApiException;
+    protected abstract void processItem(I item) throws BusinessException, ApiException;
 
     /**
      * Obtiene la información el error producido al procesar un elemento.
@@ -151,7 +151,7 @@ public abstract class ManagedAsyncProcess<D, I, F> {
      *            Error producido.
      * @return Objeto con la información del error.
      */
-    public abstract F getFailedItem(I item, Exception e);
+    protected abstract F getFailedItem(I item, Exception e);
 
     /**
      * Detiene el proceso en segundo plano.

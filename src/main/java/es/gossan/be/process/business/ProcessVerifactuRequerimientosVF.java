@@ -45,7 +45,7 @@ public class ProcessVerifactuRequerimientosVF extends ManagedAsyncProcess<Requer
     }
 
     @Override
-    public void processItem(FacturaBIDTO facturaBIDTO) throws BusinessException, ApiException {
+    protected void processItem(FacturaBIDTO facturaBIDTO) throws BusinessException, ApiException {
         try {
             facturaBIDTO.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
             facturaBIBusiness.actualizarVerifactuRequerimientoEstado(facturaBIDTO);
@@ -55,7 +55,7 @@ public class ProcessVerifactuRequerimientosVF extends ManagedAsyncProcess<Requer
     }
 
     @Override
-    public List<FacturaBIDTO> getItems(RequerimientoVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
+    protected List<FacturaBIDTO> getItems(RequerimientoVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
         if (filter == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "dto"));
         }
@@ -109,7 +109,7 @@ public class ProcessVerifactuRequerimientosVF extends ManagedAsyncProcess<Requer
     }
 
     @Override
-    public FailedItemDTO<FacturaBIDTO> getFailedItem(FacturaBIDTO facturaBIDTO, Exception excepcion) {
+    protected FailedItemDTO<FacturaBIDTO> getFailedItem(FacturaBIDTO facturaBIDTO, Exception excepcion) {
         FailedItemDTO<FacturaBIDTO> failedItemDTO = new FailedItemDTO<>();
         failedItemDTO.setObject(facturaBIDTO);
 

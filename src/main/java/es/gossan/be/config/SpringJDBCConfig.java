@@ -223,7 +223,7 @@ import es.gossan.kernel.clients.parlem.mapper.ParlemPimServiciosPRMapper;
 import es.gossan.kernel.mq.mapper.ListenerMQMapper;
 import es.gossan.kernel.mq.mapper.MessageMQMapper;
 import es.gossan.kernel.mq.mapper.QueueMQMapper;
-import es.gossan.kernel.system.lucene.mapper.IndexClienteCCMapper;
+import es.gossan.kernel.system.lucene.mapper.LuceneClientMapper;
 import es.gossan.kernel.system.param.mapper.ParamGSMapper;
 import es.gossan.kernel.versiones.mapper.VersionesMapper;
 
@@ -568,10 +568,10 @@ public class SpringJDBCConfig {
         return getMapper(GestionDocumentalCCMapper.class);
     }
 
-    @Bean(name = "indexClienteCCDAO")
+    @Bean(name = "luceneClientDAO")
     @RequestScope
-    public IndexClienteCCMapper createIndexClienteCCDAO() {
-        return getMapper(IndexClienteCCMapper.class);
+    public LuceneClientMapper createLuceneClientDAO() {
+        return getMapper(LuceneClientMapper.class);
     }
 
     @Bean(name = "tipoIdentificadorCCDAO")

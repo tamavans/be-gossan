@@ -15,7 +15,7 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @RestController
 @Scope("prototype")
-@RequestMapping(BEURI.PROCESS_LUCENE_INCIDENCE_INDEX_ALL.BASE)
+@RequestMapping(BEURI.PROCESS_LUCENE_INCIDENCE_INDEX.BASE)
 public class ControllerProcessLuceneIncidenceIndexar extends ControllerManagedAsyncProcess<BasicDTO, Date, FailedItemDTO<Date>> {
 
     @Autowired

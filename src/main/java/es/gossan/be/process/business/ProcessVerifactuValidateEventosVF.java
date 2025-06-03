@@ -41,7 +41,7 @@ public class ProcessVerifactuValidateEventosVF extends ManagedAsyncProcess<Event
     }
 
     @Override
-    public void processItem(EventoVFDTO eventoVF) throws BusinessException, ApiException {
+    protected void processItem(EventoVFDTO eventoVF) throws BusinessException, ApiException {
         try {
             verificarAnomaliasVF.verificar(eventoVF);
         } catch (RuleException e) {
@@ -50,7 +50,7 @@ public class ProcessVerifactuValidateEventosVF extends ManagedAsyncProcess<Event
     }
 
     @Override
-    public List<EventoVFDTO> getItems(EventoVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
+    protected List<EventoVFDTO> getItems(EventoVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
 
         if (filter == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "dto"));
@@ -79,7 +79,7 @@ public class ProcessVerifactuValidateEventosVF extends ManagedAsyncProcess<Event
     }
 
     @Override
-    public FailedItemDTO<EventoVFDTO> getFailedItem(EventoVFDTO eventoVF, Exception excepcion) {
+    protected FailedItemDTO<EventoVFDTO> getFailedItem(EventoVFDTO eventoVF, Exception excepcion) {
         FailedItemDTO<EventoVFDTO> eventoVFFailedDTO = new FailedItemDTO<>();
         eventoVFFailedDTO.setObject(eventoVF);
 

@@ -1036,15 +1036,13 @@
 			ref="utilsMessages" />
 	</bean>
 	<bean
-		id="gosLuceneBusiness"
-		class="es.gossan.kernel.system.lucene.business.GosLuceneBusiness"
-		scope="request">
+		id="luceneClientBusiness"
+		class="es.gossan.kernel.system.lucene.business.LuceneClientBusiness"
+		scope="request"
+		init-method="init">
 		<property
 			name="dao"
-			ref="indexClienteCCDAO" />
-		<property
-			name="utilsMessages"
-			ref="utilsMessages" />
+			ref="luceneClientDAO" />
 		<property
 			name="paramGSBusiness"
 			ref="paramGSBusiness" />
@@ -2125,8 +2123,8 @@
 			name="provisionStatus"
 			ref="provisionStatus" />
 		<property
-			name="gosLuceneBusiness"
-			ref="gosLuceneBusiness" />
+			name="luceneClientBusiness"
+			ref="luceneClientBusiness" />
 	</bean>
 	<bean
 		id="changeSubscriberAteneaBusiness"
@@ -2542,8 +2540,8 @@
 			name="clienteAtributoCCBusiness"
 			ref="clienteAtributoCCBusiness" />
 		<property
-			name="gosLuceneBusiness"
-			ref="gosLuceneBusiness" />
+			name="luceneClientBusiness"
+			ref="luceneClientBusiness" />
 		<property
 			name="clientesBIBusiness"
 			ref="clientesBIBusiness" />
@@ -2929,8 +2927,8 @@
 			name="abonadoConsumoMinimoCCBusiness"
 			ref="abonadoConsumoMinimoCCBusiness" />
 		<property
-			name="gosLuceneBusiness"
-			ref="gosLuceneBusiness" />
+			name="luceneClientBusiness"
+			ref="luceneClientBusiness" />
 		<property
 			name="abonadosDescTarifCCBusiness"
 			ref="abonadosDescTarifCCBusiness" />
@@ -3165,8 +3163,8 @@
 			name="abonadoConsumoMinimoCCBusiness"
 			ref="abonadoConsumoMinimoCCBusiness" />
 		<property
-			name="gosLuceneBusiness"
-			ref="gosLuceneBusiness" />
+			name="luceneClientBusiness"
+			ref="luceneClientBusiness" />
 		<property
 			name="logCCBusiness"
 			ref="logCCBusiness" />

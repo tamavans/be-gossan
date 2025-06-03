@@ -41,7 +41,7 @@ public class ProcessVerifactuValidateRegistrosVF extends ManagedAsyncProcess<Reg
     }
 
     @Override
-    public void processItem(RegistroVFDTO registroVF) throws BusinessException, ApiException {
+    protected void processItem(RegistroVFDTO registroVF) throws BusinessException, ApiException {
         try {
             verificarAnomaliasVF.verificar(registroVF);
         } catch (RuleException e) {
@@ -50,7 +50,7 @@ public class ProcessVerifactuValidateRegistrosVF extends ManagedAsyncProcess<Reg
     }
 
     @Override
-    public List<RegistroVFDTO> getItems(RegistroVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
+    protected List<RegistroVFDTO> getItems(RegistroVFCriteriaDTO filter) throws BusinessException, ApiException, RuleException {
         if (filter == null) {
             throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "dto"));
         }
@@ -78,7 +78,7 @@ public class ProcessVerifactuValidateRegistrosVF extends ManagedAsyncProcess<Reg
     }
 
     @Override
-    public FailedItemDTO<RegistroVFDTO> getFailedItem(RegistroVFDTO registroVF, Exception excepcion) {
+    protected FailedItemDTO<RegistroVFDTO> getFailedItem(RegistroVFDTO registroVF, Exception excepcion) {
         FailedItemDTO<RegistroVFDTO> registroVFFailedDTO = new FailedItemDTO<>();
         registroVFFailedDTO.setObject(registroVF);
 

@@ -7,8 +7,9 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.be.process.business.ProcessLuceneClientIndexar;
+import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.kernel.config.IContextApp;
-import es.gossan.kernel.system.lucene.business.IGosLuceneBusiness;
 
 @Component("luceneIndexClienteBusiness")
 @RequestScope
@@ -20,7 +21,7 @@ public class LuceneIndexClienteBusiness implements ITasksBusiness {
     private IContextApp contextApp;
     @Autowired
     @Lazy
-    private IGosLuceneBusiness gosLuceneBusiness;
+    private ProcessLuceneClientIndexar processLuceneClientIndexar;
 
     @Override
     public void run() {
@@ -33,10 +34,17 @@ public class LuceneIndexClienteBusiness implements ITasksBusiness {
             try {
                 logger.info("Inicio perfil {}.", contextApp.getProfile().name());
 
-                gosLuceneBusiness.indexar();
+                logger.info("Estado inicial del proceso: {}", processLuceneClientIndexar.status());
+
+                processLuceneClientIndexar.start(new BasicDTO());
+
+                logger.info("Estado final del proceso: {}", processLuceneClientIndexar.status());
+                // TODO
+                processLuceneClientIndexar.getFailedItems();
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
             } finally {
+                processLuceneClientIndexar.resetStatus();
                 logger.info("Fin perfil {}.", contextApp.getProfile().name());
             }
         } catch (Exception e) {

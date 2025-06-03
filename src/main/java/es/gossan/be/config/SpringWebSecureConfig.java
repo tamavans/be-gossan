@@ -3887,7 +3887,14 @@ public class SpringWebSecureConfig {
 
                 // ControllerProcessLuceneIncidenceIndexar
                 .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.PROCESS_LUCENE_INCIDENCE_INDEX_ALL.BASE + "/**"))
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.PROCESS_LUCENE_INCIDENCE_INDEX.BASE + "/**"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
+                )
+
+                // ControllerProcessLuceneIncidenceIndexar
+                .authorizeHttpRequests(authorizeHttpRequestsCustomizer -> authorizeHttpRequestsCustomizer
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.PROCESS_LUCENE_CLIENT_INDEX.BASE + "/**"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
                 )
