@@ -34,7 +34,7 @@ public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO,
             IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness, //
             ILuceneIncidenceBusiness luceneIncidenceBusiness //
     ) {
-        super(ProcessVerifactuRequerimientosVF.class.getName() + "." + contextApp.getProfile().name());
+        super(ProcessLuceneIncidenceIndexar.class.getName() + "." + contextApp.getProfile().name());
         this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
         this.luceneIncidenceBusiness = luceneIncidenceBusiness;
     }

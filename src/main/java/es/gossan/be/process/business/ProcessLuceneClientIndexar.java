@@ -27,7 +27,7 @@ public class ProcessLuceneClientIndexar extends ManagedAsyncProcess<BasicDTO, Cl
             IContextApp contextApp, //
             ILuceneClientBusiness luceneClientBusiness //
     ) {
-        super(ProcessVerifactuRequerimientosVF.class.getName() + "." + contextApp.getProfile().name());
+        super(ProcessLuceneClientIndexar.class.getName() + "." + contextApp.getProfile().name());
         this.luceneClientBusiness = luceneClientBusiness;
     }
 
