@@ -3751,9 +3751,6 @@ public class SpringWebSecureConfig {
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.SYSTEM.CONTROLLER_LUCENE + "/search"))
                         .hasAuthority(GosPermisosEnum.BUSCADOR.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.SYSTEM.CONTROLLER_LUCENE + "/index/all"))
-                        .hasAuthority(GosPermisosEnum.INDEXACION.name())
-
                 )
 
                 // ControllerITMasMovil
