@@ -29,7 +29,7 @@
 		
 		<!--
 		===========================================================================================
-		MAVEN PLUGINS
+		EMAIL NOTIFICACIONES
 		===========================================================================================
 		-->
 		<goss.app.email.host>email-smtp.eu-west-1.amazonaws.com</goss.app.email.host>
@@ -40,6 +40,14 @@
 		<goss.app.email.from>checksystem@gossan.es</goss.app.email.from>
 		<goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
 		<velocity.resource.loader.file.path>/home/gossan/resources/impresion/MAIL</velocity.resource.loader.file.path>
+
+		<!--
+		===========================================================================================
+		LUCENE
+		===========================================================================================
+		-->
+		<goss.app.lucene.client.url>/home/gossan/resources/lucene/</goss.app.lucene.client.url>
+		<goss.app.lucene.incidence.url>/home/gossan/resources/lucene_incidence/</goss.app.lucene.incidence.url>
 
 		<!--
 		===========================================================================================

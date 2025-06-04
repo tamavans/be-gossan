@@ -1044,11 +1044,11 @@
 			name="dao"
 			ref="luceneClientDAO" />
 		<property
-			name="paramGSBusiness"
-			ref="paramGSBusiness" />
-		<property
 			name="contextApp"
 			ref="contextApp" />
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
 	</bean>
 	<bean
 		id="incidenciasAtributosMastSPBusiness"
@@ -3882,6 +3882,9 @@
 		<property
 			name="contextApp"
 			ref="contextApp" />
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
 	</bean>
 
 	<!-- ESPECÍFICOS DE BE-GOSSAN -->
