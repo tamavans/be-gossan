@@ -81,6 +81,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             IMailBusiness mailBusiness, //
             IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness //
     ) {
+        super();
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
         this.procesarRespuestaBusiness = procesarRespuestaBusiness;

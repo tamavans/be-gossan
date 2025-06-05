@@ -14,7 +14,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
@@ -70,29 +69,36 @@ public class CheckPointBusiness implements ITasksBusiness {
     private static final long TIPO_INFORME_CHECK_POINT = 1;
     private static final String KEY_COD_PERIODO = "COD_PERIODO";
 
+    private final IContextApp contextApp;
+    private final IMailBusiness mailBusiness;
+    private final IParamGSBusiness paramGSBusiness;
+    private final IInformesREBusiness informesREBusiness;
+    private final IReportingBusiness reportingBusiness;
+    private final IPeriodosBIBusiness periodosBIBusiness;
+    private final ISystemInfoBusiness systemInfoBusiness;
+    private final IUtilsMessages utilsMessages;
+
     @Autowired
-    private IContextApp contextApp;
-    @Autowired
-    @Lazy
-    private IMailBusiness mailBusiness;
-    @Autowired
-    @Lazy
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    @Lazy
-    private IInformesREBusiness informesREBusiness;
-    @Autowired
-    @Lazy
-    private IReportingBusiness reportingBusiness;
-    @Autowired
-    @Lazy
-    private IPeriodosBIBusiness periodosBIBusiness;
-    @Autowired
-    @Lazy
-    private ISystemInfoBusiness systemInfoBusiness;
-    @Autowired
-    @Lazy
-    private IUtilsMessages utilsMessages;
+    public CheckPointBusiness(//
+            IContextApp contextApp, //
+            IMailBusiness mailBusiness, //
+            IParamGSBusiness paramGSBusiness, //
+            IInformesREBusiness informesREBusiness, //
+            IReportingBusiness reportingBusiness, //
+            IPeriodosBIBusiness periodosBIBusiness, //
+            ISystemInfoBusiness systemInfoBusiness, //
+            IUtilsMessages utilsMessages //
+    ) {
+        super();
+        this.contextApp = contextApp;
+        this.mailBusiness = mailBusiness;
+        this.paramGSBusiness = paramGSBusiness;
+        this.informesREBusiness = informesREBusiness;
+        this.reportingBusiness = reportingBusiness;
+        this.periodosBIBusiness = periodosBIBusiness;
+        this.systemInfoBusiness = systemInfoBusiness;
+        this.utilsMessages = utilsMessages;
+    }
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 

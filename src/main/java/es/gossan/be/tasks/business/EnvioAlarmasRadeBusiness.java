@@ -10,7 +10,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
@@ -45,20 +44,27 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
 
     private static final Logger logger = LoggerFactory.getLogger(EnvioAlarmasRadeBusiness.class);
 
+    private final IContextApp contextApp;
+    private final IParamGSBusiness paramGSBusiness;
+    private final IAlarmasRABusiness alarmasRABusiness;
+    private final IMailBusiness mailBusiness;
+    private final ISMSFacade smsFacade;
+
     @Autowired
-    private IContextApp contextApp;
-    @Autowired
-    @Lazy
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    @Lazy
-    private IAlarmasRABusiness alarmasRABusiness;
-    @Autowired
-    @Lazy
-    private IMailBusiness mailBusiness;
-    @Autowired
-    @Lazy
-    private ISMSFacade smsFacade;
+    public EnvioAlarmasRadeBusiness(//
+            IContextApp contextApp, //
+            IParamGSBusiness paramGSBusiness, //
+            IAlarmasRABusiness alarmasRABusiness, //
+            IMailBusiness mailBusiness, //
+            ISMSFacade smsFacade //
+    ) {
+        super();
+        this.contextApp = contextApp;
+        this.paramGSBusiness = paramGSBusiness;
+        this.alarmasRABusiness = alarmasRABusiness;
+        this.mailBusiness = mailBusiness;
+        this.smsFacade = smsFacade;
+    }
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 

@@ -4,7 +4,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
@@ -26,14 +25,21 @@ public class AvanzarIncidenciasBusiness implements ITasksBusiness {
 
     private static final Logger logger = LoggerFactory.getLogger(AvanzarIncidenciasBusiness.class);
 
+    private final IContextApp contextApp;
+    private final IParamGSBusiness paramGSBusiness;
+    private final IComunicacionesBusiness comunicacionesBusiness;
+
     @Autowired
-    private IContextApp contextApp;
-    @Autowired
-    @Lazy
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    @Lazy
-    private IComunicacionesBusiness comunicacionesBusiness;
+    public AvanzarIncidenciasBusiness(//
+            IContextApp contextApp, //
+            IParamGSBusiness paramGSBusiness, //
+            IComunicacionesBusiness comunicacionesBusiness //
+    ) {
+        super();
+        this.contextApp = contextApp;
+        this.paramGSBusiness = paramGSBusiness;
+        this.comunicacionesBusiness = comunicacionesBusiness;
+    }
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 

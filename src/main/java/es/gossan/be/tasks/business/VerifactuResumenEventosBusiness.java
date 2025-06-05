@@ -76,7 +76,7 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
     private static final String ID_VERSION = "1.0"; // Lista L15E de Verifactu, buscar y reemplazar cuando cambie
     private static final String TIPO_HUELLA = "SHA256"; // Lista L12E de Verifactu
 
-    private IContextApp contextApp;
+    private final IContextApp contextApp;
     private final IEmpresaBIBusiness empresaBIBusiness;
     private final IEventosVFBusiness eventosVFBusiness;
     private final IRegistrosVFBusiness registrosVFBusiness;
@@ -96,6 +96,7 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
             ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness, //
             ISettingsVFBusiness settingsVFBusiness //
     ) {
+        super();
         this.contextApp = contextApp;
         this.empresaBIBusiness = empresaBIBusiness;
         this.eventosVFBusiness = eventosVFBusiness;
