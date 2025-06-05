@@ -5,6 +5,7 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -399,14 +400,12 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             filter.setResuelta(false);
             filter.setNotificarSoporte(true);
 
-            List<ExcepcionVFDTO> lista = excepcionesVFBusiness.find(filter);
+            List<ExcepcionVFDTO> lista = filtrarExcepcionesParaNotificar(excepcionesVFBusiness.find(filter));
 
             if (lista == null || lista.isEmpty()) {
                 logger.info("No hay excepciones para notificar.");
                 return;
             }
-
-            lista = filtrarExcepcionesParaNotificar(lista);
 
             logger.info("Se han encontrado {} excepciones para notificar.", lista.size());
 
@@ -426,6 +425,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     }
 
     private List<ExcepcionVFDTO> filtrarExcepcionesParaNotificar(List<ExcepcionVFDTO> listaOriginal) {
+        if (listaOriginal == null)
+            return Collections.emptyList();
 
         return listaOriginal.stream() //
                 .filter(e -> e.getTipo() != ExcepcionVFTipoEnum.CONEXION
