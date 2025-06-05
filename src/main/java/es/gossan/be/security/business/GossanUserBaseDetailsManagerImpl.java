@@ -117,10 +117,6 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
             return code + ": " + message;
         }
 
-        @Override
-        public String getLanguageTag() {
-            return null;
-        }
     }
 
     private transient IUtilsMessages utilsMessages;

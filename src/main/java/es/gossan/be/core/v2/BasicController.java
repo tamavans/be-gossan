@@ -219,13 +219,25 @@ public abstract class BasicController<E extends BasicDTO, F extends BasicDTO, B 
 
     public static void managerException(Throwable th, Logger logger, @Nullable IUtilsMessages utilsMessages)
             throws UnprocessableEntity, InternalErrorException {
-        if (th instanceof RuleException re) {
+        if (th instanceof BusinessException be) {
+            String message;
+
+            if (utilsMessages == null) {
+                message = be.getMessage();
+            } else {
+                message = be.getMessage(utilsMessages);
+            }
+
+            logger.error(message, th);
+
+            throw new InternalErrorException();
+        } else if (th instanceof RuleException re) {
             String message;
 
             if (utilsMessages == null) {
                 message = re.getMessage();
             } else {
-                message = re.getMessageLocale(utilsMessages);
+                message = re.getMessage(utilsMessages);
             }
 
             logger.debug(message, re);
@@ -236,7 +248,13 @@ public abstract class BasicController<E extends BasicDTO, F extends BasicDTO, B 
                 throw new UnprocessableEntity(message, re.getCode(), re.getClass().getSimpleName(), re);
             }
         } else if (th instanceof ApiException ae) {
-            String message = String.format(ae.getMessage(), ae.getMessageArgs());
+            String message;
+
+            if (utilsMessages == null) {
+                message = ae.getMessage();
+            } else {
+                message = ae.getMessage(utilsMessages);
+            }
 
             logger.warn(message, ae);
 
@@ -246,19 +264,15 @@ public abstract class BasicController<E extends BasicDTO, F extends BasicDTO, B 
                 throw new UnprocessableEntity(message, ae.getCode(), ae.getClass().getSimpleName(), ae);
             }
         } else if (th instanceof MailGosException me) {
-            if (me.getCode() == null) {
-                logger.warn(me.getMessage(), me);
+            String message;
+
+            if (utilsMessages == null) {
+                message = me.getMessage();
             } else {
-                String message;
-
-                if (utilsMessages == null) {
-                    message = me.getMessage();
-                } else {
-                    message = utilsMessages.getMessage(me.getMessage(), me.getMessageArgs());
-                }
-
-                logger.warn(message, me);
+                message = me.getMessage(utilsMessages);
             }
+
+            logger.error(message, th);
 
             throw new InternalErrorException();
         } else {

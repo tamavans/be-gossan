@@ -58,11 +58,25 @@ public class ControllerTest {
 
     private enum TestClassErrorEnum implements IClassErrorEnum {
 
+        /**
+         * Este es un mensaje de prueba que muestra el valor del par\u00E1metro: {0}
+         */
         ERROR_9999("9999", "es.gossan.core.test.param"), //
 
-        ERROR_9998("9998", "Mensaje para ApiException."), //
+        /**
+         * Mensaje directo
+         */
+        ERROR_9998("9998", "Mensaje directo"), //
 
+        /**
+         * Este es un mensaje de prueba
+         */
         ERROR_9997("9997", "es.gossan.core.test"), //
+
+        /**
+         * Mensaje directo con parámetro {0}
+         */
+        ERROR_9996("9996", "Mensaje directo que muestra el valor del parámetro: {0}"), //
 
         ;
 
@@ -89,16 +103,17 @@ public class ControllerTest {
             return code + ": " + message;
         }
 
-        @Override
-        public String getLanguageTag() {
-            return null;
-        }
     }
 
     private static Logger logger = LoggerFactory.getLogger(ControllerTest.class);
 
+    private final IUtilsMessages utilsMessages;
+
     @Autowired
-    private IUtilsMessages utilsMessages;
+    public ControllerTest(IUtilsMessages utilsMessages) {
+        super();
+        this.utilsMessages = utilsMessages;
+    }
 
     @PostMapping(path = "/data")
     public DataDTO dataPost(@RequestBody DataDTO data) {
@@ -110,8 +125,19 @@ public class ControllerTest {
         return new DataDTO();
     }
 
-    @GetMapping(path = "/rule-exception-legacy")
-    public void ruleExceptionLegacy() {
+    @GetMapping(path = "/rule-exception-legacy-1")
+    public void ruleExceptionLegacy1() {
+        try {
+            throw new RuleException("Mensaje directo");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/rule-exception-legacy-2")
+    public void ruleExceptionLegacy2() {
         try {
             throw new RuleException(utilsMessages.getMessage("es.gossan.core.test.param", "Esta es una excepción para los usuarios (LEGACY)"));
         } catch (Exception e) {
@@ -143,10 +169,65 @@ public class ControllerTest {
         }
     }
 
-    @GetMapping(path = "/api-exception")
-    public void apiException() {
+    @GetMapping(path = "/rule-exception-3")
+    public void ruleException3() {
         try {
-            throw new ApiException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9998, "Esta es una excepción para los desarrolladores");
+            throw new RuleException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9998);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/rule-exception-4")
+    public void ruleException4() {
+        try {
+            throw new RuleException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9996, "Esta es una excepción para los usuarios");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-exception-1")
+    public void apiException1() {
+        try {
+            throw new ApiException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9997);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-exception-2")
+    public void apiException2() {
+        try {
+            throw new ApiException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9999, "Esta es una excepción para los desarrolladores");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-exception-3")
+    public void apiException3() {
+        try {
+            throw new ApiException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9998);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-exception-4")
+    public void apiException4() {
+        try {
+            throw new ApiException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9996, "Esta es una excepción para los desarrolladores");
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -155,7 +236,7 @@ public class ControllerTest {
     }
 
     @GetMapping(path = "/business-exception")
-    public void businessException() {
+    public void businessException1() {
         try {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Esta es una excepción interna.");
         } catch (Exception e) {
