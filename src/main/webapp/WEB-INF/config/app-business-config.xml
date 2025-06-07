@@ -3807,6 +3807,9 @@
 		<property
 			name="settingsVFBusiness"
 			ref="settingsVFBusiness" />
+		<property
+			name="registrosVFBusiness"
+			ref="registrosVFBusiness" />
 	</bean>
 	<bean
 		id="configureClienteCCBusiness"
