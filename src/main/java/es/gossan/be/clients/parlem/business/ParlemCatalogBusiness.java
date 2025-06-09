@@ -86,7 +86,7 @@ public class ParlemCatalogBusiness implements IParlemCatalogBusiness {
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             apiUrl = param.getValor();
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "Falta parámetro " + FinalParamGSEnum.PARLEM_CATALOGO_API_URL.name());
         }
 
@@ -94,7 +94,7 @@ public class ParlemCatalogBusiness implements IParlemCatalogBusiness {
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             apiKey = param.getValor();
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "Falta parámetro " + FinalParamGSEnum.PARLEM_CATALOGO_API_KEY.name());
         }
 

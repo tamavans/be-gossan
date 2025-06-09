@@ -160,13 +160,13 @@ public class EmaginaMigracionGDBusiness implements IEmaginaMigracionGDBusiness {
                 Files.createDirectories(parent);
             }
         } catch (IOException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         try (FileOutputStream fos = new FileOutputStream(file);) {
             fos.write(dto.getBinFichero());
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
         logger.info(String.format("Migrado id:[%d] DNI:[%s] Tipo:[%s] File:[%s]", //

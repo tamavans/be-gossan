@@ -128,7 +128,7 @@ public class DWHBusiness implements Serializable {
 
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getCause());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getCause());
         }
 
     }
@@ -189,7 +189,7 @@ public class DWHBusiness implements Serializable {
 
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getCause());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getCause());
         }
 
     }

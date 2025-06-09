@@ -219,7 +219,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
 
             messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messageDevolucion), new QueueMQDTO(ConstantesMQ.Queues.DEVOLUCION)));
         } catch (JsonProcessingException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e.getMessage());
         }
     }
 
