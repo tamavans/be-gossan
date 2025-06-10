@@ -374,17 +374,6 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
         }
     }
 
-    @GetMapping(path = "/obtenerCodSec/{codAbonado}")
-    public Long obtenerCodSec(@PathVariable long codAbonado) {
-        try {
-            return getBusiness().obtenerCodSec(new AbonadosCCDTO(codAbonado));
-        } catch (Exception e) {
-            managerException(e);
-
-            throw new IllegalStateException();
-        }
-    }
-
     @PostMapping(path = "/avanced-search")
     public List<AbonadosCCDTO> findFineGranular(@RequestBody AbonadosCCDTO criteria) {
         return this.findFineGranular(criteria, false);
