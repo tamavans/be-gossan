@@ -63,12 +63,13 @@ import es.gossan.kernel.app.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.kernel.app.mk.business.IServicioProvisionMKBusiness;
 import es.gossan.kernel.app.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.ApiMailException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
+import es.gossan.kernel.core.exceptions.BusinessMailException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
 @Component("emaginaFinesDeSemanaBusiness")
@@ -294,7 +295,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             new Thread(process).start();
 
-        } catch (BusinessException | RuleException | MailGosException ex) {
+        } catch (BusinessException | RuleException | BusinessMailException ex) {
             logger.error(ex.getMessage(), ex);
             errores.add("Error al inciar el proceso: " + ex.getMessage());
         }
@@ -316,7 +317,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
             try {
                 mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
-            } catch (MailGosException mge) {
+            } catch (ApiMailException | BusinessMailException mge) {
                 logger.error(mge.getMessage(), mge);
             }
         }

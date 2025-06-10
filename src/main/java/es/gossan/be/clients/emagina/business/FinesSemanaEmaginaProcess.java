@@ -26,8 +26,9 @@ import es.gossan.common.dto.mail.FileDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
+import es.gossan.kernel.core.exceptions.ApiMailException;
+import es.gossan.kernel.core.exceptions.BusinessMailException;
 import es.gossan.kernel.system.communication.mail.business.IMailSender;
-import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 
 public class FinesSemanaEmaginaProcess implements Runnable {
 
@@ -133,7 +134,7 @@ public class FinesSemanaEmaginaProcess implements Runnable {
 
             try {
                 mailSender.sendMail(mdto);
-            } catch (MailGosException e) {
+            } catch (BusinessMailException | ApiMailException e) {
                 logger.error(e.getMessage(), e);
             }
         }

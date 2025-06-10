@@ -46,12 +46,13 @@ import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.ApiMailException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessMailException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import es.gossan.kernel.system.communication.sms.business.ISMSFacade;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import es.gossan.sage.GSException;
@@ -394,7 +395,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 mailBusiness.configFromGsParam();
                 mailBusiness.sendMail(mdto);
                 loggerMails(mdto);
-            } catch (MailGosException mge) {
+            } catch (ApiMailException | BusinessMailException mge) {
                 logger.error(mge.getMessage(), mge);
             }
 

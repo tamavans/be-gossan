@@ -27,10 +27,11 @@ import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.IBasicBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.ApiMailException;
 import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessMailException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
-import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
@@ -262,18 +263,34 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
             } else {
                 throw new UnprocessableEntity(message, ae.getCode(), ae.getClass().getSimpleName(), ae);
             }
-        } else if (th instanceof MailGosException me) {
+        } else if (th instanceof BusinessMailException bme) {
             String message;
 
             if (utilsMessages == null) {
-                message = me.getMessage();
+                message = bme.getMessage();
             } else {
-                message = me.getMessage(utilsMessages);
+                message = bme.getMessage(utilsMessages);
             }
 
             logger.error(message, th);
 
             throw new InternalErrorException();
+        } else if (th instanceof ApiMailException ame) {
+            String message;
+
+            if (utilsMessages == null) {
+                message = ame.getMessage();
+            } else {
+                message = ame.getMessage(utilsMessages);
+            }
+
+            logger.warn(message, ame);
+
+            if (ame.getCode() == null) {
+                throw new UnprocessableEntity(message, ame);
+            } else {
+                throw new UnprocessableEntity(message, ame.getCode(), ame.getClass().getSimpleName(), ame);
+            }
         } else {
             logger.error(th.getMessage(), th);
 

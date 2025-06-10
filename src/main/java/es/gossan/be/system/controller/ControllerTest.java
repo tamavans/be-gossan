@@ -15,13 +15,14 @@ import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.test.DataDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.exceptions.ApiException;
+import es.gossan.kernel.core.exceptions.ApiMailException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.exceptions.BusinessMailException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.error.management.IClassErrorEnum;
 import es.gossan.kernel.error.management.IClassIdEnum;
-import es.gossan.kernel.system.communication.mail.exception.MailGosException;
 
 @RestController
 @Scope("prototype")
@@ -246,10 +247,10 @@ public class ControllerTest {
         }
     }
 
-    @GetMapping(path = "/mail-exception-legacy")
-    public void mailGosExceptionLegacy() {
+    @GetMapping(path = "/business-mail-exception-legacy")
+    public void businesMailExceptionLegacy() {
         try {
-            throw new MailGosException("Excepción generada por el proceso de envío de correo (LEGACY).");
+            throw new BusinessMailException("Excepción generada por el proceso de envío de correo (LEGACY).");
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
@@ -257,10 +258,33 @@ public class ControllerTest {
         }
     }
 
-    @GetMapping(path = "/mail-exception")
-    public void mailGosException() {
+    @GetMapping(path = "/business-mail-exception")
+    public void businessMailException() {
         try {
-            throw new MailGosException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9999,
+            throw new BusinessMailException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9999,
+                    "Excepción generada por el proceso de envío de correo");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-mail-exception-legacy")
+    public void apiMailExceptionLegacy() {
+        try {
+            throw new ApiMailException("Excepción generada por el proceso de envío de correo (LEGACY).");
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @GetMapping(path = "/api-mail-exception")
+    public void apiMailException() {
+        try {
+            throw new ApiMailException(TestClassIdEnum.CLASS_0000, TestClassErrorEnum.ERROR_9999,
                     "Excepción generada por el proceso de envío de correo");
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
