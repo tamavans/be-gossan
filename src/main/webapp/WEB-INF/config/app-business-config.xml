@@ -3810,6 +3810,9 @@
 		<property
 			name="registrosVFBusiness"
 			ref="registrosVFBusiness" />
+		<property
+			name="modosTrabajoVFBusiness"
+			ref="modosTrabajoVFBusiness" />
 	</bean>
 	<bean
 		id="configureClienteCCBusiness"
