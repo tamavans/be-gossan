@@ -56,7 +56,13 @@ public class ControllerCCAbonadoObs extends BasicController<AbonadoObsCCDTO, Abo
         throw new ServiceUnavailableException();
     }
 
-    // create
+    // search
+
+    @ApiIgnore
+    @Override
+    public AbonadoObsCCDTO create(AbonadoObsCCDTO newParam) {
+        throw new ServiceUnavailableException();
+    }
 
     @ApiIgnore
     @Override
