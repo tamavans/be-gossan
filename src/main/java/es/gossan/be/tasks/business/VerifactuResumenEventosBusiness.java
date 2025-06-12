@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -24,6 +23,7 @@ import org.xml.sax.SAXException;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.EventoVFDTO;
 import es.gossan.common.dto.app.it.verifactu.EventoVFTipoEnum;
+import es.gossan.common.dto.app.it.verifactu.ExcepcionVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
@@ -58,7 +58,6 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.util.FSync;
 import jakarta.xml.bind.JAXBException;
 import xades4j.XAdES4jException;
@@ -72,7 +71,6 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 
-    private static final Integer PLAZO_DIAS_REENVIO_NOTIFICACION = -7;
     private static final String ID_VERSION = "1.0"; // Lista L15E de Verifactu, buscar y reemplazar cuando cambie
     private static final String TIPO_HUELLA = "SHA256"; // Lista L12E de Verifactu
 
@@ -81,7 +79,6 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
     private final IEventosVFBusiness eventosVFBusiness;
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IExcepcionesVFBusiness excepcionesVFBusiness;
-    private final IMailBusiness mailBusiness;
     private final ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness;
     private final ISettingsVFBusiness settingsVFBusiness;
 
@@ -92,7 +89,6 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
             IEventosVFBusiness eventosVFBusiness, //
             IRegistrosVFBusiness registrosVFBusiness, //
             IExcepcionesVFBusiness excepcionesVFBusiness, //
-            IMailBusiness mailBusiness, //
             ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness, //
             ISettingsVFBusiness settingsVFBusiness //
     ) {
@@ -102,7 +98,6 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
         this.eventosVFBusiness = eventosVFBusiness;
         this.registrosVFBusiness = registrosVFBusiness;
         this.excepcionesVFBusiness = excepcionesVFBusiness;
-        this.mailBusiness = mailBusiness;
         this.sistemaInformaticoBusiness = sistemaInformaticoBusiness;
         this.settingsVFBusiness = settingsVFBusiness;
     }
@@ -119,7 +114,8 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
                 logger.info("Inicio perfil {}.", connectionProfile.name());
 
                 doAction();
-                notificarExcepciones();
+
+                excepcionesVFBusiness.notificarExcepciones(List.of(ExcepcionVFTipoEnum.ERROR_RESUMEN_EVENTOS));
 
                 logger.info("Fin perfil {}.", connectionProfile.name());
 
@@ -415,7 +411,7 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
      *         <code>false</code> ejecución no bloqueada.
      */
     private boolean ejecucionBloqueada(EmpresaBIDTO empresa) throws BusinessException, RuleException, ApiException {
-        ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
+        ExcepcionVFCriteriaDTO excepcionFilter = new ExcepcionVFCriteriaDTO();
 
         excepcionFilter.setEmpresa(empresa);
         excepcionFilter.setResuelta(false);
@@ -460,55 +456,5 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
             logger.error(ex.getMessage(), ex);
             logger.error(e.getMessage(), e);
         }
-    }
-
-    private void notificarExcepciones() throws BusinessException {
-        try {
-            ExcepcionVFDTO filter = new ExcepcionVFDTO();
-            filter.setResuelta(false);
-            filter.setNotificarSoporte(true);
-            filter.setTipo(ExcepcionVFTipoEnum.ERROR_RESUMEN_EVENTOS);
-
-            List<ExcepcionVFDTO> lista = excepcionesVFBusiness.find(filter);
-
-            if (lista == null || lista.isEmpty()) {
-                logger.info("No hay excepciones para notificar.");
-                return;
-            }
-
-            lista = filtrarExcepcionesParaNotificar(lista);
-
-            logger.info("Se han encontrado {} excepciones para notificar.", lista.size());
-
-            mailBusiness.configFromSystem();
-            mailBusiness.sendMail(excepcionesVFBusiness.prepararEnvioEmail(lista));
-            logger.info("Correo enviado");
-
-            for (ExcepcionVFDTO e : lista) {
-                e.setUltimaNotificacion(new Date());
-                excepcionesVFBusiness.modify(e);
-            }
-            logger.info("Excepciones actualizadas.");
-
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-        }
-    }
-
-    private List<ExcepcionVFDTO> filtrarExcepcionesParaNotificar(List<ExcepcionVFDTO> listaOriginal) {
-
-        return listaOriginal.stream() //
-                .filter(e -> checkFechaUltimaNotificacion(e.getUltimaNotificacion())).toList();
-    }
-
-    private static boolean checkFechaUltimaNotificacion(Date ultimaNotificacion) {
-        if (ultimaNotificacion == null) {
-            return true;
-        }
-
-        Calendar fechaPlazoReenvioNotificacion = Calendar.getInstance();
-        fechaPlazoReenvioNotificacion.add(Calendar.DAY_OF_YEAR, PLAZO_DIAS_REENVIO_NOTIFICACION);
-
-        return ultimaNotificacion.before(fechaPlazoReenvioNotificacion.getTime());
     }
 }

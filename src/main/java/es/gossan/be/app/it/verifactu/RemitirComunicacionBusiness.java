@@ -19,6 +19,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFEstadoEnum;
+import es.gossan.common.dto.app.it.verifactu.ExcepcionVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
@@ -268,7 +269,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
         Objects.requireNonNull(empresa, EMPRESA);
         Objects.requireNonNull(empresa.getId(), "empresa.id");
 
-        ExcepcionVFDTO excepcionFilter = new ExcepcionVFDTO();
+        ExcepcionVFCriteriaDTO excepcionFilter = new ExcepcionVFCriteriaDTO();
 
         excepcionFilter.setEmpresa(empresa);
         excepcionFilter.setResuelta(false);

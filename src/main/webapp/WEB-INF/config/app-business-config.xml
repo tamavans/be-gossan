@@ -3813,6 +3813,9 @@
 		<property
 			name="modosTrabajoVFBusiness"
 			ref="modosTrabajoVFBusiness" />
+		<property
+			name="mailBusiness"
+			ref="mailBusiness" />
 	</bean>
 	<bean
 		id="configureClienteCCBusiness"
