@@ -22,6 +22,7 @@ import es.gossan.be.app.it.verifactu.IProcesarRespuestaBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarAltaRemitirComunicacioneBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarBusiness;
 import es.gossan.be.app.it.verifactu.IRemitirComunicacionBusiness.Response;
+import es.gossan.be.app.it.verifactu.IVerifactuModosTrabajoEventosVFBusiness;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
@@ -63,6 +64,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final IEmpresaBIBusiness empresaBIBusiness;
     private final IUtilsMessages utilsMessages;
     private final IRegistrarAltaRemitirComunicacioneBusiness verifactuRegisterRemitirComunicacioneBusiness;
+    private final IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 
@@ -75,8 +77,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             IComunicacionesVFBusiness comunicacionesVFBusiness, //
             IEmpresaBIBusiness empresaBIBusiness, ////
             IUtilsMessages utilsMessages, //
-            IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness //
-    ) {
+            IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness, //
+            IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness) {
         super();
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
@@ -86,6 +88,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.empresaBIBusiness = empresaBIBusiness;
         this.utilsMessages = utilsMessages;
         this.verifactuRegisterRemitirComunicacioneBusiness = registrarAltaRemitirComunicacioneBusiness;
+        this.verifactuModosTrabajoEventosVFBusiness = verifactuModosTrabajoEventosVFBusiness;
     }
 
     @Override
@@ -361,6 +364,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             if (ejecucionBloqueada(empresa))
                 return;
+
+            verifactuModosTrabajoEventosVFBusiness.crearEvento(empresa);
 
             List<RegistroVFDTO> listRegistroGenerados;
 
