@@ -31,6 +31,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.FacturaAbonadoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.FacturaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.FacturaConceptoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ImpuestoBIMapper;
+import es.gossan.kernel.app.bi.facturacion.mapper.NumFacturaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieFormatoBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.PeriodosBIMapper;
@@ -830,6 +831,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public NumSerieFormatoBIMapper createNumSerieFacturacionBIDAO() {
         return getMapper(NumSerieFormatoBIMapper.class);
+    }
+
+    @Bean(name = "numFacturaBIDAO")
+    @RequestScope
+    public NumFacturaBIMapper createNumFacturaBIDAO() {
+        return getMapper(NumFacturaBIMapper.class);
     }
 
     @Bean(name = "empresaBIDAO")

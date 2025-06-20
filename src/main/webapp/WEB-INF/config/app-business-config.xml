@@ -140,6 +140,18 @@
 		<property
 			name="dao"
 			ref="numSerieFormatoBIDAO" />
+		<property
+			name="numFacturaBIBusiness"
+			ref="numFacturaBIBusiness" />
+	</bean>
+	<bean
+		id="numFacturaBIBusiness"
+		class="es.gossan.kernel.app.bi.facturacion.business.NumFacturaBIBusiness"
+		scope="request"
+		init-method="init">
+		<property
+			name="dao"
+			ref="numFacturaBIDAO" />
 	</bean>
 	<bean
 		id="periodosBIBusiness"
@@ -2896,6 +2908,9 @@
 		<property
 			name="excepcionesVFBusiness"
 			ref="excepcionesVFBusiness" />
+		<property
+			name="numSerieFormatoBIBusiness"
+			ref="numSerieFormatoBIBusiness" />
 	</bean>
 	<bean
 		id="abonadosCCBusiness"
