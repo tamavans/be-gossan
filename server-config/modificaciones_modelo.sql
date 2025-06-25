@@ -677,6 +677,229 @@ Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FAC
 UPDATE GS_PARAM SET VALUE = 'es.gossan.kernel.system.communication.mail.utils.DummySSLSocketFactory' WHERE VALUE = 'es.gossan.core.mail.utils.DummySSLSocketFactory';
 
 --
+-- Actualizamos el nombre de los atributos de Facturae o los insertamos si no existen
+--
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000000                               AS COD_ATRIBUTO,
+                   'Facturae - Código oficina contable' AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000000,
+                'Facturae - Código oficina contable',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000001                             AS COD_ATRIBUTO,
+                   'Facturae - Código órgano gestor' AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000001,
+                'Facturae - Código órgano gestor',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000002                                 AS COD_ATRIBUTO,
+                   'Facturae - Código unidad tramitadora' AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000002,
+                'Facturae - Código unidad tramitadora',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000003                              AS COD_ATRIBUTO,
+                   'Facturae - Nombre oficina contable' AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000003,
+                'Facturae - Nombre oficina contable',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000004                            AS COD_ATRIBUTO,
+                   'Facturae - Nombre órgano gestor' AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000004,
+                'Facturae - Nombre órgano gestor',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000008
+                       AS COD_ATRIBUTO,
+                   'Facturae - Código del expediente de contratación'
+                       AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000008,
+                'Facturae - Código del expediente de contratación',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000009                           AS COD_ATRIBUTO,
+                   'Facturae - Referencia de pedido' AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000009,
+                'Facturae - Referencia de pedido',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+MERGE INTO CC_ATRIBUTOS tgt
+     USING (SELECT 9000010
+                       AS COD_ATRIBUTO,
+                   'Facturae - Referencia del contrato del receptor'
+                       AS TXT_ATRIBUTO
+              FROM DUAL) src
+        ON (tgt.COD_ATRIBUTO = src.COD_ATRIBUTO)
+WHEN MATCHED
+THEN
+    UPDATE SET tgt.TXT_ATRIBUTO = src.TXT_ATRIBUTO
+WHEN NOT MATCHED
+THEN
+    INSERT     (COD_ATRIBUTO,
+                TXT_ATRIBUTO,
+                IND_HISTORICO,
+                IND_TIPO,
+                IND_TIPO_CAMPO,
+                IND_VISIBLE,
+                IND_OBLIGATORIO,
+                IND_LECTURA)
+        VALUES (9000010,
+                'Facturae - Referencia del contrato del receptor',
+                0,
+                2,
+                0,
+                0,
+                0,
+                0);
+
+--
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 --
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
