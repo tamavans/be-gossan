@@ -55,6 +55,25 @@
 			</map>
 		</property>
 	</bean>
+	<bean
+		id="contextoPersonalizacionEntidades"
+		class="es.gossan.kernel.app.st.personalizacion.entidades.ContextoPersonalizacionEntidades"
+		lazy-init="true"
+		scope="request">
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
+		<property name="factoriesCliente">
+			<map>
+				<entry key="Granollers">
+					<ref bean="personalizarClienteGranollers" />
+				</entry>
+				<entry key="Estabanell">
+					<ref bean="personalizarClienteGranollers" />
+				</entry>
+			</map>
+		</property>
+	</bean>
 	<!-- estrategias cliente -->
 	<bean
 		lazy-init="true"
@@ -97,6 +116,15 @@
 		id="asignarValoresClienteGranollers"
 		class="es.gossan.kernel.app.st.personalizacion.asignar.valores.clientes.AsignarValoresClienteGranollers"
 		scope="request">
+	</bean>
+	<bean
+		lazy-init="true"
+		id="personalizarClienteGranollers"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.clientes.PersonalizarClienteGranollers"
+		scope="request">
+		<property
+			name="referenciasRemesaCOBusiness"
+			ref="referenciasRemesaCOBusiness" />
 	</bean>
 	<!-- estrategias abonados -->
 	<bean

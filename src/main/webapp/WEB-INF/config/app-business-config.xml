@@ -2558,9 +2558,6 @@
 			name="clientesBIBusiness"
 			ref="clientesBIBusiness" />
 		<property
-			name="tipoCalleCCBusiness"
-			ref="tipoCalleCCBusiness" />
-		<property
 			name="operacionesLogGEBusiness"
 			ref="operacionesLogGEBusiness" />
 		<property
@@ -2587,6 +2584,12 @@
 		<property
 			name="configureClienteCCBusiness"
 			ref="configureClienteCCBusiness" />
+		<property
+			name="personalizeClienteCCBusiness"
+			ref="personalizeClienteCCBusiness" />
+		<property
+			name="clienteCCDTOConverter"
+			ref="clienteCCDTOConverter" />
 	</bean>
 	<bean
 		id="referenciasRemesaCOBusiness"
@@ -3851,6 +3854,26 @@
 		<property
 			name="contextoAsignarValores"
 			ref="contextoAsignarValores" />
+	</bean>
+	<bean
+		id="personalizeClienteCCBusiness"
+		class="es.gossan.kernel.app.cc.clientes.business.PersonalizeClienteCCBusiness"
+		scope="request">
+		<property
+			name="clienteCCDAO"
+			ref="clienteCCDAO" />
+		<property
+			name="direccionClienteCCBusiness"
+			ref="direccionClienteCCBusiness" />
+		<property
+			name="clientesBIBusiness"
+			ref="clientesBIBusiness" />
+		<property
+			name="clienteCCDTOConverter"
+			ref="clienteCCDTOConverter" />
+		<property
+			name="contextoPersonalizacionEntidades"
+			ref="contextoPersonalizacionEntidades" />
 	</bean>
 	<bean
 		id="validarClienteCCBusiness"
