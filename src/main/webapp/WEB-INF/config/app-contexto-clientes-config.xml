@@ -71,6 +71,9 @@
 				<entry key="Estabanell">
 					<ref bean="personalizarClienteGranollers" />
 				</entry>
+				<entry key="OnlyCable">
+					<ref bean="personalizarClienteOnly" />
+				</entry>
 			</map>
 		</property>
 	</bean>
@@ -125,6 +128,21 @@
 		<property
 			name="referenciasRemesaCOBusiness"
 			ref="referenciasRemesaCOBusiness" />
+	</bean>
+	<bean
+		lazy-init="true"
+		id="personalizarClienteOnly"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.clientes.PersonalizarClienteOnly"
+		scope="request">
+		<property
+			name="clienteCCDAO"
+			ref="clienteCCDAO" />
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+		<property
+			name="alarmasRABusiness"
+			ref="alarmasRABusiness" />
 	</bean>
 	<!-- estrategias abonados -->
 	<bean

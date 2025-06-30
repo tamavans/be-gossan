@@ -2567,9 +2567,6 @@
 			name="referenciasRemesaCOBusiness"
 			ref="referenciasRemesaCOBusiness" />
 		<property
-			name="alarmasRABusiness"
-			ref="alarmasRABusiness" />
-		<property
 			name="carteraCOBusiness"
 			ref="carteraCOBusiness" />
 		<property
@@ -3868,6 +3865,9 @@
 		<property
 			name="utilsMessages"
 			ref="utilsMessages" />
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
 		<property
 			name="direccionClienteCCBusiness"
 			ref="direccionClienteCCBusiness" />

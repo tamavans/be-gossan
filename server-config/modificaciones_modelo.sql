@@ -1030,6 +1030,15 @@ THEN
                 0,
                 0,
                 0);
+
+UPDATE GS_PARAM
+	SET ID = REPLACE(ID, 'MENSAJE_BIENVENIDA', 'MENSAJE_BIENVENIDA')
+	WHERE ID IN (
+	    'MENSAJE_BIENVENIDA_SUBJECT',
+	    'MENSAJE_BIENVENIDA_BODY',
+	    'MENSAJE_BIENVENIDA_TEMPLATE'
+	);
+
 --
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 --
