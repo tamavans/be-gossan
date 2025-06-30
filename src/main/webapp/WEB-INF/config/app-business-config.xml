@@ -3866,6 +3866,9 @@
 			name="clienteCCDAO"
 			ref="clienteCCDAO" />
 		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
+		<property
 			name="direccionClienteCCBusiness"
 			ref="direccionClienteCCBusiness" />
 		<property
