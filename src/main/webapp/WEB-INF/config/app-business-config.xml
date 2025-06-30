@@ -3872,8 +3872,8 @@
 			name="clienteCCDTOConverter"
 			ref="clienteCCDTOConverter" />
 		<property
-			name="contextoPersonalizacionEntidades"
-			ref="contextoPersonalizacionEntidades" />
+			name="contextoAccionesNuevasEntidades"
+			ref="contextoAccionesNuevasEntidades" />
 	</bean>
 	<bean
 		id="validarClienteCCBusiness"

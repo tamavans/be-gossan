@@ -56,8 +56,8 @@
 		</property>
 	</bean>
 	<bean
-		id="contextoPersonalizacionEntidades"
-		class="es.gossan.kernel.app.st.personalizacion.entidades.ContextoPersonalizacionEntidades"
+		id="contextoAccionesNuevasEntidades"
+		class="es.gossan.kernel.app.st.personalizacion.acciones.ContextoAccionesNuevasEntidades"
 		lazy-init="true"
 		scope="request">
 		<property
