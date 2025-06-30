@@ -3854,6 +3854,9 @@
 		<property
 			name="contextoAsignarValores"
 			ref="contextoAsignarValores" />
+		<property
+			name="tipoCalleCCBusiness"
+			ref="tipoCalleCCBusiness" />
 	</bean>
 	<bean
 		id="personalizeClienteCCBusiness"
@@ -3874,6 +3877,14 @@
 		<property
 			name="contextoAccionesNuevasEntidades"
 			ref="contextoAccionesNuevasEntidades" />
+	</bean>
+	<bean
+		id="clienteCCDTOConverter"
+		class="es.gossan.kernel.app.cc.clientes.ClienteCCDTOConverter"
+		scope="request">
+		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
 	</bean>
 	<bean
 		id="validarClienteCCBusiness"
