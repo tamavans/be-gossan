@@ -835,10 +835,11 @@ ALTER TABLE BI_EMPRESA ADD (CENTIFICADO_PASS VARCHAR2(256 CHAR));
 --
 Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_ENTORNO_PRUEBAS', '1', 1, ',');
 Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_PINTAR_QR', '1', 1, ',');
-Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_NO_VERIFICABLES', 'https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu', 1, ',');
-Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_NO_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu', 1, ',');
-Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES', 'https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR', 1, ',');
-Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_NO_VERIFICABLES', 'https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu?', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_NO_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu?', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES', 'https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQR?', 1, ',');
+Insert into GS_PARAM (ID, VALUE, TIPO, TOKEN) Values ('VERIFACTU_URL_VALIDAR_FACTURAS_VERIFICABLES_TEST', 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?', 1, ',');
+
 --
 -- Se mueve al kernel y cambia de paquete la clase DummySSLSocketFactory
 --
