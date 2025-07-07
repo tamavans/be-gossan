@@ -1,5 +1,6 @@
 package es.gossan.be.app.it.verifactu;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -27,6 +28,7 @@ import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.SettingVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.helpers.validations.ValidationUtils;
@@ -36,12 +38,16 @@ import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.it.aeat.verifactu.service.ServiceResponseDTO;
 import es.gossan.it.aeat.verifactu.service.ServiceResquestDTO;
 import es.gossan.it.aeat.verifactu.suministroinformacion.CabeceraType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.CabeceraType.RemisionRequerimiento;
+import es.gossan.it.aeat.verifactu.suministroinformacion.CabeceraType.RemisionVoluntaria;
+import es.gossan.it.aeat.verifactu.suministroinformacion.FinRequerimientoType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.PersonaFisicaJuridicaESType;
 import es.gossan.it.aeat.verifactu.suministrolr.RegistroFacturaType;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.IModosTrabajoVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.config.IContextApp;
@@ -66,6 +72,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     private final ISettingsVFBusiness settingsVFBusiness;
     private final IContextApp contextApp;
     private final IExcepcionesVFBusiness excepcionesVFBusiness;
+    private final IModosTrabajoVFBusiness modosTrabajoVFBusiness;
 
     private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
 
@@ -79,13 +86,15 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
             IRegistrosVFBusiness registrosVFBusiness, //
             ISettingsVFBusiness settingsVFBusiness, //
             IContextApp contextApp, //
-            IExcepcionesVFBusiness excepcionesVFBusiness //
+            IExcepcionesVFBusiness excepcionesVFBusiness, //
+            IModosTrabajoVFBusiness modosTrabajoVFBusiness //
     ) {
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
         this.registrosVFBusiness = registrosVFBusiness;
         this.settingsVFBusiness = settingsVFBusiness;
         this.contextApp = contextApp;
         this.excepcionesVFBusiness = excepcionesVFBusiness;
+        this.modosTrabajoVFBusiness = modosTrabajoVFBusiness;
     }
 
     /**
@@ -96,6 +105,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     public Response doAction(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException, ServiceException {
         try {
             Objects.requireNonNull(comunicacion, COMUNICACION);
+            Objects.requireNonNull(comunicacion.getProceso(), "comunicacion.proceso");
             Objects.requireNonNull(comunicacion.getEmpresa(), "comunicacion.empresa");
             Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoRuta(), "comunicacion.empresa.certificadoRuta");
             Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoPass(), "comunicacion.empresa.certificadoPass");
@@ -184,20 +194,47 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
             serviceResquest.getListRegistroFactura().add(registroFacturaType);
         }
 
-        serviceResquest.setCabecera(generarCabecera(comunicacion.getEmpresa()));
+        serviceResquest.setCabecera(generarCabecera(comunicacion));
 
         return serviceResquest;
     }
 
-    private CabeceraType generarCabecera(EmpresaBIDTO empresa) {
-        Objects.requireNonNull(empresa, EMPRESA);
-        Objects.requireNonNull(empresa.getName(), "empresa.name");
+    private CabeceraType generarCabecera(ComunicacionVFDTO comunicacion) throws BusinessException, RuleException, ApiException {
+        Objects.requireNonNull(comunicacion, COMUNICACION);
+        Objects.requireNonNull(comunicacion.getProceso(), "comunicacion.proceso");
+        Objects.requireNonNull(comunicacion.getEmpresa(), "comunicacion.empresa");
+        Objects.requireNonNull(comunicacion.getEmpresa().getName(), "comunicacion.empresa.name");
+
+        if (comunicacion.getProceso() == VerifactuProcesoEnum.REQUERIMIENTO) {
+            ValidationUtils.requireNonBlank(comunicacion.getRefRequerimiento(), "comunicacion.refRequerimiento");
+            Objects.requireNonNull(comunicacion.getFinRequerimiento(), "comunicacion.finRequerimiento");
+        }
 
         CabeceraType cabecera = new CabeceraType();
 
         cabecera.setObligadoEmision(new PersonaFisicaJuridicaESType());
-        cabecera.getObligadoEmision().setNombreRazon(empresa.getName());
-        cabecera.getObligadoEmision().setNIF(getIdEmisorFacturaFromEmpresa(empresa));
+        cabecera.getObligadoEmision().setNombreRazon(comunicacion.getEmpresa().getName());
+        cabecera.getObligadoEmision().setNIF(getIdEmisorFacturaFromEmpresa(comunicacion.getEmpresa()));
+
+        switch (comunicacion.getProceso()) {
+            case REMISION:
+                Date fechaFinRemisionVoluntaria = modosTrabajoVFBusiness.nextFechaFinRemisionVoluntaria();
+
+                if (fechaFinRemisionVoluntaria != null) {
+                    cabecera.setRemisionVoluntaria(new RemisionVoluntaria());
+                    cabecera.getRemisionVoluntaria()
+                            .setFechaFinVeriFactu(new SimpleDateFormat(Constantes.DateFormat.EU_DATE).format(fechaFinRemisionVoluntaria));
+                }
+                break;
+            case REQUERIMIENTO:
+                cabecera.setRemisionRequerimiento(new RemisionRequerimiento());
+                cabecera.getRemisionRequerimiento().setRefRequerimiento(comunicacion.getRefRequerimiento());
+                cabecera.getRemisionRequerimiento()
+                        .setFinRequerimiento(comunicacion.getFinRequerimiento().equals(true) ? FinRequerimientoType.S : FinRequerimientoType.N);
+                break;
+            default:
+                throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, comunicacion.getProceso()));
+        }
 
         return cabecera;
     }

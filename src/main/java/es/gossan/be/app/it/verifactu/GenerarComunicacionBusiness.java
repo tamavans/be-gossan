@@ -45,12 +45,17 @@ public class GenerarComunicacionBusiness implements IGenerarComunicacionBusiness
      * @return Comunicación a comunicar a la AET.
      */
     @Override
-    public ComunicacionVFDTO doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistroForComunicar)
-            throws BusinessException, RuleException, ApiException {
+    public ComunicacionVFDTO doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistroForComunicar,
+            String refRequerimiento, Boolean finRequerimiento) throws BusinessException, RuleException, ApiException {
 
         Objects.requireNonNull(empresa, "empresa");
         Objects.requireNonNull(proceso, "proceso");
         ValidationUtils.requireNotEmpty(listRegistroForComunicar, "listRegistroForComunicar");
+
+        if (proceso == VerifactuProcesoEnum.REQUERIMIENTO) {
+            ValidationUtils.requireNonBlank(refRequerimiento, "refRequerimiento");
+            Objects.requireNonNull(finRequerimiento, "finRequerimiento");
+        }
 
         if (proceso == VerifactuProcesoEnum.REGISTRO)
             throw new IllegalArgumentException(String.format("proceso=%s", proceso.name()));
@@ -64,7 +69,7 @@ public class GenerarComunicacionBusiness implements IGenerarComunicacionBusiness
                 throw new IllegalArgumentException("Registro con empresa no válido");
         }
 
-        ComunicacionVFDTO comunicacion = generarComunicacion(empresa, proceso);
+        ComunicacionVFDTO comunicacion = generarComunicacion(empresa, proceso, refRequerimiento, finRequerimiento);
 
         for (RegistroVFDTO registroLoop : listRegistroForComunicar) {
             registroLoop.setComunicacion(comunicacion);
@@ -80,8 +85,8 @@ public class GenerarComunicacionBusiness implements IGenerarComunicacionBusiness
      * 
      * @return La comunicación generada.
      */
-    private ComunicacionVFDTO generarComunicacion(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
-            throws BusinessException, RuleException, ApiException {
+    private ComunicacionVFDTO generarComunicacion(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, String refRequerimiento,
+            Boolean finRequerimiento) throws BusinessException, RuleException, ApiException {
 
         Objects.requireNonNull(empresa, "empresa");
         Objects.requireNonNull(empresa, "empresa.id");
@@ -93,6 +98,8 @@ public class GenerarComunicacionBusiness implements IGenerarComunicacionBusiness
         comunicacion.setEmpresa(empresa);
         comunicacion.setProceso(proceso);
         comunicacion.setRespuestaProcesada(false);
+        comunicacion.setRefRequerimiento(refRequerimiento);
+        comunicacion.setFinRequerimiento(finRequerimiento);
 
         return comunicacionesVFBusiness.create(comunicacion);
     }

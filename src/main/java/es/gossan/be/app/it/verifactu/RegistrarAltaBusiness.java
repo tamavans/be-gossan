@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
@@ -54,6 +55,9 @@ import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import jakarta.xml.bind.JAXBException;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import xades4j.XAdES4jException;
 
 @Component
@@ -61,10 +65,21 @@ import xades4j.XAdES4jException;
 @Transactional(rollbackFor = { BusinessInternalException.class, TrazabilidadException.class }, propagation = Propagation.REQUIRED)
 public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
+    @Data
+    @SuperBuilder
+    @NoArgsConstructor
+    public static class RegistrarAltaDTO {
+        private List<RegistroVFDTO> registros;
+        private String refRequerimiento;
+        private Boolean finRequerimiento; // No hay mas registros para el requerimiento.
+    }
+
     private static final String KEY_VALUE = "%s=%s";
     private static final String FACTURA = "factura";
     private static final String PROCESO = "proceso";
     private static final String EMPRESA = "empresa";
+
+    private static final long REGISTROS_POR_COMUNICACION = 1000l;
 
     private final IFacturaBIBusiness facturaBIBusiness;
     private final INumSerieBIBusiness numSerieBIBusiness;
@@ -99,7 +114,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
      * @return Lista de registros generados.
      */
     @Override
-    public List<RegistroVFDTO> doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
+    public RegistrarAltaDTO doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso)
             throws BusinessException, RuleException, ApiException, TrazabilidadException {
         try {
             Objects.requireNonNull(empresa, EMPRESA);
@@ -113,6 +128,10 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
             List<NumSerieBIDTO> listNumSerie = numSerieBIBusiness.find(numSerieFilter);
 
+            String refRequerimiento = null;
+            Boolean finRequerimiento = null;
+            List<FacturaBIDTO> listFacturaPedienteRegistrar;
+
             if (listNumSerie != null && !listNumSerie.isEmpty()) {
 
                 Map<Long, NumSerieBIDTO> mapNumSerie = listNumSerie.stream().collect(Collectors.toMap(NumSerieBIDTO::getId, s -> {
@@ -123,28 +142,51 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                 FacturaBICriterialDTO facturaFilter = new FacturaBICriterialDTO();
 
                 facturaFilter.setNumSeries(listNumSerie);
-                facturaFilter.setLimit(1000l);
 
                 switch (proceso) {
                     case REGISTRO:
                         facturaFilter.setVerifactuRegistroEstado(FacturaVerifactuRegistroEstadoEnum.PENDIENTE_REGISTRAR);
+                        facturaFilter.setLimit(REGISTROS_POR_COMUNICACION);
+                        listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
                         break;
                     case REQUERIMIENTO:
+                        // Realizamos una primera búsqueda para obtener una referencia de requerimiento
                         facturaFilter.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
+                        facturaFilter.setLimit(1l);
+                        listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
+
+                        if (!listFacturaPedienteRegistrar.isEmpty()) {
+                            if (StringUtils.isBlank(listFacturaPedienteRegistrar.get(0).getVerifactuRefRequerimiento())) {
+                                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                        String.format("Una factura para %s tiene que tener asociado una referencia de requerimiento",
+                                                VerifactuProcesoEnum.REQUERIMIENTO));
+                            } else {
+                                // Almacenamos el requerimiento, éste se asociará a la comunicación.
+                                refRequerimiento = listFacturaPedienteRegistrar.get(0).getVerifactuRefRequerimiento();
+                            }
+
+                            // Hacemos una segunda búsqueda para obtener las facturas del requerimiento
+                            facturaFilter.setVerifactuRefRequerimiento(refRequerimiento);
+                            facturaFilter.setLimit(REGISTROS_POR_COMUNICACION + 1);
+                            listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
+
+                            // Si el listado devuelto tiene REGISTROS_POR_COMUNICACION o menos, esta será la última comunicación del requerimiento
+                            finRequerimiento = listFacturaPedienteRegistrar.size() <= REGISTROS_POR_COMUNICACION;
+                        }
                         break;
                     case REMISION:
                         facturaFilter.setVerifactuRemisionEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
+                        facturaFilter.setLimit(REGISTROS_POR_COMUNICACION);
+                        listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
                         break;
                     default:
                         throw new IllegalArgumentException(String.format(KEY_VALUE, VerifactuProcesoEnum.class, proceso));
                 }
 
-                List<FacturaBIDTO> listFacturaPedienteRegistrar = facturaBIBusiness.find(facturaFilter);
-
-                if (listFacturaPedienteRegistrar != null && !listFacturaPedienteRegistrar.isEmpty()) {
+                if (!listFacturaPedienteRegistrar.isEmpty()) {
                     Iterator<FacturaBIDTO> iteratorFacturaPendienteRegistrar = listFacturaPedienteRegistrar.iterator();
 
-                    while (iteratorFacturaPendienteRegistrar.hasNext()) {
+                    while (listRegistrosGenerados.size() <= REGISTROS_POR_COMUNICACION && iteratorFacturaPendienteRegistrar.hasNext()) {
                         FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
 
                         facturaLoop.setNumSerieBIDTO(mapNumSerie.get(facturaLoop.getNumSerieBIDTO().getId()));
@@ -163,7 +205,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                 }
             }
 
-            return listRegistrosGenerados;
+            return RegistrarAltaDTO.builder().registros(listRegistrosGenerados).refRequerimiento(refRequerimiento).finRequerimiento(finRequerimiento)
+                    .build();
         } catch (JAXBException | TransformerException | XAdES4jException | ParserConfigurationException | SAXException | IOException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }

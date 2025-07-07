@@ -23,13 +23,13 @@ import es.gossan.be.app.it.verifactu.IRegistrarAltaRemitirComunicacioneBusiness;
 import es.gossan.be.app.it.verifactu.IRegistrarBusiness;
 import es.gossan.be.app.it.verifactu.IRemitirComunicacionBusiness.Response;
 import es.gossan.be.app.it.verifactu.IVerifactuModosTrabajoEventosVFBusiness;
+import es.gossan.be.app.it.verifactu.RegistrarAltaBusiness.RegistrarAltaDTO;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
-import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.common.utils.conn.ConnectionProfileEnum;
@@ -367,11 +367,11 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
 
             verifactuModosTrabajoEventosVFBusiness.crearEvento(empresa);
 
-            List<RegistroVFDTO> listRegistroGenerados;
+            RegistrarAltaDTO registrarAltaDto;
 
             do {
-                listRegistroGenerados = registrarAltaBusiness.doAction(empresa, VerifactuProcesoEnum.REGISTRO);
-            } while (!listRegistroGenerados.isEmpty());
+                registrarAltaDto = registrarAltaBusiness.doAction(empresa, VerifactuProcesoEnum.REGISTRO);
+            } while (!registrarAltaDto.getRegistros().isEmpty());
 
             List<Response> listResponse;
 

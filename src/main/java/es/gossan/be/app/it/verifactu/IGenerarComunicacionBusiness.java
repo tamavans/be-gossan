@@ -12,7 +12,7 @@ import es.gossan.kernel.core.exceptions.RuleException;
 
 public interface IGenerarComunicacionBusiness {
 
-    ComunicacionVFDTO doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistroForComunicar)
-            throws BusinessException, RuleException, ApiException;
+    ComunicacionVFDTO doAction(EmpresaBIDTO empresa, VerifactuProcesoEnum proceso, List<RegistroVFDTO> listRegistroForComunicar,
+            String refComunicacion, Boolean finRequerimiento) throws BusinessException, RuleException, ApiException;
 
 }

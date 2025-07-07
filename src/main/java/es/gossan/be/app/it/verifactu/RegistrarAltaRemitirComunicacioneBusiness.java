@@ -11,9 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.app.it.verifactu.IRemitirComunicacionBusiness.Response;
+import es.gossan.be.app.it.verifactu.RegistrarAltaBusiness.RegistrarAltaDTO;
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
 import es.gossan.common.dto.app.it.verifactu.ComunicacionVFDTO;
-import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
@@ -57,12 +57,11 @@ public class RegistrarAltaRemitirComunicacioneBusiness implements IRegistrarAlta
 
         List<Response> listRespose = new ArrayList<>();
 
-        List<RegistroVFDTO> listRegistroForComunicar;
+        RegistrarAltaDTO registrarAltaDto = registrarAltaBusiness.doAction(empresa, proceso);
 
-        listRegistroForComunicar = registrarAltaBusiness.doAction(empresa, proceso);
-
-        if (!listRegistroForComunicar.isEmpty()) {
-            ComunicacionVFDTO comunicacionForRemitir = generarComunicacionBusiness.doAction(empresa, proceso, listRegistroForComunicar);
+        if (!registrarAltaDto.getRegistros().isEmpty()) {
+            ComunicacionVFDTO comunicacionForRemitir = generarComunicacionBusiness.doAction(empresa, proceso, registrarAltaDto.getRegistros(),
+                    registrarAltaDto.getRefRequerimiento(), registrarAltaDto.getFinRequerimiento());
 
             listRespose.add(remitirComunicacionBusiness.doAction(comunicacionForRemitir));
         }
