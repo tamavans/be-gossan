@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.config.ContextApp;
-import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
+import es.gossan.kernel.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.be.security.dto.GosUserControllerDTO;
 import es.gossan.common.utils.BEURI;

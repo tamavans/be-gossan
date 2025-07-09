@@ -20,12 +20,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.be.security.dto.GosUserControllerDTO;
 import es.gossan.common.dto.security.DomainDTO;
 import es.gossan.common.dto.security.GroupDTO;
 import es.gossan.common.dto.security.UserNodeData;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.security.business.GossanUserOracleDetailsManagerImpl;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import springfox.documentation.annotations.ApiIgnore;
 
