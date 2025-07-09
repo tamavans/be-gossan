@@ -6,9 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
+import es.gossan.common.dto.app.it.verifactu.EventoVFDTO;
 import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
+import es.gossan.common.dto.app.it.verifactu.ResultadoVerificacionVFDTO;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IVerificacionAnomaliasVFBusiness;
 import es.gossan.kernel.config.IContextApp;
@@ -21,7 +23,8 @@ import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 
 @Component
 @RequestScope
-public class ProcessVerifactuValidateRegistrosVF extends ManagedAsyncProcess<RegistroVFCriteriaDTO, RegistroVFDTO, FailedItemDTO<RegistroVFDTO>> {
+public class ProcessVerifactuValidateRegistrosVF
+        extends ManagedAsyncProcess<RegistroVFCriteriaDTO, RegistroVFDTO, FailedItemDTO<RegistroVFDTO>, EventoVFDTO> {
 
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IVerificacionAnomaliasVFBusiness verificarAnomaliasVF;
@@ -43,7 +46,15 @@ public class ProcessVerifactuValidateRegistrosVF extends ManagedAsyncProcess<Reg
     @Override
     protected void processItem(RegistroVFDTO registroVF) throws BusinessException, ApiException {
         try {
-            verificarAnomaliasVF.verificar(registroVF);
+            ResultadoVerificacionVFDTO resultadoVerificacionVF = verificarAnomaliasVF.verificar(registroVF);
+            if (resultadoVerificacionVF.getListEventoVerificacion() != null && !resultadoVerificacionVF.getListEventoVerificacion().isEmpty()) {
+                for (EventoVFDTO eventoVerificacion : resultadoVerificacionVF.getListEventoVerificacion()) {
+                    // eliminar el evento anterior y el siguiente, para evitar que de error de recursividad
+                    eventoVerificacion.setEventoAnterior(null);
+                    eventoVerificacion.setEventoSiguiente(null);
+                    addProcessedItem(eventoVerificacion);
+                }
+            }
         } catch (RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
@@ -70,7 +81,11 @@ public class ProcessVerifactuValidateRegistrosVF extends ManagedAsyncProcess<Reg
         try {
             List<RegistroVFDTO> list = registrosVFBusiness.find(filter);
             RegistroVFDTO[] array = list.toArray(new RegistroVFDTO[0]);
-            verificarAnomaliasVF.generarEventoInicial(array);
+            EventoVFDTO eventoVF = verificarAnomaliasVF.generarEventoInicial(array);
+            // eliminar el evento anterior y el siguiente, para evitar que de error de recursividad
+            eventoVF.setEventoAnterior(null);
+            eventoVF.setEventoSiguiente(null);
+            addProcessedItem(eventoVF);
             return list;
         } catch (RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);

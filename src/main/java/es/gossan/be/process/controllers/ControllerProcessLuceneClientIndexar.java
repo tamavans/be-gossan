@@ -15,7 +15,8 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.PROCESS_LUCENE_CLIENT_INDEX.BASE)
-public class ControllerProcessLuceneClientIndexar extends ControllerManagedAsyncProcess<BasicDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>> {
+public class ControllerProcessLuceneClientIndexar
+        extends ControllerManagedAsyncProcess<BasicDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>, ClienteCCDTO> {
 
     @Autowired
     ControllerProcessLuceneClientIndexar(//

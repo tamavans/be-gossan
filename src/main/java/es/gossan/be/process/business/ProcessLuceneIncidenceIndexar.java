@@ -23,7 +23,7 @@ import es.gossan.kernel.system.lucene.business.ILuceneIncidenceBusiness;
 
 @Component
 @RequestScope
-public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO, Date, FailedItemDTO<Date>> {
+public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO, Date, FailedItemDTO<Date>, Date> {
 
     private final IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
     private final ILuceneIncidenceBusiness luceneIncidenceBusiness;

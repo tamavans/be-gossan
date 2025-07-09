@@ -30,9 +30,11 @@ import es.gossan.kernel.core.exceptions.RuleException;
  *            Tipo de los elementos que serán procesados.
  * @param <F>
  *            Tipo de los elementos que han generado un fallo.
+ * @param <P>
+ *            Tipo de los elementos que se han procesado.
  */
 
-public abstract class ManagedAsyncProcess<D, I, F> {
+public abstract class ManagedAsyncProcess<D, I, F, P> {
 
     private static final Logger logger = LoggerFactory.getLogger(ManagedAsyncProcess.class);
 
@@ -40,6 +42,7 @@ public abstract class ManagedAsyncProcess<D, I, F> {
     private static final ConcurrentHashMap<String, AtomicBoolean> stopRequest = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, AtomicDouble> percentageProcessed = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, List<Object>> failedItems = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, List<Object>> processedItems = new ConcurrentHashMap<>();
 
     private static final int DEFAULT_DELAY = 1000;
 
@@ -72,6 +75,7 @@ public abstract class ManagedAsyncProcess<D, I, F> {
         stopRequest.computeIfAbsent(applicationId, k -> new AtomicBoolean(false));
         percentageProcessed.computeIfAbsent(applicationId, k -> new AtomicDouble(0));
         failedItems.computeIfAbsent(applicationId, k -> Collections.synchronizedList(new ArrayList<>()));
+        processedItems.computeIfAbsent(applicationId, k -> Collections.synchronizedList(new ArrayList<>()));
     }
 
     /**
@@ -88,7 +92,7 @@ public abstract class ManagedAsyncProcess<D, I, F> {
         try {
             resetProcessState();
 
-            long processedItems = 0;
+            long totalProcessedItems = 0;
 
             List<I> items = getItems(data);
 
@@ -104,9 +108,9 @@ public abstract class ManagedAsyncProcess<D, I, F> {
                     addFailedItem(getFailedItem(item, eItem));
                 }
 
-                processedItems++;
+                totalProcessedItems++;
 
-                setPercentageProcessed(((double) (processedItems * 100)) / items.size());
+                setPercentageProcessed(((double) (totalProcessedItems * 100)) / items.size());
 
                 UtilsEnum.instance.sleep(delay);
             }
@@ -265,12 +269,40 @@ public abstract class ManagedAsyncProcess<D, I, F> {
     }
 
     /**
+     * Agrega un ítem a la lista de ítems procesados.
+     *
+     * @param item
+     *            Ítem procesado.
+     */
+    protected void addProcessedItem(P item) {
+        processedItems.get(applicationId).add(item);
+    }
+
+    /**
+     * Obtiene la lista de ítems que no pudieron procesarse.
+     *
+     * @return Lista de ítems no procesados.
+     */
+    @SuppressWarnings("unchecked")
+    public List<P> getProcessedItems() {
+        return Collections.unmodifiableList((List<P>) processedItems.get(applicationId));
+    }
+
+    /**
+     * Limpia la lista de ítems no procesados.
+     */
+    private void clearProcessedItems() {
+        processedItems.get(applicationId).clear();
+    }
+
+    /**
      * Resetea el estado del proceso antes de comenzar.
      */
-    private void resetProcessState() {
+    protected void resetProcessState() {
         setStopRequest(false);
         setPercentageProcessed(0);
         clearFailedItems();
+        clearProcessedItems();
     }
 
     /**

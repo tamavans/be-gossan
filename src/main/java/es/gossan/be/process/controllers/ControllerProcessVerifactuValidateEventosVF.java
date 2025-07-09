@@ -16,7 +16,7 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 @Scope("prototype")
 @RequestMapping(BEURI.PROCESS_VERIFACTU_VALIDATE_EVENTOS.BASE)
 public class ControllerProcessVerifactuValidateEventosVF
-        extends ControllerManagedAsyncProcess<EventoVFCriteriaDTO, EventoVFDTO, FailedItemDTO<EventoVFDTO>> {
+        extends ControllerManagedAsyncProcess<EventoVFCriteriaDTO, EventoVFDTO, FailedItemDTO<EventoVFDTO>, EventoVFDTO> {
 
     @Autowired
     ControllerProcessVerifactuValidateEventosVF(//

@@ -18,7 +18,7 @@ import es.gossan.kernel.system.lucene.business.ILuceneClientBusiness;
 
 @Component
 @RequestScope
-public class ProcessLuceneClientIndexar extends ManagedAsyncProcess<BasicDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>> {
+public class ProcessLuceneClientIndexar extends ManagedAsyncProcess<BasicDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>, ClienteCCDTO> {
 
     private final ILuceneClientBusiness luceneClientBusiness;
 

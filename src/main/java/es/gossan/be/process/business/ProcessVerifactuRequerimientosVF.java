@@ -25,7 +25,8 @@ import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 
 @Component
 @RequestScope
-public class ProcessVerifactuRequerimientosVF extends ManagedAsyncProcess<RequerimientoVFCriteriaDTO, FacturaBIDTO, FailedItemDTO<FacturaBIDTO>> {
+public class ProcessVerifactuRequerimientosVF
+        extends ManagedAsyncProcess<RequerimientoVFCriteriaDTO, FacturaBIDTO, FailedItemDTO<FacturaBIDTO>, FacturaBIDTO> {
 
     private final IFacturaBIBusiness facturaBIBusiness;
     private final INumSerieBIBusiness numSerieBIBusiness;

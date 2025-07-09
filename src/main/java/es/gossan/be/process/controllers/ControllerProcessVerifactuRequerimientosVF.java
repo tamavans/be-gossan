@@ -16,7 +16,7 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 @Scope("prototype")
 @RequestMapping(BEURI.PROCESS_VERIFACTU_REQUERIMIENTOS.BASE)
 public class ControllerProcessVerifactuRequerimientosVF
-        extends ControllerManagedAsyncProcess<RequerimientoVFCriteriaDTO, FacturaBIDTO, FailedItemDTO<FacturaBIDTO>> {
+        extends ControllerManagedAsyncProcess<RequerimientoVFCriteriaDTO, FacturaBIDTO, FailedItemDTO<FacturaBIDTO>, FacturaBIDTO> {
 
     @Autowired
     ControllerProcessVerifactuRequerimientosVF(//

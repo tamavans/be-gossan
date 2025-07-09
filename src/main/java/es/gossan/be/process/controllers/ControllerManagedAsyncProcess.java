@@ -22,15 +22,15 @@ import io.swagger.annotations.ApiResponses;
 
 @RestController
 @Scope("prototype")
-public class ControllerManagedAsyncProcess<D, I, F> {
+public class ControllerManagedAsyncProcess<D, I, F, P> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerManagedAsyncProcess.class);
 
-    private final ManagedAsyncProcess<D, I, F> managedAsyncProcess;
+    private final ManagedAsyncProcess<D, I, F, P> managedAsyncProcess;
     private final IUtilsMessages utilsMessages;
 
     ControllerManagedAsyncProcess(//
-            ManagedAsyncProcess<D, I, F> managedAsyncProcess, //
+            ManagedAsyncProcess<D, I, F, P> managedAsyncProcess, //
             IUtilsMessages utilsMessages//
     ) {
         this.managedAsyncProcess = managedAsyncProcess;
@@ -156,6 +156,24 @@ public class ControllerManagedAsyncProcess<D, I, F> {
     public List<F> getFailedItems() {
         try {
             return managedAsyncProcess.getFailedItems();
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @ApiOperation(value = "Devuelve el listado de elementos procesados")
+    @ApiResponses(value = { //
+            @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
+            @ApiResponse(code = HttpStatus.SC_BAD_REQUEST, message = "La petición no es correcta"), //
+            @ApiResponse(code = HttpStatus.SC_FORBIDDEN, message = "Sin permiso"), //
+            @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
+            @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
+    @GetMapping(path = MANAGED_ASYNC_PROCESS.PROCESSED_ITEMS)
+    public List<P> getProcessedItems() {
+        try {
+            return managedAsyncProcess.getProcessedItems();
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
