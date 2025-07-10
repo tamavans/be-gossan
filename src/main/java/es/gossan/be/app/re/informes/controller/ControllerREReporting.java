@@ -23,8 +23,8 @@ import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.re.informes.business.IInformesREBusiness;
 import es.gossan.kernel.app.re.informes.business.IReportingBusiness;
 import es.gossan.kernel.app.re.informes.business.ReportingBusiness;
-import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
@@ -44,9 +44,6 @@ public class ControllerREReporting {
     public ReportingDTO obtenerParametros(@PathVariable String informe) {
         try {
             InformesREDTO infoDTO = informesREBusiness.findById(new InformesREDTO(informe, null));
-
-            if (infoDTO == null)
-                throw new ApiException(String.format("El informe %s no existe", informe));
 
             ReportingDTO dto = new ReportingDTO();
             dto.setName(informe);
@@ -75,6 +72,22 @@ public class ControllerREReporting {
 
     @PostMapping(path = "/generarInforme")
     public StreamDTO generarInforme(@RequestBody ReportingDTO dto) {
+        try {
+            return reportingBusiness.generarInforme(dto);
+        } catch (Exception e) {
+            BasicController.managerException(e, logger, utilsMessages);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    /**
+     * @deprecated 2025-07-10 - La APP de técnicos requiere la barra final, mientras se modifica la APP permitimos el acceso.
+     */
+    @Deprecated(since = "3.0")
+    @ApiIgnore
+    @PostMapping(path = "/generarInforme/")
+    public StreamDTO generarInformeDeprecated(@RequestBody ReportingDTO dto) {
         try {
             return reportingBusiness.generarInforme(dto);
         } catch (Exception e) {

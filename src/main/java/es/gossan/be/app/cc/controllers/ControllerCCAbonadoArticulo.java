@@ -61,6 +61,22 @@ public class ControllerCCAbonadoArticulo extends BasicController<AbonadoArticulo
 
     // search
 
+    /**
+     * @deprecated 2025-07-10 - La APP de técnicos requiere la barra final, mientras se modifica la APP permitimos el acceso.
+     */
+    @Deprecated(since = "3.0")
+    @ApiIgnore
+    @PostMapping(path = "/search/")
+    public List<AbonadoArticuloCCDTO> searchDeprecated(@RequestBody AbonadoArticuloCCDTO dto) {
+        try {
+            return getBusiness().find(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
     // create
 
     // update

@@ -971,6 +971,13 @@ public class SpringWebSecureConfig {
                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.CC.CONTROLLER_CC_ABONADOARTICULO + "/search"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_ABONADO.name())
 
+                        /*
+                         * 2025-07-10 - La APP de técnicos requiere la barra final, mientras se modifica la APP permitimos el acceso.
+                         */
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.CC.CONTROLLER_CC_ABONADOARTICULO + "/search/"))
+                        .hasAuthority(GosPermisosEnum.CONSULTA_ABONADO.name())
+
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.CC.CONTROLLER_CC_ABONADOARTICULO + "/obtenerArticulosInstalados"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_ABONADO.name())
@@ -2532,6 +2539,13 @@ public class SpringWebSecureConfig {
 
                         .requestMatchers(
                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.RE.CONTROLLER_RE_REPORTING + "/generarInforme"))
+                        .hasAuthority(GosPermisosEnum.GENERAR_INFORME.name())
+
+                        /*
+                         * 2025-07-10 - La APP de técnicos requiere la barra final, mientras se modifica la APP permitimos el acceso.
+                         */
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.RE.CONTROLLER_RE_REPORTING + "/generarInforme/"))
                         .hasAuthority(GosPermisosEnum.GENERAR_INFORME.name())
 
                         .requestMatchers(
