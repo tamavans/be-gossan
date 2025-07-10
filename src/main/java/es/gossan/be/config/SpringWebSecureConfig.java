@@ -2893,6 +2893,13 @@ public class SpringWebSecureConfig {
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/firmarIncidencia"))
                         .hasAuthority(GosPermisosEnum.ALTA_GESTOR_DOCUMENTAL.name())
 
+                        /*
+                         * 2025-07-10 - La APP de técnicos requiere la barra final, mientras se modifica la APP permitimos el acceso.
+                         */
+                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
+                                BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/firmarIncidencia/"))
+                        .hasAuthority(GosPermisosEnum.ALTA_GESTOR_DOCUMENTAL.name())
+
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
                                 BEURI.API + BEURI.SP.CONTROLLER_SP_INCIDENCIASPASOS + "/avanzarIncidencia"))
                         .hasAuthority(GosPermisosEnum.EDITAR_INCIDENCIAS.name())

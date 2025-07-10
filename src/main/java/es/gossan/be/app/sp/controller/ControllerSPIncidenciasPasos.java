@@ -56,7 +56,6 @@ import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
-import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
 import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
@@ -66,10 +65,10 @@ import es.gossan.kernel.app.sp.incidencias.mapper.IncidenciasPasosSPMapper;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
+import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
@@ -78,33 +77,46 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
     private static Logger logger = LoggerFactory.getLogger(ControllerSPIncidenciasPasos.class);
 
-    @Autowired
-    private ContextApp contextApp;
-    @Autowired
-    private IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
-    @Autowired
-    private IParamGSBusiness paramGSBusiness;
-    @Autowired
-    private INotificacionesSPBusiness notificacionesSPBusiness;
-    @Autowired
-    private IClienteCCBusiness clienteCCBusiness;
-    @Autowired
-    private IDireccionClienteCCBusiness direccionClienteCCBusiness;
-    @Autowired
-    private IAbonadosCCBusiness abonadosCCBusiness;
-    @Autowired
-    private ICarteraCOBusiness carteraCOBusiness;
-    @Autowired
-    private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    @Autowired
-    private IMailBusiness mailBusiness;
-    @Autowired
-    private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
+    private final ContextApp contextApp;
+    private final IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
+    private final IParamGSBusiness paramGSBusiness;
+    private final INotificacionesSPBusiness notificacionesSPBusiness;
+    private final IClienteCCBusiness clienteCCBusiness;
+    private final IDireccionClienteCCBusiness direccionClienteCCBusiness;
+    private final IAbonadosCCBusiness abonadosCCBusiness;
+    private final ICarteraCOBusiness carteraCOBusiness;
+    private final IIntroCarteraCOBusiness introCarteraCOBusiness;
+    private final IMailBusiness mailBusiness;
 
-    @Override
     @Autowired
-    public void setBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
+    public ControllerSPIncidenciasPasos( //
+            IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness, //
+            ContextApp contextApp, //
+            IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness, //
+            IParamGSBusiness paramGSBusiness, //
+            INotificacionesSPBusiness //
+            notificacionesSPBusiness, //
+            IClienteCCBusiness clienteCCBusiness, //
+            IDireccionClienteCCBusiness direccionClienteCCBusiness, //
+            IAbonadosCCBusiness abonadosCCBusiness, //
+            ICarteraCOBusiness carteraCOBusiness, //
+            IIntroCarteraCOBusiness introCarteraCOBusiness, //
+            IMailBusiness mailBusiness //
+    ) {
+        super();
+
         super.setBusiness(incidenciasPasosSPBusiness);
+
+        this.contextApp = contextApp;
+        this.asignacionesUsuariosSPBusiness = asignacionesUsuariosSPBusiness;
+        this.paramGSBusiness = paramGSBusiness;
+        this.notificacionesSPBusiness = notificacionesSPBusiness;
+        this.clienteCCBusiness = clienteCCBusiness;
+        this.direccionClienteCCBusiness = direccionClienteCCBusiness;
+        this.abonadosCCBusiness = abonadosCCBusiness;
+        this.carteraCOBusiness = carteraCOBusiness;
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
+        this.mailBusiness = mailBusiness;
     }
 
     @Override
@@ -437,24 +449,25 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
     }
 
     @PostMapping(path = "/firmarIncidencia")
-    public void firmarIncidencia(@RequestBody GestionDocumentalCCDTO dto) {
-        if (dto.getBinFichero() == null && dto.getCodIncidencia() == null)
-            throw new BadRequestException();
+    public void firmarIncidencia(@RequestBody GestionDocumentalCCDTO gestionDocumental) {
         try {
-            byte[] file = getBusiness().generarParteConFirma(dto.getCodIncidencia(), dto.getBinFichero());
-            if (file == null || file.length == 0)
-                throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL));
-            GestionDocumentalCCDTO item = new GestionDocumentalCCDTO();
-            item.setCodCliente(0l);
-            item.setCodIncidencia(dto.getCodIncidencia());
-            item.setBinFichero(file);
-            item.setFecFichero(new Date());
-            item.setName(StringUtils.isBlank(dto.getName())
-                    ? ("PTF" + (new SimpleDateFormat(Constantes.DateFormat.ISO_COMPACT_DATE).format(item.getFecFichero())) + ".PDF")
-                    : dto.getName());
-            item.setTipo(Constantes.ContentType.APPLICATION_PDF);
-            // #{tipo, javaType=String,jdbcType=VARCHAR},
-            gestionDocumentalCCBusiness.create(item);
+            getBusiness().firmarIncidencia(gestionDocumental);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    /**
+     * @deprecated 2025-07-10 - La APP de técnicos requiere la barra final, mientras se modifica la APP permitimos el acceso.
+     */
+    @Deprecated(since = "3.0")
+    @ApiIgnore
+    @PostMapping(path = "/firmarIncidencia/")
+    public void firmarIncidenciaDeprecate(@RequestBody GestionDocumentalCCDTO gestionDocumental) {
+        try {
+            getBusiness().firmarIncidencia(gestionDocumental);
         } catch (Exception e) {
             managerException(e);
 
