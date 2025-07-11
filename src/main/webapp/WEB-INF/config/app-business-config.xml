@@ -3829,9 +3829,6 @@
 			name="registrosVFBusiness"
 			ref="registrosVFBusiness" />
 		<property
-			name="modosTrabajoVFBusiness"
-			ref="modosTrabajoVFBusiness" />
-		<property
 			name="mailBusiness"
 			ref="mailBusiness" />
 	</bean>
