@@ -9,29 +9,37 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.security.JwtTokenUtil;
-import es.gossan.kernel.security.dto.GosUserDTO;
 import es.gossan.common.dto.security.AuthenticationRequest;
 import es.gossan.common.dto.security.AuthenticationResponse;
+import es.gossan.kernel.security.business.IGossanUserDetailsManager;
+import es.gossan.kernel.security.dto.GosUserDTO;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class AuthenticationRestController {
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    private final AuthenticationManager authenticationManager;
+    private final JwtTokenUtil jwtTokenUtil;
+    private final IGossanUserDetailsManager gossanUserDetailsManager;
 
     @Autowired
-    private JwtTokenUtil jwtTokenUtil;
+    public AuthenticationRestController( //
+            AuthenticationManager authenticationManager, //
+            JwtTokenUtil jwtTokenUtil, //
+            IGossanUserDetailsManager gossanUserDetailsManager //
+    ) {
+        super();
 
-    @Autowired
-    private UserDetailsService gossanUserDetailsManager;
+        this.authenticationManager = authenticationManager;
+        this.jwtTokenUtil = jwtTokenUtil;
+        this.gossanUserDetailsManager = gossanUserDetailsManager;
+    }
 
     @PostMapping(path = "/login")
     public ResponseEntity<?> createAuthenticationToken(@RequestBody AuthenticationRequest authenticationRequest) throws AuthenticationException {

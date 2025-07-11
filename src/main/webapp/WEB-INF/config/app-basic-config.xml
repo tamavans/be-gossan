@@ -6,7 +6,7 @@
                            http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 
 	<bean id="gossanUserDetailsManager"
-	      class="es.gossan.kernel.security.business.GossanUserOracleDetailsManagerImpl">
+	      class="es.gossan.kernel.security.business.GossanUserDetailsManager">
 	
 		<property name="dataSource"
 		          ref="securityDataSource" />
