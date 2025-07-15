@@ -7,10 +7,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.common.dto.app.it.verifactu.EventoVFDTO;
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ResultadoVerificacionVFDTO;
+import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IVerificacionAnomaliasVFBusiness;
 import es.gossan.kernel.config.IContextApp;
@@ -24,7 +25,7 @@ import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 @Component
 @RequestScope
 public class ProcessVerifactuValidateRegistrosVF
-        extends ManagedAsyncProcess<RegistroVFCriteriaDTO, RegistroVFDTO, FailedItemDTO<RegistroVFDTO>, EventoVFDTO> {
+        extends ManagedAsyncProcess<RegistroVFCriteriaDTO, BasicDTO, RegistroVFDTO, EventoVFDTO, FailedItemDTO<RegistroVFDTO>> {
 
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IVerificacionAnomaliasVFBusiness verificarAnomaliasVF;
@@ -44,7 +45,7 @@ public class ProcessVerifactuValidateRegistrosVF
     }
 
     @Override
-    protected void processItem(RegistroVFDTO registroVF) throws BusinessException, ApiException {
+    protected void processItem(RegistroVFDTO registroVF, BasicDTO values) throws BusinessException, ApiException {
         try {
             ResultadoVerificacionVFDTO resultadoVerificacionVF = verificarAnomaliasVF.verificar(registroVF);
             if (resultadoVerificacionVF.getListEventoVerificacion() != null && !resultadoVerificacionVF.getListEventoVerificacion().isEmpty()) {

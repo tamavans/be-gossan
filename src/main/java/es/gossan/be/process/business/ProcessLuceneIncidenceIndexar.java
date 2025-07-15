@@ -9,9 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -23,7 +23,7 @@ import es.gossan.kernel.system.lucene.business.ILuceneIncidenceBusiness;
 
 @Component
 @RequestScope
-public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO, Date, FailedItemDTO<Date>, Date> {
+public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO, BasicDTO, Date, Date, FailedItemDTO<Date>> {
 
     private final IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
     private final ILuceneIncidenceBusiness luceneIncidenceBusiness;
@@ -68,7 +68,7 @@ public class ProcessLuceneIncidenceIndexar extends ManagedAsyncProcess<BasicDTO,
     }
 
     @Override
-    protected void processItem(Date item) throws BusinessException, ApiException {
+    protected void processItem(Date item, BasicDTO values) throws BusinessException, ApiException {
         try {
             IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
 

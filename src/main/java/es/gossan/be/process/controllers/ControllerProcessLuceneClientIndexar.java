@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.process.business.ProcessLuceneClientIndexar;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
@@ -16,7 +16,7 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 @Scope("prototype")
 @RequestMapping(BEURI.PROCESS_LUCENE_CLIENT_INDEX.BASE)
 public class ControllerProcessLuceneClientIndexar
-        extends ControllerManagedAsyncProcess<BasicDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>, ClienteCCDTO> {
+        extends ControllerManagedAsyncProcess<BasicDTO, BasicDTO, ClienteCCDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>> {
 
     @Autowired
     ControllerProcessLuceneClientIndexar(//

@@ -8,8 +8,9 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.common.dto.app.it.verifactu.EventoVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.EventoVFDTO;
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.app.it.verifactu.ResultadoVerificacionVFDTO;
+import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
 import es.gossan.kernel.app.it.verifactu.business.IEventosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IVerificacionAnomaliasVFBusiness;
 import es.gossan.kernel.config.IContextApp;
@@ -23,7 +24,7 @@ import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 @Component
 @RequestScope
 public class ProcessVerifactuValidateEventosVF
-        extends ManagedAsyncProcess<EventoVFCriteriaDTO, EventoVFDTO, FailedItemDTO<EventoVFDTO>, EventoVFDTO> {
+        extends ManagedAsyncProcess<EventoVFCriteriaDTO, BasicDTO, EventoVFDTO, EventoVFDTO, FailedItemDTO<EventoVFDTO>> {
 
     private final IEventosVFBusiness eventosVFBusiness;
     private final IVerificacionAnomaliasVFBusiness verificarAnomaliasVF;
@@ -43,7 +44,7 @@ public class ProcessVerifactuValidateEventosVF
     }
 
     @Override
-    protected void processItem(EventoVFDTO eventoVF) throws BusinessException, ApiException {
+    protected void processItem(EventoVFDTO eventoVF, BasicDTO values) throws BusinessException, ApiException {
         try {
             ResultadoVerificacionVFDTO resultadoVerificacionVF = verificarAnomaliasVF.verificar(eventoVF);
             if (resultadoVerificacionVF.getListEventoVerificacion() != null && !resultadoVerificacionVF.getListEventoVerificacion().isEmpty()) {

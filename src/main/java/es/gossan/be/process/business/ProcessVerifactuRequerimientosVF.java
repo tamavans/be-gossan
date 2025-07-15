@@ -11,8 +11,9 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.app.it.verifactu.RequerimientoVFCriteriaDTO;
+import es.gossan.common.dto.app.it.verifactu.RequerimientoVFValuesDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
 import es.gossan.kernel.config.IContextApp;
@@ -26,7 +27,7 @@ import es.gossan.kernel.lang.FinalKeyPropertiesEnum;
 @Component
 @RequestScope
 public class ProcessVerifactuRequerimientosVF
-        extends ManagedAsyncProcess<RequerimientoVFCriteriaDTO, FacturaBIDTO, FailedItemDTO<FacturaBIDTO>, FacturaBIDTO> {
+        extends ManagedAsyncProcess<RequerimientoVFCriteriaDTO, RequerimientoVFValuesDTO, FacturaBIDTO, FacturaBIDTO, FailedItemDTO<FacturaBIDTO>> {
 
     private final IFacturaBIBusiness facturaBIBusiness;
     private final INumSerieBIBusiness numSerieBIBusiness;
@@ -46,9 +47,19 @@ public class ProcessVerifactuRequerimientosVF
     }
 
     @Override
-    protected void processItem(FacturaBIDTO facturaBIDTO) throws BusinessException, ApiException {
+    protected void processItem(FacturaBIDTO facturaBIDTO, RequerimientoVFValuesDTO values) throws BusinessException, ApiException, RuleException {
+
+        if (values == null) {
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "dto"));
+        }
+
+        if (values.getVerifactuRefRequerimiento() == null)
+            throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO,
+                    FinalKeyPropertiesEnum.ES_GOSSAN_GOSBILLING_INTEGRATION_VERIFACTU_PROCESOS_REQUERIMIENTOS_FIELD_REF_REQUERIMIENTO));
+
         try {
             facturaBIDTO.setVerifactuRequerimientoEstado(FacturaVerifactuComunicacionEstadoEnum.PENDIENTE_REGISTRAR);
+            facturaBIDTO.setVerifactuRefRequerimiento(values.getVerifactuRefRequerimiento());
             facturaBIBusiness.actualizarVerifactuRequerimientoEstado(facturaBIDTO);
         } catch (RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
@@ -111,6 +122,7 @@ public class ProcessVerifactuRequerimientosVF
 
     @Override
     protected FailedItemDTO<FacturaBIDTO> getFailedItem(FacturaBIDTO facturaBIDTO, Exception excepcion) {
+        // Mover a process
         FailedItemDTO<FacturaBIDTO> failedItemDTO = new FailedItemDTO<>();
         failedItemDTO.setObject(facturaBIDTO);
 

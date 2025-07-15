@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.core.BasicController;
 import es.gossan.be.process.business.ManagedAsyncProcess;
 import es.gossan.common.process.business.ManagedAsyncProcessStatusEnum;
+import es.gossan.common.process.dto.ManagedAsyncProcessDTO;
 import es.gossan.common.utils.BEURI.MANAGED_ASYNC_PROCESS;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
@@ -22,16 +23,16 @@ import io.swagger.annotations.ApiResponses;
 
 @RestController
 @Scope("prototype")
-public class ControllerManagedAsyncProcess<D, I, F, P> {
+public class ControllerManagedAsyncProcess<C, V, I, P, F> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerManagedAsyncProcess.class);
 
-    private final ManagedAsyncProcess<D, I, F, P> managedAsyncProcess;
+    private final ManagedAsyncProcess<C, V, I, P, F> managedAsyncProcess;
     private final IUtilsMessages utilsMessages;
 
     ControllerManagedAsyncProcess(//
-            ManagedAsyncProcess<D, I, F, P> managedAsyncProcess, //
-            IUtilsMessages utilsMessages//
+            ManagedAsyncProcess<C, V, I, P, F> managedAsyncProcess, //
+            IUtilsMessages utilsMessages //
     ) {
         this.managedAsyncProcess = managedAsyncProcess;
         this.utilsMessages = utilsMessages;
@@ -45,7 +46,7 @@ public class ControllerManagedAsyncProcess<D, I, F, P> {
             @ApiResponse(code = HttpStatus.SC_UNPROCESSABLE_ENTITY, message = "La estructura de la petición es correcta, pero semánticamente no, el servicio ofrecerá el detalle del error el cuerpo de la respuesta."), //
             @ApiResponse(code = HttpStatus.SC_INTERNAL_SERVER_ERROR, message = "Error interno") })
     @PostMapping(path = MANAGED_ASYNC_PROCESS.START)
-    public void start(@RequestBody D data) {
+    public void start(@RequestBody ManagedAsyncProcessDTO<C, V> data) {
         try {
             managedAsyncProcess.start(data);
         } catch (Exception e) {

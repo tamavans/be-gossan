@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
 import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -18,7 +18,7 @@ import es.gossan.kernel.system.lucene.business.ILuceneClientBusiness;
 
 @Component
 @RequestScope
-public class ProcessLuceneClientIndexar extends ManagedAsyncProcess<BasicDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>, ClienteCCDTO> {
+public class ProcessLuceneClientIndexar extends ManagedAsyncProcess<BasicDTO, BasicDTO, ClienteCCDTO, ClienteCCDTO, FailedItemDTO<ClienteCCDTO>> {
 
     private final ILuceneClientBusiness luceneClientBusiness;
 
@@ -43,7 +43,7 @@ public class ProcessLuceneClientIndexar extends ManagedAsyncProcess<BasicDTO, Cl
     }
 
     @Override
-    protected void processItem(ClienteCCDTO item) throws BusinessException, ApiException {
+    protected void processItem(ClienteCCDTO item, BasicDTO values) throws BusinessException, ApiException {
         luceneClientBusiness.createDocument(item, false);
     }
 

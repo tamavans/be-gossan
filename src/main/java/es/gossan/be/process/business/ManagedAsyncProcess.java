@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.util.concurrent.AtomicDouble;
 
 import es.gossan.common.process.business.ManagedAsyncProcessStatusEnum;
+import es.gossan.common.process.dto.ManagedAsyncProcessDTO;
 import es.gossan.common.utils.UtilsEnum;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessErrorCode;
@@ -24,17 +25,19 @@ import es.gossan.kernel.core.exceptions.RuleException;
  * Clase abstracta para la ejecución de procesos asíncronos gestionados.<br>
  * Permite gestionar múltiples procesos concurrentes.
  * 
- * @param <D>
+ * @param <C>
  *            Parámetros para obtener los datos a procesar.
+ * @param <V>
+ *            Valores que utilizaremos al procesar los datos.
  * @param <I>
  *            Tipo de los elementos que serán procesados.
- * @param <F>
- *            Tipo de los elementos que han generado un fallo.
  * @param <P>
  *            Tipo de los elementos que se han procesado.
+ * @param <F>
+ *            Tipo de los elementos que han generado un fallo.
  */
 
-public abstract class ManagedAsyncProcess<D, I, F, P> {
+public abstract class ManagedAsyncProcess<C, V, I, P, F> {
 
     private static final Logger logger = LoggerFactory.getLogger(ManagedAsyncProcess.class);
 
@@ -84,7 +87,7 @@ public abstract class ManagedAsyncProcess<D, I, F, P> {
      * @param data
      *            Parámetros para obtener los datos a procesar.
      */
-    public void start(D data) throws ApiException, BusinessException, RuleException {
+    public void start(ManagedAsyncProcessDTO<C, V> data) throws ApiException, BusinessException, RuleException {
         if (!canStart()) {
             throw new ApiException("El proceso ya está en ejecución");
         }
@@ -94,7 +97,7 @@ public abstract class ManagedAsyncProcess<D, I, F, P> {
 
             long totalProcessedItems = 0;
 
-            List<I> items = getItems(data);
+            List<I> items = getItems(data.getCriteria());
 
             for (I item : items) {
                 if (isStopRequested()) {
@@ -103,7 +106,7 @@ public abstract class ManagedAsyncProcess<D, I, F, P> {
 
                 try {
                     logger.info("ApplicationId[{}] procesando registro: {}", applicationId, item);
-                    processItem(item);
+                    processItem(item, data.getValues());
                 } catch (Exception eItem) {
                     addFailedItem(getFailedItem(item, eItem));
                 }
@@ -136,15 +139,16 @@ public abstract class ManagedAsyncProcess<D, I, F, P> {
      *            Parámetros para obtener los datos a procesar.
      * @return Lista con los datos a procesar.
      */
-    protected abstract List<I> getItems(D data) throws BusinessException, ApiException, RuleException;
+    protected abstract List<I> getItems(C criteria) throws BusinessException, ApiException, RuleException;
 
     /**
      * Método abstracto que debe ser implementado para definir cómo se procesa cada elemento.
      *
      * @param item
      *            Elemento a procesar.
+     * @throws RuleException
      */
-    protected abstract void processItem(I item) throws BusinessException, ApiException;
+    protected abstract void processItem(I item, V values) throws BusinessException, ApiException, RuleException;
 
     /**
      * Obtiene la información el error producido al procesar un elemento.

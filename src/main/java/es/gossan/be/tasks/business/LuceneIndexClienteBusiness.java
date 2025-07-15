@@ -10,8 +10,8 @@ import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.process.business.ProcessLuceneClientIndexar;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
-import es.gossan.common.dto.app.it.verifactu.FailedItemDTO;
-import es.gossan.common.dto.core.BasicDTO;
+import es.gossan.common.process.dto.FailedItemDTO;
+import es.gossan.common.process.dto.ManagedAsyncProcessDTO;
 import es.gossan.kernel.config.IContextApp;
 
 @Component("luceneIndexClienteBusiness")
@@ -46,7 +46,7 @@ public class LuceneIndexClienteBusiness implements ITasksBusiness {
 
                 logger.info("Estado inicial del proceso: {}", processLuceneClientIndexar.status());
 
-                processLuceneClientIndexar.start(new BasicDTO());
+                processLuceneClientIndexar.start(new ManagedAsyncProcessDTO<>());
 
                 logger.info("Estado final del proceso: {}", processLuceneClientIndexar.status());
 
