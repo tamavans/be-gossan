@@ -81,10 +81,10 @@ public class ControllerREInformes extends BasicController<InformesREDTO, Informe
 
     @PostMapping(path = "/search-id")
     public InformesREDTO obtenerPorID(@RequestBody InformesREDTO dto) {
+        if (dto == null || StringUtils.isBlank(dto.getFichero()))
+            throw new BadRequestException();
+
         try {
-            if (dto == null || StringUtils.isBlank(dto.getFichero())) {
-                throw new BadRequestException();
-            }
             return getBusiness().findById(dto);
         } catch (Exception e) {
             managerException(e);

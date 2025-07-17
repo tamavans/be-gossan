@@ -22,7 +22,7 @@ import com.github.fge.jsonpatch.JsonPatchException;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.InternalErrorException;
+import es.gossan.be.core.exceptions.http.InternalServerErrorException;
 import es.gossan.common.dto.core.BasicDTO;
 import es.gossan.kernel.core.BaseMapperInterface;
 import es.gossan.kernel.core.IBasicBusiness;
@@ -218,7 +218,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
     }
 
     public static void managerException(Throwable th, Logger logger, @Nullable IUtilsMessages utilsMessages)
-            throws UnprocessableEntity, InternalErrorException {
+            throws UnprocessableEntity, InternalServerErrorException {
         if (th instanceof BusinessException be) {
             String message;
 
@@ -230,7 +230,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
 
             logger.error(message, th);
 
-            throw new InternalErrorException();
+            throw new InternalServerErrorException();
         } else if (th instanceof RuleException re) {
             String message;
 
@@ -274,7 +274,7 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
 
             logger.error(message, th);
 
-            throw new InternalErrorException();
+            throw new InternalServerErrorException();
         } else if (th instanceof ApiMailException ame) {
             String message;
 
@@ -294,11 +294,11 @@ public abstract class BasicController<DTO extends BasicDTO, DAO extends BaseMapp
         } else {
             logger.error(th.getMessage(), th);
 
-            throw new InternalErrorException();
+            throw new InternalServerErrorException();
         }
     }
 
-    protected void managerException(Throwable th) throws UnprocessableEntity, InternalErrorException {
+    protected void managerException(Throwable th) throws UnprocessableEntity, InternalServerErrorException {
         managerException(th, getLogger(), utilsMessages);
     }
 }

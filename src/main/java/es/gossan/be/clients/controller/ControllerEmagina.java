@@ -26,7 +26,7 @@ import es.gossan.be.clients.emagina.business.IEmaginaProcessBusiness;
 import es.gossan.be.clients.emagina.dto.ConfirmacionContratoDTO;
 import es.gossan.be.clients.emagina.dto.RecepcionConfirmacionContrato;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.ConflictRequestException;
+import es.gossan.be.core.exceptions.http.ConflictException;
 import es.gossan.be.it.sage.ISageBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -151,7 +151,7 @@ public class ControllerEmagina {
                         return redSysBusiness.genPayWithSign(f);
                     } else {
                         // no se puede generar el apgo de una factura pagada.
-                        throw new ConflictRequestException();
+                        throw new ConflictException();
                     }
                 } else {
                     throw new RuleException(utilsMessages.getMessage(FinalKeyPropertiesEnum.MESSAGE_REDSYS_PAGO_NO_AUTORIZADO));

@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
 import es.gossan.common.dto.app.cc.abonados.PenalizacionAbonadoCCDTO;
@@ -117,11 +116,8 @@ public class ControllerCCPenalizacionAbonado
             // TO-DO: A esto habría que darle una vuelta, meterlo en en business, por ejemplo, y evitar el return null
             AbonadosCCDTO abonado = new AbonadosCCDTO(codAbonado);
             abonado.setCliente(new ClienteCCDTO(codCliente));
-            try {
-                abonado.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
-            } catch (Exception ex) {
-                throw new BadRequestException();
-            }
+            abonado.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
+
             PenalizacionAbonadoCCDTO penalizacion = new PenalizacionAbonadoCCDTO(abonado.getId());
             List<PenalizacionAbonadoCCDTO> list = getBusiness().find(penalizacion);
             if (list != null && !list.isEmpty()) {
@@ -160,7 +156,8 @@ public class ControllerCCPenalizacionAbonado
     @PostMapping(path = "/calcular-importe-penalizacion-sin-impuestos/{fecha}")
     Double calcularImportePenalizacionSinImpuestos(@RequestBody PenalizacionAbonadoCCDTO dto, @PathVariable String fecha) {
         try {
-            return getBusiness().calcularImportePenalizacionSinImpuestos(dto, new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
+            return getBusiness().calcularImportePenalizacionSinImpuestos(dto,
+                    new SimpleDateFormat(Constantes.DateFormat.EU_DATE_COMPACT).parse(fecha));
         } catch (Exception e) {
             managerException(e);
 

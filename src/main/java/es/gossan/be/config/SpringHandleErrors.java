@@ -1,7 +1,6 @@
 package es.gossan.be.config;
 
 import org.apache.hc.core5.http.ContentType;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,15 +11,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import es.gossan.be.core.exceptions.UnprocessableEntity;
 import es.gossan.be.core.exceptions.http.BadRequestException;
+import es.gossan.be.core.exceptions.http.ConflictException;
+import es.gossan.be.core.exceptions.http.InternalServerErrorException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
-import es.gossan.kernel.core.exceptions.http.NotFoundRequestException;
-import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @ControllerAdvice
 public class SpringHandleErrors extends ResponseEntityExceptionHandler {
-
-    @Autowired
-    protected IUtilsMessages utilsMessages;
 
     private class UnprocessableEntityReturn {
         private String message;
@@ -83,11 +79,36 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
         }
     }
 
-    @ExceptionHandler(value = { BadRequestException.class, NotFoundRequestException.class, ServiceUnavailableException.class })
-    protected ResponseEntity<Object> handleInternalError(RuntimeException ex, WebRequest request) {
+    @ExceptionHandler(value = { BadRequestException.class })
+    protected ResponseEntity<Object> handleBadRequestException(RuntimeException ex, WebRequest request) {
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
 
         return handleExceptionInternal(ex, ex.getMessage(), httpHeaders, HttpStatus.BAD_REQUEST, request);
     }
+
+    @ExceptionHandler(value = { ServiceUnavailableException.class })
+    protected ResponseEntity<Object> handleServiceUnavailableException(RuntimeException ex, WebRequest request) {
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
+
+        return handleExceptionInternal(ex, ex.getMessage(), httpHeaders, HttpStatus.SERVICE_UNAVAILABLE, request);
+    }
+
+    @ExceptionHandler(value = { InternalServerErrorException.class })
+    protected ResponseEntity<Object> handleInternalServerErrorException(RuntimeException ex, WebRequest request) {
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
+
+        return handleExceptionInternal(ex, ex.getMessage(), httpHeaders, HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    @ExceptionHandler(value = { ConflictException.class })
+    protected ResponseEntity<Object> handleConflictException(RuntimeException ex, WebRequest request) {
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
+
+        return handleExceptionInternal(ex, ex.getMessage(), httpHeaders, HttpStatus.CONFLICT, request);
+    }
+
 }

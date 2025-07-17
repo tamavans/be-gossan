@@ -1,6 +1,5 @@
 package es.gossan.be.app.ge.controller;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.ge.direccion.CallCallesCCDTO;
 import es.gossan.common.utils.BEURI;
@@ -81,8 +79,6 @@ public class ControllerGECallCalles extends BasicController<CallCallesCCDTO, Cal
     @DeleteMapping(path = "/")
     public void delete(@RequestBody CallCallesCCDTO street) {
         try {
-            if (StringUtils.isBlank(street.getName()))
-                throw new BadRequestException();
             getBusiness().delete(street);
         } catch (Exception e) {
             managerException(e);
