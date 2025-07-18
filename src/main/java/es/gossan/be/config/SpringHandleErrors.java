@@ -10,7 +10,6 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import es.gossan.be.core.exceptions.UnprocessableEntity;
-import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.ConflictException;
 import es.gossan.be.core.exceptions.http.InternalServerErrorException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
@@ -77,14 +76,6 @@ public class SpringHandleErrors extends ResponseEntityExceptionHandler {
             return handleExceptionInternal(unprocessableEntity, unprocessableEntity.getMessage(), new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY,
                     request);
         }
-    }
-
-    @ExceptionHandler(value = { BadRequestException.class })
-    protected ResponseEntity<Object> handleBadRequestException(RuntimeException ex, WebRequest request) {
-        HttpHeaders httpHeaders = new HttpHeaders();
-        httpHeaders.add(HttpHeaders.CONTENT_TYPE, ContentType.TEXT_PLAIN.toString());
-
-        return handleExceptionInternal(ex, ex.getMessage(), httpHeaders, HttpStatus.BAD_REQUEST, request);
     }
 
     @ExceptionHandler(value = { ServiceUnavailableException.class })

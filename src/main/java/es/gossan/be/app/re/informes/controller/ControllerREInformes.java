@@ -2,7 +2,6 @@ package es.gossan.be.app.re.informes.controller;
 
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.common.dto.app.re.informes.InformesREDTO;
 import es.gossan.common.utils.BEURI;
@@ -81,9 +79,6 @@ public class ControllerREInformes extends BasicController<InformesREDTO, Informe
 
     @PostMapping(path = "/search-id")
     public InformesREDTO obtenerPorID(@RequestBody InformesREDTO dto) {
-        if (dto == null || StringUtils.isBlank(dto.getFichero()))
-            throw new BadRequestException();
-
         try {
             return getBusiness().findById(dto);
         } catch (Exception e) {
