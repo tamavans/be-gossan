@@ -2,20 +2,9 @@ package es.gossan.be.app.sp.controller;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.GregorianCalendar;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,34 +19,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.config.ContextApp;
 import es.gossan.be.core.BasicController;
-import es.gossan.be.core.exceptions.http.BadRequestException;
 import es.gossan.common.dto.app.cc.clientes.DireccionClienteCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
-import es.gossan.common.dto.app.co.cobros.CarteraCODTO;
-import es.gossan.common.dto.app.co.cobros.IntroCarteraCODTO;
 import es.gossan.common.dto.app.ge.direccion.DireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionCCDTO;
 import es.gossan.common.dto.app.ge.direccion.TipoDireccionEnum;
-import es.gossan.common.dto.app.gs.param.FinalParamGSEnum;
-import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.AsignacionesUsuariosSPDTO;
-import es.gossan.common.dto.app.sp.incidencias.EstadosSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasPasosSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.IncidenciasSPDTO;
 import es.gossan.common.dto.app.sp.incidencias.NotificacionesSPDTO;
-import es.gossan.common.dto.app.sp.incidencias.TiposSPDTO;
-import es.gossan.common.dto.app.sp.incidencias.TrabajosSPDTO;
-import es.gossan.common.dto.mail.FileDTO;
-import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.cc.abonados.business.IAbonadosCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IDireccionClienteCCBusiness;
-import es.gossan.kernel.app.co.cobros.business.ICarteraCOBusiness;
-import es.gossan.kernel.app.co.cobros.business.IIntroCarteraCOBusiness;
 import es.gossan.kernel.app.sp.data.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
@@ -66,8 +41,6 @@ import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.security.dto.GosUserDTO;
-import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
-import es.gossan.kernel.system.param.business.IParamGSBusiness;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
@@ -79,29 +52,20 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
     private final ContextApp contextApp;
     private final IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
-    private final IParamGSBusiness paramGSBusiness;
     private final INotificacionesSPBusiness notificacionesSPBusiness;
     private final IClienteCCBusiness clienteCCBusiness;
     private final IDireccionClienteCCBusiness direccionClienteCCBusiness;
     private final IAbonadosCCBusiness abonadosCCBusiness;
-    private final ICarteraCOBusiness carteraCOBusiness;
-    private final IIntroCarteraCOBusiness introCarteraCOBusiness;
-    private final IMailBusiness mailBusiness;
 
     @Autowired
     public ControllerSPIncidenciasPasos( //
             IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness, //
             ContextApp contextApp, //
             IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness, //
-            IParamGSBusiness paramGSBusiness, //
-            INotificacionesSPBusiness //
-            notificacionesSPBusiness, //
+            INotificacionesSPBusiness notificacionesSPBusiness, //
             IClienteCCBusiness clienteCCBusiness, //
             IDireccionClienteCCBusiness direccionClienteCCBusiness, //
-            IAbonadosCCBusiness abonadosCCBusiness, //
-            ICarteraCOBusiness carteraCOBusiness, //
-            IIntroCarteraCOBusiness introCarteraCOBusiness, //
-            IMailBusiness mailBusiness //
+            IAbonadosCCBusiness abonadosCCBusiness //
     ) {
         super();
 
@@ -109,14 +73,10 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
         this.contextApp = contextApp;
         this.asignacionesUsuariosSPBusiness = asignacionesUsuariosSPBusiness;
-        this.paramGSBusiness = paramGSBusiness;
         this.notificacionesSPBusiness = notificacionesSPBusiness;
         this.clienteCCBusiness = clienteCCBusiness;
         this.direccionClienteCCBusiness = direccionClienteCCBusiness;
         this.abonadosCCBusiness = abonadosCCBusiness;
-        this.carteraCOBusiness = carteraCOBusiness;
-        this.introCarteraCOBusiness = introCarteraCOBusiness;
-        this.mailBusiness = mailBusiness;
     }
 
     @Override
@@ -346,101 +306,8 @@ public class ControllerSPIncidenciasPasos extends BasicController<IncidenciasPas
 
     @PostMapping(path = "/envioInformeNotificacion")
     public void envioInformeNotificacion(@RequestBody IncidenciasPasosSPDTO dto) {
-        if (dto.getIncidencia() == null || dto.getIncidencia().getCliente() == null
-                || StringUtils.isBlank(dto.getIncidencia().getCliente().getTxtEmail()))
-            throw new BadRequestException();
-
         try {
-            ParamGSDTO param = null;
-            DecimalFormat fdc = new DecimalFormat(Constantes.DecimalFormat.DECIMAL_TWO_PLACES);
-
-            SimpleDateFormat ffecha = new SimpleDateFormat(Constantes.DateFormat.EU_DATE);
-            SimpleDateFormat fmesanio = new SimpleDateFormat(Constantes.DateFormat.MONTH_YEAR);
-            GregorianCalendar gc = new GregorianCalendar();
-            gc.setTime(new Date());
-            gc.add(Calendar.DAY_OF_YEAR, 15);
-            MailDTO mdto = new MailDTO();
-
-            NotificacionesSPDTO notif = new NotificacionesSPDTO();
-            notif.setTipo(new TiposSPDTO(dto.getTipo().getId()));
-            notif.setTrabajo(new TrabajosSPDTO(dto.getTrabajo().getId()));
-            notif.setEstado(new EstadosSPDTO(dto.getEstado().getId()));
-            notif = notificacionesSPBusiness.obtenerNotificacion(notif);
-            Locale locale = clienteCCBusiness.findLocale(dto.getIncidencia().getCliente());
-
-            String localeStr = locale == null ? "" : "_" + locale.toString();
-
-            Map<String, String> map = new HashMap<>();
-
-            if (notif != null && !StringUtils.isBlank(notif.getAsunto())) {
-                mdto.setSubject(notif.getAsunto());
-            } else {
-                param = paramGSBusiness.obtenerParametro(
-                        FinalParamGSEnum.IMPAGO_NOTIF_MAIL_SUBJECT_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + localeStr);
-                if (param != null && !StringUtils.isBlank(param.getValor()))
-                    mdto.setSubject(param.getValor());
-                else
-                    mdto.setSubject("Impago");
-
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()));
-            mdto.setTemplate(new FileDTO(StringUtils.replace(param.getValor(), ".vm", localeStr + ".vm")));
-
-            mdto.setMails(new ArrayList<>());
-            mdto.getMails().add(dto.getIncidencia().getCliente().getTxtEmail());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_ECERTIFICADO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                mdto.setBccmails(Arrays.asList(StringUtils.trim(param.getValor())));
-            }
-
-            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_SUBJECT, mdto.getSubject());
-            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_MES_ANIO, fmesanio.format(dto.getIncidencia().getFactura().getFecEmision())); // fec
-            // emision
-            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
-
-            CarteraCODTO co = new CarteraCODTO();
-            co.setCodCliente(dto.getIncidencia().getCliente().getId());
-            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_DEUDA_ACUMULADA, fdc.format(carteraCOBusiness.obtenerImporteClienteCartera(co)));
-
-            IntroCarteraCODTO intro = new IntroCarteraCODTO();
-            intro.setCodIncidencia(dto.getIncidencia().getId());
-            List<Double> valorDeuda = introCarteraCOBusiness.obtenerImporteIncidencia(intro);
-            if (valorDeuda != null && !valorDeuda.isEmpty()) {
-                map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_DEUDA_DEVUELTA, fdc.format(valorDeuda.get(0)));
-            }
-
-            map.put(Constantes.Mail.Templates.CartaImpago.BODY_KEY_NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getName());
-
-            FileDTO attach = null;
-            attach = new FileDTO();
-
-            param = paramGSBusiness.obtenerParametro(
-                    FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey() + String.valueOf(dto.getTrabajo().getId()) + localeStr);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                attach.setName(param.getValor());
-            } else {
-                attach.setName("Notificacion.pdf");
-            }
-
-            byte[] data = getBusiness().generarInforme(notif.getInforme().getFichero(), dto.getIncidencia().getId());
-            if (data != null) {
-                attach.setData(data);
-            }
-
-            if (attach != null) {
-                mdto.setAttachements(Collections.singletonList(attach));
-            }
-
-            mdto.setParamsTemplate(map);
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
-            if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.instance.validarMail(param.getValor())) {
-                mdto.setFrom(param.getValor());
-            }
-
-            mailBusiness.configFromCliente(dto.getIncidencia().getCliente().getId());
-            mailBusiness.sendMail(mdto);
+            getBusiness().envioInformeNotificacion(dto);
         } catch (Exception e) {
             managerException(e);
 
