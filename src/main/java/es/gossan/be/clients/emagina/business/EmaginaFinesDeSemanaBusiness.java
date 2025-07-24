@@ -342,7 +342,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
         ClientesBIDTO biCli = null;
         List<ClientesBIDTO> list = clientesBIBusiness
-                .findBasic(new ClientesBIDTO(cargo.getCodCliente()).setCodPeriodoObject(cargo.getPeriodo().getId()));
+                .findBasic(ClientesBIDTO.builder().id(cargo.getCodCliente()).codPeriodo(cargo.getPeriodo().getId()).build());
         if (list != null && !list.isEmpty()) {
             biCli = list.get(0);
         }
