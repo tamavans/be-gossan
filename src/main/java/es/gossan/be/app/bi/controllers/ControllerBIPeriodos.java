@@ -88,7 +88,7 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     @GetMapping(path = "/obtenerPeriodosPendienteCliente/{cliente}")
     public List<PeriodosBIDTO> obtenerPeriodosPendienteCliente(@PathVariable Long cliente) {
         try {
-            return getBusiness().obtenerPeriodosPendienteCliente(new PeriodosBIDTO().setCodClienteObject(cliente));
+            return getBusiness().obtenerPeriodosPendienteCliente(PeriodosBIDTO.builder().codCliente(cliente).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -99,7 +99,7 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     @GetMapping(path = "/obtenerPeriodoActualCiclo/{codCiclo}")
     public List<PeriodosBIDTO> obtenerPeriodoActualCiclo(@PathVariable Long codCiclo) {
         try {
-            return getBusiness().obtenerPeriodoActualCiclo(new PeriodosBIDTO().setCodCicloObject(codCiclo));
+            return getBusiness().obtenerPeriodoActualCiclo(PeriodosBIDTO.builder().codCiclo(codCiclo).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -110,7 +110,7 @@ public class ControllerBIPeriodos extends BasicController<PeriodosBIDTO, Periodo
     @GetMapping(value = "/obtenerSiguientePeriodoAFacturarCliente/{codCliente}")
     public PeriodosBIDTO obtenerSiguientePeriodoAFacturarCliente(@PathVariable Long codCliente) {
         try {
-            return getBusiness().obtenerSiguientePeriodoAFacturarCliente(new PeriodosBIDTO().setCodClienteObject(codCliente));
+            return getBusiness().obtenerSiguientePeriodoAFacturarCliente(PeriodosBIDTO.builder().codCliente(codCliente).build());
         } catch (Exception e) {
             managerException(e);
 

@@ -123,7 +123,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
             // recuperamos periodo ??? o de forma individual?
             List<PeriodosBIDTO> listPeriodos = periodosBIBusiness
-                    .obtenerPeriodoActualCiclo(new PeriodosBIDTO().setCodCicloObject(Constantes.CICLO.MENSUAL));
+                    .obtenerPeriodoActualCiclo(PeriodosBIDTO.builder().codCiclo(Constantes.CICLO.MENSUAL).build());
             if (listPeriodos == null || listPeriodos.isEmpty()) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se encuentra periodo!");
             }
@@ -495,7 +495,7 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
 
                                     // recuperamos periodo ??? o de forma individual?
                                     List<PeriodosBIDTO> listPeriodos = periodosBIBusiness
-                                            .obtenerPeriodoActualCiclo(new PeriodosBIDTO().setCodCicloObject(Constantes.CICLO.MENSUAL));
+                                            .obtenerPeriodoActualCiclo(PeriodosBIDTO.builder().codCiclo(Constantes.CICLO.MENSUAL).build());
                                     if (listPeriodos == null || listPeriodos.isEmpty()) {
                                         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se encuentra periodo!");
                                     }
