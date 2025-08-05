@@ -168,9 +168,9 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                             accionesProgramadasPRBusiness.modify(accionOn);
                             listaOn.remove(accionOn);
                         } else {
-                            listaServicios = abonadoServicioCCBusiness
-                                    .findBasic(new AbonadoServicioCCDTO(new AbonadosCCDTO(dispositivoContratacionDiaria.getCodAbonado()))
-                                            .addService(new ServiciosMKDTO(codServicioNoNat, "")));
+                            listaServicios = abonadoServicioCCBusiness.findBasic(
+                                    AbonadoServicioCCDTO.builder().abonado(new AbonadosCCDTO(dispositivoContratacionDiaria.getCodAbonado()))
+                                            .servicio(new ServiciosMKDTO(codServicioNoNat, "")).build());
                             if (listaServicios == null || listaServicios.isEmpty())
                                 felixTemplate = felixTemplateNat;
                             else
