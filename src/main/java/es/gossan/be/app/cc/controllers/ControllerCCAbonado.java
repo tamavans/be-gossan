@@ -77,7 +77,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     @GetMapping(path = "/{id}/{codSec}")
     public AbonadosCCDTO obtenerPorID(@PathVariable Long id, @PathVariable Long codSec) {
         try {
-            return getBusiness().findById(new AbonadosCCDTO(id).addCodSec(codSec));
+            return getBusiness().findById(AbonadosCCDTO.builder().id(id).codSec(codSec).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -426,8 +426,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     @GetMapping(path = "/obtenerAbonadosCombo/{codCliente}/{txtTerminal}")
     public List<AbonadosCCDTO> obtenerAbonadosCombo(@PathVariable long codCliente, @PathVariable String txtTerminal) {
         try {
-            return getBusiness()
-                    .obtenerAbonadosCombo(new AbonadosCCDTO().setClienteObject(new ClienteCCDTO(codCliente)).setTxtTerminalObject(txtTerminal));
+            return getBusiness().obtenerAbonadosCombo(AbonadosCCDTO.builder().cliente(new ClienteCCDTO(codCliente)).txtTerminal(txtTerminal).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -438,7 +437,7 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     @GetMapping(path = "/obtenerAbonadosPlantarifario/{codCliente}")
     public List<AbonadosCCDTO> obtenerAbonadosPlantarifario(@PathVariable long codCliente) throws BusinessException {
         try {
-            return getBusiness().obtenerAbonadosPlantarifario(new AbonadosCCDTO().setClienteObject(new ClienteCCDTO(codCliente)));
+            return getBusiness().obtenerAbonadosPlantarifario(AbonadosCCDTO.builder().cliente(new ClienteCCDTO(codCliente)).build());
         } catch (Exception e) {
             managerException(e);
 

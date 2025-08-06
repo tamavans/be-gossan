@@ -139,7 +139,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
             userTvPlus = tvplusBusiness.createUser(userTvPlus);
 
             AbonadoAtributoCCDTO atributo = new AbonadoAtributoCCDTO(
-                    new AbonadosCCDTO(abonado.getId()).setClienteObject(new ClienteCCDTO(cliente.getId())));
+                    AbonadosCCDTO.builder().id(abonado.getId()).cliente(new ClienteCCDTO(cliente.getId())).build());
             atributo.setAtributo(new AtributosDTO(Constantes.Atributos.TV_PLUS_ID));
             atributo.setValue(userTvPlus.getId());
             abonadoAtributoCCBusiness.create(atributo);

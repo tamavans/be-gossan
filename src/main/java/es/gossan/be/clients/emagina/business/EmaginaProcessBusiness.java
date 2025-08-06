@@ -239,7 +239,7 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
 
             dto = tvplusBusiness.createUser(dto);
             AbonadoAtributoCCDTO atributo = new AbonadoAtributoCCDTO(
-                    new AbonadosCCDTO(abonado.getId()).setClienteObject(new ClienteCCDTO(basic.getId())));
+                    AbonadosCCDTO.builder().id(abonado.getId()).cliente(new ClienteCCDTO(basic.getId())).build());
             atributo.setAtributo(new AtributosDTO(Constantes.Atributos.TV_PLUS_ID));
             atributo.setValue(dto.getId());
             abonadoAtributoCCBusiness.create(atributo);
