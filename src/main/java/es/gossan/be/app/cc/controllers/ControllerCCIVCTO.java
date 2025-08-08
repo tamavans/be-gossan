@@ -54,7 +54,7 @@ public class ControllerCCIVCTO extends BasicController<IVCTOCCDTO, IVCTOCCMapper
     @GetMapping(path = "/findAvailable/{referencia}")
     public List<IVCTOCCDTO> findAvailable(@PathVariable String referencia) {
         try {
-            return getBusiness().findAvailable(new IVCTOCCDTO().setTxtReferenciaObj(referencia));
+            return getBusiness().findAvailable(IVCTOCCDTO.builder().txtReferencia(referencia).build());
         } catch (Exception e) {
             managerException(e);
 
