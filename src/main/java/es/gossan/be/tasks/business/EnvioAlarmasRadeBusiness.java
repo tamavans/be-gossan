@@ -135,8 +135,7 @@ public class EnvioAlarmasRadeBusiness implements ITasksBusiness {
                         String telefono = StringUtils.substringAfter(alarma.getTxtDirmail(), Constantes.Alarmas.PREFIJO_SMSTO);
 
                         if (UtilsEnum.instance.esTelefono(telefono)) {
-                            smsFacade.enviarSMS(
-                                    new SMSDTO().setCertificadoObject(false).setDestinatarioObject(telefono).setMensajeObject(alarma.getTxtTexto()));
+                            smsFacade.enviarSMS(SMSDTO.builder().certificado(false).destinatario(telefono).mensaje(alarma.getTxtTexto()).build());
                             alarmaProcesada = true;
                         }
 
