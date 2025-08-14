@@ -14,15 +14,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
 import es.gossan.be.app.cc.clientes.business.IMigraGestionDocumental;
-import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalCCDTO;
 import es.gossan.common.dto.app.cc.clientes.GestionDocumentalMailDTO;
 import es.gossan.common.dto.app.cc.clientes.MigraGestionDocumentalCCDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.kernel.app.cc.clientes.business.IGestionDocumentalCCBusiness;
+import es.gossan.kernel.app.cc.clientes.mapper.GestionDocumentalCCMapper;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
@@ -69,7 +69,7 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
     @PostMapping(path = "/cambioCliente/{id}/{codCliente}")
     public void cambioCliente(@PathVariable Long id, @PathVariable Long codCliente) {
         try {
-            getBusiness().cambioCliente(new GestionDocumentalCCDTO(id).setCodClienteObject(codCliente));
+            getBusiness().cambioCliente(GestionDocumentalCCDTO.builder().id(id).codCliente(codCliente).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -104,7 +104,7 @@ public class ControllerCCGestionDocumental extends BasicController<GestionDocume
     @GetMapping(path = "/file/{id}/{name:.+}")
     public StreamDTO getFile(@PathVariable Long id, @PathVariable String name) {
         try {
-            return getBusiness().getFile(new GestionDocumentalCCDTO(id).setNameDoc(name));
+            return getBusiness().getFile(GestionDocumentalCCDTO.builder().id(id).name(name).build());
         } catch (Exception e) {
             managerException(e);
 

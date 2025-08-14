@@ -133,9 +133,9 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
                 atributo.setFecSistema(new Date());
                 clienteAtributoCCBusiness.persistir(atributo);
 
-                List<GestionDocumentalCCDTO> list = gestionDocumentalCCBusiness.find(
-                        new GestionDocumentalCCDTO().setCodClienteObject(cliente.getCodCliente()).setNameDoc(String.valueOf(dto.getIdDocumento()))
-                                .setTipoObject("VENTA_CONFIRMADA").setIndEstadoObject(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValue()));
+                List<GestionDocumentalCCDTO> list = gestionDocumentalCCBusiness
+                        .find(GestionDocumentalCCDTO.builder().codCliente(cliente.getId()).name(String.valueOf(dto.getIdDocumento()))
+                                .tipo("VENTA_CONFIRMADA").indEstado(EstadosDocumentoEnum.PDTE_DOCUMENTO.getValue()).build());
                 if (list != null && !list.isEmpty()) {
                     documento = list.get(0);
 
@@ -152,9 +152,8 @@ public class EmaginaProcessBusiness implements IEmaginaProcessBusiness {
             } else {
                 documento.setDescription("NO ACEPTADO");
                 gestionDocumentalCCBusiness.delete(documento);
-                List<GestionDocumentalCCDTO> list = gestionDocumentalCCBusiness
-                        .find(new GestionDocumentalCCDTO().setCodClienteObject(documento.getCodCliente())
-                                .setNameDoc(String.valueOf(documento.getId())).setTipoObject("VENTA_CONFIRMADA"));
+                List<GestionDocumentalCCDTO> list = gestionDocumentalCCBusiness.find(GestionDocumentalCCDTO.builder()
+                        .codCliente(documento.getCodCliente()).name(String.valueOf(documento.getId())).tipo("VENTA_CONFIRMADA").build());
                 if (list != null && !list.isEmpty()) {
                     gestionDocumentalCCBusiness.modify(list.get(0));
                 }

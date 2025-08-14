@@ -141,7 +141,7 @@ public class ControllerCCClienteAtributo extends BasicController<ClienteAtributo
     public List<ClienteAtributoCCDTO> obtenerHistoricoAtributosCliente(@PathVariable Long codCliente, @PathVariable Long codAtributo) {
         try {
             return getBusiness().obtenerHistoricoAtributosCliente(
-                    new ClienteAtributoCCDTO(new ClienteCCDTO(codCliente)).setAtributoObject(new AtributosDTO(codAtributo)));
+                    ClienteAtributoCCDTO.builder().cliente(new ClienteCCDTO(codCliente)).atributo(new AtributosDTO(codAtributo)).build());
         } catch (Exception e) {
             managerException(e);
 
