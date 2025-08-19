@@ -113,7 +113,7 @@ public class EmaginaNadal21Business implements IEmaginaNadal21Business {
             abonado.setFecInstalacion(now);
             abonado.setFechaOperacion(now);
             List<DireccionClienteCCDTO> direcciones = direccionClienteCCBusiness.find(new DireccionClienteCCDTO(cliente,
-                    new DireccionCCDTO().setTipoDireccionObject(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue()))));
+                    DireccionCCDTO.builder().tipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValue())).build()));
             abonado.setDireccion(direcciones.get(0).getDireccion());
             abonado.setCiclo(cliente.getCiclo());
             abonado.setHistorico(false);
