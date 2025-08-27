@@ -35,7 +35,7 @@ public class ControllerRAAlarma extends BasicController<AlarmasRADTO, AlarmasRAM
 
     @Override
     protected AlarmasRADTO getObjectFor(Long id) {
-        return new AlarmasRADTO().addId(id);
+        return AlarmasRADTO.builder().id(id).build();
     }
 
     @Override
