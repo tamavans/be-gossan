@@ -79,8 +79,8 @@ public class ControllerSPIncidenciasAtributos
     @GetMapping(path = "/{incidencia}/{atributo}")
     public IncidenciasAtributosSPDTO obtenerPorIncidenciaAtributo(@PathVariable Long incidencia, @PathVariable Long atributo) {
         try {
-            return getBusiness().findById(new IncidenciasAtributosSPDTO().setAtributoObject(new IncidenciasAtributosMastSPDTO(atributo))
-                    .setIncidenciaObject(new IncidenciasSPDTO(incidencia)));
+            return getBusiness().findById(IncidenciasAtributosSPDTO.builder().atributo(new IncidenciasAtributosMastSPDTO(atributo))
+                    .incidencia(new IncidenciasSPDTO(incidencia)).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -91,8 +91,8 @@ public class ControllerSPIncidenciasAtributos
     @DeleteMapping(path = "/{incidencia}/{atributo}")
     public void deletePorIncidenciaAtributo(@PathVariable Long incidencia, @PathVariable Long atributo) {
         try {
-            getBusiness().delete(new IncidenciasAtributosSPDTO().setAtributoObject(new IncidenciasAtributosMastSPDTO(atributo))
-                    .setIncidenciaObject(new IncidenciasSPDTO(incidencia)));
+            getBusiness().delete(IncidenciasAtributosSPDTO.builder().atributo(new IncidenciasAtributosMastSPDTO(atributo))
+                    .incidencia(new IncidenciasSPDTO(incidencia)).build());
         } catch (Exception e) {
             managerException(e);
 
