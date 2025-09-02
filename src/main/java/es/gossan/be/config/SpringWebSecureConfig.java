@@ -2119,10 +2119,6 @@ public class SpringWebSecureConfig {
                                 .antMatcher(HttpMethod.POST, BEURI.API + BEURI.MK.CONTROLLER_MK_AGRUPACIONES + "/obtenerOfertas"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())
 
-                        .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.PUT,
-                                BEURI.API + BEURI.MK.CONTROLLER_MK_AGRUPACIONES + "/aplicarModificaciones"))
-                        .hasAuthority(GosPermisosEnum.MODIFICAR_DESCUENTO_COMERCIAL.name())
-
                         .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST,
                                 BEURI.API + BEURI.MK.CONTROLLER_MK_AGRUPACIONES + "/obtenerOfertasPorServicio"))
                         .hasAuthority(GosPermisosEnum.ACCESO.name())

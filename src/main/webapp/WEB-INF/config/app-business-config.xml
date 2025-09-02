@@ -884,6 +884,9 @@
 		<property
 			name="agrupacionesDescuentosMKBusiness"
 			ref="agrupacionesDescuentosMKBusiness" />
+		<property
+			name="clientesDescuentosBIBusiness"
+			ref="clientesDescuentosBIBusiness" />
 	</bean>
 	<bean
 		id="paqueteAgrupacionesMKBusiness"
@@ -2587,6 +2590,12 @@
 		<property
 			name="clienteCCDTOConverter"
 			ref="clienteCCDTOConverter" />
+		<property
+			name="clientesDescuentosBIBusiness"
+			ref="clientesDescuentosBIBusiness" />
+		<property
+			name="agrupacionesMKBusiness"
+			ref="agrupacionesMKBusiness" />
 	</bean>
 	<bean
 		id="referenciasRemesaCOBusiness"
@@ -3929,7 +3938,15 @@
 			name="acumuladoRABusiness"
 			ref="acumuladoRABusiness" />
 	</bean>
-	
+	<bean
+		id="clientesDescuentosBIBusiness"
+		class="es.gossan.kernel.app.bi.facturacion.business.ClientesDescuentosBIBusiness"
+		scope="request">
+		<property
+			name="dao"
+			ref="clientesDescuentosBIDAO" />
+	</bean>
+
 	<!-- ESPECÍFICOS DE BE-GOSSAN -->
 
 	<bean

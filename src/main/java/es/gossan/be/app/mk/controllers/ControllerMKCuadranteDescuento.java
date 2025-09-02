@@ -11,28 +11,32 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.be.core.v2.BasicController;
 import es.gossan.common.dto.app.mk.comercial.CuadrantesDescuentoMKDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.mk.business.ICuadrantesDescuentoMKBusiness;
-import es.gossan.kernel.app.mk.mapper.CuadrantesDescuentoMKMapper;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.MK.CONTROLLER_MK_CUADRANTE_DESCUENTO)
 public class ControllerMKCuadranteDescuento
-        extends BasicController<CuadrantesDescuentoMKDTO, CuadrantesDescuentoMKMapper, ICuadrantesDescuentoMKBusiness> {
+        extends BasicController<CuadrantesDescuentoMKDTO, CuadrantesDescuentoMKDTO, ICuadrantesDescuentoMKBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerMKCuadranteDescuento.class);
 
-    @Override
     @Autowired
-    public void setBusiness(ICuadrantesDescuentoMKBusiness cuadrantesDescuentoMKBusiness) {
-        super.setBusiness(cuadrantesDescuentoMKBusiness);
+    public ControllerMKCuadranteDescuento(//
+            ICuadrantesDescuentoMKBusiness business, //
+            ObjectMapper objectMapper, //
+            IUtilsMessages utilsMessages //
+    ) {
+        super(business, objectMapper, utilsMessages);
     }
 
     @Override
@@ -82,7 +86,7 @@ public class ControllerMKCuadranteDescuento
     @GetMapping(path = "/obtenerPaqueteCuadrante/{id}")
     public List<String> obtenerPaqueteCuadrante(@PathVariable Long id) {
         try {
-            return getBusiness().obtenerPaqueteCuadrante(new CuadrantesDescuentoMKDTO(id));
+            return getBusiness().obtenerPaqueteCuadrante(CuadrantesDescuentoMKDTO.builder().id(id).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -93,7 +97,7 @@ public class ControllerMKCuadranteDescuento
     @GetMapping(path = "/obtenerAgrupacionCuadrante/{id}")
     public List<String> obtenerAgrupacionCuadrante(@PathVariable Long id) {
         try {
-            return getBusiness().obtenerAgrupacionCuadrante(new CuadrantesDescuentoMKDTO(id));
+            return getBusiness().obtenerAgrupacionCuadrante(CuadrantesDescuentoMKDTO.builder().id(id).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -104,9 +108,7 @@ public class ControllerMKCuadranteDescuento
     @GetMapping(path = "/obtenerAgrupacionCuadrante/{id}/{codAgrupacion}")
     public List<String> obtenerAgrupacionCuadranteSinAgrupacion(@PathVariable Long id, @PathVariable Long codAgrupacion) {
         try {
-            CuadrantesDescuentoMKDTO filtro = new CuadrantesDescuentoMKDTO(id);
-            filtro.setCodAgrupacion(codAgrupacion);
-            return getBusiness().obtenerAgrupacionCuadrante(filtro);
+            return getBusiness().obtenerAgrupacionCuadrante(CuadrantesDescuentoMKDTO.builder().id(id).codAgrupacion(codAgrupacion).build());
         } catch (Exception e) {
             managerException(e);
 

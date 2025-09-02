@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,7 +38,7 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
 
     @Override
     protected AgrupacionesMKDTO getObjectFor(Long id) {
-        return new AgrupacionesMKDTO(id);
+        return AgrupacionesMKDTO.builder().id(id).build();
     }
 
     @Override
@@ -64,17 +63,6 @@ public class ControllerMKAgrupaciones extends BasicController<AgrupacionesMKDTO,
     public List<AgrupacionesMKDTO> obtenerOfertas(@RequestBody AgrupacionesMKDTO dto) {
         try {
             return getBusiness().obtenerOfertas(dto);
-        } catch (Exception e) {
-            managerException(e);
-
-            throw new IllegalStateException();
-        }
-    }
-
-    @PutMapping(path = "/aplicarModificaciones")
-    public void aplicarModificaciones(@RequestBody AgrupacionesMKDTO dto) {
-        try {
-            getBusiness().aplicarModificaciones(dto, dto.getEliminar());
         } catch (Exception e) {
             managerException(e);
 

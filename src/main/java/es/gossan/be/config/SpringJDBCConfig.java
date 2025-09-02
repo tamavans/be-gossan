@@ -24,6 +24,7 @@ import es.gossan.kernel.app.bi.facturacion.mapper.CatImpositivaBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.CiclosBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ClienteDescuentoTotalBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ClientesBIMapper;
+import es.gossan.kernel.app.bi.facturacion.mapper.ClientesDescuentosBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.ConceptosBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.DatosGeneralesBIMapper;
 import es.gossan.kernel.app.bi.facturacion.mapper.EmpresaBIMapper;
@@ -1548,6 +1549,12 @@ public class SpringJDBCConfig {
     @RequestScope
     public ExcepcionesVFMapper createExcepcionessVFDAO() {
         return getMapper(ExcepcionesVFMapper.class);
+    }
+
+    @Bean(name = "clientesDescuentosBIDAO")
+    @RequestScope
+    public ClientesDescuentosBIMapper createClientesDescuentosBIDAO() {
+        return getMapper(ClientesDescuentosBIMapper.class);
     }
 
     // ================================

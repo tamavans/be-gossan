@@ -1,13 +1,9 @@
 package es.gossan.be.app.mk.controllers;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,18 +34,5 @@ public class ControllerMKPaquetes extends BasicController<PaquetesMKDTO, Paquete
     @Override
     protected Logger getLogger() {
         return logger;
-    }
-
-    @GetMapping(path = "/obtenerPaquetes4Agrupacion/{codAgrupacion}")
-    public List<PaquetesMKDTO> obtenerPaquetes4Agrupacion(@PathVariable Long codAgrupacion) {
-        try {
-            PaquetesMKDTO p = new PaquetesMKDTO();
-            p.setCodAgrupacion(codAgrupacion);
-            return getBusiness().obtenerPaquetes4Agrupacion(p);
-        } catch (Exception e) {
-            managerException(e);
-
-            throw new IllegalStateException();
-        }
     }
 }

@@ -14,7 +14,9 @@ import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
 import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.common.dto.app.mk.comercial.AgrupacionesMKDTO;
 import es.gossan.common.dto.app.mk.comercial.PaqueteAgrupacionesMKDTO;
+import es.gossan.common.dto.app.mk.comercial.PaquetesMKDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.mk.business.IPaqueteAgrupacionesMKBusiness;
 import es.gossan.kernel.app.mk.mapper.PaqueteAgrupacionesMKMapper;
@@ -77,7 +79,8 @@ public class ControllerMKPaqueteAgrupaciones
     @GetMapping(path = "/{codPaquete}/{codAgrupacion}")
     public PaqueteAgrupacionesMKDTO obtenerPorCodPaqueteCodAgrupacion(@PathVariable Long codPaquete, @PathVariable Long codAgrupacion) {
         try {
-            return getBusiness().findById(new PaqueteAgrupacionesMKDTO(codPaquete, codAgrupacion));
+            return getBusiness().findById(PaqueteAgrupacionesMKDTO.builder().paquete(new PaquetesMKDTO(codPaquete))
+                    .agrupacion(AgrupacionesMKDTO.builder().id(codAgrupacion).build()).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -88,7 +91,8 @@ public class ControllerMKPaqueteAgrupaciones
     @DeleteMapping(path = "/{codPaquete}/{codAgrupacion}")
     public void deleteCodPaqueteCodAgrupacion(@PathVariable Long codPaquete, @PathVariable Long codAgrupacion) {
         try {
-            getBusiness().delete(new PaqueteAgrupacionesMKDTO(codPaquete, codAgrupacion));
+            getBusiness().delete(PaqueteAgrupacionesMKDTO.builder().paquete(new PaquetesMKDTO(codPaquete))
+                    .agrupacion(AgrupacionesMKDTO.builder().id(codAgrupacion).build()).build());
         } catch (Exception e) {
             managerException(e);
 
@@ -99,7 +103,7 @@ public class ControllerMKPaqueteAgrupaciones
     @DeleteMapping(path = "/borrarPorPaquete/{codPaquete}")
     public void borrarPorPaquete(@PathVariable Long codPaquete) {
         try {
-            getBusiness().borrarPorPaquete(new PaqueteAgrupacionesMKDTO(codPaquete, null));
+            getBusiness().borrarPorPaquete(PaqueteAgrupacionesMKDTO.builder().paquete(new PaquetesMKDTO(codPaquete)).build());
         } catch (Exception e) {
             managerException(e);
 
