@@ -138,7 +138,7 @@ public class ControllerCCIVOrdenes extends BasicController<IVOrdenesCCDTO, IVOrd
     public IVOrdenesCCDTO updateProveedorAlmacen(@RequestBody IVOrdenesCCDTO dto) {
         try {
             if (dto.getIndOrden().intValue() != TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue())
-                throw new ApiException(ClassIdEnum.CLASS_0002, ClassErrorEnum.ERROR_1003);
+                throw new ApiException(ClassIdEnum.CLASS_IV_ORDENES_CC_BUSINESS, ClassErrorEnum.ERROR_1003);
 
             return getBusiness().modify(dto);
         } catch (Exception e) {
@@ -164,7 +164,7 @@ public class ControllerCCIVOrdenes extends BasicController<IVOrdenesCCDTO, IVOrd
             IVOrdenesCCDTO dto = getBusiness().findById(new IVOrdenesCCDTO(id));
 
             if (dto.getIndOrden().intValue() != TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue())
-                throw new ApiException(ClassIdEnum.CLASS_0002, ClassErrorEnum.ERROR_1003);
+                throw new ApiException(ClassIdEnum.CLASS_IV_ORDENES_CC_BUSINESS, ClassErrorEnum.ERROR_1003);
 
             dto = mergePatch(jsonMerge, dto, IVOrdenesCCDTO.class);
             return getBusiness().modify(dto);

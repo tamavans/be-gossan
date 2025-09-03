@@ -127,12 +127,12 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void modificarArticulosAbonados(@RequestBody AbonadosCCDTO dto) {
         try {
             if (dto == null)
-                throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+                throw new ApiException(ClassIdEnum.CLASS_ABONADOS_CC_BUSINESS, GenericErrorEnum.ERROR_0001);
 
             if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
 
                 if (dto.getId() == null)
-                    throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "id");
+                    throw new ApiException(ClassIdEnum.CLASS_ABONADOS_CC_BUSINESS, GenericErrorEnum.ERROR_0002, "id");
 
                 AbonadosCCDTO abonado = getBusiness().findById(new AbonadosCCDTO(dto.getId()));
 
@@ -177,12 +177,12 @@ public class ControllerCCAbonado extends BasicController<AbonadosCCDTO, Abonados
     public void asignarArticulosAbonado(@RequestBody AbonadosCCDTO dto) {
         try {
             if (dto == null)
-                throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+                throw new ApiException(ClassIdEnum.CLASS_ABONADOS_CC_BUSINESS, GenericErrorEnum.ERROR_0001);
 
             if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
 
                 if (dto.getId() == null)
-                    throw new ApiException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, "id");
+                    throw new ApiException(ClassIdEnum.CLASS_ABONADOS_CC_BUSINESS, GenericErrorEnum.ERROR_0002, "id");
 
                 AbonadosCCDTO abonado = getBusiness().findById(new AbonadosCCDTO(dto.getId()));
 
