@@ -49,7 +49,7 @@ public class ContextApp implements IContextApp {
         ConnectionProfileEnum connectionProfile = getProfile();
 
         if (isActiveConnectionProfile(connectionProfile)) {
-            String beanName = Constantes.ContextObjectName.TRANSACTION + String.valueOf(connectionProfile.id());
+            String beanName = Constantes.ContextObjectName.TXM + String.valueOf(connectionProfile.id());
             WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
 
             return webApplicationContext != null && webApplicationContext.containsBean(beanName);

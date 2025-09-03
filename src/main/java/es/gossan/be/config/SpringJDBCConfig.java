@@ -258,7 +258,7 @@ public class SpringJDBCConfig {
     @Scope("prototype")
     public DataSourceTransactionManager createTXManger() {
         ConnectionProfileEnum profile = contextApp.getProfile();
-        String beanName = Constantes.ContextObjectName.TRANSACTION + String.valueOf(profile.id());
+        String beanName = Constantes.ContextObjectName.TXM + String.valueOf(profile.id());
         WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
 
         if (webApplicationContext != null && webApplicationContext.containsBean(beanName)) {
@@ -285,7 +285,7 @@ public class SpringJDBCConfig {
      */
     private SqlSessionFactory getSSFactoryByProfile() {
         ConnectionProfileEnum profile = contextApp.getProfile();
-        String beanName = Constantes.ContextObjectName.MYBATIS_SSFACTORY + String.valueOf(profile.id());
+        String beanName = Constantes.ContextObjectName.SQL_SESSION_FACTORY + String.valueOf(profile.id());
         WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
 
         if (webApplicationContext != null && webApplicationContext.containsBean(beanName)) {
