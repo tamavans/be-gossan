@@ -22,7 +22,7 @@ import org.springframework.web.context.annotation.RequestScope;
 import org.xml.sax.SAXException;
 
 import es.gossan.common.dto.app.bi.facturacion.EmpresaBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriteriaDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstadoEnum;
@@ -139,7 +139,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                     return s;
                 }));
 
-                FacturaBICriterialDTO facturaFilter = new FacturaBICriterialDTO();
+                FacturaBICriteriaDTO facturaFilter = new FacturaBICriteriaDTO();
 
                 facturaFilter.setNumSeries(listNumSerie);
 

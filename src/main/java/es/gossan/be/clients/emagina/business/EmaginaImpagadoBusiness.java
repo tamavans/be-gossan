@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 import es.gossan.be.it.sage.ISageBusiness;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriteriaDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
 import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
@@ -165,7 +165,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
             Set<String> enCartera = new HashSet<>();
             try {
 
-                FacturaBICriterialDTO filtro = new FacturaBICriterialDTO();
+                FacturaBICriteriaDTO filtro = new FacturaBICriteriaDTO();
                 filtro.setIndPacobros(1);
                 List<FacturaBIDTO> cobros = facturaBIBusiness.find(filtro);
 
@@ -198,7 +198,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                 logger.info("[GESTION PASO A COBROS]: inicio");
                 for (String impagoNumRef : impagosNumRefList) {
-                    FacturaBICriterialDTO dto = new FacturaBICriterialDTO();
+                    FacturaBICriteriaDTO dto = new FacturaBICriteriaDTO();
                     dto.setNumFactura(impagoNumRef);
 
                     List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
@@ -476,7 +476,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                             ipasos.getIncidencia().setCliente(new ClienteCCDTO(0l));
 
                             logger.info("#### [SAGE]: buscando factura - " + i.getNumFactura());
-                            lf = facturaBIBusiness.find(FacturaBICriterialDTO.builder().numFactura(i.getNumFactura()).build());
+                            lf = facturaBIBusiness.find(FacturaBICriteriaDTO.builder().numFactura(i.getNumFactura()).build());
                             if (lf != null && !lf.isEmpty()) {
                                 factura = lf.get(0);
 

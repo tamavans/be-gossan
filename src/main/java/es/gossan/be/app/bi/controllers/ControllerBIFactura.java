@@ -26,7 +26,7 @@ import es.gossan.be.core.SystemConfig;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
 import es.gossan.be.core.v2.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.ClientesBIDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBICriterialDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriteriaDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaEnvioDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaInmediataBIDTO;
@@ -51,7 +51,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.BI.CONTROLLER_BI_FACTURA)
-public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBICriterialDTO, IFacturaBIBusiness> {
+public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBICriteriaDTO, IFacturaBIBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerBIFactura.class);
 
@@ -240,7 +240,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @GetMapping(path = "/obtenerAbonos/{id}")
     public List<FacturaBIDTO> obtenerAbonos(@PathVariable long id) {
         try {
-            return getBusiness().find(FacturaBICriterialDTO.builder().numFactref(id).tipDocum(TipoDocumentoEnum.ABONO.getId()).build());
+            return getBusiness().find(FacturaBICriteriaDTO.builder().numFactref(id).tipDocum(TipoDocumentoEnum.ABONO.getId()).build());
         } catch (Exception e) {
             managerException(e);
 
