@@ -100,6 +100,9 @@ ALTER TABLE USERS
 ALTER TABLE USERS
     MODIFY (SYSTEM NOT NULL);
 
+-- Ampliamos tamaño para almacenar los hashs generados por BCrypt
+ALTER TABLE USERS MODIFY(PASSWORD VARCHAR2(100 BYTE));
+
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
     SELECT '3.1', SYSDATE

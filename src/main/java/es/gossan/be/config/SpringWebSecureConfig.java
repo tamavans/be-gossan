@@ -1,5 +1,7 @@
 package es.gossan.be.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -13,7 +15,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -23,6 +25,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import es.gossan.be.security.AuthenticationTokenFilter;
 import es.gossan.be.security.UnAuthenticationEntryPoint;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.security.GosPermisosEnum;
 
 @Configuration
@@ -32,19 +35,25 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 @ComponentScan(basePackages = "es.gossan.be.*") // En gosbilling se usa <context:component-scan>
 @ComponentScan(basePackages = "es.gossan.kernel.*") // En gosbilling se usa <context:component-scan>
 public class SpringWebSecureConfig {
-    public SpringWebSecureConfig() {
-        System.out.println("------------------ SpringSecureConfig ------------------");
-        System.out.println("------------------");
-        System.out.println("------------------");
-        System.out.println("------------------");
-    }
+
+    private static final Logger logger = LoggerFactory.getLogger(SpringWebSecureConfig.class);
+
+    private final UnAuthenticationEntryPoint unauthorizedHandler;
 
     @Autowired
-    private UnAuthenticationEntryPoint unauthorizedHandler;
+    public SpringWebSecureConfig(UnAuthenticationEntryPoint unauthorizedHandler) {
+        super();
+
+        this.unauthorizedHandler = unauthorizedHandler;
+
+        logger.info("------------------ SpringSecureConfig ------------------");
+        for (int i = 0; i < 3; i++)
+            logger.info("------------------");
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return NoOpPasswordEncoder.getInstance();
+        return new BCryptPasswordEncoder(Constantes.Securty.BCrypt.STRENGTH_PASSWORD_ENCODER);
     }
 
     @Bean

@@ -5,13 +5,6 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 
-	<bean id="gossanUserDetailsManager"
-	      class="es.gossan.kernel.security.business.GossanUserDetailsManager">
-	
-		<property name="dataSource"
-		          ref="securityDataSource" />
-	</bean>
-
 	<bean id="componenteDevoluciones"
 	      class="es.gossan.kernel.app.co.cobros.devoluciones.business.DevolucionAbstractFactory" 
 	      scope="prototype" />
