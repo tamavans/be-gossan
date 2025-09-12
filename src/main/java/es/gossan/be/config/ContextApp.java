@@ -114,6 +114,16 @@ public class ContextApp implements IContextApp {
     }
 
     @Override
+    public <T> T getBean(Class<T> requiredType) throws BusinessException {
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+
+        if (webApplicationContext == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "WebApplicationContext is null");
+
+        return webApplicationContext.getBean(requiredType);
+    }
+
+    @Override
     public <T> T getBean(String name, Class<T> requiredType) throws BusinessException {
         WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
 

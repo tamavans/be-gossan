@@ -2404,6 +2404,9 @@
 		<property
 			name="paramGSBusiness"
 			ref="paramGSBusiness" />
+		<property
+			name="mikrokitConnPRBusiness"
+			ref="mikrokitConnPRBusiness" />
 	</bean>
 	<bean
 		id="googleCalendarFacade"
