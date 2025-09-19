@@ -601,6 +601,10 @@ public class SpringWebSecureConfig {
                                 AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.CC.CONTROLLER_CC_CLIENTE + "/reset-password/*"))
                         .hasAuthority(GosPermisosEnum.RESET_PASS_CLIENTE.name())
 
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.CC.CONTROLLER_CC_CLIENTE + "/check-credentials"))
+                        .hasAuthority(GosPermisosEnum.ACCESO.name())
+
                 )
 
                 // ControllerCCClienteAtributo

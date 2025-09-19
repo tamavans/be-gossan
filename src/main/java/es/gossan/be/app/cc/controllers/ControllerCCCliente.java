@@ -448,4 +448,15 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
             throw new IllegalStateException();
         }
     }
+
+    @PostMapping(path = "/check-credentials")
+    public boolean checkCredentials(@RequestBody ClienteCCDTO dto) {
+        try {
+            return getBusiness().checkCredentials(dto);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
 }

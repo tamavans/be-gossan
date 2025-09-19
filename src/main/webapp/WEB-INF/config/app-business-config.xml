@@ -2599,6 +2599,9 @@
 		<property
 			name="agrupacionesMKBusiness"
 			ref="agrupacionesMKBusiness" />
+		<property
+			name="passwordEncoder"
+			ref="passwordEncoder" />
 	</bean>
 	<bean
 		id="referenciasRemesaCOBusiness"
