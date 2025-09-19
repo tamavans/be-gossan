@@ -597,6 +597,10 @@ public class SpringWebSecureConfig {
                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, BEURI.API + BEURI.CC.CONTROLLER_CC_CLIENTE + "/search-basic"))
                         .hasAuthority(GosPermisosEnum.CONSULTA_CLIENTE.name())
 
+                        .requestMatchers(
+                                AntPathRequestMatcher.antMatcher(HttpMethod.PUT, BEURI.API + BEURI.CC.CONTROLLER_CC_CLIENTE + "/reset-password/*"))
+                        .hasAuthority(GosPermisosEnum.RESET_PASS_CLIENTE.name())
+
                 )
 
                 // ControllerCCClienteAtributo

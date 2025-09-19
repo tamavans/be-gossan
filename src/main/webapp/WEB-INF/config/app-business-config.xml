@@ -3949,6 +3949,29 @@
 			name="dao"
 			ref="clientesDescuentosBIDAO" />
 	</bean>
+	<bean
+		id="recoverPassMailBusiness"
+		class="es.gossan.kernel.core.mail.business.RecoverPassMailBusiness"
+		scope="request">
+		<property
+			name="clienteCCBusiness"
+			ref="clienteCCBusiness" />
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+		<property
+			name="mailBusiness"
+			ref="mailBusiness" />
+		<property
+			name="clienteAtributoCCBusiness"
+			ref="clienteAtributoCCBusiness" />
+		<property
+			name="passwordEncoder"
+			ref="passwordEncoder" />
+		<property
+			name="utilsMessages"
+			ref="utilsMessages" />
+	</bean>
 
 	<!-- ESPECÍFICOS DE BE-GOSSAN -->
 

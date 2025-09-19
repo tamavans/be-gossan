@@ -23,6 +23,7 @@ import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
 import es.gossan.kernel.app.cc.clientes.mapper.ClienteCCMapper;
 import es.gossan.kernel.core.exceptions.BusinessException;
+import es.gossan.kernel.core.mail.business.IRecoverPassMailBusiness;
 
 @RestController
 @Scope("prototype")
@@ -31,10 +32,18 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
 
     private static Logger logger = LoggerFactory.getLogger(ControllerCCCliente.class);
 
-    @Override
+    private final IRecoverPassMailBusiness recoverPassMailBusiness;
+
     @Autowired
-    public void setBusiness(IClienteCCBusiness clienteCCBusiness) {
+    public ControllerCCCliente(//
+            IClienteCCBusiness clienteCCBusiness, //
+            IRecoverPassMailBusiness recoverPassMailBusiness //
+    ) {
+        super();
+
         super.setBusiness(clienteCCBusiness);
+
+        this.recoverPassMailBusiness = recoverPassMailBusiness;
     }
 
     @Override
@@ -422,6 +431,17 @@ public class ControllerCCCliente extends BasicController<ClienteCCDTO, ClienteCC
     public DomainDTO obtenerDominio(@PathVariable long codCliente) throws BusinessException {
         try {
             return getBusiness().obtenerDominio(new ClienteCCDTO(codCliente)).orElse(null);
+        } catch (Exception e) {
+            managerException(e);
+
+            throw new IllegalStateException();
+        }
+    }
+
+    @PutMapping(path = "/reset-password/{id}")
+    public void recoverPassword(@PathVariable Long id) {
+        try {
+            recoverPassMailBusiness.sendMail(id);
         } catch (Exception e) {
             managerException(e);
 
