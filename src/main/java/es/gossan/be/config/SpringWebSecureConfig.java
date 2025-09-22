@@ -15,7 +15,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -25,7 +25,6 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import es.gossan.be.security.AuthenticationTokenFilter;
 import es.gossan.be.security.UnAuthenticationEntryPoint;
 import es.gossan.common.utils.BEURI;
-import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.security.GosPermisosEnum;
 
 @Configuration
@@ -53,7 +52,9 @@ public class SpringWebSecureConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(Constantes.Securty.BCrypt.STRENGTH_PASSWORD_ENCODER);
+        // Pendiente activación en v3.2
+        // return new BCryptPasswordEncoder(Constantes.Securty.BCrypt.STRENGTH_PASSWORD_ENCODER);
+        return NoOpPasswordEncoder.getInstance();
     }
 
     @Bean
