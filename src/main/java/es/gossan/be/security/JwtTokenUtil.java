@@ -34,7 +34,7 @@ public class JwtTokenUtil implements Serializable {
         Date created;
         try {
             final Claims claims = getClaimsFromToken(token);
-            created = new Date((Long) claims.get(Constantes.Securty.Jwt.CLAIM_KEY_CREATED));
+            created = new Date((Long) claims.get(Constantes.Security.Jwt.CLAIM_KEY_CREATED));
         } catch (Exception e) {
             created = null;
         }
@@ -55,7 +55,7 @@ public class JwtTokenUtil implements Serializable {
     private Claims getClaimsFromToken(String token) {
         Claims claims;
         try {
-            claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
+            claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Security.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
                     .getPayload();
         } catch (Exception e) {
             claims = null;
@@ -75,23 +75,23 @@ public class JwtTokenUtil implements Serializable {
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
 
-        claims.put(Constantes.Securty.Jwt.CLAIM_KEY_USERNAME, userDetails.getUsername());
+        claims.put(Constantes.Security.Jwt.CLAIM_KEY_USERNAME, userDetails.getUsername());
 
         GosUserDTO gu = (GosUserDTO) userDetails;
-        claims.put(Constantes.Securty.Jwt.CLAIM_KEY_PROFILE, gu.getConnectionProfile().name());
+        claims.put(Constantes.Security.Jwt.CLAIM_KEY_PROFILE, gu.getConnectionProfile().name());
 
         final Date createdDate = new Date();
-        claims.put(Constantes.Securty.Jwt.CLAIM_KEY_CREATED, createdDate);
+        claims.put(Constantes.Security.Jwt.CLAIM_KEY_CREATED, createdDate);
 
         return doGenerateToken(claims);
     }
 
     private String doGenerateToken(Map<String, Object> claims) {
-        final Date createdDate = (Date) claims.get(Constantes.Securty.Jwt.CLAIM_KEY_CREATED);
-        final Date expirationDate = new Date(createdDate.getTime() + Constantes.Securty.Jwt.LIMIT_EXPIRATION * 1000);
+        final Date createdDate = (Date) claims.get(Constantes.Security.Jwt.CLAIM_KEY_CREATED);
+        final Date expirationDate = new Date(createdDate.getTime() + Constantes.Security.Jwt.LIMIT_EXPIRATION * 1000);
 
         return Jwts.builder().claims().add(claims).expiration(expirationDate).and()
-                .signWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).compact();
+                .signWith(Keys.hmacShaKeyFor(Constantes.Security.Jwt.SECURITY_KEY.getBytes())).compact();
     }
 
     public Boolean canTokenBeRefreshed(String token, Date lastPasswordReset) {
@@ -106,9 +106,9 @@ public class JwtTokenUtil implements Serializable {
 
             Map<String, Object> claims = new HashMap<>();
 
-            claims.put(Constantes.Securty.Jwt.CLAIM_KEY_USERNAME, oldClaims.get(Constantes.Securty.Jwt.CLAIM_KEY_USERNAME));
-            claims.put(Constantes.Securty.Jwt.CLAIM_KEY_PROFILE, oldClaims.get(Constantes.Securty.Jwt.CLAIM_KEY_PROFILE));
-            claims.put(Constantes.Securty.Jwt.CLAIM_KEY_CREATED, new Date());
+            claims.put(Constantes.Security.Jwt.CLAIM_KEY_USERNAME, oldClaims.get(Constantes.Security.Jwt.CLAIM_KEY_USERNAME));
+            claims.put(Constantes.Security.Jwt.CLAIM_KEY_PROFILE, oldClaims.get(Constantes.Security.Jwt.CLAIM_KEY_PROFILE));
+            claims.put(Constantes.Security.Jwt.CLAIM_KEY_CREATED, new Date());
 
             refreshedToken = doGenerateToken(claims);
         } catch (Exception e) {

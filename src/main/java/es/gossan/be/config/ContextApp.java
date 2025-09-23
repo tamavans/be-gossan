@@ -67,7 +67,7 @@ public class ContextApp implements IContextApp {
         if (servlet != null) {
             String token = servlet.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
             if (token != null && !token.trim().isEmpty()) {
-                map = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Securty.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
+                map = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(Constantes.Security.Jwt.SECURITY_KEY.getBytes())).build().parseSignedClaims(token)
                         .getPayload();
             }
         }
@@ -79,7 +79,7 @@ public class ContextApp implements IContextApp {
     public String getRequestLocale() {
         Map<String, Object> map = userInfo();
         if (map != null) {
-            return (String) map.get(Constantes.Securty.Jwt.CLAIM_KEY_LANG);
+            return (String) map.get(Constantes.Security.Jwt.CLAIM_KEY_LANG);
         }
         return "es";
     }
