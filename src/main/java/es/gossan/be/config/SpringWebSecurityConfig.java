@@ -33,19 +33,19 @@ import es.gossan.common.utils.security.GosPermisosEnum;
 @EnableMethodSecurity(prePostEnabled = true)
 @ComponentScan(basePackages = "es.gossan.be.*") // En gosbilling se usa <context:component-scan>
 @ComponentScan(basePackages = "es.gossan.kernel.*") // En gosbilling se usa <context:component-scan>
-public class SpringWebSecureConfig {
+public class SpringWebSecurityConfig {
 
-    private static final Logger logger = LoggerFactory.getLogger(SpringWebSecureConfig.class);
+    private static final Logger logger = LoggerFactory.getLogger(SpringWebSecurityConfig.class);
 
     private final UnAuthenticationEntryPoint unauthorizedHandler;
 
     @Autowired
-    public SpringWebSecureConfig(UnAuthenticationEntryPoint unauthorizedHandler) {
+    public SpringWebSecurityConfig(UnAuthenticationEntryPoint unauthorizedHandler) {
         super();
 
         this.unauthorizedHandler = unauthorizedHandler;
 
-        logger.info("------------------ SpringSecureConfig ------------------");
+        logger.info("------------------ SpringWebSecurityConfig ------------------");
         for (int i = 0; i < 3; i++)
             logger.info("------------------");
     }

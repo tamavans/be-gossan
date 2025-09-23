@@ -13,7 +13,7 @@ public class SpringInitConfig extends AbstractAnnotationConfigDispatcherServletI
 
     @Override
     protected Class<?>[] getRootConfigClasses() {
-        return new Class[] { SpringWebSecureConfig.class, SpringAppConfig.class, SpringJDBCConfig.class };
+        return new Class[] { SpringWebSecurityConfig.class, SpringAppConfig.class, SpringJDBCConfig.class };
     }
 
     @Override
