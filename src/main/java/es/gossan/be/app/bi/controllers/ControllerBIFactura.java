@@ -36,7 +36,6 @@ import es.gossan.common.dto.app.co.cobros.CodigoProcesoPagoEnum;
 import es.gossan.common.enumerados.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.common.utils.BEURI;
 import es.gossan.common.utils.Constantes;
-import es.gossan.common.utils.conn.ClientList;
 import es.gossan.kernel.app.bi.facturacion.business.IClientesBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
@@ -389,7 +388,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/pagar-factura/{id}")
     public void pagarFactura(@PathVariable Long id) {
         try {
-            if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.PARLEM.name())) {
+            if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), Constantes.ClienteId.PARLEM)) {
                 parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.PAGO_MANUAL);
             } else {
                 FacturaBIDTO factura = getBusiness().findById(new FacturaBIDTO(id));
@@ -408,7 +407,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/pagar-factura/{id}/{type}")
     public void pagarFactura(@PathVariable Long id, @PathVariable String type) {
         try {
-            if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), ClientList.PARLEM.name())) {
+            if (StringUtils.equalsIgnoreCase(systemConfig.value(Constantes.SystemConfig.CLIENTE_ID), Constantes.ClienteId.PARLEM)) {
                 parlemPagosBusiness.pagarDeudaFactura(id, CodigoProcesoPagoEnum.fromValueLiteral(type));
             } else {
                 FacturaBIDTO factura = getBusiness().findById(new FacturaBIDTO(id));
