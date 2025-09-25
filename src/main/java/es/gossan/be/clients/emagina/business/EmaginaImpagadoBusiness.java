@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.be.it.sage.ISageBusiness;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBICriteriaDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.cc.almacen.EstadosSPEnum;
@@ -43,6 +42,7 @@ import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.validate.EmailValidator;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.it.sage.business.ISageBusiness;
 import es.gossan.kernel.app.sp.data.business.INotificacionesSPBusiness;
 import es.gossan.kernel.app.sp.incidencias.business.IIncidenciasPasosSPBusiness;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -55,7 +55,6 @@ import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.communication.mail.business.IMailBusiness;
 import es.gossan.kernel.system.communication.sms.business.ISMSFacade;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
-import es.gossan.sage.GSException;
 import es.gossan.sage.dto.ImpagoDTO;
 
 @Component("emaginaImpagadoBusiness")
@@ -182,14 +181,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                             errores.add("[GESTION DESHACER COBROS]: ".concat(factura.getNumFactura()));
                             logger.error(factura.getNumFactura());
                             logger.error(e.getMessage(), e);
-                            if (e.getCause() instanceof GSException) {
-                                GSException g = (GSException) e.getCause();
-                                if (g.getErrores() != null && !g.getErrores().isEmpty()) {
-                                    for (String msg : g.getErrores())
-                                        logger.error(msg);
-                                }
-
-                            }
                         }
                     } else {
                         enCartera.add(factura.getNumFactura());
@@ -212,15 +203,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                 errores.add(e.getMessage());
                 logger.error(e.getMessage(), e);
                 logger.error("#### [IMPAGADOS]: Se han producido errores");
-                if (e.getCause() instanceof GSException) {
-                    GSException g = (GSException) e.getCause();
-                    if (g.getErrores() != null && !g.getErrores().isEmpty()) {
-                        for (String msg : g.getErrores())
-                            logger.error(msg);
-                    }
-
-                }
-
             }
         }
         logger.info("#### [SAGE]: proceso SAGE finalizado");
@@ -519,13 +501,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                     } catch (BusinessException e) {
                                         incidenciasPasosSPBusiness.delete(ipasos);
                                         String error = e.getMessage();
-                                        if (e.getCause() instanceof GSException) {
-                                            GSException g = (GSException) e.getCause();
-                                            error = g.getMessage();
-                                            if (g.getErrores() != null)
-                                                for (String msg : g.getErrores())
-                                                    error += " <br /> " + msg;
-                                        }
                                         notificarCorreoError(ipasos, i, error, "");
                                     }
                                 } else {
@@ -559,13 +534,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                         }
                                         // Enviar Mail de error igual tecnico de granollers.
                                         String error = e.getMessage();
-                                        if (e.getCause() instanceof GSException) {
-                                            GSException g = (GSException) e.getCause();
-                                            error = g.getMessage();
-                                            if (g.getErrores() != null)
-                                                for (String msg : g.getErrores())
-                                                    error += " <br /> " + msg;
-                                        }
                                         notificarCorreoError(ipasos, i, error, "");
                                     }
                                 }
@@ -577,14 +545,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                         } catch (Exception e) {
                             logger.error(e.getMessage(), e);
                             logger.error("#### [IMPAGADOS]: Se han producido errores");
-                            if (e.getCause() instanceof GSException) {
-                                GSException g = (GSException) e.getCause();
-                                if (g.getErrores() != null && !g.getErrores().isEmpty()) {
-                                    for (String msg : g.getErrores())
-                                        logger.error(msg);
-                                }
-
-                            }
 
                             notificarCorreoError(ipasos, i, "N/A", "Error al procesar la factura : " + i.getNumFactura());
                         }
@@ -594,14 +554,6 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             logger.error("#### [IMPAGADOS]: Se han producido errores");
-            if (e.getCause() instanceof GSException) {
-                GSException g = (GSException) e.getCause();
-                if (g.getErrores() != null && !g.getErrores().isEmpty()) {
-                    for (String msg : g.getErrores())
-                        logger.error(msg);
-                }
-
-            }
         }
         logger.info("#### [SAGE]: proceso SAGE finalizado");
     }
