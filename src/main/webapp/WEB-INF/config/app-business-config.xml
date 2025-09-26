@@ -2109,7 +2109,7 @@
 	</bean>
 	<bean
 		id="externalFunctionsBusiness"
-		class="es.gossan.kernel.it.external.ExternalFunctionsBusiness"
+		class="es.gossan.kernel.app.it.external.ExternalFunctionsBusiness"
 		scope="request"
 		init-method="init">
 		<property
@@ -3400,7 +3400,7 @@
 	</bean>
 	<bean
 		id="tvPlusBusiness"
-		class="es.gossan.kernel.it.tvup.TVPlusBusiness"
+		class="es.gossan.kernel.app.it.tvup.TVPlusBusiness"
 		scope="request"
 		init-method="init">
 		<property
