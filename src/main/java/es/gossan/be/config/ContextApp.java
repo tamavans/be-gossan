@@ -134,6 +134,16 @@ public class ContextApp implements IContextApp {
     }
 
     @Override
+    public Object getBean(String name) throws BusinessException {
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+
+        if (webApplicationContext == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "WebApplicationContext is null");
+
+        return webApplicationContext.getBean(name);
+    }
+
+    @Override
     public void clearSecurityContext() {
         SecurityContextHolder.clearContext();
     }
