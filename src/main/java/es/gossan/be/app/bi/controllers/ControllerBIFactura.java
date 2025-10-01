@@ -168,7 +168,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/pasoACobros")
-    public void pasoACobros(@RequestBody FacturaBIDTO dto) {
+    public void pasoACobros(@RequestBody FacturaBICriteriaDTO dto) {
         try {
             getBusiness().pasoACobros(dto);
         } catch (Exception e) {
@@ -225,7 +225,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/facturasProcesadas")
-    public Long facturasProcesadas(@RequestBody FacturaBIDTO dto) {
+    public Long facturasProcesadas(@RequestBody FacturaBICriteriaDTO dto) {
         try {
             return getBusiness().facturasProcesadas(dto);
         } catch (Exception e) {
@@ -467,7 +467,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/totales-facturas")
-    public FacturaBIDTO totalesFacturas(@RequestBody FacturaBIDTO dto) {
+    public FacturaBIDTO totalesFacturas(@RequestBody FacturaBICriteriaDTO dto) {
         try {
             return getBusiness().totalesFacturas(dto);
         } catch (Exception e) {
@@ -478,7 +478,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/facturacion-ciclica")
-    public void facturacionCiclica(@RequestBody FacturaBIDTO factura) {
+    public void facturacionCiclica(@RequestBody FacturaBICriteriaDTO factura) {
         try {
             getBusiness().facturacionCiclica(factura, false);
         } catch (Exception e) {
@@ -489,7 +489,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/facturacion-ciclica/simulacion")
-    public void simulacionCiclica(@RequestBody FacturaBIDTO factura) {
+    public void simulacionCiclica(@RequestBody FacturaBICriteriaDTO factura) {
         try {
             getBusiness().facturacionCiclica(factura, true);
         } catch (Exception e) {
@@ -500,7 +500,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/facturacion-ciclica-multiproceso")
-    public void facturacionCiclicaMultiProceso(@RequestBody FacturaBIDTO factura) {
+    public void facturacionCiclicaMultiProceso(@RequestBody FacturaBICriteriaDTO factura) {
         try {
             getBusiness().facturacionCiclicaMultiProceso(factura, false);
         } catch (Exception e) {
@@ -511,7 +511,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     }
 
     @PostMapping(path = "/facturacion-ciclica-multiproceso/simulacion")
-    public void simulacionCiclicaMultiProceso(@RequestBody FacturaBIDTO factura) {
+    public void simulacionCiclicaMultiProceso(@RequestBody FacturaBICriteriaDTO factura) {
         try {
             getBusiness().facturacionCiclicaMultiProceso(factura, true);
         } catch (Exception e) {

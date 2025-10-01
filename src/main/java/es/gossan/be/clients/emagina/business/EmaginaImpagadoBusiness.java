@@ -195,7 +195,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                     List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
                     if (facturaList != null && !facturaList.isEmpty() && !enCartera.contains(facturaList.get(0).getNumFactura())) {
                         logger.info(facturaList.get(0).getNumFactura());
-                        facturaBIBusiness.pasoACobros(facturaList.get(0));
+                        facturaBIBusiness.pasoACobros(new FacturaBICriteriaDTO(facturaList.get(0).getId()));
                     }
                 }
 
@@ -489,7 +489,7 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                                     try {
                                         // actualización Sage.
-                                        facturaBIBusiness.pasoACobros(factura);
+                                        facturaBIBusiness.pasoACobros(new FacturaBICriteriaDTO(factura.getId()));
                                         logger.info("#### [SAGE - IMPAGO]:  Paso a Cobros " + factura.getId());
 
                                         // notificada a SAGE.

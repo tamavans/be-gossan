@@ -18,6 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
+import es.gossan.common.dto.app.bi.facturacion.FacturaBICriteriaDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -149,7 +150,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
         }
 
         if (factura.getIndPacobros() == null || factura.getIndPacobros() == 0) {
-            facturaBIBusiness.pasoACobros(factura);
+            facturaBIBusiness.pasoACobros(new FacturaBICriteriaDTO(factura.getId()));
 
             CarteraCODTO cartera = new CarteraCODTO();
             cartera.setFactura(new FacturaBIDTO(devolucionFactura.getIdGossan()));
