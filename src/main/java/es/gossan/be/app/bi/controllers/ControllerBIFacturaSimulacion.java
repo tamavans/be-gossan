@@ -14,35 +14,43 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.fge.jsonpatch.mergepatch.JsonMergePatch;
 
-import es.gossan.be.core.BasicController;
 import es.gossan.be.core.exceptions.http.ServiceUnavailableException;
+import es.gossan.be.core.v2.BasicController;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionConceptoBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.simulacion.FacturaSimulacionCriteriaBIDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.simulacion.business.IFacturaSimulacionConceptoBIBusiness;
-import es.gossan.kernel.app.bi.facturacion.simulacion.mapper.FacturaSimulacionBIMapper;
+import es.gossan.kernel.core.utils.IUtilsMessages;
 import io.swagger.annotations.ApiOperation;
 import springfox.documentation.annotations.ApiIgnore;
 
 @RestController
 @Scope("prototype")
 @RequestMapping(BEURI.BI.CONTROLLER_BI_FACTURASIMULACION)
-public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimulacionBIDTO, FacturaSimulacionBIMapper, IFacturaSimulacionBIBusiness> {
+public class ControllerBIFacturaSimulacion
+        extends BasicController<FacturaSimulacionBIDTO, FacturaSimulacionCriteriaBIDTO, IFacturaSimulacionBIBusiness> {
 
     private static Logger logger = LoggerFactory.getLogger(ControllerBIFacturaSimulacion.class);
 
-    @Autowired
-    @Override
-    protected void setBusiness(IFacturaSimulacionBIBusiness facturaSimulacionBIBusiness) {
-        super.setBusiness(facturaSimulacionBIBusiness);
-    }
+    private final IFacturaSimulacionConceptoBIBusiness facturaSimulacionConceptoBIBusiness;
 
     @Autowired
-    private IFacturaSimulacionConceptoBIBusiness facturaSimulacionConceptoBIBusiness;
+    public ControllerBIFacturaSimulacion(//
+            IFacturaSimulacionBIBusiness business, //
+            ObjectMapper objectMapper, //
+            IUtilsMessages utilsMessages, //
+            IFacturaSimulacionConceptoBIBusiness facturaSimulacionConceptoBIBusiness//
+    ) {
+        super(business, objectMapper, utilsMessages);
+
+        this.facturaSimulacionConceptoBIBusiness = facturaSimulacionConceptoBIBusiness;
+    }
 
     @Override
     protected FacturaSimulacionBIDTO getObjectFor(Long id) {
@@ -106,7 +114,7 @@ public class ControllerBIFacturaSimulacion extends BasicController<FacturaSimula
     }
 
     @PostMapping(path = "/facturasProcesadas")
-    public Long facturasProcesadas(@RequestBody FacturaSimulacionBIDTO dto) {
+    public Long facturasProcesadas(@RequestBody FacturaSimulacionCriteriaBIDTO dto) {
         try {
             return getBusiness().facturasProcesadas(dto);
         } catch (Exception e) {
