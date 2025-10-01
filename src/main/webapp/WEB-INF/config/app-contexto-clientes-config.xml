@@ -177,7 +177,7 @@
 			ref="systemConfig" />
 		<property name="factoriesAltaAbonado">
 			<map>
-				<entry key="generico">
+				<entry key="default">
 					<ref bean="accionGenericaAbonado" />
 				</entry>
 				<entry key="promecom">
@@ -190,7 +190,7 @@
 		</property>
 		<property name="factoriesBajaAbonado">
 			<map>
-				<entry key="generico">
+				<entry key="default">
 					<ref bean="accionGenericaAbonado" />
 				</entry>
 				<entry key="promecom">
