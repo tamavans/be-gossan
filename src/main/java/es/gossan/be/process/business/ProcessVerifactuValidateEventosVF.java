@@ -82,11 +82,13 @@ public class ProcessVerifactuValidateEventosVF
         try {
             List<EventoVFDTO> list = eventosVFBusiness.find(filter);
             EventoVFDTO[] array = list.toArray(new EventoVFDTO[0]);
-            EventoVFDTO eventoVF = verificarAnomaliasVF.generarEventoInicial(array);
-            // eliminar el evento anterior y el siguiente parta que no de error de recursividad
-            eventoVF.setEventoAnterior(null);
-            eventoVF.setEventoSiguiente(null);
-            addProcessedItem(eventoVF);
+            if (list != null && !list.isEmpty()) {
+                EventoVFDTO eventoVF = verificarAnomaliasVF.generarEventoInicial(array);
+                // eliminar el evento anterior y el siguiente parta que no de error de recursividad
+                eventoVF.setEventoAnterior(null);
+                eventoVF.setEventoSiguiente(null);
+                addProcessedItem(eventoVF);
+            }
             return list;
         } catch (RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
