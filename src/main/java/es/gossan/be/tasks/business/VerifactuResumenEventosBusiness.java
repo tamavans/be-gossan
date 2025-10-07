@@ -398,8 +398,9 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
 
         SettingVFDTO setting = settingsVFBusiness.recuperar();
 
-        XadesEpesEnvelopedSigner xadesEpesEnvelopedSigner = new XadesEpesEnvelopedSigner(KeyStoreType.PKCS12, setting.getCertificadoRuta(),
-                setting.getCertificadoPass(), SignaturePolicy.IDENTIFIER, SignaturePolicy.getDocumentStream(), SignaturePolicy.DOCUMENT_LOCATION_URL);
+        XadesEpesEnvelopedSigner xadesEpesEnvelopedSigner = new XadesEpesEnvelopedSigner(KeyStoreType.PKCS12,
+                settingsVFBusiness.getCertificadoRuta(setting).toString(), setting.getCertificadoPass(), SignaturePolicy.IDENTIFIER,
+                SignaturePolicy.getDocumentStream(), SignaturePolicy.DOCUMENT_LOCATION_URL);
 
         return xadesEpesEnvelopedSigner.sign(XMLUtils.convertObjecToDocument(registroEvento));
     }
