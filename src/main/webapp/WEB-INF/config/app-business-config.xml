@@ -122,6 +122,9 @@
 		<property
 			name="dao"
 			ref="empresaBIDAO" />
+		<property
+			name="obfuscatedFileService"
+			ref="obfuscatedFileService" />
 	</bean>
 	<bean
 		id="numSerieBIBusiness"

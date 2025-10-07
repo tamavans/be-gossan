@@ -45,6 +45,7 @@ import es.gossan.it.aeat.verifactu.suministroinformacion.PersonaFisicaJuridicaES
 import es.gossan.it.aeat.verifactu.suministrolr.RegistroFacturaType;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAltaTypeWrapper;
 import es.gossan.it.aeat.verifactu.wrapper.RegistroFacturacionAnulacionTypeWrapper;
+import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IModosTrabajoVFBusiness;
@@ -73,6 +74,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
     private final IContextApp contextApp;
     private final IExcepcionesVFBusiness excepcionesVFBusiness;
     private final IModosTrabajoVFBusiness modosTrabajoVFBusiness;
+    private final IEmpresaBIBusiness empresaBIBusiness;
 
     private static Map<ConnectionProfileEnum, Date> mapProfileProximaHoraEnvio;
 
@@ -87,7 +89,8 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
             ISettingsVFBusiness settingsVFBusiness, //
             IContextApp contextApp, //
             IExcepcionesVFBusiness excepcionesVFBusiness, //
-            IModosTrabajoVFBusiness modosTrabajoVFBusiness //
+            IModosTrabajoVFBusiness modosTrabajoVFBusiness, //
+            IEmpresaBIBusiness empresaBIBusiness //
     ) {
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
         this.registrosVFBusiness = registrosVFBusiness;
@@ -95,6 +98,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
         this.contextApp = contextApp;
         this.excepcionesVFBusiness = excepcionesVFBusiness;
         this.modosTrabajoVFBusiness = modosTrabajoVFBusiness;
+        this.empresaBIBusiness = empresaBIBusiness;
     }
 
     /**
@@ -107,7 +111,7 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
             Objects.requireNonNull(comunicacion, COMUNICACION);
             Objects.requireNonNull(comunicacion.getProceso(), "comunicacion.proceso");
             Objects.requireNonNull(comunicacion.getEmpresa(), "comunicacion.empresa");
-            Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoRuta(), "comunicacion.empresa.certificadoRuta");
+            Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoNombre(), "comunicacion.empresa.certificadoNombre");
             Objects.requireNonNull(comunicacion.getEmpresa().getCertificadoPass(), "comunicacion.empresa.certificadoPass");
 
             if (existeExcepcionVFComunicacionIncorrectaSinResolver(comunicacion.getEmpresa()))
@@ -119,8 +123,9 @@ public class RemitirComunicacionBusiness implements IRemitirComunicacionBusiness
 
             SettingVFDTO setting = settingsVFBusiness.recuperar();
 
-            ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12", comunicacion.getEmpresa().getCertificadoRuta(),
-                    comunicacion.getEmpresa().getCertificadoPass(), setting.isEntornoPruebas());
+            ServiceVerifactu serviceVerifactu = new ServiceVerifactu("PKCS12",
+                    empresaBIBusiness.getCertificadoRuta(comunicacion.getEmpresa()).toString(), comunicacion.getEmpresa().getCertificadoPass(),
+                    setting.isEntornoPruebas());
 
             ServiceResponseDTO serviceResponse;
 

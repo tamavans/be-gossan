@@ -448,7 +448,7 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
         Objects.requireNonNull(factura, FACTURA);
         Objects.requireNonNull(empresa, EMPRESA);
-        Objects.requireNonNull(empresa.getCertificadoRuta(), "empresa.certificadoRuta");
+        Objects.requireNonNull(empresa.getCertificadoNombre(), "empresa.certificadoNombre");
         Objects.requireNonNull(empresa.getCertificadoPass(), "empresa.certificadoPass");
         Objects.requireNonNull(proceso, PROCESO);
         ValidationUtils.requireNonBlank(refExterna, "refExterna");
@@ -458,9 +458,9 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
 
         switch (proceso) {
             case REGISTRO, REQUERIMIENTO:
-                XadesEpesEnvelopedSigner xadesEpesEnvelopedSigner = new XadesEpesEnvelopedSigner(KeyStoreType.PKCS12, empresa.getCertificadoRuta(),
-                        empresa.getCertificadoPass(), SignaturePolicy.IDENTIFIER, SignaturePolicy.getDocumentStream(),
-                        SignaturePolicy.DOCUMENT_LOCATION_URL);
+                XadesEpesEnvelopedSigner xadesEpesEnvelopedSigner = new XadesEpesEnvelopedSigner(KeyStoreType.PKCS12,
+                        empresaBIBusiness.getCertificadoRuta(empresa).toString(), empresa.getCertificadoPass(), SignaturePolicy.IDENTIFIER,
+                        SignaturePolicy.getDocumentStream(), SignaturePolicy.DOCUMENT_LOCATION_URL);
                 return XMLUtils
                         .convertDocumentToString(xadesEpesEnvelopedSigner.sign(XMLUtils.convertObjecToDocument(registroFacturacionAltaTypeWrapper)));
             case REMISION:

@@ -281,7 +281,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         boolean ok = true;
 
         // Verificamos si la empresa tiene asociado un certificado.
-        if (StringUtils.isBlank(empresa.getCertificadoRuta()) || StringUtils.isBlank(empresa.getCertificadoPass())) {
+        if (StringUtils.isBlank(empresa.getCertificadoNombre()) || StringUtils.isBlank(empresa.getCertificadoPass())) {
             ok = false;
 
             ExcepcionVFDTO excepcion = ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO).build();
@@ -293,7 +293,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         }
 
         // Verificados si el certificado es válido.
-        if (ok && !CertUtils.validatePKCS12(empresa.getCertificadoRuta(), empresa.getCertificadoPass())) {
+        if (ok && !CertUtils.validatePKCS12(empresaBIBusiness.getCertificadoRuta(empresa).toString(), empresa.getCertificadoPass())) {
             ok = false;
 
             ExcepcionVFDTO excepcion = ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO).build();
@@ -309,7 +309,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             excepcionesVFBusiness.rosolver(ExcepcionVFDTO.builder().empresa(empresa).tipo(ExcepcionVFTipoEnum.CERTIFICADO).build());
 
             // Verificaciones sobre la fecha del certificado.
-            Date fechaExpiracion = CertUtils.getExpiryDatePKCS12(empresa.getCertificadoRuta(), empresa.getCertificadoPass());
+            Date fechaExpiracion = CertUtils.getExpiryDatePKCS12(empresaBIBusiness.getCertificadoRuta(empresa).toString(),
+                    empresa.getCertificadoPass());
 
             if (fechaExpiracion == null)
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
