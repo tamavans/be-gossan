@@ -65,7 +65,7 @@ public class GenerarComunicacionBusiness implements IGenerarComunicacionBusiness
             if (registroLoop.getProceso() != proceso)
                 throw new IllegalArgumentException("Registro con proceso no válido");
 
-            if (registroLoop.getEmpresa().compareTo(empresa) != 0)
+            if (!registroLoop.getEmpresa().equals(empresa))
                 throw new IllegalArgumentException("Registro con empresa no válido");
         }
 
