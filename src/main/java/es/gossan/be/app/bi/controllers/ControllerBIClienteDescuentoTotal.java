@@ -1,6 +1,7 @@
 package es.gossan.be.app.bi.controllers;
 
-import org.slf4j.Logger; import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,7 +29,7 @@ public class ControllerBIClienteDescuentoTotal
 
     @Override
     protected ClienteDescuentoTotalBIDTO getObjectFor(Long id) {
-        return new ClienteDescuentoTotalBIDTO().addId(id);
+        return new ClienteDescuentoTotalBIDTO(id);
     }
 
     @Override
