@@ -85,20 +85,51 @@ public class VerifactuModosTrabajoEventosVFBusiness implements IVerifactuModosTr
             ModoTrabajoVFDTO criteria = new ModoTrabajoVFDTO();
             criteria.setEmpresa(empresa);
 
-            List<ModoTrabajoVFDTO> lista = filtrarModosTrabajo(modosTrabajoVFBusiness.find(criteria));
+            List<ModoTrabajoVFDTO> lista = modosTrabajoVFBusiness.find(criteria);
 
             if (lista == null || lista.isEmpty()) {
-                logger.info("No hay modos de trabajo registrados en el sistema");
+                logger.info("No hay modos de trabajo registrados en el sistema para la empresa {}", empresa);
                 return;
             }
 
+            // Ordenamos por id ascendente
+            lista.sort((o1, o2) -> o1.getId().compareTo(o2.getId()));
+
+            // Nos quedamos con los modo de trabajo a procesar
+            lista = filtrarModosTrabajo(lista);
+
             for (ModoTrabajoVFDTO modotrabajoVF : lista) {
 
-                if (esPrimerRegistro(modotrabajoVF) && modotrabajoVF.getModoTrabajo().equals(ModoTrabajoVFEnum.NO_VERIFACTU)) {
-                    continue;
+                EventoVFTipoEnum eventoVFTipoEnum;
+
+                if (esPrimerRegistro(modotrabajoVF)) {
+                    switch (modotrabajoVF.getModoTrabajo()) {
+                        case NO_VERIFACTU:
+                            eventoVFTipoEnum = EventoVFTipoEnum.INICIO_FUNCIONAMIENTO_NO_VERIFACTU;
+                            break;
+                        case VERIFACTU:
+                            continue;
+                        default:
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                    String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO_PARA_X, modotrabajoVF.getModoTrabajo(),
+                                            ModoTrabajoVFEnum.class));
+                    }
+                } else {
+                    switch (modotrabajoVF.getModoTrabajo()) {
+                        case NO_VERIFACTU:
+                            eventoVFTipoEnum = EventoVFTipoEnum.INICIO_FUNCIONAMIENTO_NO_VERIFACTU;
+                            break;
+                        case VERIFACTU:
+                            eventoVFTipoEnum = EventoVFTipoEnum.FIN_FUNCIONAMIENTO_NO_VERIFACTU;
+                            break;
+                        default:
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                    String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO_PARA_X, modotrabajoVF.getModoTrabajo(),
+                                            ModoTrabajoVFEnum.class));
+                    }
                 }
 
-                EventoVFDTO evento = crearEventoModoTrabajo(empresa, setTipoEvento(modotrabajoVF.getModoTrabajo()));
+                EventoVFDTO evento = crearEventoModoTrabajo(empresa, eventoVFTipoEnum);
                 modotrabajoVF.setCodEvento(evento.getId());
                 modosTrabajoVFBusiness.modify(modotrabajoVF);
             }
@@ -107,6 +138,9 @@ public class VerifactuModosTrabajoEventosVFBusiness implements IVerifactuModosTr
         }
     }
 
+    /**
+     * Devuelve los modos de trabajo no asociados a eventos y ya finalizados.
+     */
     private List<ModoTrabajoVFDTO> filtrarModosTrabajo(List<ModoTrabajoVFDTO> listaOriginal) {
         if (listaOriginal == null)
             return Collections.emptyList();
@@ -115,18 +149,6 @@ public class VerifactuModosTrabajoEventosVFBusiness implements IVerifactuModosTr
                 .filter(e -> e.getCodEvento() == null) //
                 .filter(e -> e.getFecDesde().before(new Date())) //
                 .toList();
-    }
-
-    private EventoVFTipoEnum setTipoEvento(ModoTrabajoVFEnum modoTrabajo) throws BusinessException {
-        switch (modoTrabajo) {
-            case NO_VERIFACTU:
-                return EventoVFTipoEnum.INICIO_FUNCIONAMIENTO_NO_VERIFACTU;
-            case VERIFACTU:
-                return EventoVFTipoEnum.FIN_FUNCIONAMIENTO_NO_VERIFACTU;
-            default:
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                        String.format(Constantes.BusinessExceptionCause.VALOR_X_NO_VALIDO_PARA_X, modoTrabajo, ModoTrabajoVFEnum.class));
-        }
     }
 
     private boolean esPrimerRegistro(ModoTrabajoVFDTO modotrabajoVF) throws BusinessException, RuleException, ApiException {

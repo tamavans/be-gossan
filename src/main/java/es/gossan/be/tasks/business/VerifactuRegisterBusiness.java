@@ -360,11 +360,15 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             Objects.requireNonNull(empresa, EMPRESA);
 
             // Verificamos el estado del certificado de cada empresa
-            if (!validarCertificados(empresa))
+            if (!validarCertificados(empresa)) {
+                logger.info("Certificado no válido para la empresa {}", empresa);
                 return;
+            }
 
-            if (ejecucionBloqueada(empresa))
+            if (ejecucionBloqueada(empresa)) {
+                logger.info("Ejecución bloqueada para la empresa {}", empresa);
                 return;
+            }
 
             verifactuModosTrabajoEventosVFBusiness.crearEvento(empresa);
 

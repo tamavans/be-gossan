@@ -2929,6 +2929,9 @@
 		<property
 			name="numSerieFormatoBIBusiness"
 			ref="numSerieFormatoBIBusiness" />
+		<property
+			name="numSerieBIBusiness"
+			ref="numSerieBIBusiness" />
 	</bean>
 	<bean
 		id="abonadosCCBusiness"
