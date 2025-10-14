@@ -338,7 +338,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
     @PostMapping(path = "/crear-abono")
     public Long crearAbono(@RequestBody FacturaBIDTO dto) {
         try {
-            return getBusiness().crearAbono(dto).getResult().getId();
+            return getBusiness().crearAbono(dto).getId();
         } catch (Exception e) {
             managerException(e);
 
@@ -362,7 +362,7 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
             if (factura.getCliente() == null)
                 factura.setCliente(clientesBIBusiness.findById(new ClientesBIDTO(factura.getFactura().getCodCliente())));
 
-            return getBusiness().crearFactura(factura.getCliente(), factura.getFactura(), factura.getFactura().getConceptos(), op).getResult();
+            return getBusiness().crearFactura(factura.getCliente(), factura.getFactura(), factura.getFactura().getConceptos(), op);
         } catch (Exception e) {
             managerException(e);
 
