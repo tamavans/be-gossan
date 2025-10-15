@@ -12,6 +12,7 @@ import org.springframework.lang.Nullable;
 
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
+import es.gossan.common.dto.app.bi.facturacion.TipoAbonoEnum;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
@@ -213,13 +214,30 @@ public class RegistroFacturacionAlta {
             case INSTANTANEA, CICLICA:
                 return ClaveTipoFacturaType.F_1;
             case ABONO:
-                // TODO Existe 4 posibles valores R1 | R2 | R3 | R4, en https://dfb.microsoftcrmportals.com/es-ES/ARTICULO/?CODE=KA-01695 se ofrece
-                // más información.
-                // Se debería de preparar el sistema para que el usuario elija una de las opciones desde la pantalla de creación de abonos.
-                return ClaveTipoFacturaType.R_1;
+                return setClaveTipoFacturaType(factura);
             default:
                 throw new IllegalArgumentException(
                         String.format(KEY_VALUE, TipoDocumentoEnum.class, TipoDocumentoEnum.inverse(factura.getTipDocum())));
+        }
+    }
+
+    private static ClaveTipoFacturaType setClaveTipoFacturaType(FacturaBIDTO factura) {
+
+        // Existe 4 posibles valores R1 | R2 | R3 | R4,
+        // en https://dfb.microsoftcrmportals.com/es-ES/ARTICULO/?CODE=KA-01695 se ofrece más información.
+
+        switch (TipoAbonoEnum.valueOf(factura.getTipoAbono().toString())) {
+            case ART_80_1_80_2_ERROR_FUNDADO_EN_DERECHO:
+                return ClaveTipoFacturaType.R_1;
+            case ART_80_3:
+                return ClaveTipoFacturaType.R_2;
+            case ART_80_4:
+                return ClaveTipoFacturaType.R_3;
+            case RESTO:
+                return ClaveTipoFacturaType.R_4;
+            default:
+                throw new IllegalArgumentException(
+                        String.format(KEY_VALUE, TipoAbonoEnum.class, TipoAbonoEnum.valueOf(factura.getTipoAbono().toString())));
         }
     }
 
