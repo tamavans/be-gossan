@@ -38,6 +38,7 @@ import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.IModosTrabajoVFBusiness;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -65,6 +66,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final IUtilsMessages utilsMessages;
     private final IRegistrarAltaRemitirComunicacioneBusiness verifactuRegisterRemitirComunicacioneBusiness;
     private final IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness;
+    private final IModosTrabajoVFBusiness modosTrabajoVFBusiness;
 
     private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 
@@ -75,11 +77,14 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             IProcesarRespuestaBusiness procesarRespuestaBusiness, //
             IExcepcionesVFBusiness excepcionesVFBusiness, //
             IComunicacionesVFBusiness comunicacionesVFBusiness, //
-            IEmpresaBIBusiness empresaBIBusiness, ////
+            IEmpresaBIBusiness empresaBIBusiness, //
             IUtilsMessages utilsMessages, //
             IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness, //
-            IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness) {
+            IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness, //
+            IModosTrabajoVFBusiness modosTrabajoVFBusiness //
+    ) {
         super();
+
         this.contextApp = contextApp;
         this.registrarAltaBusiness = registrarAltaBusiness;
         this.procesarRespuestaBusiness = procesarRespuestaBusiness;
@@ -89,6 +94,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.utilsMessages = utilsMessages;
         this.verifactuRegisterRemitirComunicacioneBusiness = registrarAltaRemitirComunicacioneBusiness;
         this.verifactuModosTrabajoEventosVFBusiness = verifactuModosTrabajoEventosVFBusiness;
+        this.modosTrabajoVFBusiness = modosTrabajoVFBusiness;
     }
 
     @Override
@@ -358,6 +364,12 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             throws BusinessException, RuleException, ApiException, KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException {
         try {
             Objects.requireNonNull(empresa, EMPRESA);
+
+            // Si no existe ningún modo de trabajo, el sistema no está trabajando con VeriFactu actualmente
+            if (modosTrabajoVFBusiness.modoTrabajoParaFecha(empresa, new Date()) == null) {
+                logger.info("No existe un modo de trabajo VeriFactu para la empresa {}", empresa);
+                return;
+            }
 
             // Verificamos el estado del certificado de cada empresa
             if (!validarCertificados(empresa)) {
