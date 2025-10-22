@@ -1111,7 +1111,12 @@ COMMENT ON COLUMN BI_FACTURA.TIPO_ABONO IS 'Tipo de factura de abonos:
 2 FACTURA RECTIFICATIVA (Art. 80.3)
 3 FACTURA RECTIFICATIVA (Art. 80.4)
 4 FACTURA RECTIFICATIVA (Resto)';
-
+--
+-- Para reinicio del número de facturas por mes
+--
+ALTER TABLE BI_NUMFACTURA ADD MES VARCHAR2 (2 BYTE);
+UPDATE BI_NUMFACTURA SET MES = 99 WHERE MES IS NULL OR TRIM(MES) = '';
+ALTER TABLE BI_NUMFACTURA ADD CONSTRAINT BI_NUMFACTURA_PK PRIMARY KEY (MES, ANYO, TIP_PROCESO);
 --
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 --

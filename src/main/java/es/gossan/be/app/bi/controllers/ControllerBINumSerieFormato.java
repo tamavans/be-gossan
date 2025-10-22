@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.common.dto.app.bi.facturacion.NumSerieFormatoBIDTO;
+import es.gossan.common.dto.model.bi.facturacion.NumSerieFormatoBIDTO;
 import es.gossan.common.utils.BEURI;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieFormatoBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.mapper.NumSerieFormatoBIMapper;
