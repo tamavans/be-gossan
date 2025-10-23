@@ -67,7 +67,7 @@ public class RegistroFacturacionAnulacion {
             if (listRegistroFactura == null)
                 listRegistroFactura = Collections.emptyList();
 
-            // TODO En el caso de remisión y requerimiento, la factura anulada deberá tener un registro válido o no tener registros para
+            // En el caso de remisión y requerimiento, la factura anulada deberá tener un registro válido o no tener registros para
             // generar el registro de anulación.
             // No tiene sentido informar de una anulación antes de la factura que es anulada.
 

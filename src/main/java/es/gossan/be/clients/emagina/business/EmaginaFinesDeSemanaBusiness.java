@@ -508,7 +508,6 @@ public class EmaginaFinesDeSemanaBusiness implements IEmaginaFinesDeSemanaBusine
                                     cargoContratacion.setCodCliente(info.getContrato().getCodCliente());
                                     aplicarCargo(cargoContratacion);
 
-                                    // !!!!!!!!!!!!!!!!!!!!!!!!!!! TODO ACtivar provision en felix n
                                     new FinesSemanaEmaginaProcess(paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_URL),
                                             paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_TOKEN),
                                             !StringUtils.isBlank(paramGSBusiness.obtenerValor(FinalParamGSEnum.ALEA_FELIX_SHARE)),

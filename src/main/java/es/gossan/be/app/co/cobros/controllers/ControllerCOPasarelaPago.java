@@ -126,7 +126,7 @@ public class ControllerCOPasarelaPago {
         ActionGEResponseDTO response = new ActionGEResponseDTO();
 
         try {
-            // TO-DO Llevarse esta lógica al business en algún momento
+            // TODO Llevarse esta lógica al business en algún momento
             Long delay = null;
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.RED_SYS_PAYGOLD_MASSIVE_DELAY);
             if (param != null && !StringUtils.isBlank(param.getValor())) {

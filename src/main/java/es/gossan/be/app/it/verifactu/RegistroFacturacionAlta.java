@@ -246,10 +246,9 @@ public class RegistroFacturacionAlta {
         Objects.requireNonNull(factura.getTipDocum(), FACTURA_TIP_DOCUM);
 
         if (TipoDocumentoEnum.inverse(factura.getTipDocum()) == TipoDocumentoEnum.ABONO) {
-            // TODO Los posible valores son I=Diferencia o S=Sustitución, en
+            // Los posible valores son I=Diferencia o S=Sustitución, en
             // https://support.fiskaly.com/hc/es/articles/15384213305500-SIGN-ES-Factura-rectificativa-Cu%C3%A1l-es-la-diferencia-entre-los-m%C3%A9todos-por-SUSTITUCI%C3%93N-y-por-DIFERENCIAS
-            // se ofrece más información sobre los tipos.
-            // Según he podido dedudir todas las facturas que realizamos el por diferencia.
+            // Chema indica que los abonos que realizamos es por Diferencia.
             return ClaveTipoRectificativaType.I;
         } else {
             return null;
@@ -301,7 +300,7 @@ public class RegistroFacturacionAlta {
 
                 detalleType.setImpuesto("01"); // Impuesto sobre el Valor Añadido (IVA)
                 detalleType.setClaveRegimen("01"); // Operación de régimen general.
-                detalleType.setCalificacionOperacion(CalificacionOperacionType.S_1); // TODO Será necesario que alguien confirme este valor.
+                detalleType.setCalificacionOperacion(CalificacionOperacionType.S_1); // Valor indicado por Chema.
                 detalleType.setTipoImpositivo(BigDecimal.valueOf(conceptoLoop.getPrcImpuesto()).setScale(2, RoundingMode.HALF_UP).toPlainString());
                 detalleType.setBaseImponibleOimporteNoSujeto(
                         aplicarFacturaTipDocumAImporte(baseTipoImpositivo, TipoDocumentoEnum.inverse(factura.getTipDocum()))
@@ -322,8 +321,8 @@ public class RegistroFacturacionAlta {
         if (baseSinTipoImpositivo.compareTo(BigDecimal.ZERO) > 0) {
             detalleType = new DetalleType();
 
-            detalleType.setCalificacionOperacion(CalificacionOperacionType.N_1); // TODO Será necesario que alguien confirme este valor.
-            detalleType.setOperacionExenta(OperacionExentaType.E_6); // TODO Será necesario que alguien confirme este valor.
+            detalleType.setCalificacionOperacion(CalificacionOperacionType.N_1); // // Valor indicado por Chema.
+            detalleType.setOperacionExenta(OperacionExentaType.E_6); // // Valor indicado por Chema.
             detalleType.setBaseImponibleOimporteNoSujeto(
                     aplicarFacturaTipDocumAImporte(baseSinTipoImpositivo, TipoDocumentoEnum.inverse(factura.getTipDocum()))
                             .setScale(2, RoundingMode.HALF_UP).toPlainString());

@@ -44,8 +44,6 @@ public class ControllerCCIVAlmacen extends BasicController<IVAlmacenCCDTO, IVAlm
         return logger;
     }
 
-    // TO-DO Crear DTO específico para este método, para que el DTO del almacén no devuelva un código de artículo
-    // TO-DO Renombrar método bien, en lugar de Aticulo, Articulo
     @ApiOperation(value = "Obtiene el listado de almacenes por artículo, según el código de artículo proporcionado")
     @ApiResponses(value = { //
             @ApiResponse(code = HttpStatus.SC_OK, message = "Ok"), //
