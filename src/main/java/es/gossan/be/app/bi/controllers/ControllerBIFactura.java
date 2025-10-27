@@ -258,17 +258,6 @@ public class ControllerBIFactura extends BasicController<FacturaBIDTO, FacturaBI
         }
     }
 
-    @GetMapping(path = "/validarDescargaFactura/{id}")
-    public boolean validarDescargaFactura(@PathVariable long id) {
-        try {
-            return getBusiness().validarDescargaFactura(new FacturaBIDTO(id));
-        } catch (Exception e) {
-            managerException(e);
-
-            throw new IllegalStateException();
-        }
-    }
-
     @PostMapping(path = "/facturasEnCobroPorPeriodo")
     public Long facturasEnCobroPorPeriodo(@RequestBody FacturaBIDTO dto) {
         try {
