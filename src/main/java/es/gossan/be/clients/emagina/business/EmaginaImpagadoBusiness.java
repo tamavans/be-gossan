@@ -172,16 +172,9 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
 
                     if (!impagosNumRefList.contains(factura.getNumFactura())) {
                         logger.info(factura.getNumFactura());
-                        try {
-                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
-                                    "En sistema VeriFactu no está permitido deshacer un paso a cobros.");
-                        } catch (Exception e) {
 
-                            // Se captura la excepcion para analizar casos de cancelacion manual sin afectar a la ejecucion completa
-                            errores.add("[GESTION DESHACER COBROS]: ".concat(factura.getNumFactura()));
-                            logger.error(factura.getNumFactura());
-                            logger.error(e.getMessage(), e);
-                        }
+                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                "En sistema VeriFactu no está permitido deshacer un paso a cobros.");
                     } else {
                         enCartera.add(factura.getNumFactura());
                     }
@@ -195,7 +188,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                     List<FacturaBIDTO> facturaList = facturaBIBusiness.find(dto);
                     if (facturaList != null && !facturaList.isEmpty() && !enCartera.contains(facturaList.get(0).getNumFactura())) {
                         logger.info(facturaList.get(0).getNumFactura());
-                        facturaBIBusiness.pasoACobros(new FacturaBICriteriaDTO(facturaList.get(0).getId()));
+                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                "En sistema VeriFactu no está permitido el paso a cobros en esta funcionalidad.");
                     }
                 }
 
@@ -487,22 +481,8 @@ public class EmaginaImpagadoBusiness implements IEmaginaImpagadoBusiness {
                                     incidenciasPasosSPBusiness.create(ipasos);
                                     logger.info("#### [SAGE - IMPAGO]: Incidencia creada ");
 
-                                    try {
-                                        // actualización Sage.
-                                        facturaBIBusiness.pasoACobros(new FacturaBICriteriaDTO(factura.getId()));
-                                        logger.info("#### [SAGE - IMPAGO]:  Paso a Cobros " + factura.getId());
-
-                                        // notificada a SAGE.
-                                        i.setNumIncidencia(String.valueOf(ipasos.getIncidencia().getId()));
-                                        i.setEstado("2");
-                                        sageBusiness.actualizarImpagos(i);
-                                        logger.info("#### [SAGE - IMPAGO]:  Notificada a Sage " + factura.getId());
-
-                                    } catch (BusinessException e) {
-                                        incidenciasPasosSPBusiness.delete(ipasos);
-                                        String error = e.getMessage();
-                                        notificarCorreoError(ipasos, i, error, "");
-                                    }
+                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                                            "En sistema VeriFactu no está permitido el paso a cobros en esta funcionalidad.");
                                 } else {
                                     logger.info("#### [SAGE - PAGO]: De pago ");
                                     ipasos = new IncidenciasPasosSPDTO();

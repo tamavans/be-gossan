@@ -18,7 +18,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.be.clients.parlem.dto.DevolucionFacturaDTO;
-import es.gossan.common.dto.app.bi.facturacion.FacturaBICriteriaDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
 import es.gossan.common.dto.app.cc.abonados.AbonadosCCDTO;
@@ -52,7 +51,6 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.BusinessInternalException;
 import es.gossan.kernel.core.exceptions.RuleException;
-import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.mq.business.IMessageMQBusiness;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
 
@@ -61,24 +59,18 @@ import es.gossan.kernel.system.param.business.IParamGSBusiness;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ParlemPagosBusiness implements IParlemPagosBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -8009559010866881877L;
 
     private static Logger logger = LoggerFactory.getLogger(ParlemPagosBusiness.class);
 
     @Autowired
-    ICarteraCOBusiness carteraCOBusiness;
+    private ICarteraCOBusiness carteraCOBusiness;
 
     @Autowired
-    IFacturaBIBusiness facturaBIBusiness;
+    private IFacturaBIBusiness facturaBIBusiness;
 
     @Autowired
-    ICollectionCOBusiness collectionCOBusiness;
-
-    @Autowired(required = true)
-    protected IUtilsMessages utilsMessages;
+    private transient ICollectionCOBusiness collectionCOBusiness;
 
     @Autowired
     private IMessageMQBusiness messageMQBusiness;
@@ -150,27 +142,7 @@ public class ParlemPagosBusiness implements IParlemPagosBusiness {
         }
 
         if (factura.getIndPacobros() == null || factura.getIndPacobros() == 0) {
-            facturaBIBusiness.pasoACobros(new FacturaBICriteriaDTO(factura.getId()));
-
-            CarteraCODTO cartera = new CarteraCODTO();
-            cartera.setFactura(new FacturaBIDTO(devolucionFactura.getIdGossan()));
-            List<CarteraCODTO> listCartera = carteraCOBusiness.find(cartera);
-
-            if (listCartera == null || listCartera.isEmpty()) {
-                throw new RuleException("Deuda no encontrada para la factura indicada");
-            }
-
-            for (CarteraCODTO iCartera : listCartera) {
-                DevolucionDTO devolucion = new DevolucionDTO();
-                devolucion.setRefInterna(iCartera.getId().toString());
-                devolucion.setCartera(iCartera);
-                devolucion.setMotivo(devolucionFactura.getCodeMotive());
-                devolucion.setFecha(devolucionFactura.getDate());
-
-                this.crearIncidenciaDevolucion(devolucion);
-
-                this.crearMensajeDevolucion(devolucion);
-            }
+            throw new ApiException("La factura no está en cobros");
         } else {
             DevolucionDTO devolucion;
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
