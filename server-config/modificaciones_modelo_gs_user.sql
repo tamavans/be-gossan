@@ -112,6 +112,20 @@ UPDATE AUTHORITIES
 SET AUTHORITY = 'RESET_PASS_CLIENTE'
 WHERE AUTHORITY = 'RESET_CLIENTE';
 
+-- Insertamos en todos los grupos el permiso VERIFACTU si no lo tiene asignado ningún grupo.
+INSERT INTO GROUP_AUTHORITIES (GROUP_ID, AUTHORITY)
+    SELECT G.ID, 'VERIFACTU'
+      FROM GROUPS G
+     WHERE     NOT EXISTS
+                   (SELECT *
+                      FROM GROUP_AUTHORITIES
+                     WHERE     GROUP_ID = G.ID
+                           AND AUTHORITY = 'VERIFACTU')
+           AND NOT EXISTS
+                   (SELECT *
+                      FROM GROUP_AUTHORITIES
+                     WHERE     AUTHORITY = 'VERIFACTU');
+
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
     SELECT '3.1', SYSDATE
