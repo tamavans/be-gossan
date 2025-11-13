@@ -47,7 +47,7 @@ public abstract class ManagedAsyncProcess<C, V, I, P, F> {
     private static final ConcurrentHashMap<String, List<Object>> failedItems = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, List<Object>> processedItems = new ConcurrentHashMap<>();
 
-    private static final int DEFAULT_DELAY = 1000;
+    private static final int DEFAULT_DELAY = 100;
 
     private final String applicationId;
     private final Integer delay;
@@ -105,7 +105,7 @@ public abstract class ManagedAsyncProcess<C, V, I, P, F> {
                 }
 
                 try {
-                    logger.info("ApplicationId[{}] procesando registro: {}", applicationId, item);
+                    logger.debug("ApplicationId[{}] procesando registro: {}", applicationId, item);
                     processItem(item, data.getValues());
                 } catch (Exception eItem) {
                     addFailedItem(getFailedItem(item, eItem));
