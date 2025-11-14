@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.tasks.business.ITasksBusiness;
 import es.gossan.common.utils.BEURI;
+import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.kernel.config.IContextApp;
+import es.gossan.kernel.system.util.FSync;
 
 @RestController
 @Scope("prototype")
@@ -28,6 +30,9 @@ public class ControllerTasks {
     private final ITasksBusiness envioAlarmasRadeBusiness;
     private final ITasksBusiness verifactuRegisterBusiness;
     private final ITasksBusiness verifactuResumenEventosBusiness;
+
+    // Las tareas de VeriFactu no se pueden solapar
+    private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> verifactuRunSync = new FSync<>();
 
     @Autowired
     public ControllerTasks(//
@@ -103,7 +108,12 @@ public class ControllerTasks {
             if (!isValidConnectionProfile())
                 return;
 
-            verifactuRegisterBusiness.run();
+            verifactuRunSync.execute(contextApp.getProfile(), contextApp.getProfile(), connectionProfile -> {
+
+                verifactuRegisterBusiness.run();
+
+                return null;
+            });
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -115,7 +125,12 @@ public class ControllerTasks {
             if (!isValidConnectionProfile())
                 return;
 
-            verifactuResumenEventosBusiness.run();
+            verifactuRunSync.execute(contextApp.getProfile(), contextApp.getProfile(), connectionProfile -> {
+
+                verifactuResumenEventosBusiness.run();
+
+                return null;
+            });
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
