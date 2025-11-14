@@ -18,6 +18,7 @@ import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
+import es.gossan.common.utils.Constantes;
 import es.gossan.common.utils.dto.enums.TipoConceptoEnum;
 import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
@@ -357,7 +358,7 @@ public class RegistroFacturacionAlta {
         BigDecimal sumatorio = new BigDecimal(0);
 
         String[] arrayIndOrden = StringUtils.join(conceptoTipoImpositivo.getTxtRelacion(), conceptoTipoImpositivo.getTxtRelacion2()).substring(9)
-                .split("///IMP///");
+                .split(Constantes.App.FACTURA_TOKEN_IMP);
 
         for (String indOrden : arrayIndOrden) {
             boolean indOrdenEncontrado = false;
