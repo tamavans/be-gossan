@@ -32,7 +32,6 @@ import es.gossan.common.dto.app.it.verifactu.ExcepcionVFDTO;
 import es.gossan.common.dto.app.it.verifactu.ExcepcionVFTipoEnum;
 import es.gossan.common.dto.app.it.verifactu.VerifactuProcesoEnum;
 import es.gossan.common.utils.UtilsEnum;
-import es.gossan.common.utils.conn.ConnectionProfileEnum;
 import es.gossan.helpers.cert.CertUtils;
 import es.gossan.it.aeat.verifactu.service.ServiceException;
 import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
@@ -46,7 +45,6 @@ import es.gossan.kernel.core.exceptions.BusinessErrorCode;
 import es.gossan.kernel.core.exceptions.BusinessException;
 import es.gossan.kernel.core.exceptions.RuleException;
 import es.gossan.kernel.core.utils.IUtilsMessages;
-import es.gossan.kernel.system.util.FSync;
 
 @Component
 @RequestScope
@@ -67,8 +65,6 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness;
     private final IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness;
     private final IModosTrabajoVFBusiness modosTrabajoVFBusiness;
-
-    private static final FSync<ConnectionProfileEnum, ConnectionProfileEnum, Object> runSync = new FSync<>();
 
     @Autowired
     public VerifactuRegisterBusiness(//
@@ -105,18 +101,13 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
                 return;
             }
 
-            runSync.execute(contextApp.getProfile(), contextApp.getProfile(), connectionProfile -> {
+            logger.info("Inicio perfil {}.", contextApp.getProfile().name());
 
-                logger.info("Inicio perfil {}.", connectionProfile.name());
+            doAction();
 
-                doAction();
+            excepcionesVFBusiness.notificarExcepciones(new ArrayList<>());
 
-                excepcionesVFBusiness.notificarExcepciones(new ArrayList<>());
-
-                logger.info("Fin perfil {}.", connectionProfile.name());
-
-                return null;
-            });
+            logger.info("Fin perfil {}.", contextApp.getProfile().name());
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
