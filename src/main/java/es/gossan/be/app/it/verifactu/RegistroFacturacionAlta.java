@@ -357,8 +357,7 @@ public class RegistroFacturacionAlta {
 
         BigDecimal sumatorio = new BigDecimal(0);
 
-        String[] arrayIndOrden = StringUtils.join(conceptoTipoImpositivo.getTxtRelacion(), conceptoTipoImpositivo.getTxtRelacion2()).substring(9)
-                .split(Constantes.App.FACTURA_TOKEN_IMP);
+        String[] arrayIndOrden = conceptoTipoImpositivo.getTxtRelacion().substring(9).split(Constantes.App.FACTURA_TOKEN_IMP);
 
         for (String indOrden : arrayIndOrden) {
             boolean indOrdenEncontrado = false;
