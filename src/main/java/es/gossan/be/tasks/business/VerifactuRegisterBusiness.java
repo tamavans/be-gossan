@@ -64,7 +64,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final IComunicacionesVFBusiness comunicacionesVFBusiness;
     private final IEmpresaBIBusiness empresaBIBusiness;
     private final IUtilsMessages utilsMessages;
-    private final IRegistrarAltaRemitirComunicacioneBusiness verifactuRegisterRemitirComunicacioneBusiness;
+    private final IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness;
     private final IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness;
     private final IModosTrabajoVFBusiness modosTrabajoVFBusiness;
 
@@ -92,7 +92,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.comunicacionesVFBusiness = comunicacionesVFBusiness;
         this.empresaBIBusiness = empresaBIBusiness;
         this.utilsMessages = utilsMessages;
-        this.verifactuRegisterRemitirComunicacioneBusiness = registrarAltaRemitirComunicacioneBusiness;
+        this.registrarAltaRemitirComunicacioneBusiness = registrarAltaRemitirComunicacioneBusiness;
         this.verifactuModosTrabajoEventosVFBusiness = verifactuModosTrabajoEventosVFBusiness;
         this.modosTrabajoVFBusiness = modosTrabajoVFBusiness;
     }
@@ -393,11 +393,11 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             List<Response> listResponse;
 
             do {
-                listResponse = verifactuRegisterRemitirComunicacioneBusiness.doAction(empresa, VerifactuProcesoEnum.REMISION);
+                listResponse = registrarAltaRemitirComunicacioneBusiness.doAction(empresa, VerifactuProcesoEnum.REMISION);
             } while (!listResponse.isEmpty());
 
             do {
-                listResponse = verifactuRegisterRemitirComunicacioneBusiness.doAction(empresa, VerifactuProcesoEnum.REQUERIMIENTO);
+                listResponse = registrarAltaRemitirComunicacioneBusiness.doAction(empresa, VerifactuProcesoEnum.REQUERIMIENTO);
             } while (!listResponse.isEmpty());
 
             // Procesamos las respuestas de las comunicaciones sin procesar.
