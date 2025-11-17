@@ -403,7 +403,7 @@ public class RegistroFacturacionAlta {
 
         for (DetalleType detalleType : listDetalleDesglose)
             sumatorio = sumatorio.add(new BigDecimal(detalleType.getBaseImponibleOimporteNoSujeto()))
-                    .add(new BigDecimal(detalleType.getCuotaRepercutida()))
+                    .add(new BigDecimal(detalleType.getCuotaRepercutida() != null ? detalleType.getCuotaRepercutida() : "0"))
                     .add(new BigDecimal(detalleType.getCuotaRecargoEquivalencia() != null ? detalleType.getCuotaRecargoEquivalencia() : "0"));
 
         return sumatorio.setScale(2, RoundingMode.HALF_UP).toPlainString();
