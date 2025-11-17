@@ -27,6 +27,7 @@ import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.respuestasuministro.EstadoRegistroType;
 import es.gossan.it.aeat.verifactu.respuestasuministro.RespuestaExpedidaType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.EstadoRegistroSFType;
 import es.gossan.it.aeat.verifactu.wrapper.RespuestaRegFactuSistemaFacturacionTypeWrapper;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
@@ -45,6 +46,10 @@ import jakarta.xml.bind.JAXBException;
 public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuestaBusiness {
 
     private static final String KEY_VALUE = "%s=%s";
+
+    private static final String REGISTRO = "registro";
+
+    private static final int REGISTRO_DE_FACTURACION_DUPLICADO = 3000;
 
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IFacturaBIBusiness facturaBIBusiness;
@@ -79,9 +84,14 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
             for (RespuestaExpedidaType respuestaExpedidaTypeLoop : respuestaRegFactuSistemaFacturacionTypeWrapper.getRespuestaLinea()) {
                 RegistroVFDTO registro = actualizarRegistro(respuestaExpedidaTypeLoop);
 
+                RegistroVFDTO registroDuplicado = registroDuplicado(respuestaExpedidaTypeLoop, registro);
+
+                if (registroDuplicado != null)
+                    registro = registroDuplicado;
+
                 actualizarFactura(registro);
 
-                generarExcepcionRegistroIncorrecto(registro, respuestaExpedidaTypeLoop);
+                generarExcepcionRegistroIncorrecto(registro);
             }
 
             comunicacion.setRespuestaProcesada(true);
@@ -92,15 +102,15 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
     }
 
     /**
-     * Actualiza el estado, codigo de error y descripción de error de un registro.
+     * Actualiza el estado, código de error y descripción de error de un registro.
+     * 
+     * @return Registro actualizado.
      */
     private RegistroVFDTO actualizarRegistro(RespuestaExpedidaType respuestaExpedidaType) throws BusinessException, RuleException, ApiException {
         Objects.requireNonNull(respuestaExpedidaType, "respuestaExpedidaType");
         Objects.requireNonNull(respuestaExpedidaType.getRefExterna(), "respuestaExpedidaType.refExterna");
         Objects.requireNonNull(respuestaExpedidaType.getEstadoRegistro(), "respuestaExpedidaType.estadoRegistro");
         ValidationUtils.requireNumeric(respuestaExpedidaType.getRefExterna(), "respuestaExpedidaType.refExterna={}");
-        // No tenemos garantizado que respuestaExpedidaType.getCodigoErrorRegistro deba de tener valor
-        // No tenemos garantizado que respuestaExpedidaType.descripcionErrorRegistro deba de tener valor
 
         RegistroVFDTO registro = registrosVFBusiness
                 .findById(RegistroVFDTO.builder().id(Long.parseLong(respuestaExpedidaType.getRefExterna())).build());
@@ -130,7 +140,7 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
      * Actualizar el estado de una factura en VeriFactu.
      */
     private void actualizarFactura(RegistroVFDTO registro) throws BusinessException, RuleException, ApiException {
-        Objects.requireNonNull(registro, "registro");
+        Objects.requireNonNull(registro, REGISTRO);
         Objects.requireNonNull(registro.getEstado(), "registro.estado");
         Objects.requireNonNull(registro.getProceso(), "registro.proceso");
         Objects.requireNonNull(registro.getTipo(), "registro.tipo");
@@ -230,25 +240,25 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
     }
 
     /**
-     * Crea una excepción de tipo {@link ExcepcionVFTipoEnum#REGISTRO_INCORRECTO} si el estado del registro es {@link RegistroVFEstadoEnum#CORRECTO}.
+     * Crea una excepción de tipo {@link ExcepcionVFTipoEnum#REGISTRO_INCORRECTO} si el estado del registro es diferente
+     * {@link RegistroVFEstadoEnum#CORRECTO}.
      */
-    private void generarExcepcionRegistroIncorrecto(RegistroVFDTO registro, RespuestaExpedidaType respuestaExpedidaType)
-            throws BusinessException, RuleException, ApiException {
+    private void generarExcepcionRegistroIncorrecto(RegistroVFDTO registro) throws BusinessException, RuleException, ApiException {
 
-        Objects.requireNonNull(registro, "registro");
+        Objects.requireNonNull(registro, REGISTRO);
         Objects.requireNonNull(registro.getEstado(), "registro.estado");
         Objects.requireNonNull(registro.getEmpresa(), "registro.empresa");
-        Objects.requireNonNull(respuestaExpedidaType, "respuestaExpedidaType");
-        // No tenemos garantizado que respuestaExpedidaType.getCodigoErrorRegistro deba de tener valor
-        // No tenemos garantizado que respuestaExpedidaType.descripcionErrorRegistro deba de tener valor
 
         if (registro.getEstado() != RegistroVFEstadoEnum.CORRECTO) {
+
+            Objects.requireNonNull(registro.getCodigoError(), "registro.codigoError");
+            ValidationUtils.requireNonBlank(registro.getDescripcionError(), "registro.codigoError");
+
             ExcepcionVFDTO excepcion = new ExcepcionVFDTO();
 
             excepcion.setTipo(ExcepcionVFTipoEnum.REGISTRO_INCORRECTO);
             excepcion.setDescripcion(ExcepcionVFTipoEnum.REGISTRO_INCORRECTO.getDescripcion());
-            excepcion.setDetalle(String.format("VeriFactu-%s: %s", respuestaExpedidaType.getCodigoErrorRegistro(),
-                    respuestaExpedidaType.getDescripcionErrorRegistro()));
+            excepcion.setDetalle(String.format("VeriFactu-%s: %s", registro.getCodigoError(), registro.getDescripcionError()));
             excepcion.setRegistro(registro);
             excepcion.setEmpresa(registro.getEmpresa());
             excepcion.setNotificarSoporte(true);
@@ -257,4 +267,63 @@ public class ProcesarRespuestaComunicacionBusiness implements IProcesarRespuesta
         }
     }
 
+    /**
+     * Esta situación no se debería de dar, pero en caso de problemas con alguna comunicación podemos reenviar la comunicación y la AET nos indicará
+     * si el registro está duplicado.
+     * 
+     * La AET no informa de la refExterna ya existente en la AET, solo ofrece es estado, el codigoError y descripciónError.
+     * 
+     * @param respuestaExpedidaType
+     *            Respuesta de la AET.
+     * @param registro
+     *            Registro duplicado.
+     * 
+     * @return Nuevo registro a partir de los datos de <code>registro</code> con la información común, y con el estado, código de error y descripción
+     *         del error existente en la AET.<br>
+     *         <code>null</code> si no existe registro duplicado.
+     */
+    private RegistroVFDTO registroDuplicado(RespuestaExpedidaType respuestaExpedidaType, RegistroVFDTO registro) {
+        Objects.requireNonNull(registro, REGISTRO);
+        Objects.requireNonNull(respuestaExpedidaType, "respuestaExpedidaType");
+
+        RegistroVFDTO registroDuplicado = null;
+
+        if (registro.getCodigoError() != null && registro.getCodigoError() == REGISTRO_DE_FACTURACION_DUPLICADO) {
+
+            Objects.requireNonNull(registro.getEmpresa(), "registro.empresa");
+            Objects.requireNonNull(registro.getTipo(), "registro.tipo");
+            Objects.requireNonNull(registro.getFactura(), "registro.factura");
+            Objects.requireNonNull(registro.getXml(), "registro.xml");
+            Objects.requireNonNull(registro.getProceso(), "registro.proceso");
+            Objects.requireNonNull(respuestaExpedidaType.getRegistroDuplicado(), "respuestaExpedidaType.registroDuplicado");
+            Objects.requireNonNull(respuestaExpedidaType.getRegistroDuplicado().getEstadoRegistroDuplicado(),
+                    "respuestaExpedidaType.registroDuplicado.estadoRegistroDuplicado");
+
+            registroDuplicado = new RegistroVFDTO();
+
+            registroDuplicado.setEmpresa(registro.getEmpresa());
+            registroDuplicado.setTipo(registro.getTipo());
+            registroDuplicado.setFactura(registro.getFactura());
+            registroDuplicado.setXml(registro.getXml());
+            registroDuplicado.setProceso(registro.getProceso());
+
+            switch (respuestaExpedidaType.getRegistroDuplicado().getEstadoRegistroDuplicado()) {
+                case CORRECTA:
+                    registroDuplicado.setEstado(RegistroVFEstadoEnum.CORRECTO);
+                    break;
+                case ACEPTADA_CON_ERRORES:
+                    registroDuplicado.setEstado(RegistroVFEstadoEnum.ACEPTADO_CON_ERRORES);
+                    break;
+                default:
+                    throw new IllegalArgumentException(String.format(KEY_VALUE, EstadoRegistroSFType.class,
+                            respuestaExpedidaType.getRegistroDuplicado().getEstadoRegistroDuplicado()));
+            }
+
+            registroDuplicado.setCodigoError(respuestaExpedidaType.getRegistroDuplicado().getCodigoErrorRegistro() == null ? null
+                    : respuestaExpedidaType.getRegistroDuplicado().getCodigoErrorRegistro().intValue());
+            registroDuplicado.setDescripcionError(respuestaExpedidaType.getRegistroDuplicado().getDescripcionErrorRegistro());
+        }
+
+        return registroDuplicado;
+    }
 }
