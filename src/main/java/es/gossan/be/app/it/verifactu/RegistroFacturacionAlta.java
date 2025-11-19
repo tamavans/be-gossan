@@ -25,7 +25,9 @@ import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.GeneradorHuella;
 import es.gossan.it.aeat.verifactu.format.DateTimeFormat;
+import es.gossan.it.aeat.verifactu.listas.L1;
 import es.gossan.it.aeat.verifactu.listas.L7;
+import es.gossan.it.aeat.verifactu.listas.L8A;
 import es.gossan.it.aeat.verifactu.suministroinformacion.CalificacionOperacionType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.ClaveTipoFacturaType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.ClaveTipoRectificativaType;
@@ -363,8 +365,8 @@ public class RegistroFacturacionAlta {
 
                 detalleType = new DetalleType();
 
-                detalleType.setImpuesto("01"); // Impuesto sobre el Valor Añadido (IVA)
-                detalleType.setClaveRegimen("01"); // Operación de régimen general.
+                detalleType.setImpuesto(L1.V01.getCodigo());
+                detalleType.setClaveRegimen(L8A.V01.getCodigo());
                 detalleType.setCalificacionOperacion(CalificacionOperacionType.S_1); // Valor indicado por Chema.
                 detalleType.setTipoImpositivo(BigDecimal.valueOf(conceptoLoop.getPrcImpuesto()).setScale(2, RoundingMode.HALF_UP).toPlainString());
                 detalleType.setBaseImponibleOimporteNoSujeto(
@@ -386,7 +388,7 @@ public class RegistroFacturacionAlta {
         if (baseSinTipoImpositivo.compareTo(BigDecimal.ZERO) > 0) {
             detalleType = new DetalleType();
 
-            detalleType.setCalificacionOperacion(CalificacionOperacionType.N_1); // // Valor indicado por Chema.
+            detalleType.setImpuesto(L1.V05.getCodigo());
             detalleType.setOperacionExenta(OperacionExentaType.E_6); // // Valor indicado por Chema.
             detalleType.setBaseImponibleOimporteNoSujeto(
                     aplicarFacturaTipDocumAImporte(baseSinTipoImpositivo, TipoDocumentoEnum.inverse(factura.getTipDocum()))
