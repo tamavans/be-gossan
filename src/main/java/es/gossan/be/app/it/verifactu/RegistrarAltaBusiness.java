@@ -29,6 +29,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuComunicacionEstad
 import es.gossan.common.dto.app.bi.facturacion.FacturaVerifactuRegistroEstadoEnum;
 import es.gossan.common.dto.app.bi.facturacion.NumSerieBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
+import es.gossan.common.dto.app.cc.clientes.ClienteCCDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFCriteriaDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
@@ -44,6 +45,8 @@ import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.IFacturaConceptoBIBusiness;
 import es.gossan.kernel.app.bi.facturacion.business.INumSerieBIBusiness;
+import es.gossan.kernel.app.cc.clientes.business.IClienteCCBusiness;
+import es.gossan.kernel.app.ge.direccion.business.IPaisGEBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IDetectarAnomaliasRegistroBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.ISistemaInformaticoBusiness;
@@ -88,6 +91,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     private final IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness;
     private final ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness;
     private final IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
+    private final IClienteCCBusiness clienteCCBusiness;
+    private final IPaisGEBusiness paisGEBusiness;
 
     @Autowired
     public RegistrarAltaBusiness(//
@@ -97,8 +102,12 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
             IRegistrosVFBusiness registrosVFBusiness, //
             IDetectarAnomaliasRegistroBusiness<RegistroVFDTO> detectarAnomaliasRegistroFacturacionBusiness, //
             ISistemaInformaticoBusiness<SistemaInformaticoType> sistemaInformaticoBusiness, //
-            IFacturaConceptoBIBusiness facturaConceptoBIBusiness //
+            IFacturaConceptoBIBusiness facturaConceptoBIBusiness, //
+            IClienteCCBusiness clienteCCBusiness, //
+            IPaisGEBusiness paisGEBusiness //
     ) {
+        super();
+
         this.facturaBIBusiness = facturaBIBusiness;
         this.numSerieBIBusiness = numSerieBIBusiness;
         this.empresaBIBusiness = empresaBIBusiness;
@@ -106,6 +115,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
         this.detectarAnomaliasRegistroFacturacionBusiness = detectarAnomaliasRegistroFacturacionBusiness;
         this.sistemaInformaticoBusiness = sistemaInformaticoBusiness;
         this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
+        this.clienteCCBusiness = clienteCCBusiness;
+        this.paisGEBusiness = paisGEBusiness;
     }
 
     /**
@@ -190,7 +201,6 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                         FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
 
                         facturaLoop.setNumSerieBIDTO(mapNumSerie.get(facturaLoop.getNumSerieBIDTO().getId()));
-                        facturaLoop.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaLoop.getId())));
 
                         validarFactura(facturaLoop, proceso);
 
@@ -401,12 +411,22 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     private void configFactura(FacturaBIDTO factura) throws BusinessException, RuleException, ApiException {
         Objects.requireNonNull(factura, FACTURA);
         Objects.requireNonNull(factura.getNumSerieBIDTO(), "factura.numSerieBIDTO");
+        Objects.requireNonNull(factura.getCodCliente(), "factura.codCliente");
+
+        // Obtenemos los conceptos.
+        factura.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(factura.getId())));
 
         // Obtenemos la información de la serie.
         factura.setNumSerieBIDTO(numSerieBIBusiness.findById(factura.getNumSerieBIDTO()));
 
         // Obtenemos la información de la empresa.
         factura.getNumSerieBIDTO().setEmpresa(empresaBIBusiness.findById(factura.getNumSerieBIDTO().getEmpresa()));
+
+        // Obtenemos el cliente.
+        factura.setClienteDTO(clienteCCBusiness.findById(new ClienteCCDTO(factura.getCodCliente())));
+
+        // Obtenemos la nacionalidad del cliente.
+        factura.getClienteDTO().setNacionalidad(paisGEBusiness.findById(factura.getClienteDTO().getNacionalidad()));
     }
 
     private RegistroFacturacionAltaTypeWrapper generarRegistroFacturacionAltaTypeWrapper(FacturaBIDTO factura, VerifactuProcesoEnum proceso,

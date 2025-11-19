@@ -14,6 +14,7 @@ import es.gossan.common.dto.app.bi.facturacion.FacturaBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.FacturaConceptoBIDTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoAbonoEnum;
 import es.gossan.common.dto.app.bi.facturacion.TipoDocumentoEnum;
+import es.gossan.common.dto.app.cc.clientes.TipoIdentificacionEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFDTO;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFEstadoEnum;
 import es.gossan.common.dto.app.it.verifactu.RegistroVFTipoEnum;
@@ -24,15 +25,18 @@ import es.gossan.helpers.validations.ValidationUtils;
 import es.gossan.helpers.xml.XMLUtils;
 import es.gossan.it.aeat.verifactu.GeneradorHuella;
 import es.gossan.it.aeat.verifactu.format.DateTimeFormat;
+import es.gossan.it.aeat.verifactu.listas.L7;
 import es.gossan.it.aeat.verifactu.suministroinformacion.CalificacionOperacionType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.ClaveTipoFacturaType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.ClaveTipoRectificativaType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.CountryType2;
 import es.gossan.it.aeat.verifactu.suministroinformacion.DesgloseRectificacionType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.DesgloseType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.DetalleType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.EncadenamientoFacturaAnteriorType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.IDFacturaARType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.IDFacturaExpedidaType;
+import es.gossan.it.aeat.verifactu.suministroinformacion.IDOtroType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.OperacionExentaType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.PersonaFisicaJuridicaType;
 import es.gossan.it.aeat.verifactu.suministroinformacion.PrimerRegistroCadenaType;
@@ -51,6 +55,8 @@ import jakarta.xml.bind.JAXBException;
 
 public class RegistroFacturacionAlta {
 
+    private static final String FACTURA_CLIENTE_DTO_NACIONALIDAD_COD_ISO = "factura.clienteDTO.nacionalidad.codIso";
+    private static final String FACTURA_CLIENTE_DTO_NACIONALIDAD = "factura.clienteDTO.nacionalidad";
     private static final String FACTURA_RECTIFICADA_TIP_DOCUM = "facturaRectificada.tipDocum";
     private static final String FACTURA_RECTIFICADA = "facturaRectificada";
     private static final String FACTURA_TIP_DOCUM = "factura.tipDocum";
@@ -260,6 +266,10 @@ public class RegistroFacturacionAlta {
         Objects.requireNonNull(factura, FACTURA);
         ValidationUtils.requireNonBlank(factura.getTxtNombre(), "factura.txtNombre");
         ValidationUtils.requireNonBlank(factura.getTxtIndfiscal(), "factura.txtIndfiscal");
+        Objects.requireNonNull(factura.getClienteDTO(), "factura.clienteDTO");
+        Objects.requireNonNull(factura.getClienteDTO().getTipoIdentificador(), "factura.clienteDTO.tipoIdentificador");
+        Objects.requireNonNull(factura.getClienteDTO().getTipoIdentificador().getId(), "factura.clienteDTO.tipoIdentificador.id");
+        Objects.requireNonNull(factura.getClienteDTO().getCensado(), "factura.clienteDTO.censado");
 
         Destinatarios destinatarios = new Destinatarios();
 
@@ -267,7 +277,61 @@ public class RegistroFacturacionAlta {
 
         personaFisicaJuridicaType
                 .setNombreRazon(StringUtils.joinWith(" ", factura.getTxtNombre(), factura.getTxtApellido(), factura.getTxtLastApellido()).trim());
-        personaFisicaJuridicaType.setNIF(factura.getTxtIndfiscal());
+
+        switch (TipoIdentificacionEnum.fromValue(factura.getClienteDTO().getTipoIdentificador().getId().intValue())) {
+            case CIF, DNI, NIF:
+                if (factura.getClienteDTO().getCensado()) {
+                    personaFisicaJuridicaType.setNIF(factura.getTxtIndfiscal());
+                } else {
+                    personaFisicaJuridicaType.setIDOtro(new IDOtroType());
+                    personaFisicaJuridicaType.getIDOtro().setCodigoPais(CountryType2.ES);
+                    personaFisicaJuridicaType.getIDOtro().setIDType(L7.V07.getCodigo());
+                    personaFisicaJuridicaType.getIDOtro().setID(factura.getTxtIndfiscal());
+                }
+
+                break;
+
+            case NIE:
+                if (factura.getClienteDTO().getCensado()) {
+                    personaFisicaJuridicaType.setNIF(factura.getTxtIndfiscal());
+                } else {
+                    // El campo CodigoPais es obligatorio cuando IDType es distinto de NIF-IVA (02).
+                    Objects.requireNonNull(factura.getClienteDTO().getNacionalidad(), FACTURA_CLIENTE_DTO_NACIONALIDAD);
+                    ValidationUtils.requireNonBlank(factura.getClienteDTO().getNacionalidad().getCodIso(), FACTURA_CLIENTE_DTO_NACIONALIDAD_COD_ISO);
+
+                    personaFisicaJuridicaType.setIDOtro(new IDOtroType());
+                    personaFisicaJuridicaType.getIDOtro()
+                            .setCodigoPais(CountryType2.fromValue(factura.getClienteDTO().getNacionalidad().getCodIso()));
+                    personaFisicaJuridicaType.getIDOtro().setIDType(L7.V06.getCodigo());
+                    personaFisicaJuridicaType.getIDOtro().setID(factura.getTxtIndfiscal());
+                }
+
+                break;
+
+            case PASAPORTE:
+                // El campo CodigoPais es obligatorio cuando IDType es distinto de NIF-IVA (02).
+                Objects.requireNonNull(factura.getClienteDTO().getNacionalidad(), FACTURA_CLIENTE_DTO_NACIONALIDAD);
+                ValidationUtils.requireNonBlank(factura.getClienteDTO().getNacionalidad().getCodIso(), FACTURA_CLIENTE_DTO_NACIONALIDAD_COD_ISO);
+
+                personaFisicaJuridicaType.setIDOtro(new IDOtroType());
+                personaFisicaJuridicaType.getIDOtro().setCodigoPais(CountryType2.fromValue(factura.getClienteDTO().getNacionalidad().getCodIso()));
+                personaFisicaJuridicaType.getIDOtro().setIDType(L7.V03.getCodigo());
+                personaFisicaJuridicaType.getIDOtro().setID(factura.getTxtIndfiscal());
+
+                break;
+
+            default:
+                // El campo CodigoPais es obligatorio cuando IDType es distinto de NIF-IVA (02).
+                Objects.requireNonNull(factura.getClienteDTO().getNacionalidad(), FACTURA_CLIENTE_DTO_NACIONALIDAD);
+                ValidationUtils.requireNonBlank(factura.getClienteDTO().getNacionalidad().getCodIso(), FACTURA_CLIENTE_DTO_NACIONALIDAD_COD_ISO);
+
+                personaFisicaJuridicaType.setIDOtro(new IDOtroType());
+                personaFisicaJuridicaType.getIDOtro().setCodigoPais(CountryType2.fromValue(factura.getClienteDTO().getNacionalidad().getCodIso()));
+                personaFisicaJuridicaType.getIDOtro().setIDType(L7.V06.getCodigo());
+                personaFisicaJuridicaType.getIDOtro().setID(factura.getTxtIndfiscal());
+
+                break;
+        }
 
         destinatarios.getIDDestinatario().add(personaFisicaJuridicaType);
 
