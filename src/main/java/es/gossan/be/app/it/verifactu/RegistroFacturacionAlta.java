@@ -421,24 +421,33 @@ public class RegistroFacturacionAlta {
         Objects.requireNonNull(factura, FACTURA);
         ValidationUtils.requireNotEmpty(factura.getConceptos(), "factura.conceptos");
 
-        BigDecimal sumatorio = new BigDecimal(0);
+        BigDecimal sumatorio = BigDecimal.ZERO;
 
         String[] arrayIndOrden = conceptoTipoImpositivo.getTxtRelacion().substring(9).split(Constantes.App.FACTURA_TOKEN_IMP);
 
-        for (String indOrden : arrayIndOrden) {
-            boolean indOrdenEncontrado = false;
+        /*
+         * Esta forma de obtener el importe asociado el impuesto no es correcta, pero dado que la BD solo permite almacenar unos 668 valores en
+         * txtRelacion y txtRelacion2, aplicamos este "apaño" que ya se realiza en el SII (AEATGenerarSII)
+         */
+        if (arrayIndOrden.length <= 660) {
+            for (String indOrden : arrayIndOrden) {
+                boolean indOrdenEncontrado = false;
 
-            for (FacturaConceptoBIDTO conceptoLoop : factura.getConceptos()) {
-                if (conceptoLoop.getIndOrden().longValue() == Long.parseLong(indOrden)) {
-                    indOrdenEncontrado = true;
-                    sumatorio = sumatorio
-                            .add(aplicarConceptoIndDebeAImporte(BigDecimal.valueOf(conceptoLoop.getImpFacturable()), conceptoLoop.getIndDebe()));
-                    break;
+                for (FacturaConceptoBIDTO conceptoLoop : factura.getConceptos()) {
+                    if (conceptoLoop.getIndOrden().longValue() == Long.parseLong(indOrden)) {
+                        indOrdenEncontrado = true;
+                        sumatorio = sumatorio
+                                .add(aplicarConceptoIndDebeAImporte(BigDecimal.valueOf(conceptoLoop.getImpFacturable()), conceptoLoop.getIndDebe()));
+                        break;
+                    }
                 }
-            }
 
-            if (!indOrdenEncontrado)
-                throw new IllegalStateException(String.format("indOrden %s no encontrado", indOrden));
+                if (!indOrdenEncontrado)
+                    throw new IllegalStateException(String.format("indOrden %s no encontrado", indOrden));
+            }
+        } else {
+            sumatorio = sumatorio.add(BigDecimal.valueOf(conceptoTipoImpositivo.getImpFacturable()))
+                    .multiply(BigDecimal.valueOf(100 / conceptoTipoImpositivo.getPrcImpuesto()));
         }
 
         return sumatorio;
