@@ -23,7 +23,7 @@ public class SpringTasksSecureConfig {
     private UnAuthenticationEntryPoint unauthorizedHandler;
 
     @Bean
-    protected SecurityFilterChain pushUrlSecurityFilterChain(HttpSecurity http) throws Exception {
+    protected SecurityFilterChain tasksUrlSecurityFilterChain(HttpSecurity http) throws Exception {
 
         return http.securityMatcher(AntPathRequestMatcher.antMatcher(BEURI.API + BEURI.TASKS.BASE + "/*/**"))
 
