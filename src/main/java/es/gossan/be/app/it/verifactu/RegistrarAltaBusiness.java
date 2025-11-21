@@ -83,6 +83,10 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
     private static final String EMPRESA = "empresa";
 
     private static final long REGISTROS_POR_COMUNICACION = 1000l;
+    private static final long MAX_SEGUNDOS_PROCESADO_COMUNICACION = 180l; // La AEAT solo permite 240 segundos de desfase entre la hora asignada a los
+                                                                          // registros y la hora en la que se comunica. Establecemos 180 segundos como
+                                                                          // tiempo máximo de procesado, dejando tiempo suficiente para la
+                                                                          // comunicación.
 
     private final IFacturaBIBusiness facturaBIBusiness;
     private final INumSerieBIBusiness numSerieBIBusiness;
@@ -195,9 +199,16 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
                 }
 
                 if (!listFacturaPedienteRegistrar.isEmpty()) {
+                    long inicioProcesado = System.currentTimeMillis();
+
                     Iterator<FacturaBIDTO> iteratorFacturaPendienteRegistrar = listFacturaPedienteRegistrar.iterator();
 
                     while (listRegistrosGenerados.size() <= REGISTROS_POR_COMUNICACION && iteratorFacturaPendienteRegistrar.hasNext()) {
+
+                        // Si ha transcuridado el tiempo máximo de procesado salimos
+                        if (((System.currentTimeMillis() - inicioProcesado) / 1000) >= MAX_SEGUNDOS_PROCESADO_COMUNICACION)
+                            break;
+
                         FacturaBIDTO facturaLoop = iteratorFacturaPendienteRegistrar.next();
 
                         facturaLoop.setNumSerieBIDTO(mapNumSerie.get(facturaLoop.getNumSerieBIDTO().getId()));
