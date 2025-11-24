@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.ImportResource;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.web.context.annotation.RequestScope;
 
@@ -15,7 +14,6 @@ import es.gossan.be.core.utils.UtilsMessagesEnum;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
 @Configuration
-@ImportResource("/WEB-INF/config/app-basic-config.xml")
 public class SpringAppConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(SpringAppConfig.class);
