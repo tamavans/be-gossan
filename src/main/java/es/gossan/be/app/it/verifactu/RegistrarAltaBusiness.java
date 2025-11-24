@@ -437,7 +437,8 @@ public class RegistrarAltaBusiness implements IRegistrarBusiness {
         factura.setClienteDTO(clienteCCBusiness.findById(new ClienteCCDTO(factura.getCodCliente())));
 
         // Obtenemos la nacionalidad del cliente.
-        factura.getClienteDTO().setNacionalidad(paisGEBusiness.findById(factura.getClienteDTO().getNacionalidad()));
+        if (factura.getClienteDTO().getNacionalidad() != null)
+            factura.getClienteDTO().setNacionalidad(paisGEBusiness.findById(factura.getClienteDTO().getNacionalidad()));
     }
 
     private RegistroFacturacionAltaTypeWrapper generarRegistroFacturacionAltaTypeWrapper(FacturaBIDTO factura, VerifactuProcesoEnum proceso,
