@@ -1164,6 +1164,22 @@ CREATE UNIQUE INDEX CC_ABONADO_SERVICIO_ABIERTO_UK
         COD_SERVICIO,
         CASE WHEN FEC_HASTA IS NULL THEN -1 ELSE COD_SEC END);
 --
+-- Nuevo campo y tabla requerida por el facturador
+--
+ALTER TABLE BI_FACTURA
+    ADD (COD_PROCESO NUMBER (19));
+
+ALTER TABLE BI_FACTURA_SIMULACION
+    ADD (COD_PROCESO NUMBER (19));
+
+CREATE TABLE BI_PROCESOS
+(
+    COD_PROCESO        NUMBER (19),
+    COD_PID            NUMBER (10),
+    NUM_REGISTROS      NUMBER (10) DEFAULT 0,
+    FEC_LANZAMIENTO    DATE DEFAULT SYSDATE
+);
+--
 -- Insertamos en la tabla versiones el número de la nueva versión y fecha de actualización
 --
 INSERT INTO VERSIONES (VERSION, FEC_DESDE)
