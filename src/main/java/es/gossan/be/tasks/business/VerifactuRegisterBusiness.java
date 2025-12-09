@@ -38,6 +38,7 @@ import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IComunicacionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IModosTrabajoVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.app.it.verifactu.exceptions.TrazabilidadException;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
@@ -65,6 +66,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
     private final IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness;
     private final IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness;
     private final IModosTrabajoVFBusiness modosTrabajoVFBusiness;
+    private final ISettingsVFBusiness settingsVFBusiness;
 
     @Autowired
     public VerifactuRegisterBusiness(//
@@ -77,7 +79,8 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
             IUtilsMessages utilsMessages, //
             IRegistrarAltaRemitirComunicacioneBusiness registrarAltaRemitirComunicacioneBusiness, //
             IVerifactuModosTrabajoEventosVFBusiness verifactuModosTrabajoEventosVFBusiness, //
-            IModosTrabajoVFBusiness modosTrabajoVFBusiness //
+            IModosTrabajoVFBusiness modosTrabajoVFBusiness, //
+            ISettingsVFBusiness settingsVFBusiness //
     ) {
         super();
 
@@ -91,6 +94,7 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
         this.registrarAltaRemitirComunicacioneBusiness = registrarAltaRemitirComunicacioneBusiness;
         this.verifactuModosTrabajoEventosVFBusiness = verifactuModosTrabajoEventosVFBusiness;
         this.modosTrabajoVFBusiness = modosTrabajoVFBusiness;
+        this.settingsVFBusiness = settingsVFBusiness;
     }
 
     @Override
@@ -100,6 +104,10 @@ public class VerifactuRegisterBusiness implements ITasksBusiness {
                 logger.info("Perfil de conexión no válido {}", contextApp.getProfile());
                 return;
             }
+
+            // Solo realizamos la tarea si la fecha actual es mayor o igual a la fecha inicio de VeriFactu
+            if (new Date().compareTo(settingsVFBusiness.recuperar().getFechaInicio()) < 0)
+                return;
 
             logger.info("Inicio perfil {}.", contextApp.getProfile().name());
 

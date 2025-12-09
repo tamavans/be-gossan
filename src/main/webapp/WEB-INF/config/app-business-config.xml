@@ -3791,6 +3791,9 @@
 		<property
 			name="dao"
 			ref="modosTrabajoVFDAO" />
+		<property
+			name="settingsVFBusiness"
+			ref="settingsVFBusiness" />
 	</bean>
 	<bean
 		id="registrosVFBusiness"

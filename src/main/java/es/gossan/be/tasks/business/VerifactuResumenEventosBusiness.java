@@ -2,6 +2,7 @@ package es.gossan.be.tasks.business;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import es.gossan.kernel.app.bi.facturacion.business.IEmpresaBIBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IEventosVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IExcepcionesVFBusiness;
 import es.gossan.kernel.app.it.verifactu.business.IRegistrosVFBusiness;
+import es.gossan.kernel.app.it.verifactu.business.ISettingsVFBusiness;
 import es.gossan.kernel.config.IContextApp;
 import es.gossan.kernel.core.exceptions.ApiException;
 import es.gossan.kernel.core.exceptions.BusinessException;
@@ -38,6 +40,7 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
     private final IRegistrosVFBusiness registrosVFBusiness;
     private final IExcepcionesVFBusiness excepcionesVFBusiness;
     private final ICrearResumenEventos crearResumenEventos;
+    private final ISettingsVFBusiness settingsVFBusiness;
 
     @Autowired
     public VerifactuResumenEventosBusiness(//
@@ -46,8 +49,8 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
             IEventosVFBusiness eventosVFBusiness, //
             IRegistrosVFBusiness registrosVFBusiness, //
             IExcepcionesVFBusiness excepcionesVFBusiness, //
-            ICrearResumenEventos crearResumenEventos //
-    ) {
+            ICrearResumenEventos crearResumenEventos, //
+            ISettingsVFBusiness settingsVFBusiness) {
         super();
 
         this.contextApp = contextApp;
@@ -56,6 +59,7 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
         this.registrosVFBusiness = registrosVFBusiness;
         this.excepcionesVFBusiness = excepcionesVFBusiness;
         this.crearResumenEventos = crearResumenEventos;
+        this.settingsVFBusiness = settingsVFBusiness;
     }
 
     @Override
@@ -65,6 +69,10 @@ public class VerifactuResumenEventosBusiness implements ITasksBusiness {
                 logger.info("Perfil de conexión no válido {}", contextApp.getProfile());
                 return;
             }
+
+            // Solo realizamos la tarea si la fecha actual es mayor o igual a la fecha inicio de VeriFactu
+            if (new Date().compareTo(settingsVFBusiness.recuperar().getFechaInicio()) < 0)
+                return;
 
             logger.info("Inicio perfil {}.", contextApp.getProfile().name());
 
