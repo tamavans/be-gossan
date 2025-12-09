@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.gossan.be.core.BasicController;
 import es.gossan.common.dto.app.gs.param.ParamGSDTO;
 import es.gossan.common.utils.BEURI;
+import es.gossan.helpers.core.utils.CacheUtil;
 import es.gossan.kernel.config.factories.CacheGSParamFactory;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 import es.gossan.kernel.system.param.business.IParamGSBusiness;
@@ -109,6 +110,7 @@ public class ControllerGSParam {// No es posible heredar de BasicController, en 
     public void refresh() {
         try {
             cacheGSParamFactory.refresh();
+            CacheUtil.service.clear();
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 
