@@ -2932,6 +2932,9 @@
 		<property
 			name="numSerieBIBusiness"
 			ref="numSerieBIBusiness" />
+		<property
+			name="settingsVFBusiness"
+			ref="settingsVFBusiness" />
 	</bean>
 	<bean
 		id="abonadosCCBusiness"
