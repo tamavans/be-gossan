@@ -3986,6 +3986,12 @@
 		<property
 			name="utilsMessages"
 			ref="utilsMessages" />
+		<property
+			name="numSerieBIBusiness"
+			ref="numSerieBIBusiness" />
+		<property
+			name="empresaBIBusiness"
+			ref="empresaBIBusiness" />
 	</bean>
 
 	<!-- ESPECÍFICOS DE BE-GOSSAN -->
