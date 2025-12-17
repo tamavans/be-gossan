@@ -106,6 +106,7 @@
 		<reactive-streams-version>1.0.3</reactive-streams-version>
 		<reactor-core-version>3.4.1</reactor-core-version>
 		<vavr-version>0.10.7</vavr-version>
+		<lleida-net-version>2.2.0</lleida-net-version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -611,6 +612,12 @@
 			<version>${kotlinx-coroutines-core-jvm-version}</version>
 		</dependency>
 		<!-- Dependencias requeridas por org.springframework.transaction.interceptor.TransactionAspectSupport -->
+
+		<dependency>
+			<groupId>es.gossan.it</groupId>
+			<artifactId>lleida-net</artifactId>
+			<version>${lleida-net-version}</version>
+		</dependency>
 	</dependencies>
 	<build>
 		<finalName>be-gossan</finalName>

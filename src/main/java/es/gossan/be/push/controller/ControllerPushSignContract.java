@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
 import es.gossan.common.utils.BEURI;
+import es.gossan.it.lleidanet.model.NotificationDTO;
 import es.gossan.it.vidsigner.client.model.DocumentInfoDTO;
-import es.gossan.kernel.app.it.lleidaNet.business.IlleidaNetBusiness;
-import es.gossan.kernel.app.it.lleidaNet.dto.NotificationDTO;
+import es.gossan.kernel.app.it.lleidanet.business.IlleidaNetBusiness;
 import es.gossan.kernel.app.it.vidsigner.business.IVIDsignerBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 

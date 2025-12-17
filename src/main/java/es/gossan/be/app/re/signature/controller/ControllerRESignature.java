@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.gossan.be.core.BasicController;
-import es.gossan.common.dto.app.it.lleidaNet.ConfigDTO;
 import es.gossan.common.dto.core.ItemDTO;
 import es.gossan.common.dto.core.StreamDTO;
 import es.gossan.common.utils.BEURI;
-import es.gossan.kernel.app.it.lleidaNet.business.IlleidaNetBusiness;
-import es.gossan.kernel.app.it.lleidaNet.dto.NotificationDTO;
+import es.gossan.it.lleidanet.model.ConfigDTO;
+import es.gossan.it.lleidanet.model.NotificationDTO;
+import es.gossan.kernel.app.it.lleidanet.business.IlleidaNetBusiness;
 import es.gossan.kernel.app.it.vidsigner.business.IVIDsignerBusiness;
 import es.gossan.kernel.core.utils.IUtilsMessages;
 
@@ -86,7 +86,7 @@ public class ControllerRESignature {
     @GetMapping(path = "/vid-signer/is-active")
     public boolean vIDsignerActive() {
         try {
-            return vIDsignerBusiness.isActivo();
+            return vIDsignerBusiness.isActive();
         } catch (Exception e) {
             BasicController.managerException(e, logger, utilsMessages);
 

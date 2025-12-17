@@ -3716,25 +3716,22 @@
 			ref="versionesDAO" />
 	</bean>
 	<bean
-		id="lleidaNetConnectionFactory"
-		class="es.gossan.kernel.config.factories.LleidaNetConnectionFactory"
+		id="lleidaNetServiceFactory"
+		class="es.gossan.kernel.config.factories.LleidaNetServiceFactory"
 		scope="request" />
 	<bean
-		id="lleidaNetConnector"
-		class="es.gossan.kernel.app.it.lleidaNet.connector.LleidaNetConnector"
-		factory-bean="lleidaNetConnectionFactory"
-		factory-method="lleidaNetConnector"
+		id="lleidaNetService"
+		class="es.gossan.it.lleidanet.LleidaNetService"
+		factory-bean="lleidaNetServiceFactory"
+		factory-method="lleidaNetService"
 		scope="request" />
 	<bean
 		id="lleidaNetBusiness"
-		class="es.gossan.kernel.app.it.lleidaNet.business.LleidaNetBusiness"
+		class="es.gossan.kernel.app.it.lleidanet.business.LleidaNetBusiness"
 		scope="request">
 		<property
-			name="lleidaNetConnector"
-			ref="lleidaNetConnector" />
-		<property
-			name="restTemplate"
-			ref="restTemplate" />
+			name="lleidaNetService"
+			ref="lleidaNetService" />
 		<property
 			name="gestionDocumentalCCBusiness"
 			ref="gestionDocumentalCCBusiness" />
