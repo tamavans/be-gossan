@@ -3993,6 +3993,86 @@
 			name="empresaBIBusiness"
 			ref="empresaBIBusiness" />
 	</bean>
+	<bean
+		id="settingsVFBusiness"
+		class="es.gossan.kernel.app.it.verifactu.business.SettingsVFBusiness"
+		scope="request">
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+		<property
+			name="obfuscatedFileService"
+			ref="obfuscatedFileService" />
+		<property
+			name="contextApp"
+			ref="contextApp" />
+	</bean>
+	<bean
+		id="sageBusiness"
+		class="es.gossan.kernel.app.it.sage.business.SageBusiness"
+		scope="request">
+		<property
+			name="clienteCCBusiness"
+			ref="clienteCCBusiness" />
+		<property
+			name="formasPagoCOBusiness"
+			ref="formasPagoCOBusiness" />
+		<property
+			name="bancosGEBusiness"
+			ref="bancosGEBusiness" />
+		<property
+			name="clienteAtributoCCBusiness"
+			ref="clienteAtributoCCBusiness" />
+		<property
+			name="referenciasRemesaCOBusiness"
+			ref="referenciasRemesaCOBusiness" />
+		<property
+			name="paramGSBusiness"
+			ref="paramGSBusiness" />
+		<property
+			name="logCCBusiness"
+			ref="logCCBusiness" />
+		<property
+			name="provisionStatus"
+			ref="provisionStatus" />
+		<property
+			name="systemConfig"
+			ref="systemConfig" />
+	</bean>
+	<bean
+		id="sistemaInformaticoEventossifBusiness"
+		class="es.gossan.kernel.app.it.verifactu.business.SistemaInformaticoEventossifBusiness"
+		scope="request">
+		<property
+			name="versionesBusiness"
+			ref="versionesBusiness" />
+		<property
+			name="empresaBIBusiness"
+			ref="empresaBIBusiness" />
+		<property
+			name="settingsVFBusiness"
+			ref="settingsVFBusiness" />
+		<property
+			name="contextApp"
+			ref="contextApp" />
+	</bean>
+	<bean
+		id="sistemaInformaticoSuministroInformacionBusiness"
+		class="es.gossan.kernel.app.it.verifactu.business.SistemaInformaticoSuministroInformacionBusiness"
+		scope="request">
+		<property
+			name="versionesBusiness"
+			ref="versionesBusiness" />
+		<property
+			name="empresaBIBusiness"
+			ref="empresaBIBusiness" />
+		<property
+			name="settingsVFBusiness"
+			ref="settingsVFBusiness" />
+		<property
+			name="contextApp"
+			ref="contextApp" />
+	</bean>
 
 	<!-- ESPECÍFICOS DE BE-GOSSAN -->
 
